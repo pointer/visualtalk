@@ -50,6 +50,12 @@ room:
   empty_timeout: 300
   departure_timeout: 20
   max_participants: 0
+  # Let an organizer unmute a participant from the server side (host controls,
+  # docs/decisions/0011). Upstream defaults this to off because a microphone
+  # that switches itself on is a surprise; VisualTalk pairs it with a consent
+  # dialog on the receiving side, so enabling it here still cannot open anybody's
+  # mic silently. Muting never needed it — that direction is always enforced.
+  enable_remote_unmute: true
 
 # Webhooks are unused locally; add them here (or via LIVEKIT_WEBHOOK_URLS) when
 # you want egress/room events posted to a local endpoint.

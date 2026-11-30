@@ -1,6 +1,6 @@
 VISUALTALK — PRIVACY POLICY
 
-Last Updated: November 15, 2026
+Last Updated: November 30, 2026
 Applies to: VisualTalk Community Edition and VisualTalk Pro Edition
             (macOS, Windows, Linux, iOS and Android)
 
@@ -32,7 +32,7 @@ of Bobigny under number 849 735 311, whose registered office is at
 12 rue Jacques Catric, 93260 Les Lilas, France, VAT identification
 number FR64849735311 (the "Licensor", "we", "us").
 
-Contact for any privacy question: kghemari@yahoo.com
+Contact for any privacy question: support@visualtalk.app
 
 Because the Software transmits no personal data to us, Miradata is not
 a data controller for your meetings, your contacts or your content. We
@@ -182,6 +182,16 @@ right tool today.
 Community Edition — no E2EE. Chat messages are not end-to-end
 encrypted and are processable by the operator of the server you chose.
 
+MEETING SIGNALLING IS NOT ENCRYPTED, EVEN IN PRO. Presence, display
+names, raised hands, recording notices and the organizer's host-control
+messages ("you were muted", "you may speak") travel over the LiveKit
+data channel in clear, as does the room metadata the server needs to
+route media. E2EE protects the *content* of chat messages and files —
+not the fact of who is in a meeting, who raised a hand, or who was
+muted. In addition, whoever operates the LiveKit server (for a meeting
+you organise, that is you) can list participants and their track state
+through the server's own administration API, with or without E2EE.
+
 
 8. APP STORES AND PURCHASES (VISUALTALK PRO ONLY)
 
@@ -258,7 +268,7 @@ Because Miradata holds no personal data about you, these rights are in
 practice exercised directly on your device by deleting the app's data,
 or directed to the operator of the LiveKit server you used. To exercise
 any right, or to ask us anything about this policy, write to
-kghemari@yahoo.com. We answer within one month as required by
+support@visualtalk.app. We answer within one month as required by
 Article 12 GDPR.
 
 
@@ -297,6 +307,6 @@ France
 
 RCS Bobigny 849 735 311 \
 VAT FR64849735311 \
-Email: kghemari@yahoo.com
+Email: support@visualtalk.app
 
 

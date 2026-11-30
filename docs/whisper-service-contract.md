@@ -1,5 +1,14 @@
 # Local Whisper service contract — captured evidence
 
+> **Orphaned — Live Translation was withdrawn from the application
+> (2026-11-20).** See ADR
+> [`0009-live-translation-withdrawn.md`](decisions/0009-live-translation-withdrawn.md).
+> Nothing in VisualTalk reads this contract any more: there is no
+> `docker compose --profile translation`, no caption UI and no provider client.
+> Kept only as captured evidence for whoever designs a replacement, since every
+> number below was measured rather than inferred. Delete it if that design goes
+> a different way.
+
 Contract for the optional local speech-to-text service used by Pro live translation
 (`docker compose --profile translation`, ADR
 [`0003-translation-architecture.md`](decisions/0003-translation-architecture.md)).

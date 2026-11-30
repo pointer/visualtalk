@@ -11,6 +11,7 @@ export function useRecording() {
   const [isStreaming, setIsStreaming] = createSignal(false);
   const [recordingMode, setRecordingMode] = createSignal(null);
   const [recordingDuration, setRecordingDuration] = createSignal(0);
+  const [streamDuration, setStreamDuration] = createSignal(0);
   const [activeRecordingEgressId, setActiveRecordingEgressId] = createSignal(null);
   const [activeStreamEgressId, setActiveStreamEgressId] = createSignal(null);
   const [ffmpegAvailable, setFfmpegAvailable] = createSignal(false);
@@ -20,8 +21,6 @@ export function useRecording() {
   const [lastSavedPath, setLastSavedPath] = createSignal(null);
 
   let mediaRecorder = null;
-  let recordingStartTime = null;
-  let durationTimer = null;
   let recordingId = null;
   let currentRoomName = null;
 
@@ -49,18 +48,39 @@ export function useRecording() {
     }
   };
 
-  const startDurationTimer = () => {
-    if (durationTimer) return;
-    recordingStartTime = Date.now();
-    durationTimer = setInterval(() => {
-      setRecordingDuration(Math.floor((Date.now() - recordingStartTime) / 1000));
-    }, 1000);
+  /**
+   * One elapsed-seconds clock per session.
+   *
+   * A recording and a stream can run at the same time and start at different
+   * moments. They used to share a single timer, and `startDurationTimer` bailed
+   * out when one was already running — so recording while streaming showed the
+   * *stream's* elapsed time as the recording's length, and stopping one froze the
+   * other's display. Separate clocks make each duration mean what it says.
+   */
+  const makeClock = (setter) => {
+    let timer = null;
+    let startedAt = null;
+    return {
+      start() {
+        if (timer) return;
+        startedAt = Date.now();
+        timer = setInterval(() => {
+          setter(Math.floor((Date.now() - startedAt) / 1000));
+        }, 1000);
+      },
+      stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        startedAt = null;
+        setter(0);
+      },
+    };
   };
 
-  const stopDurationTimer = () => {
-    if (durationTimer) { clearInterval(durationTimer); durationTimer = null; }
-    setRecordingDuration(0);
-  };
+  const recordingClock = makeClock(setRecordingDuration);
+  const streamClock = makeClock(setStreamDuration);
 
   // Base64-encode recorder bytes for the IPC save call. Spreading a whole
   // chunk into String.fromCharCode() puts every single byte on the call
@@ -135,7 +155,7 @@ export function useRecording() {
       mediaRecorder.start(3000);
       setIsRecording(true);
       setRecordingMode("local");
-      startDurationTimer();
+      recordingClock.start();
       return recordingId;
     } catch (err) {
       setRecordingError(err.message || "Failed to start local recording");
@@ -205,7 +225,7 @@ export function useRecording() {
     });
     await writeQueue;
 
-    stopDurationTimer();
+    recordingClock.stop();
 
     const fp = savedFilePath || `${currentRoomName}-${recordingId}.webm`;
     let preserved = null;
@@ -255,7 +275,7 @@ export function useRecording() {
       setActiveRecordingEgressId(info.egress_id);
       setIsRecording(true);
       setRecordingMode("egress");
-      startDurationTimer();
+      recordingClock.start();
       return info;
     } catch (err) {
       setRecordingError(err || "Failed to start egress recording");
@@ -274,9 +294,10 @@ export function useRecording() {
         customApiSecret: options.apiSecret || null,
       });
       setActiveRecordingEgressId(null); setIsRecording(false);
-      if (!activeStreamEgressId()) {
-        setRecordingMode(null); stopDurationTimer();
-      }
+      // Unconditional: `recordingMode` describes the recording alone and the
+      // recording clock is its own, so a stream still running has no say here.
+      setRecordingMode(null);
+      recordingClock.stop();
       return info;
     } catch (err) {
       setRecordingError(err || "Failed to stop egress");
@@ -304,7 +325,7 @@ export function useRecording() {
       // running and the file would never be finalised). Streaming state lives in
       // isStreaming + activeStreamEgressId.
       setIsStreaming(true);
-      startDurationTimer();
+      streamClock.start();
       return info;
     } catch (err) {
       setRecordingError(err || "Failed to start RTMP stream");
@@ -323,9 +344,10 @@ export function useRecording() {
         customApiSecret: options.apiSecret || null,
       });
       setActiveStreamEgressId(null); setIsStreaming(false);
-      if (!isRecording()) {
-        setRecordingMode(null); stopDurationTimer();
-      }
+      // The stream never owned `recordingMode` (see startRtmpStream), so stopping
+      // it must not clear a recording that is still running — it only stops its
+      // own clock.
+      streamClock.stop();
     } catch (err) { setRecordingError(err || "Failed to stop stream"); }
   };
 
@@ -383,8 +405,7 @@ export function useRecording() {
   };
 
   // ── Format duration ────────────────────────────────────────────
-  const formatDuration = () => {
-    const secs = recordingDuration();
+  const formatSeconds = (secs) => {
     const h = Math.floor(secs / 3600);
     const m = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
@@ -392,11 +413,17 @@ export function useRecording() {
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
 
+  /** Elapsed time of the recording ("mm:ss", or "h:mm:ss" past an hour). */
+  const formatDuration = () => formatSeconds(recordingDuration());
+
+  /** Elapsed time of the RTMP broadcast — its own clock, see `makeClock`. */
+  const formatStreamDuration = () => formatSeconds(streamDuration());
+
   return {
-    isRecording, isStreaming, recordingMode, recordingDuration,
+    isRecording, isStreaming, recordingMode, recordingDuration, streamDuration,
     activeEgressId: activeRecordingEgressId,
     activeRecordingEgressId, activeStreamEgressId,
-    ffmpegAvailable, recordingError, formatDuration,
+    ffmpegAvailable, recordingError, formatDuration, formatStreamDuration,
     lastSavedPath,
     checkFfmpeg, startRecording, stopRecording,
     startLocalRecording, stopLocalRecording,

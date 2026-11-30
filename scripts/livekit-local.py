@@ -3,8 +3,8 @@
 livekit-local.py — Python management script for VisualTalk's self-hosted LiveKit stack.
 
 Usage:
-    python3 scripts/livekit-local.py up [--recording] [--translation] [--messaging] [--issuer] [--host]
-    python3 scripts/livekit-local.py restart [--recording] [--translation] [--messaging] [--issuer] [--host]
+    python3 scripts/livekit-local.py up [--recording] [--messaging] [--issuer] [--host]
+    python3 scripts/livekit-local.py restart [--recording] [--messaging] [--issuer] [--host]
     python3 scripts/livekit-local.py smoke [--recording]
     python3 scripts/livekit-local.py down
     python3 scripts/livekit-local.py status
@@ -449,7 +449,6 @@ def main():
     subparsers = parser.add_subparsers(dest="command")
     up_p = subparsers.add_parser("up")
     up_p.add_argument("-r", "--recording", action="store_true")
-    up_p.add_argument("-t", "--translation", action="store_true")
     up_p.add_argument("-m", "--messaging", action="store_true",
                       help="also start the local mailpit SMTP sink for invitation emails")
     up_p.add_argument("-i", "--issuer", action="store_true",
@@ -459,7 +458,6 @@ def main():
     # with, so it has to be able to name the same profiles.
     restart_p = subparsers.add_parser("restart")
     restart_p.add_argument("-r", "--recording", action="store_true")
-    restart_p.add_argument("-t", "--translation", action="store_true")
     restart_p.add_argument("-m", "--messaging", action="store_true")
     restart_p.add_argument("-i", "--issuer", action="store_true")
     restart_p.add_argument("--host", action="store_true")
@@ -498,7 +496,6 @@ def build_compose_cmd(args, extra_docker_args=None):
     cmd = ["docker", "compose", "-f", os.path.join(DOCKER_DIR, "docker-compose.yml")]
     if getattr(args, "host", False): cmd.extend(["-f", os.path.join(DOCKER_DIR, "compose.host.yml")])
     if getattr(args, "recording", False): cmd.extend(["--profile", "recording"])
-    if getattr(args, "translation", False): cmd.extend(["--profile", "translation"])
     if getattr(args, "messaging", False): cmd.extend(["--profile", "messaging"])
     if getattr(args, "issuer", False): cmd.extend(["--profile", "issuer"])
     if extra_docker_args: cmd.extend(extra_docker_args)

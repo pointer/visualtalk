@@ -29,6 +29,9 @@ const REASONS = {
 /** LiveKit's `DUPLICATE_IDENTITY` — two connections presented the same identity. */
 export const DUPLICATE_IDENTITY = 2;
 
+/** LiveKit's `PARTICIPANT_REMOVED` — the organizer removed this participant. */
+export const PARTICIPANT_REMOVED = 4;
+
 /**
  * The same enum by name, for callers (or older clients) that pass
  * `"DUPLICATE_IDENTITY"` instead of `2`.
@@ -68,12 +71,27 @@ export function describeDisconnect(reason) {
       "in this meeting, then rejoin."
     );
   }
+  if (isRemovedByOrganizer(reason)) {
+    // Deliberately NOT "you can rejoin": the organizer removed this participant
+    // and their token was revoked as part of it, so the invite link they used no
+    // longer works. Telling them to rejoin sends them into a failure loop.
+    return (
+      `${base} The organizer removed you from this meeting, and the invite you ` +
+      "used no longer works for it. If you think this was a mistake, contact the " +
+      "organizer for a new invite."
+    );
+  }
   return `${base} You can rejoin the meeting.`;
 }
 
 /** True when the disconnect was caused by a shared LiveKit identity. */
 export function isDuplicateIdentity(reason) {
   return reasonCode(reason) === DUPLICATE_IDENTITY;
+}
+
+/** True when the organizer (or the server on their behalf) removed us. */
+export function isRemovedByOrganizer(reason) {
+  return reasonCode(reason) === PARTICIPANT_REMOVED;
 }
 
 function reasonCode(reason) {

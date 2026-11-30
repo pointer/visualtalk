@@ -15,6 +15,7 @@ mod e2ee;
 mod egress;
 mod error;
 mod events;
+mod hostcontrols;
 mod layout;
 mod meeting;
 mod participant;
@@ -37,7 +38,7 @@ use state::{AppState, MediaState};
 // under `commands/` (meeting, invites, invitees, messaging, profile, schedule,
 // safety, participants, devices, layout, system), alongside the
 // non-command modules that already held the domain logic they wrap (`ai`, `chat`,
-// `recording`, `egress`, `e2ee`, `backgrounds`).
+// `recording`, `egress`, `e2ee`, `backgrounds`, `hostcontrols`).
 //
 // The `generate_handler!` table below is deliberately the ONE place commands are
 // registered. Tauri v2's `Builder::invoke_handler` assigns rather than extends
@@ -292,6 +293,14 @@ pub fn run() {
             commands::safety::get_blocked_participants,
             commands::safety::set_participant_blocked,
             commands::safety::get_demo_available,
+            // Host controls: organizer-only room administration. Free in every
+            // edition (docs/decisions/0011) — moderation tooling, like report &
+            // block, not a paid feature.
+            hostcontrols::get_meeting_role,
+            hostcontrols::list_room_participants,
+            hostcontrols::mute_all_participants,
+            hostcontrols::mute_participant,
+            hostcontrols::remove_participant_from_room,
             // AI Assistant is a paid Pro feature (docs/decisions/0008).
             #[cfg(feature = "pro")]
             ai::ask_ai,

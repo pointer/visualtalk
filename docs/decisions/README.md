@@ -37,7 +37,7 @@ decision to change its meaning; add a new one that supersedes it.
 
 - [0001](0001-tooling-and-mcp-policy.md) — Tooling and MCP policy
 - [0002](0002-streaming-edition.md) — Streaming is a Pro, organizer-only feature on the configured LiveKit server
-- [0003](0003-translation-architecture.md) — Pro live translation architecture & store policy
+- [0003](0003-translation-architecture.md) — Pro live translation architecture & store policy (superseded by [0009](0009-live-translation-withdrawn.md))
 - [0004](0004-individual-livekit-invites.md) — Rust-minted individual LiveKit invites
 - [0005](0005-provider-backed-invites.md) — Provider-backed email and SMS invitations
 - [0006](0006-optional-guest-token-issuer.md) — Optional external guest-token issuer
@@ -45,3 +45,4 @@ decision to change its meaning; add a new one that supersedes it.
 - [0008](0008-pro-feature-gates.md) — Pro edition gates — recording, backgrounds, AI assistant
 - [0009](0009-live-translation-withdrawn.md) — Live translation withdrawn
 - [0010](0010-mediacore-sfu.md) — Adopt mediacore as the primary SFU for desktop (proposed; see [adoption roadmap](../mediacore-adoption-roadmap.md))
+- [0011](0011-organizer-role-and-host-controls.md) — Organizer role is credential-based; mute/remove/raised hands are free in every edition

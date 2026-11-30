@@ -1,5 +1,13 @@
 # Research: LiveKit Cloud Transcription & Translation Capability
 
+> **Orphaned — Live Translation was withdrawn from the application
+> (2026-11-20).** See ADR
+> [`0009-live-translation-withdrawn.md`](decisions/0009-live-translation-withdrawn.md):
+> iOS and Android now translate speech at OS level, so an in-app duplicate
+> competed with the platform instead of adding value. This research is kept
+> because its conclusion ("Defer") is what led to that decision, and because the
+> pipeline analysis would still apply to a captioning feature.
+
 ## Recommendation
 **Defer.** 
 

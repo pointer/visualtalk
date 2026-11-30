@@ -47,6 +47,9 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @typedef {import("../models").FileInfo} FileInfo
  * @typedef {import("../models").LiveKitSettings} LiveKitSettings
  * @typedef {import("../models").LiveKitSettingsView} LiveKitSettingsView
+ * @typedef {import("../models").MeetingRole} MeetingRole
+ * @typedef {import("../models").RoomParticipant} RoomParticipant
+ * @typedef {import("../models").MuteResult} MuteResult
  */
 
 /**
@@ -134,6 +137,11 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @property {FileInfo} get_file_info
  * @property {LiveKitSettingsView|null} load_settings
  * @property {void} save_settings
+ * @property {MeetingRole} get_meeting_role
+ * @property {RoomParticipant[]} list_room_participants
+ * @property {MuteResult} mute_all_participants
+ * @property {MuteResult} mute_participant
+ * @property {void} remove_participant_from_room
  */
 
 /**

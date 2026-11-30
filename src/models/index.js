@@ -268,6 +268,52 @@
  * @property {string} support - Publisher address shown in Settings → About.
  */
 
+// ── Host controls (organizer-only room administration) ───────────────────────
+
+/**
+ * Whether this app instance administers the meeting it asked about.
+ *
+ * Organizer status is a capability, not a preference: it is true only when this
+ * app holds LiveKit API credentials *for the server that meeting runs on*
+ * (`src-tauri/src/hostcontrols.rs`). A guest who joined with an invite link gets
+ * `false` and never sees the host buttons.
+ * @typedef {Object} MeetingRole
+ * @property {boolean} is_organizer
+ */
+
+/** @typedef {Object} RoomTrack
+ * @property {string} sid - LiveKit track SID, what a mute call needs.
+ * @property {"audio" | "video" | "data"} kind
+ * @property {boolean} muted
+ * @property {boolean} is_screen - Screen-share video, or its companion audio.
+ */
+
+/**
+ * One participant from the server's authoritative roster (`ListParticipants`).
+ * Distinct from `Participant`, which is local bookkeeping the UI no longer reads.
+ * @typedef {Object} RoomParticipant
+ * @property {string} sid
+ * @property {string} identity
+ * @property {string} name
+ * @property {number} joined_at - Unix seconds, 0 when the server does not know.
+ * @property {RoomTrack[]} tracks
+ */
+
+/** @typedef {Object} MuteFailure
+ * @property {string} identity
+ * @property {string} reason - Server wording, already made actionable in Rust.
+ */
+
+/**
+ * Outcome of a mute/unmute pass. `skipped` means there was no microphone track to
+ * act on — a guest who joined with the mic off never published one, so only the
+ * data-channel invitation can reach them.
+ * @typedef {Object} MuteResult
+ * @property {string[]} applied - Identities whose state actually changed.
+ * @property {string[]} skipped
+ * @property {MuteFailure[]} failed
+ */
+
 /** @typedef {Object} RecordingFileInfo
  * @property {string} path
  * @property {string} name

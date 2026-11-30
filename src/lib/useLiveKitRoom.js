@@ -75,7 +75,57 @@ export function useLiveKitRoom() {
   const [isCameraOff, setIsCameraOff] = createSignal(false);
   const [isSharingScreen, setIsSharingScreen] = createSignal(false);
   const [isHandRaised, setIsHandRaised] = createSignal(false);
+  // Raised hands as a FIFO queue of { identity, tileId, name, at } — not a bare
+  // list of ids. The order matters because a hand is a request to speak: the
+  // organizer needs to see who has been waiting longest, and `at` is what keeps
+  // the queue stable when notices are replayed to a late joiner.
   const [raisedHands, setRaisedHands] = createSignal([]);
+
+  // ---- Host controls (organizer → participant) ----
+  // `speakInvitation` is set when the organizer invites *this* user to speak;
+  // `mutedByOrganizer` when they were muted by someone else. Both are rendered by
+  // MeetingView. Neither is a permission: the microphone only ever opens after
+  // the local user accepts, because a mic that turns itself on is a surprise the
+  // OS indicator cannot explain.
+  const [speakInvitation, setSpeakInvitation] = createSignal(null);
+  const [mutedByOrganizer, setMutedByOrganizer] = createSignal(null);
+
+  // Hands and host controls each get their own topic, alongside vt-recording and
+  // vt-display-name, so a future consumer can filter instead of parsing every
+  // packet the room sends.
+  const HAND_TOPIC = "vt-hand";
+  const HOST_CONTROL_TOPIC = "vt-host-control";
+
+  // This user's LiveKit identity for the current meeting, captured on connect.
+  // Needed after the room object is gone from scope (e.g. lowering our own hand
+  // from the toolbar) and to tell our own tile apart in the hand queue.
+  let localIdentity = null;
+
+  /** The tile id VideoGrid uses for a given LiveKit identity. */
+  const tileIdForIdentity = (identity) =>
+    identity && identity === localIdentity ? "local" : identity;
+
+  /** Tile ids of everyone with a hand up — what VideoGrid compares against. */
+  const raisedHandTileIds = () => raisedHands().map((hand) => hand.tileId);
+
+  /** Add a hand to the queue, keeping it sorted by raise time (idempotent). */
+  const addRaisedHand = (identity, name, at) => {
+    if (!identity) return;
+    setRaisedHands((prev) => {
+      if (prev.some((hand) => hand.identity === identity)) return prev;
+      return [...prev, {
+        identity,
+        tileId: tileIdForIdentity(identity),
+        name: name || identity,
+        at: at || Date.now(),
+      }].sort((a, b) => (a.at || 0) - (b.at || 0));
+    });
+  };
+
+  const removeRaisedHand = (identity) => {
+    if (!identity) return;
+    setRaisedHands((prev) => prev.filter((hand) => hand.identity !== identity));
+  };
 
   // ---- Recording notice ----
   // Recording is only legitimate if everyone in the room can see that it is
@@ -383,6 +433,14 @@ export function useLiveKitRoom() {
     setConnectionError("");
     // Store room name for the meeting-ended event on leave.
     setCurrentRoom(roomName);
+    // A fresh meeting starts with an empty hand queue and no pending prompts:
+    // these all outlive a single connection otherwise, and a stale "the
+    // organizer invited you to speak" from a previous room is worse than none.
+    localIdentity = identity || null;
+    setRaisedHands([]);
+    setIsHandRaised(false);
+    setSpeakInvitation(null);
+    setMutedByOrganizer(null);
     // Fresh meeting: no stale recording notices from a previous room.
     remoteRecordings.clear();
     refreshRemoteRecording();
@@ -536,6 +594,12 @@ export function useLiveKitRoom() {
       replayRecordingNoticesTo(participant);
       // Re-send our display label so a late joiner learns it immediately.
       void announceDisplayName();
+      // Same for a raised hand: hands are fire-and-forget broadcasts, so an
+      // organizer joining *after* somebody raised theirs would never learn about
+      // it. Re-announcing to the newcomer covers both directions — a guest whose
+      // hand went up before the organizer arrived, and our own hand being seen
+      // by whoever just walked in.
+      if (isHandRaised()) void publishHand(true, [participant.identity]);
     });
 
     // ---- Participant disconnected ----
@@ -550,7 +614,7 @@ export function useLiveKitRoom() {
             p.id !== `${participant.identity}-screen`
         )
       );
-      setRaisedHands((prev) => prev.filter((id) => id !== participant.identity));
+      removeRaisedHand(participant.identity);
       // Their recorder is gone, so the "being recorded" banner must go with it
       // instead of staying up for the rest of the meeting.
       dropRemoteRecordingsFor(participant.identity);
@@ -660,11 +724,35 @@ export function useLiveKitRoom() {
             );
           }
         }
+        // ---- Raised hands ----
+        // Attribute to LiveKit's packet sender, never to an identity claimed
+        // inside the payload: otherwise any guest could raise — or lower —
+        // somebody else's hand. Same rule as the display-name branch above.
         if (data.type === "RAISE_HAND") {
-          setRaisedHands((prev) => [...new Set([...prev, data.identity])]);
+          const who = participant?.identity;
+          addRaisedHand(who, getRemoteParticipantName(participant), data.at || Date.now());
         }
         if (data.type === "LOWER_HAND") {
-          setRaisedHands((prev) => prev.filter((id) => id !== data.identity));
+          removeRaisedHand(participant?.identity);
+        }
+
+        // ---- Host controls addressed to us ----
+        // The organizer's client is the only sender, but the payload is still
+        // untrusted input: it can only ever ask us to *offer* the user something.
+        // Accepting a speak invitation is what opens the microphone, and that
+        // needs a local tap.
+        if (data.type === "YOU_MAY_SPEAK") {
+          setSpeakInvitation({
+            by: data.byName || data.by || "",
+            at: data.at || Date.now(),
+          });
+        }
+        if (data.type === "YOU_ARE_MUTED" || data.type === "MUTE_ALL") {
+          setMutedByOrganizer({
+            by: data.byName || data.by || "",
+            all: data.type === "MUTE_ALL",
+            at: data.at || Date.now(),
+          });
         }
 
         // A recording notice from somebody else. This is what makes the
@@ -711,6 +799,12 @@ export function useLiveKitRoom() {
       remoteRecordings.clear();
       refreshRemoteRecording();
       activeRecordingNotices.clear();
+      // No meeting, no queue and nothing left to answer — including when the
+      // reason is that the organizer removed us.
+      setRaisedHands([]);
+      setIsHandRaised(false);
+      setSpeakInvitation(null);
+      setMutedByOrganizer(null);
       // `reason` is LiveKit's numeric DisconnectReason; describeDisconnect maps
       // it to words and adds the shared-identity guidance, which is the one
       // cause a user can actually act on (one invite link used by several
@@ -721,6 +815,9 @@ export function useLiveKitRoom() {
     // ---- Connect ----
     try {
       await newRoom.connect(LIVEKIT_URL, token);
+      // The token decides who we are, not the identity we were handed: prefer
+      // LiveKit's own value so the hand queue maps to the right tile.
+      localIdentity = newRoom.localParticipant?.identity || localIdentity;
       await announceDisplayName();
     } catch (err) {
       const msg = `Failed to connect to the LiveKit server (${LIVEKIT_URL}): ${err && err.message ? err.message : err}`;
@@ -844,6 +941,10 @@ export function useLiveKitRoom() {
       setIsMuted(newMutedState);
       // Unmuting is also a chance to get blocked audio moving again.
       if (!newMutedState && audioBlocked()) await resumeAudio();
+      // Taking the microphone yourself answers your own raised hand — the
+      // organizer's queue should not keep showing a request you already made
+      // good on.
+      if (!newMutedState) await lowerOwnHand();
     } catch (err) {
       console.error("Failed to toggle microphone:", err);
       setConnectionError(
@@ -889,19 +990,130 @@ export function useLiveKitRoom() {
     }
   };
 
-  // ---- In-meeting: Toggle hand raise ----
-  const toggleHand = async (identity) => {
+  // ---- In-meeting: Raise hand ----
+  // A raised hand is a request to speak, so it is the organizer's queue, not a
+  // decoration: it has to survive a late join, show who asked first, and be
+  // answerable with one click.
+
+  /** Broadcast our own hand state, optionally to specific participants only. */
+  const publishHand = (raised, destinationIdentities) => {
+    const room = lkRoom();
+    if (!room || !room.localParticipant) return Promise.resolve(false);
+    const options = { reliable: true, topic: HAND_TOPIC };
+    if (destinationIdentities && destinationIdentities.length > 0) {
+      options.destinationIdentities = destinationIdentities;
+    }
+    const payload = new TextEncoder().encode(
+      JSON.stringify({ type: raised ? "RAISE_HAND" : "LOWER_HAND", at: Date.now() })
+    );
+    return room.localParticipant
+      .publishData(payload, options)
+      .then(() => true)
+      .catch((err) => {
+        // Not fatal — the hand is cosmetic — but it must not be silent either:
+        // a hand nobody else can see looks like a stuck button.
+        console.warn("[hands] could not announce hand state:", err);
+        return false;
+      });
+  };
+
+  /** Lower our own hand, locally and in everybody else's queue. */
+  const lowerOwnHand = async () => {
+    if (!isHandRaised()) return;
+    setIsHandRaised(false);
+    removeRaisedHand(localIdentity);
+    await publishHand(false);
+  };
+
+  /**
+   * Raise or lower this user's hand.
+   *
+   * @param {string} [identity] LiveKit identity; falls back to the one this
+   *   meeting connected with. Kept for the existing call sites.
+   * @param {string} [name] Display label for our own entry in the queue.
+   */
+  const toggleHand = async (identity, name) => {
     if (!lkRoom()) return;
+    const who = localIdentity || identity;
     const newState = !isHandRaised();
     setIsHandRaised(newState);
-    const payload = new TextEncoder().encode(
-      JSON.stringify({
-        type: newState ? "RAISE_HAND" : "LOWER_HAND",
-        identity: identity,
-      })
-    );
-    await lkRoom().localParticipant.publishData(payload, { reliable: true });
+    if (newState) addRaisedHand(who, name, Date.now());
+    else removeRaisedHand(who);
+    await publishHand(newState);
   };
+
+  // ---- In-meeting: host control messages ----
+
+  /**
+   * Send an organizer control message to specific participants.
+   *
+   * This is the cooperative half of a host action: the LiveKit server enforces
+   * the mute, but only this message makes the guest's own device and UI agree —
+   * and for an *un*mute it is the only half that reliably works, because remote
+   * unmute needs `room.enable_remote_unmute` on the server and a guest who joined
+   * with the microphone off has no audio track to unmute at all.
+   *
+   * @param {string} type e.g. "YOU_MAY_SPEAK" | "YOU_ARE_MUTED" | "MUTE_ALL"
+   * @param {string[]} destinationIdentities empty/absent = the whole room
+   * @param {Object} [extra] merged into the payload (`by`, `byName`, …)
+   * @returns {Promise<boolean>} whether the message was delivered
+   */
+  const sendHostControl = (type, destinationIdentities, extra = {}) => {
+    const room = lkRoom();
+    if (!room || !room.localParticipant) return Promise.resolve(false);
+    const options = { reliable: true, topic: HOST_CONTROL_TOPIC };
+    if (destinationIdentities && destinationIdentities.length > 0) {
+      options.destinationIdentities = destinationIdentities;
+    }
+    const payload = new TextEncoder().encode(
+      JSON.stringify({ type, at: Date.now(), ...extra })
+    );
+    return room.localParticipant
+      .publishData(payload, options)
+      .then(() => true)
+      .catch((err) => {
+        console.error("[host] control message not delivered:", err);
+        return false;
+      });
+  };
+
+  /** Tell one participant the organizer has opened the floor to them. */
+  const inviteToSpeak = (identity, { by, byName } = {}) =>
+    sendHostControl("YOU_MAY_SPEAK", [identity], { by, byName });
+
+  /** Tell the whole room it was muted (or one participant, when `to` is set). */
+  const notifyMuted = ({ to, by, byName } = {}) =>
+    sendHostControl(to && to.length > 0 ? "YOU_ARE_MUTED" : "MUTE_ALL", to, { by, byName });
+
+  /**
+   * Answer a speak invitation. Accepting is the only path that opens the
+   * microphone — an organizer cannot switch somebody's mic on silently.
+   *
+   * @param {boolean} accept
+   * @returns {Promise<boolean>} true when the microphone is actually live
+   */
+  const respondToSpeakInvitation = async (accept) => {
+    setSpeakInvitation(null);
+    if (!accept) return false;
+    const room = lkRoom();
+    if (!room) return false;
+    try {
+      await room.localParticipant.setMicrophoneEnabled(true);
+      setIsMuted(false);
+      // Unmuting is also the chance to get blocked playback moving again.
+      if (audioBlocked()) await resumeAudio();
+      // Speaking is what the hand was asking for, so it comes down.
+      await lowerOwnHand();
+      return true;
+    } catch (err) {
+      console.error("setMicrophoneEnabled failed:", err);
+      setIsMuted(true);
+      setConnectionError(`Your microphone could not be started: ${describeMediaError(err)}`);
+      return false;
+    }
+  };
+
+  const dismissMutedNotice = () => setMutedByOrganizer(null);
 
   // ---- In-meeting: recording notice ----
   // Recording a call that nobody knows about is covert recording. Whoever
@@ -988,6 +1200,13 @@ export function useLiveKitRoom() {
     isSharingScreen,
     isHandRaised,
     raisedHands,
+    /** Tile ids with a hand up — what VideoGrid compares `participant.id` to. */
+    raisedHandTileIds,
+    /** This user's LiveKit identity for the current meeting (null before join). */
+    getLocalIdentity: () => localIdentity,
+    // Organizer → this user prompts (see the host-control notes above)
+    speakInvitation,
+    mutedByOrganizer,
     // Recording notice from another participant (null when nobody records)
     remoteRecording,
     connectionError,
@@ -1005,6 +1224,13 @@ export function useLiveKitRoom() {
     toggleCamera,
     toggleScreenShare,
     toggleHand,
+    lowerOwnHand,
+    // Host-control messages (organizer side) and their answers (participant side)
+    sendHostControl,
+    inviteToSpeak,
+    notifyMuted,
+    respondToSpeakInvitation,
+    dismissMutedNotice,
     broadcastRecording,
     togglePreviewAudio,
     togglePreviewVideo,

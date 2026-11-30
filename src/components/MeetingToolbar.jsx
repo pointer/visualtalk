@@ -4,15 +4,15 @@ import { SUPPORTS_SCREEN_SHARE } from "../lib/platform";
 import { IS_PRO_EDITION } from "../lib/edition";
 
 /**
- * Meeting action toolbar with 7 buttons:
- * Mute, Camera, Screen Share, Raise Hand, Chat, Record, Leave.
+ * Meeting action toolbar with 8 buttons:
+ * Mute, Camera, Screen Share, Raise Hand, Chat, People, Record, Leave.
  * All state props are SolidJS signal accessors.
  *
- * Screen Share is desktop-only (see lib/platform.js), so mobile renders 6 cells.
+ * Screen Share is desktop-only (see lib/platform.js), so mobile renders 7 cells.
  */
 // Tailwind's scanner only sees whole class names in the source, hence the
 // literal ternary instead of an interpolated `grid-cols-${count}`.
-const GRID_COLS = SUPPORTS_SCREEN_SHARE ? "grid-cols-7" : "grid-cols-6";
+const GRID_COLS = SUPPORTS_SCREEN_SHARE ? "grid-cols-8" : "grid-cols-7";
 
 export function MeetingToolbar(props) {
   const { t } = useI18n();
@@ -145,7 +145,39 @@ export function MeetingToolbar(props) {
         </span>
       </button>
 
-      {/* 6. Record — Pro only (ADR 0008) */}
+      {/* 6. People — roster + raised hands + host controls.
+          The badge is the whole point of putting it here: a raised hand is a
+          request to speak, and the organizer has to see it without opening
+          anything. Shown to guests too (read-only roster). */}
+      <button
+        onClick={props.onTogglePeople}
+        class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
+      >
+        <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+          props.peopleOpen()
+            ? "bg-blue-600 text-white"
+            : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+        }`}>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3" />
+          </svg>
+          {/* Raised-hand count */}
+          <Show when={props.handCount?.() > 0}>
+            <div class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-yellow-500 rounded-full flex items-center justify-center shadow-sm">
+              <span class="text-[9px] font-bold text-black tabular-nums leading-none">
+                {props.handCount()}
+              </span>
+            </div>
+          </Show>
+        </div>
+        <span class={`text-[9px] sm:text-[10px] font-medium tracking-wide text-center truncate w-full ${
+          props.handCount?.() > 0 ? "text-yellow-400" : "text-gray-400"
+        }`}>
+          {t("toolbar.people")}
+        </span>
+      </button>
+
+      {/* 7. Record — Pro only (ADR 0008) */}
       <Show when={IS_PRO_EDITION}>
         <button
           // SolidJS binds event handlers once at render — a bare
@@ -187,7 +219,7 @@ export function MeetingToolbar(props) {
         </button>
       </Show>
 
-      {/* 7. Leave */}
+      {/* 8. Leave */}
       <button
         onClick={props.onLeave}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"

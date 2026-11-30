@@ -75,7 +75,7 @@ pub struct EgressInfo {
 }
 
 /// Generate the LiveKit HTTP API URL from the WebSocket URL
-fn api_url_from_ws(ws_url: &str) -> String {
+pub(crate) fn api_url_from_ws(ws_url: &str) -> String {
     ws_url
         .replace("wss://", "https://")
         .replace("ws://", "http://")
@@ -83,7 +83,7 @@ fn api_url_from_ws(ws_url: &str) -> String {
         .to_string()
 }
 
-fn resolve_credentials(
+pub(crate) fn resolve_credentials(
     app: &AppHandle,
     custom_url: &Option<String>,
     custom_key: &Option<String>,

@@ -213,8 +213,11 @@ function VideoTile(props) {
           />
         </Show>
       </Show>
-      {/* Hand raise indicator */}
-      <Show when={props.raisedHands && props.raisedHands.includes(props.participant.name)}>
+      {/* Hand raise indicator. `raisedHands` holds *tile ids* (the same value as
+          `participant.id` — "local" for us, the LiveKit identity for everyone
+          else), not display names: comparing against `name` never matched, so
+          the badge used to be invisible. */}
+      <Show when={props.raisedHands && props.raisedHands.includes(props.participant.id)}>
         <div class="absolute top-2 right-2 bg-yellow-500/90 backdrop-blur-md w-8 h-8 rounded-full flex items-center justify-center shadow-lg animate-bounce text-base">
           ✋
         </div>
@@ -310,6 +313,7 @@ export function VideoGrid(props) {
               {(participant) => (
                 <VideoTile
                   participant={participant}
+                  raisedHands={props.raisedHands}
                   onSelect={(p) => setPinnedId(p.id)}
                 />
               )}

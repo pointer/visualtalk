@@ -6,12 +6,17 @@ import { useMediaDevices } from "./lib/useMediaDevices";
 import { useLiveKitRoom } from "./lib/useLiveKitRoom";
 import { useBackgroundEffects } from "./lib/useBackgroundEffects";
 import { useRecording } from "./lib/useRecording";
+import { useHostControls } from "./lib/useHostControls";
 import { requestMediaPermissions } from "./components/Permissions";
 import { PreJoinScreen } from "./components/PreJoinScreen";
 import { MeetingToolbar } from "./components/MeetingToolbar";
 import { LeaveConfirmDialog } from "./components/LeaveConfirmDialog";
 import { RecordConfirmDialog } from "./components/RecordConfirmDialog";
 import { RecordingBanner } from "./components/RecordingBanner";
+import { RaisedHandsBar } from "./components/RaisedHandsBar";
+import { ParticipantsPanel } from "./components/ParticipantsPanel";
+import { SpeakInvitationDialog } from "./components/SpeakInvitationDialog";
+import { Modal } from "./components/Modal";
 import { VideoGrid } from "./components/VideoGrid";
 import { ChatPanel } from "./components/ChatPanel";
 import { useI18n } from "./i18n/I18nProvider";
@@ -32,6 +37,10 @@ export function MeetingView(props) {
   const [isConnecting, setIsConnecting] = createSignal(false);
   const [showLeaveDialog, setShowLeaveDialog] = createSignal(false);
   const [chatOpen, setChatOpen] = createSignal(false);
+  const [peopleOpen, setPeopleOpen] = createSignal(false);
+  // Participant the organizer asked to remove, pending their confirmation.
+  // Shape: { identity, name } or null.
+  const [removeTarget, setRemoveTarget] = createSignal(null);
   const [alwaysShowPreview, setAlwaysShowPreview] = createSignal(true);
   const [e2eeActive, setE2eeActive] = createSignal(false);
   const [permissionError, setPermissionError] = createSignal("");
@@ -49,6 +58,19 @@ export function MeetingView(props) {
   const room = useLiveKitRoom();
   const bg = useBackgroundEffects();
   const rec = useRecording();
+  // Organizer-only room administration. `url` is this meeting's LiveKit server,
+  // which is what lets Rust tell an organizer from a guest who happens to have
+  // their own server configured (docs/decisions/0011).
+  const host = useHostControls({ roomName, url, selfIdentity: identity, displayName, room });
+
+  // Keep the organizer's roster in step with the room while the panel is open.
+  // `size` is only read to subscribe this effect to membership changes — joins,
+  // leaves and disconnects are exactly the moments the list goes stale — so
+  // there is no polling timer.
+  createEffect(() => {
+    const size = room.participants().length;
+    if (peopleOpen() && host.isOrganizer() && size >= 0) void host.refreshRoster();
+  });
 
   // While the local user shares, collapse this window into a floating
   // presenting bar so the captured display shows their real desktop instead of
@@ -176,6 +198,9 @@ export function MeetingView(props) {
       });
       // Join succeeded — clear stale permission warnings.
       setPermissionError("");
+      // Ask Rust whether we administer this meeting's server. Only then do the
+      // host buttons appear; the commands themselves re-check every call.
+      if (await host.resolveRole()) await host.refreshRoster();
     } catch (err) {
       console.error("Failed to join meeting:", err);
       // connectToMeeting sets room.connectionError() for known failure modes;
@@ -216,6 +241,41 @@ export function MeetingView(props) {
   };
 
   const toggleChat = () => setChatOpen(!chatOpen());
+
+  // ---- People panel + host controls ----
+  const togglePeople = () => {
+    const next = !peopleOpen();
+    setPeopleOpen(next);
+    // Opening the panel is the moment to ask the server who is really here: the
+    // client list has display names but not anybody else's mute state.
+    if (next && host.isOrganizer()) void host.refreshRoster();
+  };
+
+  const handleMuteAll = async () => {
+    await host.muteAll();
+  };
+
+  const handleToggleMute = async (identity_, muted) => {
+    await host.setMuted(identity_, muted);
+  };
+
+  /**
+   * Answer a raised hand.
+   *
+   * Sends the invitation over the data channel (always works) and asks the server
+   * to unmute as a best-effort extra. The guest's microphone only opens once they
+   * accept the invitation on their side — see SpeakInvitationDialog.
+   */
+  const handleLetThemSpeak = async (identity_) => {
+    await host.letThemSpeak(identity_);
+  };
+
+  const confirmRemoveParticipant = async () => {
+    const target = removeTarget();
+    setRemoveTarget(null);
+    if (!target) return;
+    await host.removeParticipant(target.identity);
+  };
 
   // ---- Recording handlers ----
   // Recording always goes through two steps: tell the person pressing the
@@ -329,8 +389,18 @@ export function MeetingView(props) {
               />
             </Show>
 
+            {/* Raised hands, always in view: a request to speak that the
+                organizer has to open a panel to see is a request that gets
+                missed while they are talking. */}
+            <RaisedHandsBar
+              hands={room.raisedHands()}
+              isOrganizer={host.isOrganizer()}
+              busy={host.busy}
+              onLetSpeak={handleLetThemSpeak}
+            />
+
             <main class="flex-1 overflow-hidden">
-              <VideoGrid participants={room.visibleParticipants()} raisedHands={room.raisedHands()} />
+              <VideoGrid participants={room.visibleParticipants()} raisedHands={room.raisedHandTileIds()} />
             </main>
 
             {/* Action Bar */}
@@ -341,14 +411,17 @@ export function MeetingView(props) {
                 isSharingScreen={room.isSharingScreen}
                 isHandRaised={room.isHandRaised}
                 chatOpen={chatOpen}
+                peopleOpen={peopleOpen}
+                handCount={() => room.raisedHands().length}
                 e2eeActive={e2eeActive}
                 isRecording={rec.isRecording}
                 recordingDuration={rec.formatDuration}
                 onToggleMute={room.toggleMute}
                 onToggleCamera={room.toggleCamera}
                 onToggleScreenShare={room.toggleScreenShare}
-                onToggleHand={() => room.toggleHand(identity)}
+                onToggleHand={() => room.toggleHand(identity, displayName)}
                 onToggleChat={toggleChat}
+                onTogglePeople={togglePeople}
                 onStartRecording={handleStartRecording}
                 onStopRecording={handleStopRecording}
                 onLeave={handleCloseClick}
@@ -366,6 +439,28 @@ export function MeetingView(props) {
               onBlocked={(list) => room.setBlockedIdentities(list)}
             />
           </Show>
+
+          {/* People Sidebar — roster, raised hands and (organizer only) the host
+              controls. Uses `participants`, not `visibleParticipants`: blocking
+              somebody hides them from *my* grid, but an organizer who blocked a
+              participant still has to be able to remove them. */}
+          <Show when={peopleOpen()}>
+            <ParticipantsPanel
+              onClose={togglePeople}
+              isOrganizer={host.isOrganizer()}
+              participants={room.participants()}
+              roster={host.roster}
+              hands={room.raisedHands()}
+              selfIdentity={identity}
+              isMuted={room.isMuted}
+              busy={host.busy}
+              error={host.hostError()}
+              onMuteAll={handleMuteAll}
+              onToggleMute={handleToggleMute}
+              onLetSpeak={handleLetThemSpeak}
+              onRemove={(id, name) => setRemoveTarget({ identity: id, name })}
+            />
+          </Show>
         </div>
         }>
           {/* ===== Presenting bar (window is collapsed to a floating pill) ===== */}
@@ -373,6 +468,20 @@ export function MeetingView(props) {
             <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#242424] border border-gray-700 shadow-lg">
               <svg class="w-5 h-5 text-green-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
               <span class="text-sm font-medium text-white whitespace-nowrap">{t("meeting.presenting")}</span>
+              {/* Raised hands survive the presenter's blind spot. Presenting
+                  collapses this window to a 360x72 pill and hides the grid, and
+                  screen sharing is exactly when hands go up — so the count stays
+                  visible here, with the names in the tooltip. Stopping the share
+                  to act on them stays the organizer's decision. */}
+              <Show when={room.raisedHands().length > 0}>
+                <span
+                  title={room.raisedHands().map((hand) => hand.name).join(", ")}
+                  class="flex items-center gap-1 px-2 py-1 rounded-lg bg-yellow-500/90 text-black text-xs font-semibold whitespace-nowrap"
+                >
+                  <span aria-hidden="true">✋</span>
+                  {room.raisedHands().length}
+                </span>
+              </Show>
               <button onClick={room.toggleScreenShare} class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold whitespace-nowrap">{t("meeting.stopSharing")}</button>
             </div>
           </div>
@@ -417,6 +526,55 @@ export function MeetingView(props) {
           onCancel={() => setRecordDialogOpen(false)}
           onConfirm={confirmStartRecording}
         />
+      </Show>
+
+      {/* "The organizer invited you to speak" — the consent step behind a raised
+          hand. Accepting is the ONLY thing that opens this microphone: a remote
+          unmute that silently switches somebody's mic on would flip the OS
+          indicator with no local explanation. */}
+      <Show when={room.speakInvitation()}>
+        <SpeakInvitationDialog
+          by={room.speakInvitation()?.by}
+          onAccept={() => room.respondToSpeakInvitation(true)}
+          onDecline={() => room.respondToSpeakInvitation(false)}
+        />
+      </Show>
+
+      {/* Removing somebody ends their meeting and revokes the token they joined
+          with, so it is never one click. */}
+      <Show when={removeTarget()}>
+        <Modal
+          title={t("host.removeTitle")}
+          confirmText={t("host.remove")}
+          onClose={() => setRemoveTarget(null)}
+          onConfirm={confirmRemoveParticipant}
+        >
+          <p class="text-sm text-gray-300">
+            {t("host.removeMessage", { name: removeTarget()?.name || "" })}
+          </p>
+          <p class="text-xs text-gray-500 mt-3">{t("host.removeHint")}</p>
+        </Modal>
+      </Show>
+
+      {/* Told you were muted. Auto-dismisses: it is information, not a decision,
+          and the toolbar already shows the muted state. */}
+      <Show when={!preJoin() && room.mutedByOrganizer()}>
+        <div class="fixed bottom-32 left-1/2 -translate-x-1/2 z-[65] w-[92%] max-w-sm">
+          <div class="flex items-start gap-2 bg-[#1c1c1c] text-gray-200 text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xl border border-gray-700">
+            <span class="shrink-0 leading-5" aria-hidden="true">🔇</span>
+            <div class="flex-1 leading-5">
+              {room.mutedByOrganizer()?.all
+                ? t("host.mutedAllNotice", { name: room.mutedByOrganizer()?.by || t("host.theOrganizer") })
+                : t("host.mutedNotice", { name: room.mutedByOrganizer()?.by || t("host.theOrganizer") })}
+            </div>
+            <button
+              onClick={room.dismissMutedNotice}
+              class="shrink-0 text-gray-400 hover:text-white text-base leading-none px-1"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
       </Show>
 
       {/* Permission / Connection Error Banner */}

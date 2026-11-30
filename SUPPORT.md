@@ -20,7 +20,7 @@ maintainers and the community through the channels below.
   VisualTalk on every supported platform. The App Store build is functionally
   identical to the Community Edition distributed on GitHub.
 - **Anything else, including security reports:** email
-  <kghemari@yahoo.com>. Security reports are handled confidentially.
+  <support@visualtalk.app>. Security reports are handled confidentially.
 
 ## Using your own meeting server (self-hosting)
 
@@ -133,11 +133,27 @@ is visible:
 - **Block:** Settings → Profile → Blocked Participants hides a participant's chat,
   files and video on your device; the list is remembered for future meetings and
   you can unblock at any time.
+- **Host controls (organizer only):** the organizer — whoever's
+  **Settings → LiveKit** API key and secret this meeting runs on — can open
+  **People** in the meeting toolbar to see the room, mute one participant or
+  **Mute all**, answer a raised hand, and remove somebody from the meeting.
+  Removal disconnects them *and* revokes the token they joined with, so that
+  invite link stops working for this meeting; a shared invite that has not expired
+  could still mint them a new one, so withdraw it as described above if needed.
+  Host controls are free in both the Community and Pro editions.
+- **Raised hands:** any participant can raise a hand. The organizer sees the queue
+  in a strip under the meeting header (and on the presenting bar while sharing a
+  screen) and answers it with **Let them speak**. The invited person confirms on
+  their own device — VisualTalk never opens a microphone without the participant
+  accepting.
 - **Leaving:** any participant can leave at any time, and closing the meeting
-  window ends it for you. VisualTalk has no administrative access to your
-  server, so it cannot eject a guest from it: for an unwanted guest, block them
-  and, while their invite link is still valid, follow the withdrawal steps in
-  "Invitations: one link per guest" above.
+  window ends it for you.
+
+Muting is enforced by your LiveKit server and always works. *Un*moting someone
+remotely is switched off by default in LiveKit itself: to have **Let them speak**
+also open the microphone server-side, set `room.enable_remote_unmute: true` in
+your server configuration (the bundled `docker/livekit.yaml` already does).
+Without it the invitation still reaches the participant, who unmutes with one tap.
 
 Reports about content are handled by the organizer of the meeting in which the
 content appeared; reports about the app itself go to the support address above.
@@ -155,4 +171,4 @@ no account is required to use it.
 
 VisualTalk Pro is a separate application, and commercial licensing of the source
 code (including paid support agreements) is described in the `EULA-PRO` file in
-the repository; contact <kghemari@yahoo.com>.
+the repository; contact <support@visualtalk.app>.
