@@ -177,6 +177,10 @@ def render(assets: list[dict], tag: str, macos_signing: str, windows_signing: st
   <pre>shasum -a 256 &lt;file&gt;             # macOS / Linux
 certutil -hashfile &lt;file&gt; SHA256   # Windows</pre>
   <p>Full checksums: <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>
+  <p class="note"><strong>Want to hear about the next release?</strong> Email
+     <a href="mailto:support@visualtalk.app?subject=VisualTalk%20release%20notifications">support@visualtalk.app</a>
+     &mdash; we read every message ourselves; there is no mailing list, no account
+     and no tracker behind this link, and nothing is stored on this site.</p>
   <footer class="note">
     <p>VisualTalk is free, open-source software (Community Edition).
        <a href="/pro/">VisualTalk Pro</a> adds end-to-end encrypted chat and files.</p>
