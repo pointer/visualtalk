@@ -16,7 +16,7 @@ use std::path::PathBuf;
 /// content, so it cannot moderate it; reports about what happened *in a
 /// meeting* go to that meeting's organizer instead. See
 /// [`UserProfile::effective_report_email`].
-pub const SUPPORT_EMAIL: &str = "kghemari@yahoo.com";
+pub const SUPPORT_EMAIL: &str = "support@visualtalk.app";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserProfile {

@@ -68,7 +68,6 @@ Rules for contributors:
 
 ## Reporting a vulnerability
 
-Please report security issues privately via the contact in the repository's
-GitHub profile (or open a private security advisory on GitHub). Do **not**
-file a public issue for anything that could put users' credentials or
-recordings at risk.
+Please report security issues privately to <support@visualtalk.app>, or open a
+private security advisory on GitHub. Do **not** file a public issue for anything
+that could put users' credentials or recordings at risk.
