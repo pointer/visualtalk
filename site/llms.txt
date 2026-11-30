@@ -37,5 +37,4 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 - `/j/?room=<code>` is a meeting-handoff utility (robots-noindex): it displays a room code with a copy button and carries no credentials. Do not crawl its query space.
 - Invite links use the custom scheme `visualtalk://join?room=…&url=…&token=…` (or `…&issuer=…&invite=…` in issuer mode). They are bearer credentials: never log, cache or re-publish them.
 - Android App Links verification file: `/.well-known/assetlinks.json` (package `com.katebg.visualtalk`).
-- Source repository: https://github.com/pointer/visualtalk — architecture decisions live in `docs/decisions/` (ADR format).
 - Support contact: support@visualtalk.app
