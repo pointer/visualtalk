@@ -12,8 +12,10 @@ Usage
 -----
     python3 scripts/build-downloads-page.py --tag v3.3.43
 
-Requires the `gh` CLI, authenticated, because release assets are fetched through
-the API. Writes <out> (default site/downloads/index.html) plus a sibling
+Uses the `gh` CLI when it is installed and logged in, and otherwise falls back to
+the public REST API - the repository is public, so release metadata and asset
+downloads are both readable anonymously and no GitHub login is needed to cut a
+release. Writes <out> (default site/downloads/index.html) plus a sibling
 SHA256SUMS.txt. Exits non-zero when the release has no assets yet (CI still
 running) so it cannot publish an empty page.
 
@@ -43,14 +45,47 @@ PLATFORM_HINTS = (
 )
 
 
-def release_assets(tag: str) -> list[dict]:
-    out = subprocess.run(
-        ["gh", "release", "view", tag, "--json", "assets,tagName,url"],
-        capture_output=True, text=True, check=True,
-    ).stdout
-    data = json.loads(out)
+def repo_slug() -> str:
+    """`owner/repo`, read from the git remote so a fork regenerates its own page."""
+    url = subprocess.run(
+        ["git", "config", "--get", "remote.origin.url"],
+        capture_output=True, text=True, check=True, cwd=ROOT,
+    ).stdout.strip()
+    # Normalising ":" to "/" makes the ssh form (git@github.com:owner/repo.git)
+    # parse the same way as the https form.
+    parts = url.replace(":", "/").rstrip("/").split("/")
+    if len(parts) < 2:
+        raise SystemExit(f"Could not read owner/repo from the git remote: {url!r}")
+    return f"{parts[-2]}/{parts[-1].removesuffix('.git')}"
+
+
+def release_assets_rest(tag: str) -> list[dict]:
+    """Release assets over the public REST API, with no authentication.
+
+    The repository is public, so both the release metadata and the asset downloads
+    are readable anonymously (GitHub allows 60 such requests/hour per IP, and one
+    release costs one request plus a download per asset whose digest is missing).
+    `gh` is still preferred when it is installed and logged in; this exists so
+    regenerating the downloads page never depends on a GitHub login being present
+    on whichever machine is cutting the release.
+    """
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo_slug()}/releases/tags/{tag}",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "visualtalk-downloads-page"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        data = json.loads(response.read().decode())
+    # `browser_download_url` is what gh reports as an asset's `url`.
+    return [
+        {"name": a["name"], "url": a["browser_download_url"], "size": a["size"],
+         "digest": a.get("digest") or ""}
+        for a in data.get("assets", [])
+    ]
+
+
+def normalize(raw: list[dict]) -> list[dict]:
     assets = []
-    for a in data.get("assets", []):
+    for a in raw:
         digest = (a.get("digest") or "")
         assets.append({
             "name": a["name"],
@@ -61,6 +96,24 @@ def release_assets(tag: str) -> list[dict]:
             "sha256": digest.removeprefix("sha256:") if digest.startswith("sha256:") else "",
         })
     return assets
+
+
+def release_assets(tag: str) -> list[dict]:
+    try:
+        out = subprocess.run(
+            ["gh", "release", "view", tag, "--json", "assets,tagName,url"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    except subprocess.CalledProcessError as exc:
+        # Nearly always "gh: not logged in" rather than a missing release; the
+        # REST call below distinguishes the two by failing with a 404.
+        print(f"  gh could not read the release ({(exc.stderr or '').strip().splitlines()[:1]});"
+              " trying the public REST API", file=sys.stderr)
+        return normalize(release_assets_rest(tag))
+    except FileNotFoundError:
+        print("  gh is not installed; trying the public REST API", file=sys.stderr)
+        return normalize(release_assets_rest(tag))
+    return normalize(json.loads(out).get("assets", []))
 
 
 def sha256_of_url(url: str) -> str:
