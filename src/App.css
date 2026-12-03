@@ -120,43 +120,46 @@ h1 {
   text-align: center;
 }
 
-/* Generic inputs retain default styles */
-input {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-  outline: none;
-}
+/* Generic inputs retain default styles.
+   These resets live in `@layer base` on purpose: Tailwind v4 emits utilities
+   into `@layer utilities`, and unlayered author CSS beats layered CSS whatever
+   the specificity. Left outside a layer, this reset silently overrode every
+   `bg-*` / `rounded-*` / `p-*` utility on buttons and inputs — transparent
+   toggle tracks, 8px corners on `rounded-full`, toolbar buttons padded until
+   their labels truncated to "M…". */
+@layer base {
+  input {
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 0.6em 1.2em;
+    font-size: 1em;
+    font-weight: 500;
+    font-family: inherit;
+    color: #0f0f0f;
+    background-color: #ffffff;
+    transition: border-color 0.25s;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+    outline: none;
+  }
 
-/* Global button default resets (Prevents white box artifacts in Android Webview) */
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: transparent;
-  /* Reset from white to transparent */
-  transition: border-color 0.25s;
-  outline: none;
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: #396cd8;
-}
-
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
+  /* Global button default resets (Prevents white box artifacts in Android
+     Webview). Deliberately no hover/active colour rules: the old ones painted
+     a blue ring and a light-grey flash onto every button of this dark UI, and
+     on touch devices the hover ring stuck after every tap. Each button styles
+     its own hover state with utilities instead. */
+  button {
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 0.6em 1.2em;
+    font-size: 1em;
+    font-weight: 500;
+    font-family: inherit;
+    background-color: transparent;
+    /* Reset from white to transparent */
+    transition: border-color 0.25s;
+    outline: none;
+    cursor: pointer;
+  }
 }
 
 #greet-input {
@@ -173,17 +176,24 @@ button:active {
     color: #24c8db;
   }
 
-  input {
-    color: #ffffff;
-    background-color: #0f0f0f98;
+  /* Same layering rule as the light-mode reset above. */
+  @layer base {
+    input {
+      color: #ffffff;
+      background-color: #0f0f0f98;
+    }
   }
 }
 
-/* Prevent iOS WebKit canvas rotation and inversion artifacts */
-video {
-  object-fit: cover;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
+/* Prevent iOS WebKit canvas rotation and inversion artifacts.
+   In `@layer base` so the `object-contain` utility on shared-screen tiles
+   (which must never crop) wins over the default cover fit. */
+@layer base {
+  video {
+    object-fit: cover;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
 }
 
 .pre-meeting-container,

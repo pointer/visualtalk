@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { describeMediaError } from "../components/Permissions";
 import { SUPPORTS_SCREEN_SHARE } from "./platform";
+import { useI18n } from "../i18n/I18nProvider";
 import {
   localParticipantTileName,
   normalizeDisplayName,
@@ -16,6 +17,10 @@ import { describeDisconnect } from "./disconnectReasons";
  * Owns all Room-related state and all in-meeting toggle actions.
  */
 export function useLiveKitRoom() {
+  // Alert text for the self-window share guard below; the composable is only
+  // ever instantiated inside MeetingView, i.e. under the I18nProvider.
+  const { t } = useI18n();
+
   // ---- Room & participant signals ----
   const [lkRoom, setLkRoom] = createSignal(null);
   const [participants, setParticipants] = createSignal([]);
@@ -637,6 +642,9 @@ export function useLiveKitRoom() {
             videoTrack: publication.track,
           },
         ]);
+        // Refuse a capture of our own window before participants see the
+        // collapsed presenting bar as the whole "screen share".
+        guardOwnWindowShare(publication.track);
       } else if (publication.source === Track.Source.Camera) {
         setIsCameraOff(false);
         updateParticipants((prev) => {
@@ -972,6 +980,74 @@ export function useLiveKitRoom() {
   };
 
   // ---- In-meeting: Toggle screen share ----
+  // The capture picker happily offers VisualTalk's own meeting window as a
+  // source (on macOS it is even the one source that works without the Screen
+  // Recording permission the whole display needs). Publishing it is a trap:
+  // `enter_presenting` (src-tauri/src/window.rs) collapses that very window
+  // into the 360x72 presenting bar the moment the share goes live, so every
+  // participant ends up watching the "You're presenting / Stop sharing" pill
+  // and nothing else. Detect and refuse that capture instead.
+  // Keep in sync with BAR_W / BAR_H in src-tauri/src/window.rs.
+  const PRESENTING_BAR_W = 360;
+  const PRESENTING_BAR_H = 72;
+  const PRESENTING_FRAME_TITLE = "VisualTalk presenting frame";
+
+  /** Non-null when `mediaTrack` captures one of our own windows. */
+  const ownWindowCapture = (mediaTrack) => {
+    if (!mediaTrack) return null;
+    const label = mediaTrack.label || "";
+    const meetingTitle = `VisualTalk - ${currentRoom() || ""}`;
+    if (label && (label === meetingTitle || label === PRESENTING_FRAME_TITLE)) {
+      return "title";
+    }
+    // Opaque labels (some WebKit builds): once presenting mode has run, the bar
+    // is the only surface that is exactly 360x72 logical pixels on this
+    // display, so compare the live capture size against it in device pixels.
+    const dpr =
+      typeof window !== "undefined" && window.devicePixelRatio
+        ? window.devicePixelRatio
+        : 1;
+    const settings =
+      typeof mediaTrack.getSettings === "function" ? mediaTrack.getSettings() : null;
+    if (
+      settings &&
+      settings.width &&
+      settings.height &&
+      Math.abs(settings.width - PRESENTING_BAR_W * dpr) <= 2 &&
+      Math.abs(settings.height - PRESENTING_BAR_H * dpr) <= 2
+    ) {
+      return "size";
+    }
+    return null;
+  };
+
+  /** Stop a self-window share and tell the presenter what to pick instead. */
+  const abortOwnWindowShare = () => {
+    const room = lkRoom();
+    if (!room || !isSharingScreen()) return;
+    console.warn("[screen-share] stopped: the capture source is VisualTalk's own window");
+    room.localParticipant.setScreenShareEnabled(false).catch((err) => {
+      console.error("Failed to stop the self-window screen share:", err);
+    });
+    alert(t("meeting.selfShareStopped"));
+  };
+
+  /**
+   * Check a freshly published screen-share track for self-window capture.
+   * The size probe runs a beat later because the window only collapses into
+   * the bar after presenting mode kicks in.
+   */
+  const guardOwnWindowShare = (localTrack) => {
+    const mediaTrack = localTrack && (localTrack.mediaStreamTrack || localTrack);
+    if (ownWindowCapture(mediaTrack) === "title") {
+      abortOwnWindowShare();
+      return;
+    }
+    setTimeout(() => {
+      if (ownWindowCapture(mediaTrack)) abortOwnWindowShare();
+    }, 800);
+  };
+
   const toggleScreenShare = async () => {
     if (!lkRoom()) return;
     // getDisplayMedia does not exist in mobile webviews, so this can only ever

@@ -1,37 +1,78 @@
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import { invoke } from '@tauri-apps/api/core';
 import { useI18n } from '../i18n/I18nProvider';
 import { normalizeDisplayName } from '../lib/participantNames';
 import { consumePendingInviteLink } from '../lib/deepLink';
 
+/**
+ * Join Meeting dialog — a single form: the invite link, the room it decodes
+ * to, and the guest's display name. The link is parsed in the background
+ * (debounced) so the room code is on screen before anything connects; the
+ * connection itself still only starts from the Join button (ADR 0007).
+ */
 export default function JoinMeetingModal(props) {
     const { onClose, onJoinSuccess } = props;
     const { t } = useI18n();
-    const [step, setStep] = createSignal('paste'); // 'paste' or 'details'
     const [inviteLink, setInviteLink] = createSignal(props.initialLink || '');
     const [parsedData, setParsedData] = createSignal(null);
+    // The link `parsedData` was decoded from; any other value means stale.
+    const [parsedLink, setParsedLink] = createSignal('');
     const [guestName, setGuestName] = createSignal('');
     const [loading, setLoading] = createSignal(false);
+    const [parsing, setParsing] = createSignal(false);
+    const [linkError, setLinkError] = createSignal('');
     const [error, setError] = createSignal('');
 
-    // Step 1: Parse the link using Rust
-    const handleParseLink = async () => {
-        if (!inviteLink().trim()) return;
-
-        setLoading(true);
-        setError('');
-
+    /** Decode the invite link through Rust; null when it is not a valid invite. */
+    const parseLink = async (link) => {
+        setParsing(true);
+        setLinkError('');
         try {
             // Call Rust to safely parse the visualtalk:// URL
-            const data = await invoke('parse_invite_link', { inviteLink: inviteLink().trim() });
-            setParsedData(data);
-            setStep('details'); // Move to next step
+            const data = await invoke('parse_invite_link', { inviteLink: link });
+            // A newer edit may have landed while Rust was working.
+            if (inviteLink().trim() === link) {
+                setParsedData(data);
+                setParsedLink(link);
+            }
+            return data;
         } catch (err) {
-            setError(err.toString().replace('Error: ', ''));
+            if (inviteLink().trim() === link) {
+                setParsedData(null);
+                setParsedLink('');
+                setLinkError(err.toString().replace('Error: ', ''));
+            }
+            return null;
         } finally {
-            setLoading(false);
+            setParsing(false);
         }
     };
+
+    // Debounced background parse: the room box appears as soon as a pasted
+    // link settles, without one Rust round trip per keystroke.
+    let parseTimer = null;
+    const scheduleParse = (link) => {
+        if (parseTimer) clearTimeout(parseTimer);
+        setParsedData(null);
+        setParsedLink('');
+        setLinkError('');
+        if (!link) return;
+        parseTimer = setTimeout(() => {
+            parseTimer = null;
+            parseLink(link);
+        }, 500);
+    };
+    onCleanup(() => {
+        if (parseTimer) clearTimeout(parseTimer);
+    });
+
+    const handleLinkInput = (value) => {
+        setInviteLink(value);
+        setError('');
+        scheduleParse(value.trim());
+    };
+
+    const linkUpToDate = () => !!parsedData() && parsedLink() === inviteLink().trim();
 
     // A link that arrived from the OS — clicked in a mail app, browser or chat —
     // is parsed straight away, and again if another one arrives while this dialog
@@ -45,11 +86,18 @@ export default function JoinMeetingModal(props) {
         autoParsedLink = link;
         consumePendingInviteLink();
         setInviteLink(link);
-        handleParseLink();
+        if (parseTimer) clearTimeout(parseTimer);
+        parseLink(link.trim());
     });
 
-    // Step 2: Final Join Action
+    // Final Join Action: decode the link when needed, redeem issuer-backed
+    // invites, then hand the credentials to the window spawner.
     const handleFinalJoin = async () => {
+        const link = inviteLink().trim();
+        if (!link) {
+            setError(t("joinMeeting.enterLink"));
+            return;
+        }
         if (!guestName().trim()) {
             setError(t("joinMeeting.enterName"));
             return;
@@ -60,15 +108,18 @@ export default function JoinMeetingModal(props) {
             return;
         }
 
-        const data = parsedData();
-        if (!data) {
-            setError(t("joinMeeting.legacyInvite"));
-            return;
-        }
-
         setLoading(true);
         setError('');
         try {
+            // Reuse the background parse when it matches what is on screen;
+            // decode now when the link changed since the last parse.
+            let data = linkUpToDate() ? parsedData() : null;
+            if (!data) data = await parseLink(link);
+            if (!data) {
+                setError(linkError() || t("joinMeeting.legacyInvite"));
+                return;
+            }
+
             let token = data.token;
             let identity = data.identity;
 
@@ -122,58 +173,52 @@ export default function JoinMeetingModal(props) {
                     </button>
                 </div>
 
-                {/* Body */}
-                <div class="p-6 flex flex-col gap-5 min-h-[200px]">
+                {/* Body — one form: invite link, decoded room, display name */}
+                <div class="p-6 flex flex-col gap-4">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm text-gray-400 font-medium">{t("joinMeeting.pasteInvite")}</label>
+                        <textarea
+                            value={inviteLink()}
+                            onInput={(e) => handleLinkInput(e.currentTarget.value)}
+                            class="w-full h-20 bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-sm text-gray-200 font-mono outline-none focus:border-blue-500 transition-colors resize-none"
+                            placeholder="visualtalk://join?room=..."
+                            autofocus
+                        />
+                        <Show when={parsing()}>
+                            <p class="text-xs text-gray-500">{t("joinMeeting.validating")}</p>
+                        </Show>
+                        <Show when={linkError()}>
+                            <p class="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg">{linkError()}</p>
+                        </Show>
+                    </div>
 
-                    <Show when={step() === 'paste'}>
-                        {/* === STEP 1: PASTE LINK === */}
-                        <div class="flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                            <label class="text-sm text-gray-400 font-medium">{t("joinMeeting.pasteInvite")}</label>
-                            <textarea
-                                value={inviteLink()}
-                                onInput={(e) => setInviteLink(e.currentTarget.value)}
-                                class="w-full h-24 bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-sm text-gray-200 font-mono outline-none focus:border-blue-500 transition-colors resize-none"
-                                placeholder="visualtalk://join?room=..."
-                                autofocus
-                            />
-
-                            <Show when={error()}>
-                                <p class="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg">{error()}</p>
+                    {/* The decoded room, visible before anything connects. */}
+                    <Show when={linkUpToDate()}>
+                        <div class="bg-[#0f0f0f] p-4 rounded-xl border border-[#2a2a2a] flex flex-col gap-1">
+                            <span class="text-xs text-gray-500 uppercase tracking-wider font-semibold">{t("joinMeeting.room")}</span>
+                            <span class="text-white font-mono text-lg">{parsedData()?.room}</span>
+                            <Show when={parsedData()?.issuer_url}>
+                                <span class="text-xs text-gray-500">{t("joinMeeting.sharedInviteNote")}</span>
                             </Show>
                         </div>
                     </Show>
 
-                    <Show when={step() === 'details'}>
-                        {/* === STEP 2: ENTER NAME & CONFIRM === */}
-                        <div class="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                            <div class="bg-[#0f0f0f] p-4 rounded-xl border border-[#2a2a2a] flex flex-col gap-1">
-                                <span class="text-xs text-gray-500 uppercase tracking-wider font-semibold">{t("joinMeeting.room")}</span>
-                                <span class="text-white font-mono text-lg">{parsedData()?.room}</span>
-                                <Show when={parsedData()?.issuer_url}>
-                                    <span class="text-xs text-gray-500">{t("joinMeeting.sharedInviteNote")}</span>
-                                </Show>
-                            </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm text-gray-400 font-medium">{t("joinMeeting.displayName")}</label>
+                        <input
+                            type="text"
+                            value={guestName()}
+                            onInput={(e) => { setGuestName(e.currentTarget.value); setError(''); }}
+                            maxlength="80"
+                            class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-white outline-none focus:border-blue-500 transition-colors"
+                            placeholder="e.g. Jane Doe"
+                            onKeyDown={(e) => e.key === 'Enter' && handleFinalJoin()}
+                        />
+                    </div>
 
-                            <div class="flex flex-col gap-2 mt-2">
-                                <label class="text-sm text-gray-400 font-medium">{t("joinMeeting.displayName")}</label>
-                                <input
-                                    type="text"
-                                    value={guestName()}
-                                    onInput={(e) => setGuestName(e.currentTarget.value)}
-                                    maxlength="80"
-                                    class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-white outline-none focus:border-blue-500 transition-colors"
-                                    placeholder="e.g. Jane Doe"
-                                    autofocus
-                                    onKeyDown={(e) => e.key === 'Enter' && handleFinalJoin()}
-                                />
-                            </div>
-
-                            <Show when={error()}>
-                                <p class="text-xs text-red-400">{error()}</p>
-                            </Show>
-                        </div>
+                    <Show when={error()}>
+                        <p class="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg">{error()}</p>
                     </Show>
-
                 </div>
 
                 {/* Footer */}
@@ -181,32 +226,13 @@ export default function JoinMeetingModal(props) {
                     <button onClick={onClose} class="px-5 py-2.5 rounded-xl text-gray-300 hover:bg-[#2a2a2a] transition-colors font-medium">
                         {t("common.cancel")}
                     </button>
-
-                    <Show when={step() === 'paste'}>
-                        <button
-                            onClick={handleParseLink}
-                            disabled={loading() || !inviteLink().trim()}
-                            class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold transition-all active:scale-95"
-                        >
-                            {loading() ? t("joinMeeting.validating") : t("common.continue")}
-                        </button>
-                    </Show>
-
-                    <Show when={step() === 'details'}>
-                        <button
-                            onClick={() => setStep('paste')}
-                            class="px-5 py-2.5 rounded-xl text-gray-300 hover:bg-[#2a2a2a] transition-colors font-medium"
-                        >
-                            {t("common.back")}
-                        </button>
-                        <button
-                            onClick={handleFinalJoin}
-                            disabled={loading() || !guestName().trim()}
-                            class="px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-semibold transition-all active:scale-95"
-                        >
-                            {loading() ? t("joinMeeting.connecting") : t("joinMeeting.joinNow")}
-                        </button>
-                    </Show>
+                    <button
+                        onClick={handleFinalJoin}
+                        disabled={loading() || parsing() || !inviteLink().trim() || !guestName().trim()}
+                        class="px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-semibold transition-all active:scale-95"
+                    >
+                        {loading() ? t("joinMeeting.connecting") : t("joinMeeting.joinNow")}
+                    </button>
                 </div>
 
             </div>

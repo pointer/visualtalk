@@ -22,6 +22,7 @@ export function MeetingToolbar(props) {
       {/* 1. Mute */}
       <button
         onClick={props.onToggleMute}
+        title={props.isMuted() ? t("toolbar.unmute") : t("toolbar.mute")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -50,6 +51,7 @@ export function MeetingToolbar(props) {
       {/* 2. Camera */}
       <button
         onClick={props.onToggleCamera}
+        title={props.isCameraOff() ? t("toolbar.startVideo") : t("toolbar.stopVideo")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -78,6 +80,7 @@ export function MeetingToolbar(props) {
       <Show when={SUPPORTS_SCREEN_SHARE}>
         <button
           onClick={props.onToggleScreenShare}
+          title={props.isSharingScreen() ? t("toolbar.stopShare") : t("toolbar.share")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
         >
           <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -100,6 +103,7 @@ export function MeetingToolbar(props) {
       {/* 4. Raise Hand */}
       <button
         onClick={props.onToggleHand}
+        title={props.isHandRaised() ? t("toolbar.lowerHand") : t("toolbar.raiseHand")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -121,6 +125,7 @@ export function MeetingToolbar(props) {
       {/* 5. Chat */}
       <button
         onClick={props.onToggleChat}
+        title={t("toolbar.chat")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
       >
         <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -151,6 +156,7 @@ export function MeetingToolbar(props) {
           anything. Shown to guests too (read-only roster). */}
       <button
         onClick={props.onTogglePeople}
+        title={t("toolbar.people")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
       >
         <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -188,6 +194,7 @@ export function MeetingToolbar(props) {
           onClick={() =>
             props.isRecording() ? props.onStopRecording() : props.onStartRecording()
           }
+          title={t("toolbar.record")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
         >
           <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -222,6 +229,7 @@ export function MeetingToolbar(props) {
       {/* 8. Leave */}
       <button
         onClick={props.onLeave}
+        title={t("toolbar.leave")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] bg-red-600 hover:bg-red-700 text-white flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95">
