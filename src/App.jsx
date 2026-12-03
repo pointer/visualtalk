@@ -5,6 +5,8 @@ import { IS_MOBILE } from "./lib/platform";
 import { IS_PRO_EDITION } from "./lib/edition";
 import { initDeepLinks } from "./lib/deepLink";
 import EfficiencyStats from "./components/EfficiencyStats";
+import E2eeProbePanel from "./components/E2eeProbePanel";
+import { PROBE_ENABLED } from "./lib/e2eeProbe";
 import "./App.css";
 
 const MeetingView = lazy(() => import("./MeetingView"));
@@ -33,6 +35,11 @@ function App() {
   // very first paint is the border overlay, never the full app at fullscreen.
   const frameParams = new URLSearchParams(window.location.search);
   const isFrameMode = frameParams.get("mode") === "presenting-frame";
+  // Dev-only feasibility probe route (Settings → Diagnostics is the in-app
+  // entry; this one lets scripts/wkwebview-e2ee-probe.swift drive a headless
+  // WKWebView). PROBE_ENABLED dead-code-eliminates it from default builds.
+  const isProbeMode =
+    PROBE_ENABLED && frameParams.get("mode") === "e2ee-probe";
   const [frameColor] = createSignal(
     isFrameMode ? frameParams.get("color") || "blue" : ""
   );
@@ -62,6 +69,7 @@ function App() {
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "presenting-frame") return; // overlay window: nothing to init
+    if (PROBE_ENABLED && params.get("mode") === "e2ee-probe") return; // dev probe: nothing to init
     if (params.get("mode") === "meeting") {
       setShowMeeting(true);
 
@@ -109,6 +117,10 @@ function App() {
       console.error("Failed to open meeting window via Rust:", err);
     }
   };
+
+  if (isProbeMode) {
+    return <E2eeProbePanel />;
+  }
 
   if (frameColor()) {
     return <PresentingFrame color={frameColor()} />;

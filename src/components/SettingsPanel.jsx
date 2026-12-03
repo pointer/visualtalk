@@ -9,6 +9,8 @@ import { IS_PRO_EDITION } from "../lib/edition";
 import { AiSection } from "./settings/AiSection";
 import { RecordingsSection } from "./settings/RecordingsSection";
 import { MessagingSection } from "./settings/MessagingSection";
+import E2eeProbePanel from "./E2eeProbePanel";
+import { PROBE_ENABLED } from "../lib/e2eeProbe";
 
 export function SettingsPanel(props) {
   const { t, locale, changeLocale, availableLocales } = useI18n();
@@ -348,6 +350,11 @@ export function SettingsPanel(props) {
                   ]
                 : []),
               { id: "about", label: "About", icon: "ℹ️" },
+              // Dev-only feasibility probe (Phase 0 of the media-E2EE
+              // evaluation); dead-code-eliminated from production builds.
+              ...(PROBE_ENABLED
+                ? [{ id: "diagnostics", label: "Diagnostics", icon: "🧪" }]
+                : []),
             ].map((section) => (
               <button
                 ref={(el) => (sectionNavRefs[section.id] = el)}
@@ -829,6 +836,10 @@ export function SettingsPanel(props) {
 
           <Show when={activeSection() === "messaging"}>
             <MessagingSection />
+          </Show>
+
+          <Show when={PROBE_ENABLED && activeSection() === "diagnostics"}>
+            <E2eeProbePanel />
           </Show>
 
           <Show when={IS_PRO_EDITION && activeSection() === "recordings"}>

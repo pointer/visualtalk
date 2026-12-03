@@ -1,12 +1,38 @@
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
 import tailwindcss from "@tailwindcss/vite"; // Add this
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 // const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
-export default defineConfig(async () => ({
-  plugins: [tailwindcss(), solid()],
+export default defineConfig(async ({ command }) => {
+  // The media-E2EE feasibility probe (Phase 0, docs/e2ee-media-feasibility.md)
+  // is dev tooling: unless the dev server runs or a probe build is explicitly
+  // requested, alias its modules to stubs so the inline SDK E2EE worker and
+  // the loopback JWT helper never enter a shipping bundle.
+  const probeActive = command === "serve" || process.env.VITE_ENABLE_PROBE === "1";
+  const stub = (rel) => path.resolve(here, rel);
+
+  return {
+    plugins: [tailwindcss(), solid()],
+
+    resolve: probeActive
+      ? undefined
+      : {
+          alias: [
+            { find: "./lib/e2eeProbe", replacement: stub("src/lib/e2eeProbe.disabled.js") },
+            { find: "../lib/e2eeProbe", replacement: stub("src/lib/e2eeProbe.disabled.js") },
+            {
+              find: "./components/E2eeProbePanel",
+              replacement: stub("src/components/E2eeProbePanel.disabled.jsx"),
+            },
+            { find: "./E2eeProbePanel", replacement: stub("src/components/E2eeProbePanel.disabled.jsx") },
+          ],
+        },
 
   // Compile-time constants for edition gating.
   //  * __PRO_EDITION__ is the edition flag: streaming, recording, backgrounds
@@ -39,4 +65,5 @@ export default defineConfig(async () => ({
       ignored: ["**/src-tauri/**"],
     },
   },
-}));
+  };
+});
