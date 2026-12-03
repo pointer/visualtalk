@@ -5,15 +5,15 @@
 
 ## Strategy in one line
 
-**Drive mass adoption via App Stores (CE) and target SMBs with email outreach; let Defense/Gov be pulled in by our sovereign reputation.**
+**Drive mass adoption via App Stores (CE) and target SMBs with other means outreach; let Defense/Gov be pulled in by our sovereign reputation.**
 
 ## Beachhead: Bottom-Up Adoption
 
-We do not have the resources to knock on the doors of the Ministry of Defense. Instead, we build a brand and a user base from the ground up:
+We do not have the resources to knock on the doors of the Government. Instead, we build a brand and a user base from the ground up and partner:
 
 1.  **Community Edition (CE) on Stores:** List VisualTalk CE on the Microsoft Store and Apple App Store. This is our primary top-of-funnel.
 2.  **SMB Direct Outreach:** Email campaigns and direct sales to SMBs who care about GDPR/privacy but find US-cloud tools risky.
-3.  **The "Sovereign Pull":** We don't chase Gov/Defense; we build such a strong reputation for sovereignty that they come to us.
+3.  **The "Sovereign Pull":** We don't chase Gov/Defense; we build a reputation for partnership.
 
 ## Positioning
 

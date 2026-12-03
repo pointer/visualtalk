@@ -144,6 +144,7 @@ const FRAME_LABEL: &str = "presenting-frame";
 /// Spawn (or replace) the transparent, click-through overlay that draws a
 /// colored rectangle around the shared display while presenting. It is itself
 /// captured into the stream, so remote viewers see the frame too.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn show_presenting_frame(app: &AppHandle, monitor: &Monitor, color: &str) {
     if let Some(old) = app.get_webview_window(FRAME_LABEL) {
         let _ = old.close();
@@ -166,7 +167,11 @@ fn show_presenting_frame(app: &AppHandle, monitor: &Monitor, color: &str) {
     let _ = frame.set_ignore_cursor_events(true);
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn show_presenting_frame(_app: &AppHandle, _monitor: &Monitor, _color: &str) {}
+
 fn hide_presenting_frame(app: &AppHandle) {
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if let Some(w) = app.get_webview_window(FRAME_LABEL) {
         let _ = w.close();
     }
@@ -176,71 +181,89 @@ fn hide_presenting_frame(app: &AppHandle) {
 /// the display being captured shows the user's real desktop — the only way to
 /// avoid rendering the capture inside the capture (infinite mirror).
 pub fn enter_presenting(window: &WebviewWindow) -> Result<(), String> {
-    let label = window.label().to_string();
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     {
-        let mut map = presenting_geom()
-            .lock()
-            .map_err(|_| "presenting state poisoned".to_string())?;
-        if !map.contains_key(&label) {
-            let size = window.outer_size().map_err(|e| e.to_string())?;
-            let pos = window.outer_position().map_err(|e| e.to_string())?;
-            map.insert(
-                label,
-                SavedGeometry {
-                    width: size.width,
-                    height: size.height,
-                    x: pos.x,
-                    y: pos.y,
-                },
-            );
+        let _ = window;
+        Ok(())
+    }
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let label = window.label().to_string();
+        {
+            let mut map = presenting_geom()
+                .lock()
+                .map_err(|_| "presenting state poisoned".to_string())?;
+            if !map.contains_key(&label) {
+                let size = window.outer_size().map_err(|e| e.to_string())?;
+                let pos = window.outer_position().map_err(|e| e.to_string())?;
+                map.insert(
+                    label,
+                    SavedGeometry {
+                        width: size.width,
+                        height: size.height,
+                        x: pos.x,
+                        y: pos.y,
+                    },
+                );
+            }
         }
-    }
 
-    // The window was created with a 900x600 minimum; relax it for the bar.
-    window
-        .set_min_size(Some(Size::Logical(LogicalSize::new(240.0, 56.0))))
-        .map_err(|e| e.to_string())?;
-    window.set_decorations(false).map_err(|e| e.to_string())?;
-    window
-        .set_size(Size::Logical(LogicalSize::new(BAR_W, BAR_H)))
-        .map_err(|e| e.to_string())?;
+        // The window was created with a 900x600 minimum; relax it for the bar.
+        window
+            .set_min_size(Some(Size::Logical(LogicalSize::new(240.0, 56.0))))
+            .map_err(|e| e.to_string())?;
+        window.set_decorations(false).map_err(|e| e.to_string())?;
+        window
+            .set_size(Size::Logical(LogicalSize::new(BAR_W, BAR_H)))
+            .map_err(|e| e.to_string())?;
 
-    let monitor = window.current_monitor().ok().flatten();
-    if let Some(m) = &monitor {
-        let wa = m.work_area();
-        let scale = window.scale_factor().unwrap_or(1.0);
-        let bar_w = (BAR_W * scale) as i32;
-        let bar_h = (BAR_H * scale) as i32;
-        let x = wa.position.x + (wa.size.width as i32 - bar_w) / 2;
-        let y = wa.position.y + wa.size.height as i32 - bar_h - (16.0 * scale) as i32;
-        let _ = window.set_position(Position::Physical(PhysicalPosition::new(x, y)));
+        let monitor = window.current_monitor().ok().flatten();
+        if let Some(m) = &monitor {
+            let wa = m.work_area();
+            let scale = window.scale_factor().unwrap_or(1.0);
+            let bar_w = (BAR_W * scale) as i32;
+            let bar_h = (BAR_H * scale) as i32;
+            let x = wa.position.x + (wa.size.width as i32 - bar_w) / 2;
+            let y = wa.position.y + wa.size.height as i32 - bar_h - (16.0 * scale) as i32;
+            let _ = window.set_position(Position::Physical(PhysicalPosition::new(x, y)));
+        }
+        window.set_always_on_top(true).map_err(|e| e.to_string())?;
+        if let Some(m) = &monitor {
+            show_presenting_frame(window.app_handle(), m, FRAME_COLOR);
+        }
+        Ok(())
     }
-    window.set_always_on_top(true).map_err(|e| e.to_string())?;
-    if let Some(m) = &monitor {
-        show_presenting_frame(window.app_handle(), m, FRAME_COLOR);
-    }
-    Ok(())
 }
 
 /// Restore the meeting window to its pre-share size, position and chrome.
 pub fn exit_presenting(window: &WebviewWindow) -> Result<(), String> {
-    let label = window.label().to_string();
-    let saved = presenting_geom()
-        .lock()
-        .ok()
-        .and_then(|mut map| map.remove(&label));
-
-    hide_presenting_frame(window.app_handle());
-    window.set_always_on_top(false).map_err(|e| e.to_string())?;
-    window.set_decorations(true).map_err(|e| e.to_string())?;
-    if let Some(g) = saved {
-        let _ = window.set_size(Size::Physical(PhysicalSize::new(g.width, g.height)));
-        let _ = window.set_position(Position::Physical(PhysicalPosition::new(g.x, g.y)));
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let _ = window;
+        Ok(())
     }
-    window
-        .set_min_size(Some(Size::Logical(LogicalSize::new(900.0, 600.0))))
-        .map_err(|e| e.to_string())?;
-    Ok(())
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let label = window.label().to_string();
+        let saved = presenting_geom()
+            .lock()
+            .ok()
+            .and_then(|mut map| map.remove(&label));
+
+        hide_presenting_frame(window.app_handle());
+        window.set_always_on_top(false).map_err(|e| e.to_string())?;
+        window.set_decorations(true).map_err(|e| e.to_string())?;
+        if let Some(g) = saved {
+            let _ = window.set_size(Size::Physical(PhysicalSize::new(g.width, g.height)));
+            let _ = window.set_position(Position::Physical(PhysicalPosition::new(g.x, g.y)));
+        }
+        window
+            .set_min_size(Some(Size::Logical(LogicalSize::new(900.0, 600.0))))
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
 }
 
 // use tauri::{window::Monitor, Manager, PhysicalPosition, PhysicalSize};
