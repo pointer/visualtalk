@@ -172,6 +172,16 @@ key exchange. The server operator cannot read that content. The
 cryptographic stack is ECDH P-256 for key exchange, HKDF-SHA-256 for
 key derivation, and AES-256-GCM for symmetric encryption.
 
+Verifying who you talk to — safety numbers. Keys are pinned on first
+use (TOFU): a peer whose key changes mid-meeting is rejected and
+flagged in chat. To also rule out an intermediary present at the very
+first exchange, the chat panel's information panel shows a per-peer
+safety number — a short code derived with SHA-256 from both public
+keys, identical on both sides. Compare it with your contact over
+another channel (read aloud, in person); if it matches, no one sits
+between you. You can mark a contact as verified; if the number ever
+changes afterwards, the mark turns into a warning.
+
 IMPORTANT — AUDIO AND VIDEO ARE NOT END-TO-END ENCRYPTED. In both
 editions, audio and video streams are protected in transit by the
 LiveKit server's transport security (TLS and DTLS-SRTP) but are

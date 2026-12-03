@@ -6,6 +6,12 @@ import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { RoomEvent } from "livekit-client";
 import * as chat from "./chat";
 import { useI18n } from "../i18n/I18nProvider";
+import {
+  safetyNumber,
+  readVerified,
+  writeVerified,
+  clearVerified,
+} from "../lib/safetyNumbers";
 
 // Compile-time feature flag — tree-shaken out in community builds
 
@@ -17,6 +23,12 @@ export function ChatPanel(props) {
   const [uploadProgress, setUploadProgress] = createSignal(0);
   const [activeTransfers, setActiveTransfers] = createSignal({});
   const [e2eeActive, setE2eeActive] = createSignal(false);
+  // Key-verification UX (no-regret path, ADR 0012): peer public keys as
+  // accepted by Rust, our own key, and the expandable "what is encrypted"
+  // / safety-number section they feed.
+  const [ownKey, setOwnKey] = createSignal("");
+  const [peerKeys, setPeerKeys] = createSignal({});
+  const [showScope, setShowScope] = createSignal(false);
   const [aiSettings, setAiSettings] = createSignal(null);
   const [aiThinking, setAiThinking] = createSignal(false);
 
@@ -146,6 +158,7 @@ export function ChatPanel(props) {
           storedPublicKeyB64 = await invoke("e2ee_init", {
             localIdentity: room.localParticipant.identity,
           });
+          setOwnKey(storedPublicKeyB64 || "");
           setE2eeActive(true);
           if (props.onE2EEStatus) props.onE2EEStatus(true);
 
@@ -174,8 +187,13 @@ export function ChatPanel(props) {
           onChatMessage: (msg) => {
             setMessages((prev) => [...prev, { ...msg, kind: "chat" }]);
           },
-          onKeyExchange: () => {
-            // Peer key imported in Rust — nothing extra needed in UI
+          onKeyExchange: (data) => {
+            // Rust accepted this peer key (TOFU-pinned) — remember it for the
+            // safety-number list. `sender` was already checked against the
+            // transport identity in chat.jsx.
+            if (data && data.sender && data.publicKey) {
+              setPeerKeys((prev) => ({ ...prev, [data.sender]: data.publicKey }));
+            }
           },
           onKeyChanged: ({ identity }) => {
             // TOFU violation: a peer re-published a DIFFERENT key mid-meeting.
@@ -304,6 +322,15 @@ export function ChatPanel(props) {
       }
     };
   });
+
+  // Safety-number list: every peer whose key Rust accepted this session.
+  const peerIdentities = () => Object.keys(peerKeys()).sort();
+  const peerName = (identity) => {
+    const remote = props.room && props.room.remoteParticipants
+      ? props.room.remoteParticipants.get(identity)
+      : null;
+    return remote && remote.name ? remote.name : identity;
+  };
 
   const handleSend = async () => {
     const text = inputText().trim();
@@ -567,13 +594,21 @@ export function ChatPanel(props) {
         </button>
       </div>
 
-      {/* E2EE Banner */}
+      {/* E2EE Banner — the info toggle opens the "what is encrypted" scope
+          panel and the per-peer safety numbers (key-verification UX). */}
       <Show when={e2eeActive()}>
         <div class="px-4 py-1.5 bg-emerald-900/30 border-b border-emerald-800/40 flex items-center gap-1.5">
           <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          <span class="text-[10px] text-emerald-300 font-medium">End-to-end encrypted</span>
+          <span class="text-[10px] text-emerald-300 font-medium">{t("e2ee.bannerActive")}</span>
+          <button
+            onClick={() => setShowScope(!showScope())}
+            title={t("e2ee.whatTitle")}
+            class="ml-auto p-0.5 rounded text-emerald-300 hover:text-white transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </button>
         </div>
       </Show>
       <Show when={IS_E2EE_ENABLED && !e2eeActive()}>
@@ -582,6 +617,63 @@ export function ChatPanel(props) {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
           </svg>
           <span class="text-[10px] text-amber-300 font-medium">{t("chat.notEncrypted")}</span>
+          <button
+            onClick={() => setShowScope(!showScope())}
+            title={t("e2ee.whatTitle")}
+            class="ml-auto p-0.5 rounded text-amber-300 hover:text-white transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </button>
+        </div>
+      </Show>
+      <Show when={!IS_E2EE_ENABLED}>
+        <div class="px-4 py-1.5 bg-[#1d1d1d] border-b border-[#2a2a2a] flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span class="text-[10px] text-gray-400 font-medium">{t("e2ee.bannerCe")}</span>
+          <button
+            onClick={() => setShowScope(!showScope())}
+            title={t("e2ee.whatTitle")}
+            class="ml-auto p-0.5 rounded text-gray-400 hover:text-white transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </button>
+        </div>
+      </Show>
+
+      {/* Scope & key-verification section */}
+      <Show when={showScope()}>
+        <div class="px-4 py-3 bg-[#161616] border-b border-[#2a2a2a] space-y-3">
+          <div>
+            <p class="text-[11px] font-semibold text-gray-200 mb-1">{t("e2ee.whatTitle")}</p>
+            <ul class="space-y-1 text-[11px] text-gray-400 list-disc pl-4">
+              <li>{e2eeActive() ? t("e2ee.whatChatE2ee") : t("e2ee.whatChatCe")}</li>
+              <li>{t("e2ee.whatMedia")}</li>
+              <li>{t("e2ee.whatControl")}</li>
+            </ul>
+          </div>
+          <Show when={e2eeActive()}>
+            <div>
+              <p class="text-[11px] font-semibold text-gray-200 mb-1">{t("e2ee.safetyTitle")}</p>
+              <p class="text-[11px] text-gray-500 mb-2">{t("e2ee.safetyHint")}</p>
+              <Show
+                when={peerIdentities().length > 0}
+                fallback={<p class="text-[11px] text-gray-500">{t("e2ee.noPeersYet")}</p>}
+              >
+                <For each={peerIdentities()}>
+                  {(identity) => (
+                    <SafetyRow
+                      identity={identity}
+                      name={peerName(identity)}
+                      ownKey={ownKey()}
+                      peerKey={peerKeys()[identity]}
+                    />
+                  )}
+                </For>
+              </Show>
+            </div>
+          </Show>
         </div>
       </Show>
       <Show when={aiSettings()?.enabled}>
@@ -801,6 +893,83 @@ export function ChatPanel(props) {
               />
             </div>
           </div>
+        </Show>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One peer's safety number with copy + "mark verified" memo.
+ * The number is derived from the two public keys (lib/safetyNumbers); the
+ * verified flag is a local memo of the number the user compared, and flips
+ * to a loud warning if the number ever changes underneath it.
+ */
+function SafetyRow(props) {
+  const { t } = useI18n();
+  const [number, setNumber] = createSignal("");
+  const [copied, setCopied] = createSignal(false);
+  const [memoVersion, setMemoVersion] = createSignal(0);
+
+  createEffect(() => {
+    const own = props.ownKey;
+    const peer = props.peerKey;
+    if (!own || !peer) return;
+    safetyNumber(own, peer).then(setNumber);
+  });
+
+  const state = () => {
+    void memoVersion(); // re-read localStorage after toggles
+    const stored = readVerified(props.identity);
+    if (!stored || !number()) return "none";
+    return stored === number() ? "ok" : "changed";
+  };
+
+  const toggleVerified = () => {
+    if (state() === "ok") clearVerified(props.identity);
+    else writeVerified(props.identity, number());
+    setMemoVersion((n) => n + 1);
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(number());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // clipboard unavailable — the number is on screen to read aloud
+    }
+  };
+
+  return (
+    <div class="mb-2 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-300 truncate">{props.name}</span>
+        <span class="text-[10px] text-gray-500 font-mono truncate">{props.identity}</span>
+      </div>
+      <p class="font-mono text-[12px] text-emerald-300 tracking-wider my-1">
+        {number() || "…"}
+      </p>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          onClick={copy}
+          class="text-[10px] px-2 py-1 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-gray-200 transition-colors"
+        >
+          {copied() ? t("common.copied") : t("common.copy")}
+        </button>
+        <button
+          onClick={toggleVerified}
+          disabled={!number()}
+          class={`text-[10px] px-2 py-1 rounded transition-colors disabled:opacity-50 ${
+            state() === "ok"
+              ? "bg-emerald-700 hover:bg-emerald-600 text-white"
+              : "bg-[#2a2a2a] hover:bg-[#3a3a3a] text-gray-200"
+          }`}
+        >
+          {state() === "ok" ? t("e2ee.verified") : t("e2ee.markVerified")}
+        </button>
+        <Show when={state() === "changed"}>
+          <span class="text-[10px] text-red-400">{t("e2ee.verifiedChanged")}</span>
         </Show>
       </div>
     </div>
