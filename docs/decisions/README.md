@@ -47,3 +47,4 @@ decision to change its meaning; add a new one that supersedes it.
 - [0010](0010-mediacore-sfu.md) — Adopt mediacore as the primary SFU for desktop (proposed; see [adoption roadmap](../mediacore-adoption-roadmap.md))
 - [0011](0011-organizer-role-and-host-controls.md) — Organizer role is credential-based; mute/remove/raised hands are free in every edition
 - [0012](0012-media-e2ee-architecture.md) — Media E2EE (Pro): LiveKit SFrame with app-supplied worker, e2ee-pro-wrapped room keys, per-room capability negotiation; macOS gated on the WebKit stall fix
+- [0013](0013-linux-webrtc-gap.md) — Linux desktop: WebKitGTK ships without WebRTC (`ENABLE_WEB_RTC` is off by default upstream and Debian/Ubuntu, Fedora and Arch leave it off), so no calls and no media E2EE there; capability negotiation gains a third `no-webrtc` state

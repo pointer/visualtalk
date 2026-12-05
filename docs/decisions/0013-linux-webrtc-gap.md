@@ -1,0 +1,125 @@
+# 0013: Linux desktop — WebKitGTK ships without WebRTC (off by default upstream), so no calls and no media E2EE there
+
+- Date: 2026-12-04
+- Status: accepted (verification items in Decision 3 are open)
+
+## Context
+
+ADR 0012 scoped media E2EE from Phase 0's three-shell matrix (iOS GO, Android
+GO, macOS NO-GO). **Linux desktop was never in that matrix**, although it ships:
+`pnpm linux:build` / `release:linux`, `.deb`/`.rpm`/AppImage linked from
+`site/downloads/`, and `Guidance.md` lists Linux among the targets that must not
+break.
+
+Measuring the Phase 0 **0a** leg on this platform (Ubuntu 24.04,
+`libwebkit2gtk-4.1-0` **2.52.6-0ubuntu0.24.04.2** — the engine Tauri v2 links on
+Linux via the `webkit2gtk` 2.0.2 crate and `wry` 0.57.0) found something that
+precedes E2EE entirely: **that WebKitGTK exposes no WebRTC at all.**
+
+- `window` has zero `RTC*` globals — no `RTCPeerConnection`, `RTCRtpSender`,
+  `RTCRtpReceiver`, `RTCDataChannel`, `RTCRtpScriptTransform` — with
+  `WebKitSettings.enable-webrtc=true` and `enable-media-stream=true`, on both a
+  `load_html` page and a real secure origin.
+- The settings demonstrably reach the web process: `MediaStream`,
+  `MediaStreamTrack`, `MediaRecorder` and `MediaDevices` are present, and
+  `getUserMedia({audio:true})` raises a real `UserMediaPermissionRequest`.
+- WebKit installs the interface under
+  `[Conditional=WEB_RTC, EnabledBySetting=PeerConnectionEnabled]`, and
+  `webkit_settings_set_enable_webrtc()` maps straight to
+  `WebPreferences::setPeerConnectionEnabled`. The flag we set is the right one,
+  so the *compile-time* `WEB_RTC` half is off. Corroborating: `createOffer`,
+  `setLocalDescription`, `addTransceiver`, `sdpMid`, `generateCertificate`,
+  `nice_agent`, `webrtcbin` and `application/sdp` have zero hits in
+  `libwebkit2gtk-4.1.so.0.21.10`.
+- **Root cause, verified 2026-12-04 from the build definitions** — this is not
+  an Ubuntu quirk. WebRTC is an experimental, off-by-default feature of WebKit's
+  GTK port: `WebKitFeatures.cmake` has
+  `WEBKIT_OPTION_DEFINE(ENABLE_WEB_RTC "Toggle WebRTC support" PRIVATE OFF)` and
+  `ENABLE_EXPERIMENTAL_FEATURES … PRIVATE OFF`; `OptionsGTK.cmake` sets
+  `WEBKIT_OPTION_DEFAULT_PORT_VALUE(ENABLE_WEB_RTC PRIVATE ${ENABLE_EXPERIMENTAL_FEATURES})`.
+  It also declares `WEBKIT_OPTION_DEPEND(ENABLE_WEB_RTC ENABLE_MEDIA_STREAM)`,
+  which matches the measured split exactly (media-stream on, WebRTC off).
+- **No distribution we could check turns it on.** Fetched and grepped
+  2026-12-04: Ubuntu `webkit2gtk` `debian/rules` for noble, plucky, questing
+  and devel; Debian `webkit` `debian/rules` for unstable, experimental and
+  development; Fedora `webkitgtk.spec` (rawhide); Arch `webkit2gtk-4.1`
+  PKGBUILD; and the GNOME Flatpak runtime's `gnome-build-meta`
+  `elements/sdk/webkitgtk.bst` (`cmake-local: -DPORT=GTK
+  -DENABLE_SPEECH_SYNTHESIS=OFF -DUSE_GTK4=ON -DUSE_LIBBACKTRACE=OFF`). None
+  passes `-DENABLE_WEB_RTC=ON` or `-DENABLE_EXPERIMENTAL_FEATURES=ON`, and
+  Fedora carries no `webrtc-audio-processing` build requirement. Ubuntu noble
+  also packages only `libwebrtc-audio-processing1` 0.3.1, not the 1.x API
+  modern WebKit needs, so enabling it is not a one-line flag downstream either.
+- **Only openSUSE is undetermined** (its OBS API requires authentication).
+  Note that the Flatpak route is *not* a workaround: the GNOME runtime builds
+  WebKitGTK from `gnome-build-meta` with the feature off, so repackaging helps
+  only if we build WebKitGTK ourselves.
+
+Repro, evidence and the two Linux-shell environment traps (VS Code snap
+`GTK_PATH`/`GIO_MODULE_DIR` pollution; `WEBKIT_DISABLE_DMABUF_RENDERER=1` on
+NVIDIA) are in `docs/e2ee-media-feasibility.md` §2.1.
+
+The gap is not hypothetical: `livekit-client` cannot create a peer connection in
+that shell, so VisualTalk's Linux installers can neither join nor host a call on
+any distribution whose packaging we checked — a correctness problem that is
+independent of, and larger than, media E2EE. Nothing in CI catches it either:
+the `desktop` job in `.github/workflows/release.yml` installs
+`libwebkit2gtk-4.1-dev` on `ubuntu-22.04` and runs `tauri build`, so the Linux
+artifact is compiled and published without ever being launched.
+
+## Decision
+
+1. **Media E2EE on Linux desktop is NO-GO and out of Phase 1 scope.** ADR 0012's
+   rollout (iOS + Android first, macOS gated on the upstream WebKit fix) is
+   unchanged; Linux joins macOS as a gated platform for a different reason — a
+   distribution build choice, not an OS defect we can report upstream.
+2. **Capability negotiation (ADR 0012 §3) models three states, not two:**
+   `media-e2ee`, `transport-only` (WebRTC without Encoded Transform), and
+   `no-webrtc`. `no-webrtc` is not a badge: it is a hard, early, user-visible
+   failure at join time that names the distro and WebKitGTK version, because
+   the observed alternative is a silent `connect()` hang (feasibility doc §3
+   finding 3).
+3. **Nothing user-facing changes yet, but the evidence is now packaging-wide.**
+   Verification item (b) is closed: Ubuntu (noble, plucky, questing, devel),
+   Debian (unstable, experimental, development), Fedora rawhide, Arch and the
+   GNOME Flatpak runtime all leave `ENABLE_WEB_RTC` at its off-by-default
+   value. Still open before any support-matrix statement:
+   (a) reproduce in a real Tauri Linux build on Ubuntu 24.04 — needs `cargo`
+   plus `libwebkit2gtk-4.1-dev` and the GTK dev packages, i.e. root on this box;
+   (b′) openSUSE, the one distribution not yet checked (OBS API needs auth);
+   (c) check support history for Linux call failures, which would corroborate
+   the packaging evidence with field reports.
+4. **The Phase 0 probe stays until macOS *and* Linux are re-verified.** The
+   Linux leg needs no committed runner today — §2.1's PyGObject snippet is the
+   harness — and `scripts/webkitgtk-e2ee-probe.py` is only worth writing once a
+   WebRTC-capable WebKitGTK is in hand.
+
+## Consequences
+
+- Phase 1's join-time announcement payload and the organizer's room-encryption
+  view must carry the third state; ADR 0012 §3's "honest badge for degrading
+  shells" is not sufficient for a shell that cannot call at all.
+- Follow-up, deliberately **not** part of this change and needing its own
+  decision: an early `typeof RTCPeerConnection === "undefined"` check in the
+  join path (`src/lib/useLiveKitRoom.js` / `src/lib/errors.js`) with a
+  diagnostic naming the WebKitGTK version, plus a Linux requirement note in
+  SUPPORT.md and on the downloads page.
+- Mitigations, in increasing cost, now that the cheap ones are closed off by
+  the survey: **document Linux desktop as server-hosting only** and stop
+  advertising the Linux client for calls (cheapest, and honest); **build our
+  own `WEB_RTC=ON` WebKitGTK** into a Flatpak or AppImage — a multi-hour build
+  per release, the LGPL "users can relink" obligation we currently discharge by
+  dynamic linking (`THIRD_PARTY_NOTICES.md` §8), and a permanent maintenance
+  burden; or **push upstream** to graduate `ENABLE_WEB_RTC` out of experimental
+  on the GTK port — long horizon, but the only fix that helps every Tauri app
+  rather than just ours. Shipping the client as-is and hoping is not an option.
+- Compliance is untouched — no crypto characteristic changed, so ADR 0012's
+  ANSSI filing and export-control gate stand exactly as written.
+- The battlecard claim is unaffected: media E2EE remains unbuilt, so "Jitsi has
+  a free E2EE-calls toggle" still stands as the sharpest gap. If the real-shell
+  repro (a) confirms what the packaging evidence already implies — that Linux
+  desktop cannot place a call on any mainstream distribution — that outranks
+  the comparison and should be triaged as a release blocker in its own right.
+- Windows (WebView2/Chromium) is still unmeasured; it is expected to behave
+  like the Android WebView row (Encoded Transform via insertable streams), but
+  ADR 0012's rollout does not depend on it.
