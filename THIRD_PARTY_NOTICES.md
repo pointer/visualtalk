@@ -1,7 +1,7 @@
 # VisualTalk — Third-Party Software Notices
 
 Product version: 3.3.44  
-Generated: 2026-11-27  
+Generated: 2026-12-05  
 Regenerate with: `pnpm notices` (runs `scripts/generate-notices.py`)
 
 VisualTalk incorporates the third-party software listed below. This document satisfies the attribution and notice requirements of those licenses (MIT, Apache-2.0 §4, BSD, ISC, Zlib, Unicode-3.0, MPL-2.0 §3, CDLA-Permissive-2.0 and others). The full text of each license is reproduced in section 5.
@@ -11,7 +11,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 ## 1. Summary
 
 - Shipped (statically linked or bundled) components: **792**
-- Build-time-only components (not distributed): **85**
+- Build-time-only components (not distributed): **86**
 - No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause component is linked into any distributed binary.
 - Weak copyleft present: MPL-2.0 (file-scoped, see section 6) and CDLA-Permissive-2.0 (root CA certificate data).
 
@@ -941,6 +941,7 @@ Used to compile and bundle VisualTalk but **not** included in any distributed ar
 | `@tailwindcss/oxide` | 4.3.3 | MIT |
 | `@tailwindcss/vite` | 4.3.3 | MIT |
 | `@tauri-apps/cli` | 2.12.4 | Apache-2.0 OR MIT |
+| `@tauri-apps/cli` | 2.13.0 | Apache-2.0 OR MIT |
 | `@types/babel__core` | 7.20.5 | MIT |
 | `@types/babel__generator` | 7.27.0 | MIT |
 | `@types/babel__template` | 7.4.4 | MIT |
