@@ -42,7 +42,7 @@ API for media E2EE) end-to-end today?**
 | Shell | 0a API surface | 0b round trip | Verdict |
 | --- | --- | --- | --- |
 | macOS WKWebView (headless runner, prod bundle, 2026-12-03) | **PASS** — `RTCRtpScriptTransform`, sender/receiver `.transform`, window+worker WebCrypto, module worker, SDK `isE2EESupported` all true; SDK worker init/initAck handshake **ok** | **NO-GO** — `connect()` stalls after `SignalConnected`; JS main thread stops (stall timer and 120 s watchdog never fire) | **NO-GO today** |
-| Linux WebKitGTK 4.1 (PyGObject harness, Ubuntu 24.04, WebKitGTK 2.52.6, 2026-12-04) | **FAIL** — zero `RTC*` globals on `window`: no `RTCPeerConnection`, no `RTCRtpSender`/`RTCRtpReceiver`, no `RTCDataChannel`, no `RTCRtpScriptTransform`, *with* `WebKitSettings.enable-webrtc=true` + `enable-media-stream=true`. `MediaStream`, `MediaStreamTrack`, `MediaRecorder`, `MediaDevices` are present and `getUserMedia` raises a real permission request, so the settings do reach the web process | **not runnable** — no `RTCPeerConnection` means LiveKit cannot create a peer connection, so 0b was never attempted (no bundle, no loopback server needed to know the answer) | **NO-GO** — the shell has no WebRTC; see §2.1 and [ADR 0013](decisions/0013-linux-webrtc-gap.md) |
+| Linux WebKitGTK 4.1 (PyGObject harness 2026-12-04; confirmed in the release binary 2026-12-05; Ubuntu 24.04, WebKitGTK 2.52.6) | **FAIL** — zero `RTC*` globals on `window`: no `RTCPeerConnection`, no `RTCRtpSender`/`RTCRtpReceiver`, no `RTCDataChannel`, no `RTCRtpScriptTransform`, *with* `WebKitSettings.enable-webrtc=true` + `enable-media-stream=true`. `MediaStream`, `MediaStreamTrack`, `MediaRecorder`, `MediaDevices` are present and `getUserMedia` raises a real permission request, so the settings do reach the web process | **not runnable** — no `RTCPeerConnection` means LiveKit cannot create a peer connection, so 0b was never attempted (no bundle, no loopback server needed to know the answer) | **NO-GO** — the shell has no WebRTC; see §2.1 and [ADR 0013](decisions/0013-linux-webrtc-gap.md) |
 | iOS WKWebView (simulator, 2026-12-03) | **PASS** | **GO** — encrypted camera (69 frames) + screen-share (75 frames) decrypted and rendered, local MediaRecorder captured 409 KB alongside, zero errors | **GO** |
 | Android System WebView (emulator, 2026-12-03) | Partial: no `RTCRtpScriptTransform` on WebView/Chrome 133, but SDK `isE2EESupported` true via legacy insertable streams; worker handshake ok | **GO** — via the legacy insertable-streams path: encrypted camera (65 frames) + screen-share (67 frames) decrypted and rendered at `ws://10.0.2.2:7880`, recorder 565 KB alongside, zero errors | **GO** |
 | Chrome (manual control) | expected PASS | optional manual check (§4) | n/a |
@@ -179,6 +179,48 @@ Two Linux-shell gotchas any future runner (and CI) must handle:
   `WEBKIT_DISABLE_DMABUF_RENDERER=1` is set. Ubuntu carries a
   `disable-nvidia-dmabuf.patch` for this exact bug in 2.52.6-0ubuntu0.24.04.2,
   but the env var is still needed here.
+
+**Confirmed in the real shipping shell (2026-12-05).** The toolchain later
+appeared on this box (rustup, nvm-managed Node, and the GTK/WebKit dev
+packages), so the Linux leg no longer rests on inference:
+`pnpm exec tauri build --bundles deb` produces
+`visualtalk_3.3.44_amd64.deb` (15.90 MiB — the same footprint as the published
+installer), and the release binary launches on Ubuntu 24.04: window mapped,
+`WebKitWebProcess`/`WebKitNetworkProcess` spawned, empty stderr. With a
+probe-enabled bundle (`VITE_ENABLE_PROBE=1`, plus a throwaway `replaceState`
+in the built `index.html` to reach the probe route) the 0a panel *inside that
+binary* reports:
+
+| 0a check | value in the Tauri Linux release binary |
+| --- | --- |
+| `RTCRtpScriptTransform`, `RTCRtpSender.transform`, `RTCRtpReceiver.transform` | false, false, false |
+| `WebCrypto (window)`, `WebCrypto (worker)` | true, true |
+| LiveKit `isScriptTransformSupported`, `isE2EESupported` | false, false |
+| module worker (own ping), SDK worker `initAck` | ok, ok |
+| Tauri shell | true |
+
+— the same gap, in the artifact a user would install. Note `isE2EESupported`
+is false here, unlike Android: WebKitGTK has neither script transforms nor the
+legacy insertable-streams path. Three side findings from this run:
+
+- **A second gate, in our own stack.** `wry` 0.57.0's `set_webview_settings()`
+  enables webgl, webaudio, navigation gestures, clipboard and page cache but
+  never calls `webkit_settings_set_enable_webrtc()` or
+  `set_enable_media_stream()`; neither `tauri` 2.12.3 nor `tauri-runtime-wry`
+  2.12.1 mentions WebRTC anywhere (checked in the vendored crate sources).
+  So even a distro WebKitGTK built with `WEB_RTC=ON` would keep
+  `RTCPeerConnection` hidden from a Tauri app unless the app flips the setting
+  itself through `with_webview`. Both gates have to move before Linux calls
+  can exist.
+- **The probe crashed on exactly this shell.** `detectEncodedTransform()` read
+  `RTCRtpSender` as a bare identifier, which is a `ReferenceError` where the
+  constructor does not exist — the panel rendered but 0a never reported
+  anything. Fixed to look the constructors up on `globalThis`; the table above
+  is post-fix. A nice illustration of the point: the only shell that could
+  break the probe was the one with no WebRTC at all.
+- The NVIDIA/DMABUF trap listed above did **not** reproduce in the real app —
+  it ran fine without `WEBKIT_DISABLE_DMABUF_RENDERER=1`; only the ad-hoc
+  PyGObject harness needed it.
 
 Consequence beyond this study: a distro WebKitGTK without WebRTC means
 VisualTalk's Linux installers cannot join a call there either — on every

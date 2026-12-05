@@ -54,6 +54,19 @@ precedes E2EE entirely: **that WebKitGTK exposes no WebRTC at all.**
   Note that the Flatpak route is *not* a workaround: the GNOME runtime builds
   WebKitGTK from `gnome-build-meta` with the feature off, so repackaging helps
   only if we build WebKitGTK ourselves.
+- **Confirmed in the real shipping shell (2026-12-05).** With the toolchain now
+  on this box, `pnpm exec tauri build --bundles deb` produced
+  `visualtalk_3.3.44_amd64.deb` and the release binary launched on Ubuntu
+  24.04; the probe inside that binary reports `RTCRtpScriptTransform`,
+  `RTCRtpSender.transform` and `RTCRtpReceiver.transform` all false while
+  WebCrypto and the SDK worker handshake are fine (feasibility §2.1).
+  Verification item (a) is therefore closed by measurement, not inference.
+- **A second gate sits in our own stack.** `wry` 0.57.0 never calls
+  `webkit_settings_set_enable_webrtc()` or `set_enable_media_stream()`, and
+  neither `tauri` 2.12.3 nor `tauri-runtime-wry` 2.12.1 mentions WebRTC. Even a
+  distro WebKitGTK built with `WEB_RTC=ON` would leave `RTCPeerConnection`
+  hidden from a Tauri app unless the app flips the setting itself via
+  `with_webview`.
 
 Repro, evidence and the two Linux-shell environment traps (VS Code snap
 `GTK_PATH`/`GIO_MODULE_DIR` pollution; `WEBKIT_DISABLE_DMABUF_RENDERER=1` on
@@ -79,13 +92,10 @@ artifact is compiled and published without ever being launched.
    failure at join time that names the distro and WebKitGTK version, because
    the observed alternative is a silent `connect()` hang (feasibility doc §3
    finding 3).
-3. **Nothing user-facing changes yet, but the evidence is now packaging-wide.**
-   Verification item (b) is closed: Ubuntu (noble, plucky, questing, devel),
-   Debian (unstable, experimental, development), Fedora rawhide, Arch and the
-   GNOME Flatpak runtime all leave `ENABLE_WEB_RTC` at its off-by-default
-   value. Still open before any support-matrix statement:
-   (a) reproduce in a real Tauri Linux build on Ubuntu 24.04 — needs `cargo`
-   plus `libwebkit2gtk-4.1-dev` and the GTK dev packages, i.e. root on this box;
+3. **Nothing user-facing changes yet, but the evidence is now measured, not
+   inferred.** Verification item (a) closed on 2026-12-05: the real Tauri Linux
+   release binary on Ubuntu 24.04 shows the same zero-`RTC*` surface
+   (feasibility §2.1). Still open before any support-matrix statement:
    (b′) openSUSE, the one distribution not yet checked (OBS API needs auth);
    (c) check support history for Linux call failures, which would corroborate
    the packaging evidence with field reports.
@@ -113,6 +123,11 @@ artifact is compiled and published without ever being launched.
   burden; or **push upstream** to graduate `ENABLE_WEB_RTC` out of experimental
   on the GTK port — long horizon, but the only fix that helps every Tauri app
   rather than just ours. Shipping the client as-is and hoping is not an option.
+- If a WebRTC-capable WebKitGTK ever becomes available, the app-side half of
+  the fix is small and ours: flip `enable-webrtc`/`enable-media-stream` on the
+  webview's `WebKitSettings` through Tauri's `with_webview`, or carry the same
+  change upstream into `wry` so every Tauri app benefits. Until then that code
+  would be dead weight, so it stays out.
 - Compliance is untouched — no crypto characteristic changed, so ADR 0012's
   ANSSI filing and export-control gate stand exactly as written.
 - The battlecard claim is unaffected: media E2EE remains unbuilt, so "Jitsi has
