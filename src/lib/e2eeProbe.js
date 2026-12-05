@@ -48,15 +48,24 @@ export const PROBE_KEY = "visualtalk-e2ee-probe-key-0001";
 
 /** 0a: static API surface of this engine. */
 export function detectEncodedTransform() {
-  const has = (value) => typeof value !== "undefined";
+  // Look the RTC constructors up on globalThis, never as bare identifiers:
+  // on a shell with no WebRTC at all (Linux WebKitGTK, feasibility doc §2.1)
+  // the names do not exist, and a bare reference throws ReferenceError before
+  // we can report anything — which is exactly the shell this probe exists to
+  // measure. (Found 2026-12-05: the panel rendered but 0a crashed in the
+  // real Tauri Linux shell.)
+  const proto = (name) => {
+    const ctor = globalThis[name];
+    return typeof ctor === "function" && ctor.prototype ? ctor.prototype : null;
+  };
+  const sender = proto("RTCRtpSender");
+  const receiver = proto("RTCRtpReceiver");
   return {
     userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
     isTauri: typeof window !== "undefined" && !!window.__TAURI_INTERNALS__,
-    rtcRtpScriptTransform: typeof RTCRtpScriptTransform === "function",
-    senderTransform:
-      has(RTCRtpSender) && "transform" in RTCRtpSender.prototype,
-    receiverTransform:
-      has(RTCRtpReceiver) && "transform" in RTCRtpReceiver.prototype,
+    rtcRtpScriptTransform: typeof globalThis.RTCRtpScriptTransform === "function",
+    senderTransform: !!sender && "transform" in sender,
+    receiverTransform: !!receiver && "transform" in receiver,
     webCrypto: typeof crypto !== "undefined" && !!crypto.subtle,
     sdkScriptTransformSupported: safeCall(isScriptTransformSupported),
     sdkE2eeSupported: safeCall(isE2EESupported),
