@@ -135,6 +135,11 @@ artifact is compiled and published without ever being launched.
   repro (a) confirms what the packaging evidence already implies — that Linux
   desktop cannot place a call on any mainstream distribution — that outranks
   the comparison and should be triaged as a release blocker in its own right.
-- Windows (WebView2/Chromium) is still unmeasured; it is expected to behave
-  like the Android WebView row (Encoded Transform via insertable streams), but
-  ADR 0012's rollout does not depend on it.
+- Windows (WebView2/Chromium) was still unmeasured when this ADR was written,
+  and was expected to behave like the Android WebView row (Encoded Transform via
+  insertable streams). **Measured 2026-12-06: GO** — and on the standard
+  `RTCRtpScriptTransform` path rather than the legacy fallback, so the prediction
+  was half right. ADR 0012's rollout did not depend on it, but now includes it:
+  see [ADR 0014](0014-windows-media-e2ee-go.md) and feasibility §2.2. Windows is
+  therefore the one desktop shell where media E2EE can ship today, which makes
+  this ADR's Linux gap sharper rather than softer.

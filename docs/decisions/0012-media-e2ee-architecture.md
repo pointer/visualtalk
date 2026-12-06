@@ -1,7 +1,10 @@
 # 0012: Media E2EE — architecture, Pro boundary and platform rollout
 
 - Date: 2026-12-03
-- Status: accepted
+- Status: accepted — Decision 5 (platform rollout) amended by
+  [0014](0014-windows-media-e2ee-go.md) (2026-12-06) to add Windows desktop;
+  Decision 3's negotiation is extended by
+  [0013](0013-linux-webrtc-gap.md)
 
 ## Context
 

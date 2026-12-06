@@ -50,12 +50,18 @@ export function E2eeProbePanel() {
   });
 
   const postToRunner = () => {
+    const json = JSON.stringify(payload());
+    // Runner-agnostic channel. The Windows runner
+    // (scripts/webview2-e2ee-probe.mjs) drives this page over the Chrome
+    // DevTools Protocol, which has no user-content-manager handler to post
+    // to, so it polls this global instead. Harmless in every other shell.
+    window.__visualtalkProbeResult = json;
     // scripts/wkwebview-e2ee-probe.swift listens on this handler and prints
     // the payload to stdout; harmless everywhere else.
     const handler = window.webkit && window.webkit.messageHandlers
       ? window.webkit.messageHandlers.probe
       : null;
-    if (handler) handler.postMessage(JSON.stringify(payload()));
+    if (handler) handler.postMessage(json);
   };
 
   const runDetection = async () => {
@@ -109,10 +115,13 @@ export function E2eeProbePanel() {
   onMount(async () => {
     log("probe mounted");
     await runDetection();
-    // Headless mode: run everything and hand the result to the Swift runner.
+    // Headless mode: run everything and hand the result to the runner.
     if (params.get("auto") === "1") {
       if (apiKey() && apiSecret()) await runSpike();
       postToRunner();
+      // Set last: the CDP runner polls this to know the payload above is
+      // final (detection-only runs set it too, spike runs set it after).
+      window.__visualtalkProbeDone = true;
     }
   });
 
