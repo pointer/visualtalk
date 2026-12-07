@@ -30,6 +30,10 @@ Pro; unmarked items ship in every edition.
 
 ### Fixed
 
+- Streaming: the banner's second line now names a stream ("You started this
+  stream") instead of a recording, and stopping a stream whose destination
+  already dropped clears the toolbar state silently instead of raising a raw
+  API error.
 - Degenerate screen shares of the meeting's own window are refused; CSS
   layering restored; joining a meeting opens a single window.
 - Presenting mode is gated to desktop platforms (it never worked on phones).

@@ -93,3 +93,28 @@ its exact error — a failing row with its message is worth more than a pass.
 | | |
 
 **Sign-off.** A contacts: ☐ — B host controls: ☐ — C streaming: ☐ — D regressions: ☐
+
+---
+
+## Run log
+
+**2026-12-07 — executed against the local stack** (LiveKit 1.13.10, egress
+1.15.0, desktop Pro build, iPhone on the same Wi-Fi). Outcome: **pass** —
+all four sections confirmed working by the owner.
+
+Found and fixed **during** the run:
+
+- The banner sub-line said "You started this recording" during a stream →
+  mode-aware keys, title and started-by line (`0b1c74e`).
+- A stream whose RTMP sink died first fails the egress job; pressing Stop then
+  hit `failed_precondition: cannot be stopped` and stranded the toolbar
+  button → both stop paths now treat that answer as "already over" and clear
+  state (`e333fb5`).
+
+Environment trap worth remembering: the phone could not connect because
+`LIVEKIT_NODE_IP` still named the previous LAN address (192.168.1.23 while the
+Mac was on 172.16.0.7). Fix: update `LIVEKIT_NODE_IP` in `docker/.env`,
+`livekit-local.py restart --recording`, point Settings → LiveKit at the new
+`ws://<lan-ip>:7880`, and create a **fresh** meeting — invite links embed the
+URL they were created with. Also restart `scripts/rtmp-sink.sh` before each
+stream (one publisher per run).

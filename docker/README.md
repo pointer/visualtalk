@@ -782,3 +782,11 @@ docker rmi visualtalk/livekit-server:v1.13.10-local   # the built server image
 
 Related docs: the repository [`README.md`](../README.md) (what VisualTalk is,
 how to run the app) and `scripts/livekit-local.py --help`.
+
+## Phones stop connecting after a network change
+
+`LIVEKIT_NODE_IP` in `docker/.env` (and the LiveKit URL in the app's Settings)
+still name the previous LAN address, so phones are told to send media to an IP
+that no longer exists. Update both to `ipconfig getifaddr en0`,
+`python3 scripts/livekit-local.py restart --recording`, and schedule a fresh
+meeting — invite links embed the URL they were created with.
