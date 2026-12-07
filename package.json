@@ -1,6 +1,6 @@
 {
   "name": "visualtalk",
-  "version": "3.3.44",
+  "version": "3.4.0",
   "description": "Video conferencing application",
   "type": "module",
   "engines": {
