@@ -50,6 +50,8 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @typedef {import("../models").MeetingRole} MeetingRole
  * @typedef {import("../models").RoomParticipant} RoomParticipant
  * @typedef {import("../models").MuteResult} MuteResult
+ * @typedef {import("../models").SavedContact} SavedContact
+ * @typedef {import("../models").ImportReport} ImportReport
  */
 
 /**
@@ -120,6 +122,11 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @property {ReportContact} get_report_contact
  * @property {string[]} get_blocked_participants
  * @property {string[]} set_participant_blocked
+ * @property {SavedContact[]} get_contacts
+ * @property {SavedContact[]} add_contact
+ * @property {SavedContact[]} update_contact
+ * @property {SavedContact[]} remove_contact
+ * @property {ImportReport} import_contacts
  * @property {boolean} get_demo_available
  * @property {string} ask_ai
  * @property {AiSettings} get_ai_settings

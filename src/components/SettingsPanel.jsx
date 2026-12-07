@@ -9,6 +9,7 @@ import { IS_PRO_EDITION } from "../lib/edition";
 import { AiSection } from "./settings/AiSection";
 import { RecordingsSection } from "./settings/RecordingsSection";
 import { MessagingSection } from "./settings/MessagingSection";
+import { ContactsSection } from "./settings/ContactsSection";
 import E2eeProbePanel from "./E2eeProbePanel";
 import { PROBE_ENABLED } from "../lib/e2eeProbe";
 
@@ -339,6 +340,7 @@ export function SettingsPanel(props) {
               { id: "audio-video", label: "Audio & Video", icon: "🎤" },
               { id: "meeting", label: "Meeting", icon: "📹" },
               { id: "profile", label: "Profile", icon: "👤" },
+              { id: "contacts", label: t("settings.contacts.tab"), icon: "📒" },
               { id: "livekit", label: "LiveKit", icon: "⏚" },
               { id: "messaging", label: t("settings.messaging.tab"), icon: "✉️" },
               // Recording and the AI assistant are Pro features (ADR 0008):
@@ -704,6 +706,10 @@ export function SettingsPanel(props) {
           </Show>
 
           {/* Livekit Settings */}
+          <Show when={activeSection() === "contacts"}>
+            <ContactsSection />
+          </Show>
+
           <Show when={activeSection() === "livekit"}>
             <div class="w-full max-w-md bg-[#1c1c1c] rounded-2xl p-4 sm:p-6 shadow-xl border border-[#2a2a2a]">
               <h2 class="text-2xl font-bold mb-6 text-center">{t("settings.livekitSettings")}</h2>

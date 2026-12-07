@@ -398,4 +398,35 @@
  * @property {boolean} api_secret_configured
  */
 
+/**
+ * A saved contact for meeting invitations (Settings → Contacts and the
+ * Schedule dialog tick-boxes). Stored locally in `settings.json`, never sent
+ * anywhere. All field names are single words, so the snake_case wire rule and
+ * camelCase agree.
+ * @typedef {Object} SavedContact
+ * @property {string} id - Clock-derived, unique within the list.
+ * @property {string} name - May be empty; the UI falls back to an address.
+ * @property {string} email - Normalised; empty for a phone-only contact.
+ * @property {string} phone - Normalised (7-15 digits, optional `+`); empty
+ *   for an email-only contact.
+ */
+
+/**
+ * One parsed row handed to `import_contacts` (CSV / vCard parsing lives in
+ * `src/lib/contactImport.js`; validation and dedupe happen in Rust).
+ * @typedef {Object} ContactDraft
+ * @property {string} name
+ * @property {string} email
+ * @property {string} phone
+ */
+
+/**
+ * Outcome of `import_contacts`.
+ * @typedef {Object} ImportReport
+ * @property {number} added
+ * @property {number} duplicates - Skipped because the address was saved.
+ * @property {string[]} invalid - Row messages for addresses that failed
+ *   validation; the rest of the import still applies.
+ */
+
 export {};

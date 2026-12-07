@@ -13,6 +13,7 @@ use std::fs;
 // setup. They are grouped here by domain; lib.rs keeps one
 // `generate_handler!` table because Tauri v2 overwrites (not extends)
 // `Builder::invoke_handler`, so it can only be installed once.
+pub mod contacts;
 pub mod devices;
 pub mod invitees;
 pub mod invites;

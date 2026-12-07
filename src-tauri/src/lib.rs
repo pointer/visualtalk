@@ -292,6 +292,14 @@ pub fn run() {
             commands::safety::get_report_contact,
             commands::safety::get_blocked_participants,
             commands::safety::set_participant_blocked,
+            // Saved contacts: a local address book for invitations, free in
+            // every edition (like report & block, it is moderation-adjacent
+            // convenience, not a paid feature).
+            commands::contacts::get_contacts,
+            commands::contacts::add_contact,
+            commands::contacts::update_contact,
+            commands::contacts::remove_contact,
+            commands::contacts::import_contacts,
             commands::safety::get_demo_available,
             // Host controls: organizer-only room administration. Free in every
             // edition (docs/decisions/0011) — moderation tooling, like report &

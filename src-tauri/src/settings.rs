@@ -194,6 +194,20 @@ impl Default for UserSettings {
     }
 }
 
+/// One saved contact for meeting invitations.
+///
+/// Local-only, like the notes and the block list: the list lives in
+/// `settings.json` and is never uploaded. `email` and `phone` are stored
+/// normalised by `commands::contacts` (same rules an invitee passes); either
+/// may be empty, but not both.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SavedContact {
+    pub id: String,
+    pub name: String,
+    pub email: String,
+    pub phone: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct AppData {
     pub profile: UserProfile,
@@ -214,6 +228,10 @@ pub struct AppData {
     /// has that authority on the LiveKit server. Keyed by LiveKit identity.
     #[serde(default)]
     pub blocked_identities: Vec<String>,
+    /// Saved contacts for meeting invitations (Schedule tick-boxes and
+    /// Settings → Contacts). Local-only; see `SavedContact`.
+    #[serde(default)]
+    pub contacts: Vec<SavedContact>,
 }
 
 impl AppData {

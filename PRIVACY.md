@@ -13,8 +13,9 @@ VisualTalk does not collect your personal data.
   - No analytics, no telemetry, no crash reporting, no advertising
     SDKs, and no trackers of any kind are present in the Software.
   - No server operated by Miradata sits in the path of your meetings.
-  - Your profile, preferences, notes, meeting list and recordings are
-    stored on your own device and are never transmitted to us.
+  - Your profile, preferences, notes, meeting list, saved contacts and
+    recordings are stored on your own device and are never transmitted to
+    us.
 
 VisualTalk is bring-your-own-server. You tell the app which LiveKit
 server to use, and your audio, video, chat and files travel directly
@@ -76,6 +77,8 @@ All of the following stays on your device and is never sent to us:
     ID, always-show-preview, and preferred microphone, camera and
     speaker identifiers.
   - Notes you write in the Notes tab.
+  - Contacts you save in Settings → Contacts (name, email address, phone
+    number), used only to fill meeting invitations on this device.
   - Scheduled meetings and meeting history: title, room identifier,
     start time, duration and timestamps.
   - Your LiveKit server URL, API key and API secret.

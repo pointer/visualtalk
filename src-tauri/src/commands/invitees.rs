@@ -155,7 +155,7 @@ pub fn is_valid_email(email: &str) -> bool {
     })
 }
 
-fn normalize_phone_number(phone: &str) -> Result<String, String> {
+pub(crate) fn normalize_phone_number(phone: &str) -> Result<String, String> {
     let mut normalized = String::new();
     for character in phone.chars() {
         match character {

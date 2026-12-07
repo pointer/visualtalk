@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { useI18n } from '../i18n/I18nProvider';
 import { FloatingField } from './FloatingField';
+import { SavedContacts } from './SavedContacts';
 import { errorMessage } from '../lib/errors';
 import { IS_MOBILE } from '../lib/platform';
 
@@ -17,18 +18,14 @@ export default function SchedulePanel({ onClose }) {
     const [copied, setCopied] = createSignal("");
     const [icsPath, setIcsPath] = createSignal(null);
     const [userEmail, setUserEmail] = createSignal("");
-    const [contactsError, setContactsError] = createSignal("");
     const [sendState, setSendState] = createSignal({});
     const deliveryMethod = IS_MOBILE ? "sms" : "email";
-    const contactProperty = IS_MOBILE ? "tel" : "email";
     const [sending, setSending] = createSignal(false);
     const [sendResults, setSendResults] = createSignal([]);
     const [sendError, setSendError] = createSignal("");
-
-    const supportsContactPicker = () =>
-        typeof navigator !== "undefined" &&
-        typeof navigator.contacts?.select === "function" &&
-        typeof navigator.contacts?.getProperties === "function";
+    // Contacts ticked in the saved-contacts picker; merged into
+    // `normalize_invitees` alongside the free-text attendees at schedule time.
+    const [pickedContacts, setPickedContacts] = createSignal([]);
 
     // Fetch the user's profile email so we can set it as ORGANIZER in the .ics
     onMount(async () => {
@@ -54,7 +51,6 @@ export default function SchedulePanel({ onClose }) {
         meeting_summary: "",
         meeting_description: "",
         meeting_room: "",
-        meeting_attendees: "",
         meeting_startdate: local_date,
         meeting_starttime: local_time,
         meeting_duration: 30,
@@ -62,40 +58,6 @@ export default function SchedulePanel({ onClose }) {
 
     const updateScheduleField = (field, value) =>
         setScheduleData({ ...scheduleData(), [field]: value });
-
-    const handleChooseContacts = async () => {
-        setContactsError("");
-        try {
-            const picker = navigator.contacts;
-            const properties = await picker.getProperties();
-            if (!properties.includes(contactProperty)) {
-                setContactsError(t("schedule.contactsNoRecipients"));
-                return;
-            }
-
-            const contacts = await picker.select([contactProperty], { multiple: true });
-            if (!contacts.length) return;
-
-            const recipients = await invoke("normalize_invitees", {
-                rawRecipients: scheduleData().meeting_attendees,
-                contacts,
-                deliveryMethod,
-            });
-            if (!recipients.length) {
-                setContactsError(t("schedule.contactsNoRecipients"));
-                return;
-            }
-
-            updateScheduleField(
-                "meeting_attendees",
-                recipients.join(IS_MOBILE ? ";\n" : ", "),
-            );
-        } catch (err) {
-            if (err?.name === "AbortError") return;
-            console.error("Could not select meeting invite contacts:", err);
-            setContactsError(err?.toString?.().replace(/^Error: /, "") || t("schedule.contactsPickerFailed"));
-        }
-    };
 
     const handleSchedule = async () => {
         const meeting_title = scheduleData().meeting_title.trim();
@@ -120,8 +82,16 @@ export default function SchedulePanel({ onClose }) {
         setLoading(true);
         try {
             const attendees = await invoke("normalize_invitees", {
-                rawRecipients: scheduleData().meeting_attendees,
-                contacts: [],
+                // The free-text attendees box is gone: invitees are ticked
+                // saved contacts or one-off ad-hoc rows, all validated here.
+                rawRecipients: "",
+                // Ticked saved contacts ride the same `contacts` parameter the
+                // OS picker uses: Rust validates, normalises and dedupes them
+                // against the free-text attendees in one pass.
+                contacts: pickedContacts().map((contact) => ({
+                    email: contact.email ? [contact.email] : [],
+                    tel: contact.phone ? [contact.phone] : [],
+                })),
                 deliveryMethod,
             });
             // Rust signs a distinct LiveKit token for each guest.
@@ -346,34 +316,13 @@ export default function SchedulePanel({ onClose }) {
                             onInput={(value) => updateScheduleField("meeting_room", value)}
                         />
 
-                        <div class="md:col-span-2 flex items-end gap-2">
-                            <FloatingField
-                                textarea
-                                id="meeting-attendees"
-                                autocomplete={IS_MOBILE ? "tel" : "email"}
-                                inputmode={IS_MOBILE ? "tel" : "email"}
-                                rows={2}
-                                label={t(IS_MOBILE ? "schedule.phoneNumbers" : "schedule.attendees")}
-                                placeholder={t(IS_MOBILE ? "schedule.phoneNumbersPlaceholder" : "schedule.attendeesPlaceholder")}
-                                fieldClass="min-w-0 flex-1"
-                                value={scheduleData().meeting_attendees}
-                                onInput={(value) => updateScheduleField("meeting_attendees", value)}
+                        <div class="md:col-span-2">
+                            <SavedContacts
+                                mode="pick"
+                                deliveryMethod={deliveryMethod}
+                                onSelectionChange={setPickedContacts}
                             />
-                            <Show when={supportsContactPicker()}>
-                                <button
-                                    type="button"
-                                    onClick={handleChooseContacts}
-                                    class="shrink-0 rounded-md border border-[#404040] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
-                                >
-                                    {t("schedule.chooseContacts")}
-                                </button>
-                            </Show>
                         </div>
-                        <Show when={contactsError()}>
-                            <p role="status" class="md:col-span-2 text-xs text-amber-300">
-                                {contactsError()}
-                            </p>
-                        </Show>
 
                         <FloatingField
                             id="meeting-startdate"
