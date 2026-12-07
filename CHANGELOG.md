@@ -16,6 +16,10 @@ Pro; unmarked items ship in every edition.
   addresses (comma / semicolon / newline separated) and the OS contact picker,
   as "not saved" rows you can promote to contacts with one click. Contacts
   never leave the device: they live in the app's settings file.
+- **Pro: live RTMP streaming** (ADR 0002). An organizer-only Stream button with
+  a destination dialog; every participant — including mid-stream joiners — sees
+  a "being streamed" notice, and the meeting banner distinguishes recorded,
+  streamed, or both. Testable locally with `scripts/rtmp-sink.sh`.
 - **Pro: safety numbers and honest encryption scope.** Per-peer safety numbers
   to verify keys out of band, and precise labelling in the E2EE panel of what
   is encrypted (chat, files) and what is not (room control messages),
