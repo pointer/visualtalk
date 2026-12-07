@@ -251,6 +251,14 @@ jobs:
   # ---------------------------------------------------------------
   ios:
     needs: license-audit
+    # Gated on a repository variable. The iOS leg needs BOTH a macos-26 runner
+    # (the hosted pool has not scheduled one for this repo: on the v3.3.44 and
+    # v3.4.0 tag runs the job queued for 15 minutes and was cancelled without
+    # executing a single step — which marks the whole release run failed) AND
+    # App Store signing secrets. Skipping is honest until both exist; flip
+    # IOS_CI_ENABLED=true under Settings -> Secrets and variables -> Actions ->
+    # Variables to bring it back.
+    if: vars.IOS_CI_ENABLED == 'true'
     # macos-26 is pinned rather than macos-latest so the Xcode 26.6 / Swift 6.3
     # toolchain (and the iOS 26 SDK Apple requires for submission) cannot drift
     # when GitHub re-points the `latest` alias at a new runner image.

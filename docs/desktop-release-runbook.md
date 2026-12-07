@@ -26,6 +26,12 @@ Mac App Store work. Pro Edition never goes through this path — see the
    ```
 2. **Sanity:** `cd src-tauri && cargo test`, `pnpm build`, `pnpm license:check`.
 3. **Commit and push `main`.**
+> **iOS in CI:** the `ios` job runs only when the repository variable
+> `IOS_CI_ENABLED=true` (Settings → Secrets and variables → Actions →
+> Variables) and the App Store signing secrets are present. Without it the
+> job is skipped, so the release run is judged by desktop + Android and
+> the draft ships the 9 desktop assets.
+
 4. **Tag and push the tag alone** — never `--tags`, never `--all` (a local branch
    carries pre-rewrite history that must not be pushed):
    ```bash
