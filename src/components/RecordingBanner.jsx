@@ -38,9 +38,9 @@ export function RecordingBanner(props) {
         <div class="text-[10px] sm:text-xs text-red-300/90 truncate">
           <Show
             when={props.isSelf}
-            fallback={t("recording.startedBy", { name: props.startedBy || "" })}
+            fallback={t(props.mode === "stream" ? "recording.streamStartedBy" : "recording.startedBy", { name: props.startedBy || "" })}
           >
-            {t("recording.startedByYou")}
+            {t(props.mode === "stream" ? "recording.streamStartedByYou" : "recording.startedByYou")}
           </Show>
         </div>
       </div>

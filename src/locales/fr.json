@@ -150,6 +150,8 @@
   "recording.banner": "Cette réunion est enregistrée",
   "recording.streamingBanner": "Cette réunion est diffusée en direct",
   "recording.bothBanner": "Cette réunion est enregistrée et diffusée en direct",
+  "recording.streamStartedBy": "Diffusion lancée par {name}",
+  "recording.streamStartedByYou": "Vous avez lancé cette diffusion",
   "toolbar.stream": "Diffuser",
   "streamConfirm.title": "Diffuser cette réunion ?",
   "streamConfirm.message": "L'audio et la vidéo de la réunion seront envoyés en direct vers la destination RTMP définie ci-dessous (ingest YouTube, Twitch, auto-hébergée, ou le récepteur de test local).",

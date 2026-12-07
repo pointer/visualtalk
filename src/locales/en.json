@@ -150,6 +150,8 @@
   "recording.banner": "This meeting is being recorded",
   "recording.streamingBanner": "This meeting is being streamed live",
   "recording.bothBanner": "This meeting is being recorded and streamed live",
+  "recording.streamStartedBy": "Stream started by {name}",
+  "recording.streamStartedByYou": "You started this stream",
   "toolbar.stream": "Stream",
   "streamConfirm.title": "Stream this meeting?",
   "streamConfirm.message": "The meeting's audio and video will be sent live to the RTMP destination you set below (a YouTube, Twitch or self-hosted ingest, or the local test sink).",

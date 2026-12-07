@@ -150,6 +150,8 @@
   "recording.banner": "Esta reunión está siendo grabada",
   "recording.streamingBanner": "Esta reunión se está transmitiendo en directo",
   "recording.bothBanner": "Esta reunión se está grabando y transmitiendo en directo",
+  "recording.streamStartedBy": "Transmisión iniciada por {name}",
+  "recording.streamStartedByYou": "Iniciaste esta transmisión",
   "toolbar.stream": "Directo",
   "streamConfirm.title": "¿Transmitir esta reunión?",
   "streamConfirm.message": "El audio y el vídeo de la reunión se enviarán en directo al destino RTMP que indiques abajo (ingesta de YouTube, Twitch, autoalojada o el receptor de prueba local).",
