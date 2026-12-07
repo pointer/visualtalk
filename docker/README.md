@@ -755,6 +755,22 @@ What was verified against a running stack:
 
 ---
 
+## Testing RTMP streaming locally
+
+Pro streaming (ADR 0002) sends the room composite to any RTMP ingest. To test
+without a provider, run the host-side sink — ffmpeg is already a Pro
+dependency, so no new container or service is needed:
+
+    scripts/rtmp-sink.sh            # discard what arrives (watch the log)
+    scripts/rtmp-sink.sh out.flv    # keep the stream as an .flv
+
+Then, in a meeting as the Pro organizer: **Stream** → paste
+`rtmp://127.0.0.1:1935/vt/test` when the Egress worker runs on the host, or
+`rtmp://host.docker.internal:1935/vt/test` when it runs inside Docker (on
+Linux add `--add-host=host.docker.internal:host-gateway` to the egress
+service). Every participant sees the "being streamed" banner while the sink
+receives packets; the same toolbar button stops the stream.
+
 ## Cleanup
 
 ```bash

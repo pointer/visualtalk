@@ -289,6 +289,7 @@ export function useRecording() {
     try {
       const info = await invoke("stop_egress", {
         egressId: eid,
+        mode: "recording",
         customBaseUrl: options.baseUrl || null,
         customApiKey: options.apiKey || null,
         customApiSecret: options.apiSecret || null,
@@ -339,6 +340,7 @@ export function useRecording() {
     try {
       await invoke("stop_egress", {
         egressId: eid,
+        mode: "stream",
         customBaseUrl: options.baseUrl || null,
         customApiKey: options.apiKey || null,
         customApiSecret: options.apiSecret || null,

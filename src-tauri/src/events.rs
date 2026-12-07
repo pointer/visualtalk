@@ -64,11 +64,19 @@ pub enum VtEvent {
         participant: Option<Participant>,
     },
 
-    /// Recording state changed (started, stopped, error).
+    /// Recording or streaming state changed (started, stopped, error).
+    ///
+    /// `mode` is `"recording"` or `"stream"`; `started_by` is the display name
+    /// of the user whose app instance runs the session (the event is emitted
+    /// by that instance's Rust core, so the name comes from its profile).
+    /// The cross-*participant* transport remains the `vt-recording` data
+    /// channel; this push reaches every window of the local instance.
     RecordingStatusChanged {
         status: String,
         recording_id: String,
         message: Option<String>,
+        mode: String,
+        started_by: String,
     },
 }
 
@@ -167,6 +175,25 @@ mod tests {
 
         assert_eq!(json["type"], "notes-updated");
         assert_eq!(json["payload"]["notes"], "Important meeting notes");
+    }
+
+    #[test]
+    fn recording_status_changed_serialization() {
+        let event = VtEvent::RecordingStatusChanged {
+            status: "started".to_string(),
+            recording_id: "EG_123".to_string(),
+            message: None,
+            mode: "stream".to_string(),
+            started_by: "Alice".to_string(),
+        };
+        let json = serde_json::to_value(&event).unwrap();
+
+        assert_eq!(json["type"], "recording-status-changed");
+        assert_eq!(json["payload"]["status"], "started");
+        assert_eq!(json["payload"]["recording_id"], "EG_123");
+        assert_eq!(json["payload"]["mode"], "stream");
+        assert_eq!(json["payload"]["started_by"], "Alice");
+        assert!(json["payload"]["message"].is_null());
     }
 
     #[test]

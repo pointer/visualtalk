@@ -24,8 +24,40 @@ use livekit_protocol::{EgressInfo as ProtoEgressInfo, EgressStatus};
 #[cfg(feature = "pro")]
 use livekit_protocol::StreamOutput;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_plugin_store::StoreExt;
+
+use crate::events::{self, VtEvent};
+use crate::state::AppState;
+
+/// Display name of the user whose app instance runs this egress session —
+/// carried on `RecordingStatusChanged` so other windows can attribute the
+/// notice without a second round-trip.
+fn organizer_name(app: &AppHandle) -> String {
+    app.try_state::<AppState>()
+        .and_then(|state| state.read_data(|data| data.profile.display_name.clone()).ok())
+        .unwrap_or_default()
+}
+
+/// Push a recording/streaming status change to every window of this instance.
+fn emit_status(
+    app: &AppHandle,
+    status: &str,
+    recording_id: &str,
+    message: Option<String>,
+    mode: &str,
+) {
+    events::emit(
+        app,
+        VtEvent::RecordingStatusChanged {
+            status: status.to_string(),
+            recording_id: recording_id.to_string(),
+            message,
+            mode: mode.to_string(),
+            started_by: organizer_name(app),
+        },
+    );
+}
 
 /// Egress output type
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,6 +171,13 @@ async fn start_room_egress_pro(
     app: AppHandle,
     request: StartEgressRequest,
 ) -> Result<EgressInfo, String> {
+    // "stream" or "recording": the event payload and the failure notices need
+    // to say which kind of capture began, and only the request knows here.
+    let mode = if matches!(request.output_type, EgressOutputType::Stream) {
+        "stream"
+    } else {
+        "recording"
+    };
     let (api_key, api_secret, livekit_url) = resolve_credentials(
         &app,
         &request.custom_base_url,
@@ -201,7 +240,16 @@ async fn start_room_egress_pro(
     let info = client
         .start_room_composite_egress(&request.room_name, vec![output], options)
         .await
-        .map_err(|e| format!("LiveKit API error: {}", e))?;
+        .map_err(|e| {
+            let message = format!("LiveKit API error: {}", e);
+            emit_status(&app, "failed", "", Some(message.clone()), mode);
+            message
+        })?;
+
+    // A capture nobody can see is a covert capture: tell every window of this
+    // instance now; the frontend mirrors it to the room over `vt-recording`.
+    let egress_id = info.egress_id.clone();
+    emit_status(&app, "started", &egress_id, None, mode);
 
     Ok(to_api_info(info))
 }
@@ -211,6 +259,7 @@ async fn start_room_egress_pro(
 pub async fn stop_egress(
     app: AppHandle,
     egress_id: String,
+    mode: String,
     custom_base_url: Option<String>,
     custom_api_key: Option<String>,
     custom_api_secret: Option<String>,
@@ -223,8 +272,13 @@ pub async fn stop_egress(
     let info = client
         .stop_egress(&egress_id)
         .await
-        .map_err(|e| format!("LiveKit API error: {}", e))?;
+        .map_err(|e| {
+            let message = format!("LiveKit API error: {}", e);
+            emit_status(&app, "failed", &egress_id, Some(message.clone()), &mode);
+            message
+        })?;
 
+    emit_status(&app, "stopped", &egress_id, None, &mode);
     Ok(to_api_info(info))
 }
 

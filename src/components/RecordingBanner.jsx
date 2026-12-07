@@ -29,7 +29,11 @@ export function RecordingBanner(props) {
 
       <div class="flex-1 min-w-0 leading-tight">
         <div class="text-xs sm:text-sm font-semibold text-red-100 truncate">
-          {t("recording.banner")}
+            {props.mode === "stream"
+                ? t("recording.streamingBanner")
+                : props.mode === "both"
+                    ? t("recording.bothBanner")
+                    : t("recording.banner")}
         </div>
         <div class="text-[10px] sm:text-xs text-red-300/90 truncate">
           <Show

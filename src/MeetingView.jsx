@@ -12,6 +12,7 @@ import { PreJoinScreen } from "./components/PreJoinScreen";
 import { MeetingToolbar } from "./components/MeetingToolbar";
 import { LeaveConfirmDialog } from "./components/LeaveConfirmDialog";
 import { RecordConfirmDialog } from "./components/RecordConfirmDialog";
+import { StreamConfirmDialog } from "./components/StreamConfirmDialog";
 import { RecordingBanner } from "./components/RecordingBanner";
 import { RaisedHandsBar } from "./components/RaisedHandsBar";
 import { ParticipantsPanel } from "./components/ParticipantsPanel";
@@ -22,6 +23,7 @@ import { ChatPanel } from "./components/ChatPanel";
 import { useI18n } from "./i18n/I18nProvider";
 import { IS_MOBILE } from "./lib/platform";
 import { IS_PRO_EDITION } from "./lib/edition";
+import { useTauriEvents } from "./lib/useTauriEvents";
 
 /**
  * MeetingView — clean orchestrator.
@@ -46,6 +48,10 @@ export function MeetingView(props) {
   const [permissionError, setPermissionError] = createSignal("");
   // Recording consent dialog + "saved to disk" confirmation.
   const [recordDialogOpen, setRecordDialogOpen] = createSignal(false);
+  const [streamDialogOpen, setStreamDialogOpen] = createSignal(false);
+  // A streaming notice that arrived via the Rust push event rather than
+  // through this window's own actions (second window of the same app).
+  const [eventNotice, setEventNotice] = createSignal(null);
   const [recordingSaved, setRecordingSaved] = createSignal("");
   // True when a recording we were making did not survive to disk.
   const [recordingFailed, setRecordingFailed] = createSignal(false);
@@ -58,6 +64,22 @@ export function MeetingView(props) {
   const room = useLiveKitRoom();
   const bg = useBackgroundEffects();
   const rec = useRecording();
+
+  // Cross-window contract: the Rust core pushes recording/streaming status to
+  // every window of this instance (VtEvent::RecordingStatusChanged). The
+  // cross-*participant* transport stays the `vt-recording` data channel; this
+  // keeps the banner truthful when another window of the same app starts or
+  // stops a stream.
+  const events = useTauriEvents();
+  events.subscribe("recording-status-changed", (payload) => {
+    if (payload.status === "started" && payload.mode === "stream" && !rec.isStreaming()) {
+      setEventNotice({ name: payload.started_by || "" });
+    } else if (payload.status === "stopped" && payload.mode === "stream" && !rec.isStreaming()) {
+      setEventNotice(null);
+    } else if (payload.status === "failed") {
+      console.warn("[stream] egress reported a failure:", payload.message);
+    }
+  });
   // Organizer-only room administration. `url` is this meeting's LiveKit server,
   // which is what lets Rust tell an organizer from a guest who happens to have
   // their own server configured (docs/decisions/0011).
@@ -330,6 +352,56 @@ export function MeetingView(props) {
     return savedTo;
   };
 
+  // ── RTMP streaming (Pro organizer only, ADR 0002) ──────────────────────────
+  const handleStartStream = () => setStreamDialogOpen(true);
+
+  const confirmStartStream = async (rtmpUrl) => {
+    setStreamDialogOpen(false);
+    const lkRoom = room.lkRoom();
+    if (!lkRoom) return;
+    const info = await rec.startRtmpStream(roomName, [rtmpUrl]);
+    if (!info) return; // startRtmpStream already surfaced the reason
+    // Same covert-broadcast rule as recording: tell the room, and replay the
+    // notice to anyone who joins mid-stream.
+    await room.broadcastRecording(true, {
+      recordingId: info.egress_id,
+      mode: "stream",
+      startedBy: identity,
+      name: displayName,
+    });
+  };
+
+  const handleStopStream = async () => {
+    const streamId = rec.activeStreamEgressId();
+    await rec.stopRtmpStream();
+    if (room.lkRoom()) {
+      await room.broadcastRecording(false, {
+        recordingId: streamId,
+        mode: "stream",
+        startedBy: identity,
+        name: displayName,
+      });
+    }
+    setEventNotice(null);
+  };
+
+  // Banner truth table: recording and streaming are separate sessions that
+  // can run at the same time, and the notice must name what is actually
+  // happening — including a stream started by somebody else (data channel)
+  // or by another window of this same app (Rust push event).
+  const remoteMode = () => room.remoteRecording()?.mode || null;
+  const recordingActive = () =>
+    rec.isRecording() || (room.remoteRecording() !== null && remoteMode() !== "stream");
+  const streamingActive = () =>
+    rec.isStreaming() || remoteMode() === "stream" || eventNotice() !== null;
+  const bannerActive = () => recordingActive() || streamingActive();
+  const bannerMode = () =>
+    recordingActive() && streamingActive()
+      ? "both"
+      : streamingActive()
+        ? "stream"
+        : "recording";
+
   const handleStartRecording = () => setRecordDialogOpen(true);
 
   const confirmStartRecording = async () => {
@@ -381,11 +453,12 @@ export function MeetingView(props) {
                 who pressed Record and anyone who joins mid-meeting — because a
                 recording nobody can see is a covert recording. Deliberately not
                 dismissible, so it stays up for as long as the file grows. */}
-            <Show when={rec.isRecording() || room.remoteRecording()}>
+            <Show when={bannerActive()}>
               <RecordingBanner
-                isSelf={rec.isRecording()}
-                startedBy={room.remoteRecording()?.name}
-                duration={rec.formatDuration}
+                mode={bannerMode()}
+                isSelf={rec.isRecording() || rec.isStreaming()}
+                startedBy={room.remoteRecording()?.name || eventNotice()?.name}
+                duration={bannerMode() === "stream" ? rec.formatStreamDuration : rec.formatDuration}
               />
             </Show>
 
@@ -424,6 +497,11 @@ export function MeetingView(props) {
                 onTogglePeople={togglePeople}
                 onStartRecording={handleStartRecording}
                 onStopRecording={handleStopRecording}
+                canStream={() => host.isOrganizer()}
+                isStreaming={rec.isStreaming}
+                streamDuration={rec.formatStreamDuration}
+                onStartStream={handleStartStream}
+                onStopStream={handleStopStream}
                 onLeave={handleCloseClick}
               />
             </footer>
@@ -521,6 +599,13 @@ export function MeetingView(props) {
 
       {/* Recording Consent Dialog — spells out that every participant will be
           notified before the recorder actually starts. */}
+      <Show when={streamDialogOpen()}>
+        <StreamConfirmDialog
+          onCancel={() => setStreamDialogOpen(false)}
+          onStart={confirmStartStream}
+        />
+      </Show>
+
       <Show when={recordDialogOpen()}>
         <RecordConfirmDialog
           onCancel={() => setRecordDialogOpen(false)}
