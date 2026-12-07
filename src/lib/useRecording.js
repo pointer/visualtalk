@@ -260,6 +260,16 @@ export function useRecording() {
   };
 
   // ── LiveKit Egress (Server-Side) ───────────────────────────────
+  // An egress job that already ended server-side (failed, completed, aborted)
+  // cannot be stopped: LiveKit answers failed_precondition. That is not an
+  // error the user can act on — the capture is over — so the stop paths clear
+  // local state silently instead of stranding an unstoppable toolbar button.
+  const egressAlreadyEnded = (err) => {
+    const message =
+      typeof err === "string" ? err : (err && (err.message || err.toString?.())) || String(err);
+    return /cannot be stopped|EGRESS_(FAILED|COMPLETE|ABORTED)/i.test(message);
+  };
+
   const startEgressRecording = async (roomName, options = {}) => {
     try {
       setRecordingError(null);
@@ -301,6 +311,11 @@ export function useRecording() {
       recordingClock.stop();
       return info;
     } catch (err) {
+      if (egressAlreadyEnded(err)) {
+        setActiveRecordingEgressId(null); setIsRecording(false); setRecordingMode(null);
+        recordingClock.stop();
+        return null;
+      }
       setRecordingError(err || "Failed to stop egress");
       return null;
     }
@@ -350,7 +365,13 @@ export function useRecording() {
       // it must not clear a recording that is still running — it only stops its
       // own clock.
       streamClock.stop();
-    } catch (err) { setRecordingError(err || "Failed to stop stream"); }
+    } catch (err) {
+      if (egressAlreadyEnded(err)) {
+        setActiveStreamEgressId(null); setIsStreaming(false); streamClock.stop();
+        return;
+      }
+      setRecordingError(err || "Failed to stop stream");
+    }
   };
 
   // ── FFmpeg Post-Processing ─────────────────────────────────────

@@ -58,3 +58,11 @@ services:
     extra_hosts:
       - "livekit:127.0.0.1"
       - "redis:127.0.0.1"
+
+  # Host-mode LiveKit has no bridge network, so the `livekit` service name no
+  # longer resolves for the egress worker: it reaches the server through the
+  # host gateway instead. Without this override `up --recording --host` breaks
+  # RTMP/file egress while every other client keeps working.
+  egress:
+    environment:
+      LIVEKIT_WS_URL: ws://host.docker.internal:7880
