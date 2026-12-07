@@ -5,8 +5,10 @@ Companion to `docs/decisions/0010-mediacore-sfu.md`. The ADR records the
 a gate that stops the next one until it passes.
 
 Source of truth for mediacore's own state is its published `ROADMAP.md`
-(checked against commit `d6cfa79`). This file describes the **VisualTalk-side**
-work and the points where mediacore's roadmap gates us.
+(checked against commit `d6cfa79`; **re-pinned to `aaf0b74` by the 2026-12-07
+desk reassessment below — the spike must run against `aaf0b74` or later**).
+This file describes the **VisualTalk-side** work and the points where
+mediacore's roadmap gates us.
 
 **How to use this file.** Tick `[x]` as items land. Items marked **BLOCKER**
 stop a phase; the rest are quality gates. Write failures in the notes table at
@@ -39,9 +41,15 @@ Setup:
 | P0-7 | Recording | Press Record | An `.ogg` lands in the configured S3 bucket (audio only — expected) | ☐ |
 | P0-8 | Egress calls fail honestly | Press Record and watch `src-tauri/src/egress.rs` path | `start_room_egress` returns an error, not a hang or crash | ☐ |
 | P0-9 | Disconnect | Kill mediacore mid-call | `disconnectReasons.js` shows words, not a bare code | ☐ |
+| P0-10 | **BLOCKER** Media E2EE round-trip | Two participants with Pro media E2EE active (ADR 0012) through mediacore | Encrypted audio + video round-trip; capability badge shows encrypted; no plaintext fallback | ☐ |
+| P0-11 | Simulcast under SFrame | P0-10 room, one participant deliberately throttled | Layer steps down on encrypted streams; no freeze, no keyframe storm | ☐ |
+| P0-12 | E2EE recording honesty | Room recording policy on (or Record pressed) in an E2EE room | mediacore refuses the tap (`encryption != None`); UI badges "not recorded"; no silent empty Ogg in S3 | ☐ |
+| P0-13 | Moderation alias | Organizer mute/remove (`hostcontrols.rs`) against mediacore | `twirp.livekit_alias` enabled; `/twirp/livekit.RoomService/*` calls succeed | ☐ |
+| P0-14 | Relay path | Two devices, direct UDP blocked, bundled relay enabled (`f6ea13c`) | Media flows via the relay; client learns the relay address from signalling (`841369f`) | ☐ |
 
-**Gate 0:** P0-1, P0-2, P0-3 pass. If P0-1 fails, mediacore's protocol has
-drifted from `livekit-protocol@0.8` — stop, fall back to self-hosted LiveKit.
+**Gate 0:** P0-1, P0-2, P0-3 pass, plus P0-10 once Pro media E2EE ships
+(ADR 0012). If P0-1 fails, mediacore's protocol has drifted from
+`livekit-protocol@0.8` — stop, fall back to self-hosted LiveKit.
 Estimated: ~5 days.
 
 ---
@@ -57,6 +65,11 @@ local `MediaRecorder` fallback for video.
   not call `invoke("start_room_egress")`.
 - [ ] `useRecording.js`: keep the `MediaRecorder` local path for video, labelled
   as a local recording (per-client, not composited).
+- [ ] ADR 0012 alignment: in E2EE rooms mediacore's native recorder must stay
+  off and the UI must say so. mediacore's `open_tap` refuses tracks with
+  `encryption != None` — verify the refusal surfaces as an event, not a silent
+  empty file; egress recording and streaming are already refused in E2EE rooms
+  by ADR 0012 decision 4.
 - [ ] `src-tauri/src/egress.rs`: leave intact for the LiveKit fallback and the
   eventual mediacore Egress implementation. Do **not** write a one-off
   mediacore backend here (ADR 0010).
@@ -71,10 +84,12 @@ path calls `start_room_egress` against mediacore. Estimated: ~5 days.
 
 ## Phase 2 — Mobile split (temporary, ~2 weeks standby)
 
-mediacore ships no TURN and no resume yet (its roadmap: TURN was *taken out* of
-M7; resume is "rejoining as a new session"). Mobile and corporate networks are
-exactly where that fails, so the iOS/Android bundles stay on self-hosted
-LiveKit until mediacore closes it.
+mediacore still ships no resume ("rejoining as a new session"), and TURN is
+still not built in (M7 shipped without it). Since `f6ea13c` a relay ships with
+the single-host stack, off unless asked for, and `841369f` tells clients where
+it is — on top of the coturn deployment path the source review found. Mobile
+and corporate networks are exactly where a resume-less rejoin fails, so the
+iOS/Android bundles stay on self-hosted LiveKit until mediacore closes resume.
 
 - [ ] No code change: mobile keeps its current `Settings → LiveKit` target.
 - [ ] Document the split in the release notes so it is not read as permanent.
@@ -82,9 +97,9 @@ LiveKit until mediacore closes it.
 - [ ] When they land: rerun a mobile spike (WiFi→LTE handoff, 5s network dip)
   against mediacore before any cutover.
 
-**Gate 2:** mediacore TURN + resume confirmed in a release; mobile spike passes
-a WiFi→LTE handoff without a full rejoin. Estimated: standby; re-evaluate at
-the 6–8 week mark.
+**Gate 2:** mediacore resume confirmed in a release, and a relay or coturn path
+proven on real devices; mobile spike passes a WiFi→LTE handoff without a full
+rejoin. Estimated: standby; re-evaluate at the 6–8 week mark.
 
 ---
 
@@ -128,6 +143,45 @@ mediacore; LiveKit remains selectable. Estimated: ~10 days.
 - mediacore protocol drifts from `livekit-protocol@0.8` → Gate 0 fails; fall
   back to self-hosted LiveKit.
 - 6–8 weeks elapsed → re-read mediacore's roadmap and re-run Gate 0 + Gate 2.
+- 2026-12-07 desk reassessment (below) → upstream re-pinned `d6cfa79` →
+  `aaf0b74` (53 commits); P0-10…P0-14 added; Gate 0 gains P0-10 once media
+  E2EE ships.
+- ADR 0012 accepted (2026-12-03) → any spike run after that date must pass the
+  E2EE rows before Gate 0 signs off.
+- mediacore re-licensed to MIT (`9d7bd8c`) → licensing / THIRD_PARTY_NOTICES
+  and sovereignty review before any production cutover.
+
+---
+
+## 2026-12-07 desk reassessment (no spike run)
+
+Upstream moved 53 commits since the source review's pin (`d6cfa79..aaf0b74`),
+checked against the clone at `/Users/Kateb/_dev/mediacore`:
+
+- **License: MIT** (`9d7bd8c`) — removes the licensing-plan overhang and
+  strengthens the sovereignty / open-core story in `Business Plan/`; adds a
+  THIRD_PARTY_NOTICES review obligation if we deploy it.
+- **Cluster / ops: M8 done** (`1f782e2`, `d6a3b2e`, `577507a`, `e463d99`,
+  `1faeb5e`) — Phase 3's weakest leg in November is materially stronger; a
+  load bench was added (`7a3b567`).
+- **A relay ships, off by default** (`f6ea13c`, `841369f`), on top of the coturn
+  deployment path the source review found — Phase 2's TURN half is testable
+  now. **Resume is still not implemented** (ROADMAP: do not set RESUME
+  anywhere until resume exists), so the mobile split stands.
+- **E2EE-aware recording** (ROADMAP, recording section): `open_tap` refuses
+  tracks with `encryption != None`, and an `encryption: required` room mode is
+  in flight — the honest behaviour ADR 0012 decision 4 needs, but untested
+  against our SFrame worker; hence P0-10…P0-12.
+- **Still absent: Egress service, video recording, resume.** ADR 0002 streaming
+  (RTMP) and Pro MP4 room-composite recording therefore remain LiveKit-only;
+  the mediacore path stays audio-only + local video (Phase 1).
+
+Verdict: ADR 0010 stays **proposed** with the gates amended above — nothing is
+reversed, but the spike must prove more than it did in November, against a
+newer pin. One owner decision is owed before Phase 1 is scheduled: accept the
+recording/streaming split on the mediacore path, track
+`mediacore-egress-implementation-plan` upstream, or defer adoption until
+Egress lands.
 
 ---
 
@@ -135,7 +189,7 @@ mediacore; LiveKit remains selectable. Estimated: ~10 days.
 
 | Item | What happened (exact error, build, SFU version) |
 |---|---|
-| | |
+| 2026-12-07 desk reassessment | Doc-level only, no spike run. Gate 0 remains unsigned; every P0 row remains ☐. |
 | | |
 
 **Sign-off.** Gate 0 passed: ☐ — desktop on mediacore: ☐ — mobile cutover: ☐

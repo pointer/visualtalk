@@ -117,3 +117,26 @@ exist.
   VisualTalk's `docker/` + `scripts/`.
 - `interop/` — the CI job that runs LiveKit's own CLI/Node SDK against
   mediacore; the compatibility guarantee to re-run in the spike.
+
+---
+
+## Addendum 2026-12-07 — pin moved to `aaf0b74`
+
+The verdict table above was checked at `d6cfa79`; 53 commits later
+(`aaf0b74`) two rows need reading with care:
+
+- **E2EE (Pro edition):** still SFU-agnostic for chat/file E2EE (`e2ee.rs`),
+  but ADR 0012 (2026-12-03) added *media* E2EE on LiveKit SFrame. mediacore now
+  refuses recording taps on encrypted tracks (`encryption != None`) and has an
+  `encryption: required` room mode in flight — correct behaviour, untested
+  against our worker. Forwarding encrypted media (and simulcast layer
+  selection under SFrame) is unverified: spike rows P0-10…P0-12 in the
+  adoption roadmap cover it.
+- **TURN:** the coturn deployment path still holds, and a relay now ships with
+  the single-host stack, off by default (`f6ea13c`, `841369f`). Resume remains
+  unimplemented, so the Phase 2 mobile split stands.
+
+Also new since the review: MIT license (`9d7bd8c`), M8 cluster (`1f782e2`),
+LiveKit-style webhook signing (`891b82c`), load bench (`7a3b567`). The Egress
+service and video recording are still absent — the Egress implementation plan
+and Phase 1's audio-only limit are unchanged.
