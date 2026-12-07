@@ -98,6 +98,34 @@ def normalize(raw: list[dict]) -> list[dict]:
     return assets
 
 
+def rest_fallback(tag: str) -> list[dict]:
+    """Anonymous REST fallback with an actionable message on failure."""
+    try:
+        return normalize(release_assets_rest(tag))
+    except urllib.request.HTTPError as exc:
+        if exc.code == 404:
+            print(
+                f"❌ release {tag} not found (404). Either the tag was never pushed,\n"
+                f"   or the release is still a DRAFT: drafts are invisible to anonymous\n"
+                f"   API calls and expose no assets until published.\n"
+                f"   Sequence: git tag -a {tag} -m \"VisualTalk {tag.lstrip('v')}\" && "
+                f"git push origin {tag}\n"
+                f"   → wait for CI (~20-30 min) → gh auth login → "
+                f"gh release view {tag} --json assets\n"
+                f"   → gh release edit {tag} --draft=false → rerun this script.",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+        if exc.code in (403, 429):
+            print(
+                f"❌ the REST API refused the request ({exc.code}) — anonymous rate\n"
+                f"   limit exhausted? `gh auth login` and rerun.",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+        raise
+
+
 def release_assets(tag: str) -> list[dict]:
     try:
         out = subprocess.run(
@@ -107,12 +135,13 @@ def release_assets(tag: str) -> list[dict]:
     except subprocess.CalledProcessError as exc:
         # Nearly always "gh: not logged in" rather than a missing release; the
         # REST call below distinguishes the two by failing with a 404.
-        print(f"  gh could not read the release ({(exc.stderr or '').strip().splitlines()[:1]});"
+        lines = (exc.stderr or "").strip().splitlines()
+        print(f"  gh could not read the release ({lines[0] if lines else exc.returncode});"
               " trying the public REST API", file=sys.stderr)
-        return normalize(release_assets_rest(tag))
+        return rest_fallback(tag)
     except FileNotFoundError:
         print("  gh is not installed; trying the public REST API", file=sys.stderr)
-        return normalize(release_assets_rest(tag))
+        return rest_fallback(tag)
     return normalize(json.loads(out).get("assets", []))
 
 
