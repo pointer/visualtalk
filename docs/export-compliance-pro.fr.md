@@ -206,23 +206,28 @@ restent éteints et peuvent retenir la première mise à disposition —
 exactement ce qui est arrivé à l'iOS CE 3.3.33 (approuvé le 2026-11-11,
 UE bloquée jusqu'au dépôt 12 jours plus tard).
 
-**Vérification d'adresse DSA demandée par Apple — en cours (dossier
-103022306619, 2026-12-03).** Le support développeur (Jean-Paul) demande **un**
-document portant l'**adresse saisie dans App Store Connect**, la soumission
-DSA devant être vérifiée avant que la demande de compte société puisse
-aboutir. Formes acceptées : (1) justificatif de changement d'adresse du
-service postal ; (2) document d'un registre officiel (greffe) portant nom +
-adresse ; (3) facture d'énergie/électricité, facture, relevé bancaire ou
-courrier administratif récent portant nom + adresse. Téléverser uniquement
-via le lien sécurisé envoyé depuis `AppleSupport@email.apple.com`, puis
-répondre à l'e-mail du dossier.
-Classement par exposition de données personnelles, du moins intrusif au plus :
-**(2) le Kbis / extrait de registre** (document de greffe, aucune donnée
-financière, et il correspond déjà aux champs SIRET/TVA du dossier ANSSI et de
-la déclaration DSA), puis (3) une facture d'énergie ou un avis d'imposition,
-et un relevé bancaire seulement en dernier recours (il contient des numéros de
-compte). Le texte de réponse et le choix du document reviennent au dirigeant ;
-rien de ce dépôt n'est transmis à Apple.
+**Vérification d'adresse DSA demandée par Apple — documents téléversés le
+2026-12-08 (dossier 103022306619, ouvert le 2026-12-03).**
+Le support développeur (Jean-Paul) demande **un** document portant l'**adresse
+saisie dans App Store Connect**, la soumission DSA devant être vérifiée avant
+que la demande de compte société puisse aboutir. Formes acceptées :
+(1) justificatif de changement d'adresse du service postal ; (2) document d'un
+registre officiel (greffe) portant nom + adresse ; (3) facture
+d'énergie/électricité, facture, relevé bancaire ou courrier administratif
+récent portant nom + adresse. Téléverser uniquement via le lien sécurisé
+envoyé depuis `AppleSupport@email.apple.com`, puis répondre à l'e-mail du
+dossier.
+**État au 2026-12-08 : le dirigeant a téléversé le Kbis (extrait de registre)
+et des pièces complémentaires via le lien sécurisé.** Reste à faire : répondre
+dans le fil du dossier pour qu'Apple poursuive le traitement, puis suivre la
+décision. À noter : c'est l'issue de la demande de compte société que ces
+pièces débloquent — la vérification DSA ne change pas la fiche CE.
+Classement par exposition de données personnelles, du moins intrusif au plus
+(pour de futures demandes) : **(2) le Kbis / extrait de registre** (document de
+greffe, aucune donnée financière, et il correspond déjà aux champs SIRET/TVA du
+dossier ANSSI et de la déclaration DSA), puis (3) une facture d'énergie ou un
+avis d'imposition, et un relevé bancaire seulement en dernier recours (il
+contient des numéros de compte).
 ✅ `docs/kBis.pdf` a été **versionné dans le dépôt public** (commit du
 2026-11-23, `59b4820`) puis **retiré du suivi le 2026-12-08** (décision du
 dirigeant, option B) : `git rm --cached` et nouvelle règle `.gitignore`

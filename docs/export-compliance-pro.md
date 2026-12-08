@@ -178,7 +178,8 @@ storefronts stay dark and can hold the first release — exactly what hit
 iOS CE 3.3.33 (approved 2026-11-11, EU blocked until the declaration was
 filed 12 days later).
 
-**Apple DSA address verification — open (case 103022306619, 2026-12-03).**
+**Apple DSA address verification — documents uploaded 2026-12-08 (case
+103022306619, opened 2026-12-03).**
 Developer Support (Jean-Paul) asked for one document showing the **address
 entered in App Store Connect**, because the DSA submission needs identity
 verification before the organisation-account request can proceed. Accepted
@@ -187,13 +188,16 @@ document from the local registration office showing name + address;
 (3) a recent utility bill, invoice, bank statement or government letter
 showing name + address. Upload only through the secure link Apple sends from
 `AppleSupport@email.apple.com`, then reply to the case email.
-Ranking for PII exposure, least invasive first: **(2) the Kbis / registre
-extract** (registration-office document — no financial data, and it already
-matches the SIRET/VAT fields used in the ANSSI packet and the DSA
-declaration), then (3) a utility bill or tax notice, and only as a last
-resort a bank statement (contains account numbers). Reply text and the
-document choice are the owner's; nothing in this repository is uploaded to
-Apple.
+**Status 2026-12-08: the owner uploaded the Kbis (registre extract) plus
+supporting documents through the secure link.** Remaining: reply on the case
+thread so Apple continues processing, then watch for a decision. Note the
+organisation-account outcome is what these documents unlock — the DSA
+verification itself does not change the CE listing.
+Ranking for PII exposure, least invasive first (for future requests):
+**(2) the Kbis / registre extract** (registration-office document — no
+financial data, and it already matches the SIRET/VAT fields used in the ANSSI
+packet and the DSA declaration), then (3) a utility bill or tax notice, and
+only as a last resort a bank statement (contains account numbers).
 ✅ `docs/kBis.pdf` was **tracked in the public repository** (committed
 2026-11-23, `59b4820`) and was **untracked on 2026-12-08** (owner decision,
 option B): `git rm --cached` plus a new `.gitignore` rule `docs/*.pdf`, which
