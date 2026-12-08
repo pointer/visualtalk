@@ -42,7 +42,8 @@ Mac App Store work. Pro Edition never goes through this path — see the
 > variable set and watch those lines.
 > Confirmed 2026-12-08: run 48042535886 ran ios green end to end
 > (unsigned) on macos-26 / Xcode 26.6. The signed step is tag-only and
-> still needs the three signing secrets before the next tag.
+> were confirmed present by the owner on 2026-12-08; the signed path is
+> proven by the next tag run (a throwaway rc tag is a cheap way to test it).
 
 
 4. **Tag and push the tag alone** — never `--tags`, never `--all` (a local branch

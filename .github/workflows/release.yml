@@ -257,7 +257,8 @@ jobs:
     # job fails the whole release run. See the release runbook for evidence.
     # 2026-12-08: a dispatch run executed ios end to end (unsigned) on
     # macos-26 with Xcode 26.6 - the cancellations were transient runner
-    # acquisition. The signed step still needs the three secrets before a tag.
+    # acquisition. Owner confirmed the three signing secrets exist (2026-12-08);
+    # the signed tag path is exercised by the next tag run.
     # Enable with IOS_CI_ENABLED=true plus the three signing secrets.
     if: vars.IOS_CI_ENABLED == 'true'
     # Below the default 360-minute budget so an acquisition hang fails loudly.
