@@ -45,22 +45,27 @@
     <key>NSLocalNetworkUsageDescription</key>
     <string>VisualTalk Pro connects to an AI service on your local network to power live captions and summaries.</string>
 
-    <!-- EXPORT COMPLIANCE — PRO DECLARES YES (conservative).
+    <!-- EXPORT COMPLIANCE — PRO DECLARES NO (exempt mass-market).
          On top of the community edition's transport crypto (TLS, DTLS-SRTP),
          Pro adds AES-256-GCM end-to-end encryption of chat and file transfers
-         (ECDH P-256 key agreement, HKDF-SHA-256 KDF): confidentiality of user
-         content, not merely transport protection. All primitives are standard
-         published algorithms (NIST/IETF) from public RustCrypto crates — no
-         proprietary crypto — so mass-market/exempt treatment under the Note
-         to Category 5 Part 2 (5D992-type) is the expected classification.
-         But YES is declared until counsel confirms that classification AND
-         the one-time BIS self-classification report is filed (owner decision
-         2026-10-19). Flip path and ASC questionnaire answers:
-         docs/export-compliance-pro.md §6 (French: .fr.md).
+         (ECDH P-256 key agreement, HKDF-SHA-256 KDF). Every primitive is a
+         standard published algorithm (NIST/IETF) from public RustCrypto
+         crates — no proprietary, no non-standard crypto — which is the Note
+         to Category 5 Part 2 / 5D992-type mass-market exemption claimed here.
+
+         OWNER DECISION 2026-12-08 (supersedes the 2026-10-19 "declare YES
+         until counsel confirms" posture): ship the exempt claim without
+         waiting for a written classification opinion. Accepted consequence:
+         NO is an affirmative export declaration to Apple, so the claim rests
+         on our own docs/export-compliance-pro.md §3 analysis until counsel
+         reviews it retrospectively. If counsel dissents, revert this key to
+         <true/> and rebuild before the next upload (§6 revert path, French:
+         .fr.md). Any archive built before 2026-12-08 still declares YES.
+
          The community edition's Info.plist keeps <false/> with its own
          reasoning; do not "sync" this key between the two files. -->
     <key>ITSAppUsesNonExemptEncryption</key>
-    <true/>
+    <false/>
 
     <!-- iOS only; inert on macOS. Exposes Documents in the Files app. -->
     <key>UIFileSharingEnabled</key>

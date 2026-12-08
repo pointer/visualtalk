@@ -47,6 +47,10 @@ formalités applicables — c'est l'objet de cette consultation.
    grand public ? À défaut, note motivée.
 4. **Recommandation App Store Connect** : réponse à la déclaration de
    chiffrement (`ITSAppUsesNonExemptEncryption` YES/NO), avec justification.
+   *Note de contexte (2026-12-08) : la déclaration a été déposée en NO
+   (exemption grand public, algorithmes standard publiés), sur la base de
+   notre propre analyse — l'avis attendu porte donc sur la confirmation ou
+   l'infirmation de cette position déjà prise, pas sur un choix à venir.*
 5. **Exclusions territoriales** : confirmation du périmètre de mise à
    disposition initiale — Chine continentale exclue (régime OSCCA/loi sur
    la cryptographie, exigence de dépôt ICP depuis 2023) ; décision pour
@@ -117,6 +121,10 @@ is the purpose of this consultation.
    treatment? Otherwise, a reasoned memo.
 4. **App Store Connect recommendation**: the encryption declaration answer
    (`ITSAppUsesNonExemptEncryption` YES/NO), with rationale.
+   *Context note (2026-12-08): the declaration was filed as NO (exempt
+   mass-market, standard published algorithms) on the strength of our own
+   analysis — the opinion sought is therefore a confirmation or rebuttal of
+   a position already taken, not a decision to come.*
 5. **Territory exclusions**: confirmation of the initial-release territory
    list — mainland China excluded (OSCCA / PRC Cryptography Law regime,
    ICP filing requirement since 2023); Russia/Belarus decision in light of

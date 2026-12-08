@@ -68,9 +68,10 @@ Notes for the classification narrative:
   *controlled* content, the de minimis question is moot.
 - Consequence if counsel confirms: no ECCN assignment, no License Exception
   ENC reliance, **no BIS self-classification report**, no SNAP-R
-  registration — the US filing apparatus does not attach at all. That
-  written confirmation is then the sole gate for Apple's NO-declaration
-  path (§6).
+  registration — the US filing apparatus does not attach at all. Since
+  2026-12-08 Apple's NO declaration ships **ahead of** that confirmation
+  (§6): the opinion is now a retrospective check on an exemption claim
+  already made, and a dissent forces the §6 revert to YES.
 - **The conclusion is fragile against change**: it breaks if the product
   ever incorporates non-published US-origin crypto components, if
   development/build moves to the US, or if controlled US technology is
@@ -180,37 +181,41 @@ filed 12 days later).
 ## 6. App Store Connect — encryption answers (Pro record)
 
 Current build declaration (set in `src-tauri/Info-pro.plist`):
-`ITSAppUsesNonExemptEncryption = YES` — the **conservative** posture
-(owner decision 2026-10-19, reverting the same-day flip to NO). Rationale:
-the key asserts a legal position. YES is always truthful and never blocks
-approval — it only adds questionnaire friction. NO is an exemption *claim*
-that must be backed by counsel's written classification opinion, which does
-not exist yet.
+`ITSAppUsesNonExemptEncryption = NO` — the **exempt mass-market** posture.
+**Owner decision 2026-12-08**, superseding the 2026-10-19 "declare YES until
+counsel confirms" rule (the same day that flip had first been made and then
+reverted).
 
-ASC questionnaire (App Encryption Declaration) while YES:
+What NO asserts: Pro's encryption is limited to exempt uses — standard
+published algorithms (NIST/IETF) from public RustCrypto crates, no
+proprietary or non-standard crypto, per §2 — i.e. Note to Category 5 Part 2 /
+5D992-type mass-market treatment. Nothing in the binary changed; the claim
+rests on our own §3 analysis, **not** on a counsel opinion, which does not
+exist yet. That exposure is accepted by the owner and recorded here.
+
+ASC questionnaire (App Encryption Declaration) with NO:
 1. "Does your app use encryption?" → **Yes.**
-2. "Is it limited to exempt uses?" → **No** while YES is the declared
-   posture.
-3. "Does it use proprietary or non-standard encryption?" → **No** (standard
-   algorithms only, per §2).
+2. "Is it limited to exempt uses?" → **Yes — exempt mass-market** (standard
+   published algorithms only, per §2).
+3. "Does it use proprietary or non-standard encryption?" → **No**.
 
-Path to flipping to **NO** before submission (fastest review) — requires
-**one** artifact (updated 2026-10-20):
-1. Counsel confirms **in writing** either (a) the product is **not subject
-   to the EAR** (the §3 jurisdiction conclusion — the expected outcome for
-   French-origin software built from published open-source crypto), or
-   (b) mass-market/exempt eligibility (Note to Category 5 Part 2 /
-   5D992-type treatment).
+**Revert path — use this if counsel dissents.** One artifact is still owed:
+a written opinion that either (a) the product is **not subject to the EAR**
+(the §3 jurisdiction conclusion — the expected outcome for French-origin
+software built from published open-source crypto) or (b) mass-market/exempt
+eligibility (Note to Category 5 Part 2 / 5D992-type). If it lands and
+contradicts this declaration: set `Info-pro.plist` back to `<true/>`, answer
+Q2 "No", and rebuild before the next upload. YES is always shippable — it
+only adds questionnaire friction.
 
-   *The former second gate — "the one-time BIS self-classification report
-   is filed" — is REMOVED: per §3 that report is retrospective, applies
-   only if the product is subject to the EAR at all, and never gates
-   release or the Apple declaration.*
+*The former second condition — "the one-time BIS self-classification report
+is filed" — stays REMOVED: per §3 that report is retrospective, applies only
+if the product is subject to the EAR at all, and never gates release or the
+Apple declaration.*
 
-Then set `Info-pro.plist` to NO, answer Q2 "Yes — exempt mass-market",
-and rebuild. **Do not flip without counsel's written confirmation.** If
-submission arrives before counsel sign-off, submit with YES — it is
-shippable as-is.
+**Submission rule:** upload only an archive built **after** 2026-12-08, so
+its bundled `Info.plist` carries `<false/>`. An older Pro archive still
+declares YES and must be answered as YES (Q2 "No") if it is ever uploaded.
 
 Community Edition record: keep `ITSAppUsesNonExemptEncryption = NO` — the CE
 binary contains no custom crypto; transport security comes from platform
@@ -224,9 +229,11 @@ TLS/DTLS (Apple exemption: limited to OS encryption / exempt usage).
       **subject to the territory exclusions in §5** (mainland China
       recommended excluded; Russia/Belarus TBD via counsel). Hard
       gate: the French filing is **complete** (ANSSI attestation, dossier
-      n° 34842510, 2026-10-20); the remaining gates before first
-      availability in ANY territory are counsel confirmation of the EAR
-      position (§3) and of the EU/SBDU position (§4).
+      n° 34842510, 2026-10-20); the remaining gate before first
+      availability in ANY territory is the EU/SBDU export position (§4).
+      Counsel's EAR confirmation (§3) is no longer a release gate — it is a
+      retrospective check on the Apple declaration already shipped (§6) —
+      and the BIS report never gates release (§3).
 - [x] ANSSI cryptology declaration filed and **attestation received**
       (dossier n° 34842510, dated 2026-10-20). Covers future versions only
       while cryptologic characteristics are unchanged; extra-EU
@@ -244,18 +251,23 @@ TLS/DTLS (Apple exemption: limited to OS encryption / exempt usage).
 - [ ] Annual units/revenue expectations (some reports ask; platforms also
       provide sales data).
 - [ ] Counsel engagement for: EAR jurisdiction confirmation (§3), EU/SBDU
-      export position (§4), and the Apple NO-declaration flip (§6). The
-      French declaration is already filed and attested; BIS
-      self-classification artifacts are drafted and on HOLD (§3) pending
-      counsel's jurisdiction call. Ready-to-send draft emails (FR + EN)
-      with the fixed-fee scope, screening questions, end-Nov deadline and a
-      sending checklist: `docs/counsel-engagement-email.md` (scope updated
-      2026-10-20). First contacts: CCI / Team France Export advisory desk,
-      then 2–3 export-control firms.
-- [x] Decision point keep `YES` vs flip to `NO`: **YES for now** (owner,
-      2026-10-19, reverting the same-day NO). Flip to NO before submission
-      only with counsel's written confirmation in hand (path in §6);
-      otherwise submit with YES.
+      export position (§4), and a retrospective review of the Apple NO
+      declaration already shipped (§6). The French declaration is already
+      filed and attested; BIS self-classification artifacts are drafted and
+      on HOLD (§3) pending counsel's jurisdiction call. Ready-to-send draft
+      emails (FR + EN) with the fixed-fee scope, screening questions,
+      end-Nov deadline and a sending checklist:
+      `docs/counsel-engagement-email.md` (scope updated 2026-10-20). First
+      contacts: CCI / Team France Export advisory desk, then 2–3
+      export-control firms.
+- [x] Decision point keep `YES` vs flip to `NO`: **flipped to `NO`** (owner,
+      2026-12-08), overriding the 2026-10-19 "YES until counsel confirms"
+      rule: the exempt mass-market claim (Note to Cat. 5 Part 2 /
+      5D992-type) is declared on the strength of our own §3 analysis. Risk
+      accepted by the owner and recorded in the plist comment + §6. Counsel's
+      written opinion remains owed as a retrospective check — a dissent
+      triggers the §6 revert path to `YES`. **Rebuild the Pro bundle after
+      this change** so the uploaded archive carries `<false/>`.
 
 ## 8. References
 

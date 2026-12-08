@@ -79,8 +79,10 @@ Notes pour l'argumentaire de classification :
 - Conséquence si le conseil confirme : pas d'attribution d'ECCN, pas de
   recours à la License Exception ENC, **pas de rapport
   d'auto-classification BIS**, pas d'enregistrement SNAP-R — l'appareil
-  déclaratif américain ne s'applique pas du tout. Cette confirmation écrite
-  devient alors l'unique condition pour la bascule Apple vers NO (§6).
+  déclaratif américain ne s'applique pas du tout. Depuis le 2026-12-08, la
+  déclaration Apple NO est déposée **avant** cette confirmation (§6) :
+  l'avis devient une vérification rétrospective d'une revendication
+  d'exemption déjà faite, et un avis contraire impose le retour à YES du §6.
 - **Conclusion fragile face aux changements** : elle tombe si le produit
   intègre un jour des composants cryptographiques américains non publiés,
   si le développement/la compilation est transféré aux États-Unis, ou en
@@ -207,37 +209,45 @@ UE bloquée jusqu'au dépôt 12 jours plus tard).
 ## 6. App Store Connect — réponses chiffrement (dossier Pro)
 
 Déclaration du build actuel (définie dans `src-tauri/Info-pro.plist`) :
-`ITSAppUsesNonExemptEncryption = YES` — posture **conservatoire** (décision
-du dirigeant du 2026-10-19, revenant sur le passage à NO du même jour).
-Justification : cette clé affirme une position juridique. YES est toujours
-véridique et ne bloque jamais l'approbation — il n'ajoute que des questions
-de questionnaire. NO est une *revendication* d'exemption qui doit s'appuyer
-sur l'avis écrit de classification du conseil, qui n'existe pas encore.
+`ITSAppUsesNonExemptEncryption = NO` — posture **exempt grand public**.
+**Décision du dirigeant du 2026-12-08**, remplaçant la règle du 2026-10-19
+« déclarer YES jusqu'à confirmation du conseil » (jour où cette bascule avait
+d'abord été faite, puis annulée).
 
-Questionnaire ASC (App Encryption Declaration) tant que YES :
+Ce que NO affirme : le chiffrement de Pro est limité à des usages exemptés —
+algorithmes standard **publiés** (NIST/IETF) issus de crates RustCrypto
+publiques, aucun chiffrement propriétaire ni non standard, cf. §2 — soit le
+régime grand public de la Note de la Catégorie 5 Partie 2 / type 5D992. Rien
+n'a changé dans le binaire ; la revendication repose sur notre propre analyse
+du §3, **pas** sur un avis du conseil, qui n'existe pas encore. Cette
+exposition est assumée par le dirigeant et consignée ici.
+
+Questionnaire ASC (App Encryption Declaration) avec NO :
 1. « Votre application utilise-t-elle du chiffrement ? » → **Oui.**
-2. « Est-il limité à des usages exemptés ? » → **Non** tant que YES est la
-   posture déclarée.
+2. « Est-il limité à des usages exemptés ? » → **Oui — exempt grand public**
+   (algorithmes standard publiés uniquement, cf. §2).
 3. « Utilise-t-elle du chiffrement propriétaire ou non standard ? » →
-   **Non** (algorithmes standard uniquement, cf. §2).
+   **Non.**
 
-Chemin pour basculer à **NO** avant soumission (review la plus rapide) —
-**un seul** élément est requis (mis à jour le 2026-10-20) :
-1. Le conseil confirme **par écrit** soit (a) que le produit n'est **pas
-   soumis à l'EAR** (conclusion de compétence du §3 — issue attendue pour
-   un logiciel d'origine française construit à partir de cryptographie open
-   source publiée), soit (b) l'éligibilité grand public/exempte (Note de la
-   Catégorie 5 Partie 2 / type 5D992).
+**Chemin de retour — à utiliser si le conseil n'est pas d'accord.** Un
+élément reste dû : un avis écrit soit (a) que le produit n'est **pas soumis à
+l'EAR** (conclusion de compétence du §3 — issue attendue pour un logiciel
+d'origine française construit à partir de cryptographie open source publiée),
+soit (b) l'éligibilité grand public/exempte (Note de la Catégorie 5 Partie 2 /
+type 5D992). S'il arrive et contredit cette déclaration : remettre
+`Info-pro.plist` à `<true/>`, répondre « Non » à la Q2, et recompiler avant le
+téléversement suivant. YES reste livrable en l'état — il n'ajoute que des
+questions de questionnaire.
 
-   *L'ancienne seconde condition — « rapport d'auto-classification BIS
-   déposé » — est SUPPRIMÉE : selon le §3, ce rapport est rétrospectif, ne
-   s'applique que si le produit est soumis à l'EAR, et ne conditionne ni la
-   sortie ni la déclaration Apple.*
+*L'ancienne seconde condition — « rapport d'auto-classification BIS déposé » —
+reste SUPPRIMÉE : selon le §3, ce rapport est rétrospectif, ne s'applique que
+si le produit est soumis à l'EAR, et ne conditionne ni la sortie ni la
+déclaration Apple.*
 
-Alors : mettre `Info-pro.plist` à NO, répondre « Oui — exempt grand
-public » à la Q2, et recompiler. **Ne pas basculer sans la confirmation
-écrite du conseil.** Si la soumission intervient avant l'avis du conseil,
-soumettre avec YES — état parfaitement livrable en l'état.
+**Règle de soumission :** ne téléverser qu'une archive compilée **après** le
+2026-12-08, pour que son `Info.plist` embarque `<false/>`. Une archive Pro
+antérieure déclare encore YES et doit être déclarée YES (Q2 « Non ») si elle
+est téléversée.
 
 Dossier Community Edition : conserver `ITSAppUsesNonExemptEncryption = NO`
 — le binaire CE ne contient aucune cryptographie personnalisée ; la sécurité
@@ -253,10 +263,12 @@ limité au chiffrement de l'OS / usage exempt).
       territoriales du §5** (Chine continentale recommandée exclue ;
       Russie/Biélorussie TBD via le conseil). Condition bloquante :
       la formalité française est **accomplie** (attestation ANSSI,
-      dossier n° 34842510, 2026-10-20) ; les conditions restantes avant
-      la première mise à disposition dans TOUT territoire sont la
-      confirmation par le conseil de la position EAR (§3) et de la
-      position UE/SBDU (§4).
+      dossier n° 34842510, 2026-10-20) ; la condition restante avant
+      la première mise à disposition dans TOUT territoire est la position
+      export UE/SBDU (§4). La confirmation EAR du conseil (§3) n'est plus
+      une condition de sortie : c'est une vérification rétrospective de la
+      déclaration Apple déjà déposée (§6) — et le rapport BIS ne
+      conditionne jamais la sortie (§3).
 - [x] Déclaration de moyen de cryptologie ANSSI déposée et **attestation
       reçue** (dossier n° 34842510, du 2026-10-20). Ne couvre les versions
       futures que tant que les caractéristiques cryptologiques sont
@@ -278,20 +290,26 @@ limité au chiffrement de l'OS / usage exempt).
       formulaires le demandent ; les plateformes fournissent aussi les
       données de ventes).
 - [ ] Engagement d'un conseil pour : la confirmation de la compétence EAR
-      (§3), la position export UE/SBDU (§4) et la bascule Apple vers NO
-      (§6). La déclaration française est déjà déposée et attestée ; les
-      pièces d'auto-classification BIS sont pré-rédigées et EN ATTENTE
-      (§3) dans l'attente de la décision du conseil sur la compétence.
+      (§3), la position export UE/SBDU (§4) et une relecture rétrospective
+      de la déclaration Apple NO déjà déposée (§6). La déclaration française
+      est déjà déposée et attestée ; les pièces d'auto-classification BIS
+      sont pré-rédigées et EN ATTENTE (§3) dans l'attente de la décision du
+      conseil sur la compétence.
       E-mails prêts à envoyer (FR + EN) avec le périmètre à prix
       forfaitaire, les questions de filtrage, l'échéance de fin novembre
       et la checklist d'envoi : `docs/counsel-engagement-email.md`
       (périmètre mis à jour le 2026-10-20). Premiers contacts : CCI /
       guichet Team France Export, puis 2–3 cabinets spécialisés en
       contrôle des exportations.
-- [x] Point de décision YES vs NO : **YES pour l'instant** (dirigeant,
-      2026-10-19, retour sur le NO du même jour). Bascule vers NO avant
-      soumission uniquement avec la confirmation écrite du conseil en main
-      (chemin au §6) ; sinon soumettre avec YES.
+- [x] Point de décision YES vs NO : **bascule à NO** (dirigeant,
+      2026-12-08), remplaçant la règle du 2026-10-19 « YES jusqu'à
+      confirmation du conseil » : la revendication d'exemption grand public
+      (Note Cat. 5 Partie 2 / type 5D992) est déclarée sur la base de notre
+      propre analyse du §3. Risque assumé par le dirigeant et consigné dans
+      le commentaire du plist + §6. L'avis écrit du conseil reste dû, en
+      vérification rétrospective — un avis contraire déclenche le chemin de
+      retour du §6 vers `YES`. **Recompiler le bundle Pro après ce
+      changement** pour que l'archive téléversée porte `<false/>`.
 
 ## 8. Références
 
