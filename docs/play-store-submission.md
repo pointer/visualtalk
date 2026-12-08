@@ -31,7 +31,7 @@ bundletool (AAB) and record it in the table below.
 | 2026-11-09 | 3.3.43 | 3034300 | rebuilt after the bump (version in package.json + Cargo.toml + tauri.conf.json, then `fix-android-project.py` refreshed the code). SHA-256 `5f4d1929741db9a3fb0bbe8dea256ac4675f1c2e97b4d32737b6df543d6e0542`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; same upload-key signingConfig | superseded by the 2026-11-10 rebuild (build outputs had been cleaned; never uploaded) |
 | 2026-11-10 | 3.3.43 | 3034300 | rebuilt for the closed-testing release (previous AAB no longer on disk). SHA-256 `d8c8b0e3c1a6aee0d4e15797f4baac6442b31cb99ff53f3b2b615d92ef233d22`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; upload-key cert re-verified `3F:83:5B:92…` (matches assetlinks.json) | **this is the bundle to upload** |
 | 2026-12-08 | — (3.4.0 never uploaded) | — | **No production release exists.** The owner filed the **production-access application** (Dashboard → "Apply for access to production", applied 2026-12-08 20:46) — a separate gate from submitting a release. Production stays **Inactive** until Google approves the closed-testing evidence (typically ≤ 7 days). Console state at application time: newest bundles are `3034300` (3.3.43 — Closed testing – Alpha, full rollout, available to testers, 178/178 countries) and `3034200` (3.3.42 — Internal testing). **No 3.4.0 bundle has ever been uploaded.** | awaiting access approval |
-| 2026-12-08 | 3.4.0 | `3040000` | prepared, **not built or uploaded**. The generated project still carried 3.3.44's code `3034400` after the 3.4.0 bump because `fix-android-project.py` had not been re-run (`--check`: "versionCode patch STALE"); the project is now refreshed, so the production AAB will carry the scheme value. Had a 3.4.0 AAB been built before that fix, it would have shipped the previous release's code under versionName 3.4.0 — latent, not an incident, because nothing 3.4.0 reached Play. | not uploaded |
+| 2026-12-08 | 3.4.0 | `3040000` | **built + validated, not uploaded** — `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab` (41,746,343 B; SHA-256 `e6c0de1a7c83b3a6997d40b416e70ff7c01e77b3b0d87a84cb6c9147c2223813`). `bundletool dump manifest`: `com.katebg.visualtalk` / 3040000 / 3.4.0, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified" with upload-key cert `3F:83:5B:92…:EF` (same key as 3.3.43). Built from the CE stub (no Pro crypto markers) — correct for the free listing. Note: `gen/android/keystore.properties` had been lost when the project was regenerated on 2026-12-03 and was restored from `~/Keys/visualtalk-play/` before this build — without it the bundle comes out **unsigned** and Play rejects it. | ready to upload once access is approved |
 
 ## 2. Signing
 
@@ -116,6 +116,28 @@ see Guidance.md §3).
   replace showed `devkey`, `ws://10.0.2.2:7880` and a green preview artifact.
 - Ads: none. In-app purchases: none. Data safety: §5. Content rating: §6.
 
+### What's new — 3.4.0 (Play release notes, 500-char limit per language)
+
+Paste into **Production → Create release → What's new** for each listing
+(en-US 400 chars, fr-FR 488 — both under Play's 500 limit). CE-facing only:
+Pro items (RTMP streaming, safety numbers) are not part of this listing.
+
+- **en-US**
+  > New: a local address book. Save people in Settings → Contacts, import a
+  > CSV (Gmail/Outlook export) or vCard files, and invite them by ticking
+  > names in the Schedule dialog. Typing or pasting addresses still works.
+  > Contacts stay on your device and are never uploaded. Also: joining a
+  > meeting opens a single window, sharing the app's own window is refused,
+  > and presenting is no longer offered on phones.
+- **fr-FR**
+  > Nouveau : un carnet d'adresses local. Enregistrez vos contacts dans
+  > Réglages → Contacts, importez un CSV (export Gmail/Outlook) ou des
+  > fichiers vCard, puis invitez-les en cochant leur nom dans Planifier. La
+  > saisie ou le collage d'adresses reste possible. Les contacts restent sur
+  > votre appareil et ne sont jamais envoyés. Aussi : rejoindre une réunion
+  > n'ouvre plus qu'une fenêtre, le partage de la fenêtre de l'application
+  > est refusé, et la présentation n'est plus proposée sur téléphone.
+
 ## 5. Data safety form (draft answers)
 
 - Collected by the licensor: **nothing** — no account, no analytics, no
@@ -191,9 +213,12 @@ Console progress log:
   The 3.4.0 AAB has **never been uploaded**, so there is nothing in review
   against it and no production artifact to record.
   Once Google approves (email to the account owner, usually ≤ 7 days):
-  1. Build the production bundle: `pnpm android:build:aab` → expect
-     `com.katebg.visualtalk` / **3040000** / 3.4.0 (the patch is refreshed);
-     record versionName, versionCode and AAB SHA-256 in §1.
+  1. ~~Build the production bundle~~ **DONE 2026-12-08**:
+     `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab`
+     (`com.katebg.visualtalk` / **3040000** / 3.4.0, SHA-256 `e6c0de1a…3813`,
+     upload-key signed, `bundletool`/`jarsigner` verified — see §1). The
+     versionCode drift was fixed first (`fix-android-project.py` refreshed);
+     the stale `3034400` was never uploaded.
   2. Production → Create release → upload that AAB, add "What's new" for
      **en-US and fr-FR** (two listings exist), review the countries list
      (mirror the closed track's 178 unless §5 says otherwise), choose rollout
