@@ -120,7 +120,7 @@ pub fn e2ee_encrypt_chunk(_file_id: String, _data: String, _state: State<'_, App
 }
 
 #[tauri::command]
-pub fn e2ee_decrypt_chunk(_file_id: String, _iv_b64: String, _ciphertext_b64: String, _state: State<'_, AppState>) -> E2eeResult<String> {
+pub fn e2ee_decrypt_chunk(_file_id: String, _iv_b64: String, _ciphertext_b64: String, _sender: String, _state: State<'_, AppState>) -> E2eeResult<String> {
     Err(PRO_REQUIRED.to_string())
 }
 
@@ -132,4 +132,9 @@ pub fn e2ee_cleanup_file(_file_id: String, _state: State<'_, AppState>) -> E2eeR
 #[tauri::command]
 pub fn e2ee_destroy(_state: State<'_, AppState>) -> E2eeResult<()> {
     Ok(()) // No-op in stub — no session to destroy
+}
+
+#[tauri::command]
+pub fn e2ee_forget_peer(_identity: String, _state: State<'_, AppState>) -> E2eeResult<bool> {
+    Ok(false) // No-op in stub — no peer keys exist
 }

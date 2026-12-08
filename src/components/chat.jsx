@@ -385,6 +385,7 @@ export function setupChatListener(room, handlers, e2eeActive) {
           fileId,
           ivB64: toBase64(iv),
           ciphertextB64: toBase64(ciphertext),
+          sender: participant?.identity || "",
         });
         chunkData = fromBase64(plaintextB64);
       } catch (err) {
@@ -396,6 +397,17 @@ export function setupChatListener(room, handlers, e2eeActive) {
     handlers.onFileChunk(fileId, sequence, chunkData, participant);
   };
 
-  room.on(RoomEvent.DataReceived, handleData);
-  return () => room.off(RoomEvent.DataReceived, handleData);
+  // Forget a departing peer's key material: their rejoin re-establishes keys
+  // through TOFU instead of silently reusing a stale shared secret, and their
+  // replay window starts clean. No-op in builds without E2EE.
+  const handleParticipantLeft = (left) => {
+    if (!e2eeActive || !left?.identity) return;
+    invoke("e2ee_forget_peer", { identity: left.identity }).catch(() => {});
+  };
+  room.on(RoomEvent.ParticipantDisconnected, handleParticipantLeft);
+
+  return () => {
+    room.off(RoomEvent.DataReceived, handleData);
+    room.off(RoomEvent.ParticipantDisconnected, handleParticipantLeft);
+  };
 }

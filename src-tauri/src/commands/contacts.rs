@@ -349,6 +349,7 @@ mod tests {
         let state = AppState::new(dir.clone());
         state
             .update_data(|data| insert_contact(&mut data.contacts, "Alice", "alice@example.com", ""))
+            .unwrap()
             .unwrap();
         let reloaded = AppState::new(dir.clone());
         let contacts = reloaded.read_data(|data| data.contacts.clone()).unwrap();
