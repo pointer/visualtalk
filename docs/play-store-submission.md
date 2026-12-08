@@ -15,8 +15,8 @@ here blocks it, but nothing here covers it either.
 | Field | Value |
 | --- | --- |
 | Package | `com.katebg.visualtalk` |
-| versionName | from `src-tauri/tauri.conf.json` (`3.3.42`) |
-| versionCode | `major*1_000_000 + minor*10_000 + patch*100` → `3034200`, injected by `scripts/fix-android-project.py` (`play_version_code`). Deterministic so CI tag builds and local builds agree; Play rejects a repeat or lower code. `--check` fails if the number drifts from the conf version. |
+| versionName | from `src-tauri/tauri.conf.json` (`3.4.0`) |
+| versionCode | `major*1_000_000 + minor*10_000 + patch*100` → `3040000` for 3.4.0, injected by `scripts/fix-android-project.py` (`play_version_code`). Deterministic so CI tag builds and local builds agree; Play rejects a repeat or lower code. `--check` fails if the number drifts from the conf version — **run it after every version bump**: a stale patch ships the previous release's code silently (see the 2026-12-08 row). |
 | minSdk / targetSdk | 26 / 37 (template; 37 clears Play's current new-app floor) |
 | ABIs | arm64-v8a, armeabi-v7a, x86, x86_64 in one AAB (Play delivers per device) |
 
@@ -30,6 +30,7 @@ bundletool (AAB) and record it in the table below.
 | 2026-11-09 | 3.3.42 | 3034200 | (the artifact above) — **versionCode CONSUMED** by the first internal-upload attempt; Play rejects any further bundle carrying it, so this code is dead | consumed, never rolled out |
 | 2026-11-09 | 3.3.43 | 3034300 | rebuilt after the bump (version in package.json + Cargo.toml + tauri.conf.json, then `fix-android-project.py` refreshed the code). SHA-256 `5f4d1929741db9a3fb0bbe8dea256ac4675f1c2e97b4d32737b6df543d6e0542`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; same upload-key signingConfig | superseded by the 2026-11-10 rebuild (build outputs had been cleaned; never uploaded) |
 | 2026-11-10 | 3.3.43 | 3034300 | rebuilt for the closed-testing release (previous AAB no longer on disk). SHA-256 `d8c8b0e3c1a6aee0d4e15797f4baac6442b31cb99ff53f3b2b615d92ef233d22`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; upload-key cert re-verified `3F:83:5B:92…` (matches assetlinks.json) | **this is the bundle to upload** |
+| 2026-12-08 | 3.4.0 | `3034400` (stale) — scheme code `3040000` | **submitted to PRODUCTION** by the owner (CE, free). The uploaded AAB carried the **stale `3.3.44` code `3034400`** with versionName `3.4.0`, because `fix-android-project.py` had not been re-run after the 3.4.0 bump (`--check` reported "versionCode patch STALE"). The project is now refreshed to `3040000`, which is *higher*, so a 3.4.0 rebuild or the next release still passes Play's monotonicity rule. Artifact SHA-256 not recorded — `gen/android/…/outputs/` had been cleaned. **Owner to paste here:** the versionCode shown in Console → Release details, plus the bundle SHA-256 from the upload. | **in review** |
 
 ## 2. Signing
 
@@ -181,6 +182,30 @@ Console progress log:
   moto g67 and report first-launch behaviour, then the personal-account
   closed-testing gate (20 testers / 14 days) before any production rollout.
   The missing-debug-symbols warning is deferred to pre-production.
+- 2026-12-08: **production release submitted** by the owner (CE 3.4.0,
+  `com.katebg.visualtalk`, free). Play gates production access for personal
+  developer accounts behind closed testing (20 testers / 14 consecutive days),
+  so that gate is cleared — record the gate start/end dates and the final
+  opted-in count from `scripts/play-tester-tracker.py` here. Post-submission
+  watch list, ordered by what has already bitten us:
+  1. **EU trader status** (App content → trader / consumer protection): must be
+     approved, and the release must include the EU countries. This is the same
+     class of gate that kept iOS CE 3.3.33 invisible in the EU27 for 12 days
+     (`export-compliance-pro.md` §5) — check it before assuming the app is live.
+  2. **Countries/regions** on the production release: every intended territory
+     selected, mainland China / Russia / Belarus deselected per §5.
+  3. **App access**: reviewers must be able to reach a working meeting (a
+     LiveKit server + invite link, or the "no sign-in required" path with
+     instructions). A reviewer who cannot test rejects the release.
+  4. **Native debug symbols**: the warning deferred on 2026-11-09 is now due —
+     upload `native-debug-symbols.zip` from the release build so crash/ANR
+     reports de-obfuscate.
+  5. **Store-listing caveats accepted for this launch**: screenshots are
+     upscaled from a 648 px-wide source and shot 02's tab strip is truncated
+     (§4). Re-capture at native device resolution for the next listing update.
+  Never upload another bundle carrying `3034400` (consumed). A fix goes out as
+  3.4.1 → `3040100`, after bumping the three version files **and** re-running
+  `scripts/fix-android-project.py`.
 - 2026-11-10: tester-gate logistics in place. `tester-list.csv` upgraded to a
   tracker (email / date_added / optin_confirmed / installed / notes; gitignored
   at .gitignore:134, personal data never committed); 4 recruited testers + the
