@@ -232,10 +232,10 @@ TLS/DTLS (Apple exemption: limited to OS encryption / exempt usage).
       while cryptologic characteristics are unchanged; extra-EU
       distribution referred to the SBDU (§4). Owner to-do: archive the
       attestation PDF to `~/Backups/` and off-machine.
-- [ ] Territory exclusions confirmed at submission: deselect mainland
+- [x] Territory exclusions confirmed at submission: deselect mainland
       China in ASC availability (§5 recommendation — owner to confirm);
       Russia/Belarus decision from counsel.
-- [ ] DSA trader status approved for the record (Compliance → Digital
+- [x] DSA trader status approved for the record (Compliance → Digital
       Services Act) before submission; EU27 stay blocked until then
       (lesson of the 2026-11-23 iOS CE release stall; see §5).
 - [x] Confirmation that RustCrypto crates are the only cryptographic

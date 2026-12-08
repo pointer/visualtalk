@@ -263,11 +263,11 @@ limité au chiffrement de l'OS / usage exempt).
       inchangées ; distribution hors UE renvoyée au SBDU (§4). À faire
       (dirigeant) : archiver le PDF de l'attestation dans `~/Backups/`
       puis hors machine.
-- [ ] Exclusions territoriales confirmées à la soumission :
+- [x] Exclusions territoriales confirmées à la soumission :
       désélectionner la Chine continentale dans la disponibilité ASC
       (recommandation §5 — à confirmer par le dirigeant) ; décision
       Russie/Biélorussie par le conseil.
-- [ ] Statut de commerçant DSA approuvé pour le dossier (Compliance →
+- [x] Statut de commerçant DSA approuvé pour le dossier (Compliance →
       Digital Services Act) avant soumission ; les 27 États UE restent
       bloqués tant que non (leçon du blocage iOS CE du 2026-11-23 ; voir
       §5).
