@@ -206,6 +206,32 @@ restent éteints et peuvent retenir la première mise à disposition —
 exactement ce qui est arrivé à l'iOS CE 3.3.33 (approuvé le 2026-11-11,
 UE bloquée jusqu'au dépôt 12 jours plus tard).
 
+**Vérification d'adresse DSA demandée par Apple — en cours (dossier
+103022306619, 2026-12-03).** Le support développeur (Jean-Paul) demande **un**
+document portant l'**adresse saisie dans App Store Connect**, la soumission
+DSA devant être vérifiée avant que la demande de compte société puisse
+aboutir. Formes acceptées : (1) justificatif de changement d'adresse du
+service postal ; (2) document d'un registre officiel (greffe) portant nom +
+adresse ; (3) facture d'énergie/électricité, facture, relevé bancaire ou
+courrier administratif récent portant nom + adresse. Téléverser uniquement
+via le lien sécurisé envoyé depuis `AppleSupport@email.apple.com`, puis
+répondre à l'e-mail du dossier.
+Classement par exposition de données personnelles, du moins intrusif au plus :
+**(2) le Kbis / extrait de registre** (document de greffe, aucune donnée
+financière, et il correspond déjà aux champs SIRET/TVA du dossier ANSSI et de
+la déclaration DSA), puis (3) une facture d'énergie ou un avis d'imposition,
+et un relevé bancaire seulement en dernier recours (il contient des numéros de
+compte). Le texte de réponse et le choix du document reviennent au dirigeant ;
+rien de ce dépôt n'est transmis à Apple.
+⚠️ `docs/kBis.pdf` est **versionné dans le dépôt public** (ajouté le
+2026-11-23, commit 59b4820). C'est le bon *type* de document pour l'option (2)
+d'Apple, mais un Kbis porte le nom et la date de naissance du président ainsi
+que l'adresse du siège. Décision du dirigeant en attente : le laisser, le
+retirer du suivi (`git rm --cached` + gitignore — ne le retire que des arbres
+futurs), ou le purger de l'historique (réécriture + force-push). D'ici là, ne
+plus ajouter de document d'identité au dépôt public — les pièces ANSSI/BIS
+sont déjà ignorées pour cette raison.
+
 ## 6. App Store Connect — réponses chiffrement (dossier Pro)
 
 Déclaration du build actuel (définie dans `src-tauri/Info-pro.plist`) :

@@ -178,6 +178,31 @@ storefronts stay dark and can hold the first release — exactly what hit
 iOS CE 3.3.33 (approved 2026-11-11, EU blocked until the declaration was
 filed 12 days later).
 
+**Apple DSA address verification — open (case 103022306619, 2026-12-03).**
+Developer Support (Jean-Paul) asked for one document showing the **address
+entered in App Store Connect**, because the DSA submission needs identity
+verification before the organisation-account request can proceed. Accepted
+forms: (1) a change-of-address document from the postal service; (2) a
+document from the local registration office showing name + address;
+(3) a recent utility bill, invoice, bank statement or government letter
+showing name + address. Upload only through the secure link Apple sends from
+`AppleSupport@email.apple.com`, then reply to the case email.
+Ranking for PII exposure, least invasive first: **(2) the Kbis / registre
+extract** (registration-office document — no financial data, and it already
+matches the SIRET/VAT fields used in the ANSSI packet and the DSA
+declaration), then (3) a utility bill or tax notice, and only as a last
+resort a bank statement (contains account numbers). Reply text and the
+document choice are the owner's; nothing in this repository is uploaded to
+Apple.
+⚠️ `docs/kBis.pdf` is **tracked in the public repository** (added 2026-11-23,
+commit 59b4820). It is the right *kind* of document for Apple's option (2),
+but a Kbis carries the president's name and date of birth plus the registered
+address. Owner decision pending: leave it, untrack it (`git rm --cached` +
+gitignore — removes it from future trees only), or purge it from history
+(rewrite + force-push). Until that decision, do not add further identity
+documents to the public repo — the ANSSI/BIS artefacts are already
+gitignored for this reason.
+
 ## 6. App Store Connect — encryption answers (Pro record)
 
 Current build declaration (set in `src-tauri/Info-pro.plist`):
