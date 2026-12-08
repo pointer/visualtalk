@@ -189,10 +189,10 @@ document from the local registration office showing name + address;
 showing name + address. Upload only through the secure link Apple sends from
 `AppleSupport@email.apple.com`, then reply to the case email.
 **Status 2026-12-08: the owner uploaded the Kbis (registre extract) plus
-supporting documents through the secure link.** Remaining: reply on the case
-thread so Apple continues processing, then watch for a decision. Note the
-organisation-account outcome is what these documents unlock — the DSA
-verification itself does not change the CE listing.
+supporting documents through the secure link AND replied on the case thread.**
+The ball is with Apple — awaiting the verification decision (and, behind it,
+the organisation-account request). The DSA verification itself does not change
+the CE listing.
 Ranking for PII exposure, least invasive first (for future requests):
 **(2) the Kbis / registre extract** (registration-office document — no
 financial data, and it already matches the SIRET/VAT fields used in the ANSSI

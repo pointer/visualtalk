@@ -81,7 +81,10 @@ see Guidance.md §3).
   listing field — every efficiency claim must stay checkable in the phone's own
   battery settings (same rule as visualtalk.app/why-tauri/).
 - Category: Social (alt. Communication).
-- Contact: support address = `settings.rs SUPPORT_EMAIL`; privacy policy URL =
+- Contact: support address = `settings.rs SUPPORT_EMAIL`; developer website =
+  **`https://visualtalk.app`** (Play Console → About you → Website, set
+  2026-12-08; was empty, which left the store page without a link); privacy
+  policy URL =
   **`https://visualtalk.app/privacy`** — live since 2026-11-08, served from
   `site/privacy.html` (rendered from `PRIVACY.md`; regenerate + `pnpm cf:site`,
   see `docs/cloudflare-deploy.md`). The domain is registered on Cloudflare and

@@ -218,10 +218,10 @@ récent portant nom + adresse. Téléverser uniquement via le lien sécurisé
 envoyé depuis `AppleSupport@email.apple.com`, puis répondre à l'e-mail du
 dossier.
 **État au 2026-12-08 : le dirigeant a téléversé le Kbis (extrait de registre)
-et des pièces complémentaires via le lien sécurisé.** Reste à faire : répondre
-dans le fil du dossier pour qu'Apple poursuive le traitement, puis suivre la
-décision. À noter : c'est l'issue de la demande de compte société que ces
-pièces débloquent — la vérification DSA ne change pas la fiche CE.
+et des pièces complémentaires via le lien sécurisé ET a répondu dans le fil du
+dossier.** La balle est chez Apple — en attente de la décision de vérification
+(et, derrière, de la demande de compte société). La vérification DSA ne change
+pas la fiche CE.
 Classement par exposition de données personnelles, du moins intrusif au plus
 (pour de futures demandes) : **(2) le Kbis / extrait de registre** (document de
 greffe, aucune donnée financière, et il correspond déjà aux champs SIRET/TVA du
