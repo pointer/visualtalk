@@ -103,7 +103,11 @@ ExportOptions.plist
 
 # PII-dense filing drafts (owner's private store, NOT for public repo).
 # Placed AFTER the !docs/**/*.md whitelist above — last match wins.
-docs/anssi-*
+# ANSSI filings and attachments — PII (owner identity, VAT, contacts). Case-
+# tolerant on purpose: the signed deposit PDF is named in French capitals
+# with spaces ("ANSSI DÉCLARATION …"), which the old lowercase `anssi-*`
+# glob missed and left one `git add -A` away from being published.
+docs/*[Aa][Nn][Ss][Ss][Ii]*
 # BIS self-classification drafts (PII-dense, on HOLD — see docs/bis-self-classification-email.md).
 docs/bis-*
 !src-tauri/Cargo.lock
