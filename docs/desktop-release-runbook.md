@@ -40,6 +40,9 @@ Mac App Store work. Pro Edition never goes through this path — see the
 > RUNNER_NAME, ImageOS/ImageVersion and uname -m as its first step, and
 > carries a 60-minute timeout. When re-enabling, dispatch a run with the
 > variable set and watch those lines.
+> Confirmed 2026-12-08: run 48042535886 ran ios green end to end
+> (unsigned) on macos-26 / Xcode 26.6. The signed step is tag-only and
+> still needs the three signing secrets before the next tag.
 
 
 4. **Tag and push the tag alone** — never `--tags`, never `--all` (a local branch
