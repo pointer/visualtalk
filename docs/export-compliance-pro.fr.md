@@ -223,14 +223,17 @@ la déclaration DSA), puis (3) une facture d'énergie ou un avis d'imposition,
 et un relevé bancaire seulement en dernier recours (il contient des numéros de
 compte). Le texte de réponse et le choix du document reviennent au dirigeant ;
 rien de ce dépôt n'est transmis à Apple.
-⚠️ `docs/kBis.pdf` est **versionné dans le dépôt public** (ajouté le
-2026-11-23, commit 59b4820). C'est le bon *type* de document pour l'option (2)
-d'Apple, mais un Kbis porte le nom et la date de naissance du président ainsi
-que l'adresse du siège. Décision du dirigeant en attente : le laisser, le
-retirer du suivi (`git rm --cached` + gitignore — ne le retire que des arbres
-futurs), ou le purger de l'historique (réécriture + force-push). D'ici là, ne
-plus ajouter de document d'identité au dépôt public — les pièces ANSSI/BIS
-sont déjà ignorées pour cette raison.
+✅ `docs/kBis.pdf` a été **versionné dans le dépôt public** (commit du
+2026-11-23, `59b4820`) puis **retiré du suivi le 2026-12-08** (décision du
+dirigeant, option B) : `git rm --cached` et nouvelle règle `.gitignore`
+`docs/*.pdf`, qui couvre aussi les deux PDF de correspondance avec les stores
+qui étaient non suivis mais *non* ignorés. Le fichier reste sur le disque local
+pour le téléversement Apple.
+Deux conséquences à garder en tête : le blob est **toujours récupérable depuis
+l'historique** aux commits antérieurs au 2026-12-08 (une purge réelle exigerait
+une réécriture + force-push, volontairement non faite) — et les PDF de `docs/`
+doivent désormais être publiés explicitement par une ligne
+`!docs/<fichier>.pdf`.
 
 ## 6. App Store Connect — réponses chiffrement (dossier Pro)
 

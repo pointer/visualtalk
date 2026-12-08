@@ -110,6 +110,13 @@ ExportOptions.plist
 docs/*[Aa][Nn][Ss][Ss][Ii]*
 # BIS self-classification drafts (PII-dense, on HOLD — see docs/bis-self-classification-email.md).
 docs/bis-*
+# Identity and official-document PDFs in docs/ are PII by default: a Kbis
+# carries the president's name, date of birth and registered address, and the
+# Apple/Play store correspondence carries case IDs and addresses. Rule added
+# 2026-12-08 after `docs/kBis.pdf` was found TRACKED (committed 2026-11-23,
+# untracked 2026-12-08 — it remains in history before that commit). To publish
+# a PDF from docs/ on purpose, add an explicit `!docs/<file>.pdf` line below.
+docs/*.pdf
 !src-tauri/Cargo.lock
 !pnpm-lock.yaml
 # Local LiveKit stack: the template must be tracked, the real .env must not.

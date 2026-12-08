@@ -194,14 +194,15 @@ declaration), then (3) a utility bill or tax notice, and only as a last
 resort a bank statement (contains account numbers). Reply text and the
 document choice are the owner's; nothing in this repository is uploaded to
 Apple.
-⚠️ `docs/kBis.pdf` is **tracked in the public repository** (added 2026-11-23,
-commit 59b4820). It is the right *kind* of document for Apple's option (2),
-but a Kbis carries the president's name and date of birth plus the registered
-address. Owner decision pending: leave it, untrack it (`git rm --cached` +
-gitignore — removes it from future trees only), or purge it from history
-(rewrite + force-push). Until that decision, do not add further identity
-documents to the public repo — the ANSSI/BIS artefacts are already
-gitignored for this reason.
+✅ `docs/kBis.pdf` was **tracked in the public repository** (committed
+2026-11-23, `59b4820`) and was **untracked on 2026-12-08** (owner decision,
+option B): `git rm --cached` plus a new `.gitignore` rule `docs/*.pdf`, which
+also covers the two store-correspondence PDFs that were untracked but *not*
+ignored. The file stays on disk locally for the Apple upload.
+Two consequences to keep in mind: the blob is **still retrievable from history**
+at commits before 2026-12-08 (a true purge would need a rewrite + force-push,
+deliberately not done) — and PDFs in `docs/` must now be published explicitly
+with a `!docs/<file>.pdf` line.
 
 ## 6. App Store Connect — encryption answers (Pro record)
 
