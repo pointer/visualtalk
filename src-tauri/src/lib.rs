@@ -266,6 +266,9 @@ pub fn run() {
             e2ee::e2ee_cleanup_file,
             e2ee::e2ee_destroy,
             e2ee::e2ee_forget_peer,
+            e2ee::e2ee_file_digest,
+            e2ee::e2ee_register_manifest,
+            e2ee::e2ee_finalize_file,
             // Egress (LiveKit server-side recording/streaming)
             egress::start_room_egress,
             egress::stop_egress,

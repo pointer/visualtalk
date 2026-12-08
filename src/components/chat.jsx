@@ -134,6 +134,13 @@ export async function sendFileStart(room, fileInfo, senderName, e2eeActive) {
     }
     message.encrypted = true;
     message.wrappedKeys = wrappedKeys;
+    // Whole-file integrity manifest: the receiver re-hashes plaintext and
+    // verifies it at file-complete, so dropped or reordered chunks cannot
+    // pass as a valid file.
+    if (fileInfo.path) {
+      const digest = await invoke("e2ee_file_digest", { path: fileInfo.path });
+      message.sha256 = digest.sha256;
+    }
   }
 
   const encoder = new TextEncoder();
@@ -163,6 +170,7 @@ export async function sendFileChunk(room, chunk, fileId, sequence, e2eeActive) {
     const result = await invoke("e2ee_encrypt_chunk", {
       fileId,
       data: dataB64,
+      sequence,
     });
     // Result: { iv: base64, ciphertext: base64 }
     const iv = fromBase64(result.iv);
@@ -332,6 +340,15 @@ export function setupChatListener(room, handlers, e2eeActive) {
               ivB64: wrapped.iv,
               sender: fileSender,
             });
+            if (data.sha256) {
+              await invoke("e2ee_register_manifest", {
+                sender: fileSender,
+                fileId: data.id,
+                sha256Hex: data.sha256,
+                size: data.fileSize ?? 0,
+                chunks: data.totalChunks ?? 0,
+              });
+            }
           }
         } catch (err) {
           console.warn("Failed to unwrap file key:", err);
@@ -348,14 +365,24 @@ export function setupChatListener(room, handlers, e2eeActive) {
 
       // File complete — clean up file key in Rust
       if (data.type === "file-complete") {
+        let integrityError = "";
         if (e2eeActive) {
+          try {
+            await invoke("e2ee_finalize_file", {
+              sender: transportIdentity || data.sender || "",
+              fileId: data.id,
+            });
+          } catch (err) {
+            integrityError = String(err);
+            console.warn("File integrity verification failed:", err);
+          }
           try {
             await invoke("e2ee_cleanup_file", { fileId: data.id });
           } catch {
             // Key might already be cleaned up
           }
         }
-        if (handlers.onFileComplete) handlers.onFileComplete(data);
+        if (handlers.onFileComplete) handlers.onFileComplete({ ...data, integrityError });
         return;
       }
 
@@ -386,6 +413,7 @@ export function setupChatListener(room, handlers, e2eeActive) {
           ivB64: toBase64(iv),
           ciphertextB64: toBase64(ciphertext),
           sender: participant?.identity || "",
+          sequence,
         });
         chunkData = fromBase64(plaintextB64);
       } catch (err) {

@@ -263,6 +263,19 @@ export function ChatPanel(props) {
       onFileComplete: async (data) => {
         const transfer = activeTransfers()[data.id];
         if (!transfer) return;
+        if (data.integrityError) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              kind: "chat",
+              id: `integ-${data.id}-${Date.now()}`,
+              sender: "",
+              senderName: "System",
+              text: `⚠️ [Security] ${transfer.fileName} failed its integrity check (${data.integrityError}). Treat the saved copy as suspicious.`,
+              timestamp: Date.now(),
+            },
+          ]);
+        }
 
         const totalSize = transfer.chunks.reduce(
           (sum, c) => sum + (c?.length || 0),
@@ -492,7 +505,7 @@ export function ChatPanel(props) {
 
       await chat.sendFileStart(
         props.room,
-        { id: fileId, name: info.name, size: info.size, totalChunks },
+        { id: fileId, name: info.name, size: info.size, totalChunks, path },
         props.displayName,
         e2eeActive()
       );

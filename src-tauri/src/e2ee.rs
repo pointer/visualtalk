@@ -59,6 +59,13 @@ pub struct DecryptedChatData {
 
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
+pub struct FileDigest {
+    pub sha256: String,
+    pub size: u64,
+}
+
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct EncryptedChunkResult {
     pub iv_b64: String,
     pub ciphertext_b64: String,
@@ -115,12 +122,12 @@ pub fn e2ee_unwrap_file_key(_file_id: String, _wrapped_b64: String, _iv_b64: Str
 }
 
 #[tauri::command]
-pub fn e2ee_encrypt_chunk(_file_id: String, _data: String, _state: State<'_, AppState>) -> E2eeResult<EncryptedChunkResult> {
+pub fn e2ee_encrypt_chunk(_file_id: String, _data: String, _sequence: u32, _state: State<'_, AppState>) -> E2eeResult<EncryptedChunkResult> {
     Err(PRO_REQUIRED.to_string())
 }
 
 #[tauri::command]
-pub fn e2ee_decrypt_chunk(_file_id: String, _iv_b64: String, _ciphertext_b64: String, _sender: String, _state: State<'_, AppState>) -> E2eeResult<String> {
+pub fn e2ee_decrypt_chunk(_file_id: String, _iv_b64: String, _ciphertext_b64: String, _sender: String, _sequence: u32, _state: State<'_, AppState>) -> E2eeResult<String> {
     Err(PRO_REQUIRED.to_string())
 }
 
@@ -137,4 +144,30 @@ pub fn e2ee_destroy(_state: State<'_, AppState>) -> E2eeResult<()> {
 #[tauri::command]
 pub fn e2ee_forget_peer(_identity: String, _state: State<'_, AppState>) -> E2eeResult<bool> {
     Ok(false) // No-op in stub — no peer keys exist
+}
+
+#[tauri::command]
+pub fn e2ee_file_digest(_path: String) -> E2eeResult<FileDigest> {
+    Err(PRO_REQUIRED.to_string())
+}
+
+#[tauri::command]
+pub fn e2ee_register_manifest(
+    _sender: String,
+    _file_id: String,
+    _sha256_hex: String,
+    _size: u64,
+    _chunks: u32,
+    _state: State<'_, AppState>,
+) -> E2eeResult<()> {
+    Err(PRO_REQUIRED.to_string())
+}
+
+#[tauri::command]
+pub fn e2ee_finalize_file(
+    _sender: String,
+    _file_id: String,
+    _state: State<'_, AppState>,
+) -> E2eeResult<()> {
+    Ok(()) // No-op in stub — nothing was decrypted
 }
