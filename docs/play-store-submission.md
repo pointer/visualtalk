@@ -225,11 +225,29 @@ Console progress log:
      (staged or 100%), submit for review.
   3. Optional at the same step: attach `native-debug-symbols.zip` built from
      that same AAB, so crash/ANR reports symbolize. Not a gate.
+  Artifact archived off the build tree on 2026-12-08: copied to
+  `~/Backups/VisualTalk-3.4.0-3040000-universal-signed.aab` with the same
+  SHA-256 (`e6c0de1a…3813`) — the exact binary to upload.
   Watch list, in the order that has already bitten us:
-  1. **EU trader status** — account-level declaration **and** the per-app
-     confirmation + ToS link on App content. The same class of gate kept iOS
+  1. **EU trader status** — account-level declaration **CONFIRMED 2026-12-08**
+     (Play Console → About you: "Trader status: Trader"). Still to verify:
+     the **per-app** confirmation + ToS link on *App content* (the About-you
+     page says each app needs its own). The same class of gate kept iOS
      CE 3.3.33 invisible in the EU27 for 12 days (`export-compliance-pro.md`
      §5); check it before assuming a live app is visible.
+     ⚠️ **Open decision (owner) — publisher entity.** The Play account is
+     **Personal** (legal name = the individual, France), so the EU trader
+     display on Play will be the individual's name **and home address**,
+     publicly. Every other legal surface names **Miradata SASU**: `EULA`,
+     `EULA-PRO`, `PRIVACY.md`/`site/privacy.html` and
+     `export-compliance-pro.md` §1/§3, and the Apple DSA declaration reuses
+     the Miradata entity fields. Not a review blocker (a personal account may
+     publish, and the sole shareholder licences through the company), but it
+     is a visible divergence between storefronts and a public-display
+     question. Options: ship as-is for CE and revisit; or migrate to an
+     organisation account post-launch (needs a **D-U-N-S number** and Play's
+     app-transfer process — a project, not a fix). Record the owner's choice
+     here.
   2. **Countries/regions** on the production release (separate from the closed
      track's list).
   3. **App access**: reviewers must be able to reach a working meeting (a
