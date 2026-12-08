@@ -251,20 +251,29 @@ jobs:
   # ---------------------------------------------------------------
   ios:
     needs: license-audit
-    # Gated on a repository variable. The iOS leg needs BOTH a macos-26 runner
-    # (the hosted pool has not scheduled one for this repo: on the v3.3.44 and
-    # v3.4.0 tag runs the job queued for 15 minutes and was cancelled without
-    # executing a single step — which marks the whole release run failed) AND
-    # App Store signing secrets. Skipping is honest until both exist; flip
-    # IOS_CI_ENABLED=true under Settings -> Secrets and variables -> Actions ->
-    # Variables to bring it back.
+    # Gated until the iOS leg is observed green: on the v3.3.44 and v3.4.0
+    # tag runs the macos-26 job was cancelled ~15 min after start with zero
+    # steps executed (runner acquisition, not a build failure), and a cancelled
+    # job fails the whole release run. See the release runbook for evidence.
+    # Enable with IOS_CI_ENABLED=true plus the three signing secrets.
     if: vars.IOS_CI_ENABLED == 'true'
+    # Below the default 360-minute budget so an acquisition hang fails loudly.
+    timeout-minutes: 60
     # macos-26 is pinned rather than macos-latest so the Xcode 26.6 / Swift 6.3
     # toolchain (and the iOS 26 SDK Apple requires for submission) cannot drift
     # when GitHub re-points the `latest` alias at a new runner image.
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+
+      - name: Record the runner image
+        # First log line on purpose: which image and architecture did the
+        # label actually resolve to? A macos-26 scheduling oddity is
+        # otherwise invisible after the fact.
+        run: |
+          echo runner: $RUNNER_NAME
+          echo image: $ImageOS $ImageVersion
+          uname -m
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4

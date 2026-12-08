@@ -31,6 +31,16 @@ Mac App Store work. Pro Edition never goes through this path — see the
 > Variables) and the App Store signing secrets are present. Without it the
 > job is skipped, so the release run is judged by desktop + Android and
 > the draft ships the 9 desktop assets.
+>
+> Evidence (2026-12-08): the macos-26 image is real - macOS 26.6.1 with
+> Xcode 26.6 preinstalled, matching the pin - while macos-latest still ships
+> Xcode 16.4 / iOS 18 SDK, so it is not a fallback for App Store submission.
+> Both failed tag runs show the job cancelled about 15 min after start with
+> zero steps executed (runner acquisition, not a build). The job now logs
+> RUNNER_NAME, ImageOS/ImageVersion and uname -m as its first step, and
+> carries a 60-minute timeout. When re-enabling, dispatch a run with the
+> variable set and watch those lines.
+
 
 4. **Tag and push the tag alone** — never `--tags`, never `--all` (a local branch
    carries pre-rewrite history that must not be pushed):
