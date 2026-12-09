@@ -341,6 +341,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | EU27 dark and Compliance → Digital Services Act says "In Review" for weeks | three entity records disagree: individual account + company Kbis + company as declared trader | supply a document at the **account** address in the account holder's name, or finish organisation enrolment; then chase case 103022306619 (`export-compliance-pro` §5) |
 | Paid Apps Agreement "Processing" while the EU stays dark | a banking/payout hold, not the EU gate — free apps ride the Free Apps Agreement | wait out the 24 h and fix the DSA declaration instead of re-editing banking |
 | EU27 still dark after the DSA is approved | availability is a separate per-app step the DSA does not perform | `Pricing and Availability → App Availability → Countries and Regions`: all EU27, worldwide minus CN/RU/BY |
+| Availability rows read "Trader Status Not Provided" while Business → Compliance reads "In Review" | the per-app trader status never resolved, and ASC exposes no editable control for it | ask support for the exact path / escalate (`docs/apple-dsa-support-email.md` Q1); `App Compliance` (sidebar, badged "New") is the only unexplored candidate |
 
 **Owner-only facts** (never infer or "fix" these): the publisher entity (personal Play account
 vs Miradata SASU), territory list, counsel engagement status, BIS/SBDU position, and every

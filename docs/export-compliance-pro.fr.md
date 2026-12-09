@@ -285,6 +285,26 @@ votre place — revérifier `Pricing and Availability → App Availability →
 Countries and Regions` : les 27 États membres plus le monde moins CN/RU/BY
 (note du 2026-11-23 : seuls ~15–17 territoires avaient été sélectionnés).
 
+**Symptôme au niveau de l'application — et le point d'entrée introuvable
+(2026-12-09, deuxième capture).** `Pricing and Availability → App Availability`
+affiche **146 pays ou régions** (le compte en propose 175, donc 29 sont
+désélectionnés au niveau de l'application) et marque **chaque ligne de l'UE d'un
+✗ « Trader Status Not Provided »**, info-bulle *« Trader status is required for
+distribution on the App Store in the European Union. »* Cette formulation n'est
+**pas** celle du niveau compte (`In Review`), et **aucun contrôle éditable** n'est
+visible pour fournir ou re-soumettre le statut de commerçant d'un dossier
+d'application : Business → Agreements n'a pas ce champ, Compliance → Digital
+Services Act est en lecture seule, `App Information` n'en a pas, `Pricing and
+Availability` ne modifie que les territoires, et **`App Compliance`** (nouvelle
+entrée de barre latérale, badgée « New ») est le seul candidat non exploré.
+Deux lectures restent ouvertes — (a) une étape de confirmation par application
+manquante, (b) un affichage ASC d'une déclaration en attente comme « non
+fournie » — et seule Apple peut trancher ; cette ambiguïté est la question 1 de
+`docs/apple-dsa-support-email.md`. À noter aussi : la page propose encore
+**Set Up Pre-Order**, qu'ASC n'affiche normalement que pour une application non
+publiée ; le dossier est peut-être dans un état inattendu, à faire vérifier par
+Apple.
+
 ## 6. App Store Connect — réponses chiffrement (dossier Pro)
 
 Déclaration du build actuel (définie dans `src-tauri/Info-pro.plist`) :

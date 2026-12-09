@@ -250,6 +250,23 @@ step that an approved DSA does not perform for you — re-check
 EU27 plus worldwide-minus-CN/RU/BY (per the 2026-11-23 note, only ~15–17
 territories had ever been selected).
 
+**App-level symptom — and the missing entry point (2026-12-09, second
+screenshot).** `Pricing and Availability → App Availability` lists **146
+countries or regions** (the account offers 175, so 29 are deselected at app
+level) and marks **every EU row with ✗ "Trader Status Not Provided"**, tooltip
+*"Trader status is required for distribution on the App Store in the European
+Union."* That wording is **not** the account-level `In Review`, and no editable
+control is visible anywhere to provide or re-submit trader status for an app
+record: Business → Agreements has no such field, Compliance → Digital Services
+Act is read-only, `App Information` has none, `Pricing and Availability` only
+edits territories, and **`App Compliance`** (new sidebar entry, badged "New") is
+the one unexplored candidate. Two readings stay open — (a) a missing per-app
+confirmation step, (b) ASC rendering a pending declaration as "not provided" —
+and only Apple can say which; that ambiguity is question 1 of
+`docs/apple-dsa-support-email.md`. Also noted: the page still offers **Set Up
+Pre-Order**, which ASC normally shows only for an unreleased app, so the record
+may be in an unexpected state; ask Apple to check it.
+
 ## 6. App Store Connect — encryption answers (Pro record)
 
 Current build declaration (set in `src-tauri/Info-pro.plist`):
