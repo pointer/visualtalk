@@ -4,7 +4,7 @@
 > self-hosted LiveKit servers: bring your own server, keep recordings on your
 > device, chat and share files inside the meeting. No accounts, no analytics,
 > and no conferencing infrastructure operated by the publisher. A separate
-> Pro edition (in app-store review) adds end-to-end encrypted chat and files
+> Pro edition (not yet released) adds end-to-end encrypted chat and files
 > plus organizer RTMP streaming.
 
 visualtalk.app is a small static site. Every page is semantic HTML5 carrying
@@ -14,8 +14,8 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 
 ## Product
 
-- [Home](https://visualtalk.app/): what VisualTalk is, and why it is light on battery and download size.
-- [VisualTalk Pro](https://visualtalk.app/pro/): the coming-soon separate app — E2EE chat/files (ECDH P-256 key agreement, per-message AES-256-GCM), key pinning with loud failure, organizer RTMP streaming, commercial licensing. Explicitly NOT E2EE media.
+- [Home](https://visualtalk.app/): what VisualTalk is, why it is light on battery and download size, and what a meeting gives you — organizer tools (mute all, let a raised hand speak, remove a guest so their invite stops working), raised hands, chat and file sharing, and a local address book.
+- [VisualTalk Pro](https://visualtalk.app/pro/): the not-yet-released separate app — E2EE chat/files (ECDH P-256 key agreement, per-message AES-256-GCM, per-peer safety numbers), key pinning with loud failure, organizer RTMP streaming, commercial licensing. Explicitly NOT E2EE media.
 - [Why Tauri](https://visualtalk.app/why-tauri/): the Rust + Tauri design (no bundled browser engine, no background services, wake lock only during calls), with an explicit "what we are not claiming" section.
 
 ## Documentation

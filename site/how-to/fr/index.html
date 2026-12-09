@@ -27,11 +27,11 @@
   "mainEntityOfPage": "https://visualtalk.app/how-to/fr/",
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
-    { "@type": "HowToStep", "position": 1, "name": "Obtenir l'application", "text": "Téléchargez l'installateur de votre système depuis la page Téléchargements. Android est en test fermé et iOS en examen ; en attendant, tout fonctionne sur ordinateur." },
+    { "@type": "HowToStep", "position": 1, "name": "Obtenir l'application", "text": "Téléchargez l'installateur de votre système depuis la page Téléchargements. Android est en test fermé sur Google Play ; les versions iOS sont approuvées sur l'App Store, la disponibilité dans l'UE attendant la vérification du statut de commerçant par Apple. Tout fonctionne sur ordinateur dès maintenant." },
     { "@type": "HowToStep", "position": 2, "name": "Choisir un serveur", "text": "Créez un projet gratuit sur LiveKit Cloud (URL du serveur, clé API, secret API) ou lancez le bundle Docker gratuit sur votre propre ordinateur et lisez ses identifiants avec python3 scripts/livekit-local.py creds." },
     { "@type": "HowToStep", "position": 3, "name": "Prévenir l'application", "text": "Dans VisualTalk, ouvrez Paramètres puis LiveKit, collez l'URL du serveur, la clé API et le secret API, puis appuyez sur Enregistrer la configuration." },
-    { "@type": "HowToStep", "position": 4, "name": "Votre première réunion", "text": "Nouvelle réunion démarre immédiatement et Copier le lien partage une page avec le code de salle ; Rejoindre saisit un code ou un lien d'invitation ; Planifier programme une réunion." },
-    { "@type": "HowToStep", "position": 5, "name": "Enregistrer et sous-titrer (optionnel)", "text": "L'organisateur peut enregistrer ; avec le bundle Docker les enregistrements restent dans docker/recordings sur la machine serveur. Le module optionnel de reconnaissance vocale fournit des sous-titres en direct." },
+    { "@type": "HowToStep", "position": 4, "name": "Votre première réunion", "text": "Nouvelle réunion démarre immédiatement et Copier le lien partage une page avec le code de salle ; Rejoindre saisit un code ou un lien d'invitation ; Planifier programme une réunion. En réunion, Participants liste tout le monde : l'organisateur peut tout couper, donner la parole à une main levée ou exclure un invité, et Paramètres > Contacts tient un carnet d'adresses local." },
+    { "@type": "HowToStep", "position": 5, "name": "Enregistrer une réunion (optionnel)", "text": "L'organisateur peut enregistrer ; avec le bundle Docker les enregistrements restent dans docker/recordings sur la machine serveur. L'application ne transcrit ni ne sous-titre : utilisez les fonctions d'accessibilité ou de traduction de votre système." },
     { "@type": "HowToStep", "position": 6, "name": "Corriger les problèmes courants", "text": "Les téléphones ont besoin de l'adresse Wi-Fi du serveur, pas de localhost ; une erreur d'authentification signifie une clé ou un secret recopié à la main ; un serveur qui fonctionnait hier peut être en veille ; les permissions caméra ou micro refusées doivent être réautorisées dans les réglages système." }
   ]
 }
@@ -152,15 +152,25 @@ jamais dans une conversation, une capture d'écran ou un e-mail.</p>
   de fichiers</strong> avec les autres participants.</li>
   <li><strong>Notes</strong> sur le tableau de bord est un bloc-notes
   personnel qui reste sur votre appareil.</li>
+  <li><strong>Participants</strong> liste tout le monde. L'organisateur
+  dispose aussi de <strong>Tout couper</strong>, <strong>Donner la
+  parole</strong> (le micro de l'invité ne s'ouvre que s'il accepte) et
+  <strong>Exclure</strong>, qui invalide son invitation pour cette réunion.</li>
+  <li>Une main levée s'affiche sur la vignette et attend son tour ;
+  l'organisateur voit combien de mains sont levées, y compris pendant une
+  présentation.</li>
+  <li><strong>Paramètres &rarr; Contacts</strong> tient un carnet d'adresses
+  local, importable (CSV ou vCards) et utilisable pour inviter depuis
+  <em>Planifier</em>. Les contacts restent sur votre appareil.</li>
 </ul>
 
-<h2>5. Enregistrement et sous-titres (optionnel)</h2>
+<h2>5. Enregistrement (optionnel)</h2>
 <p>L'organisateur peut <strong>enregistrer</strong> une réunion. Avec le
 bundle Docker, les enregistrements arrivent dans <code>docker/recordings/</code>
 sur la machine serveur et nulle part ailleurs ; l'onglet
-<strong>Enregistrements</strong> les liste. Si votre serveur fait tourner le
-module optionnel de reconnaissance vocale, des sous-titres apparaissent en
-réunion (ce module ne traduit qu'en anglais).</p>
+<strong>Enregistrements</strong> les liste. L'application ne transcrit ni ne
+sous-titre les réunions : utilisez les fonctions d'accessibilité ou de
+traduction de votre système.</p>
 
 <h2>6. Quand ça se comporte mal (solutions en langage simple)</h2>
 <ul>
