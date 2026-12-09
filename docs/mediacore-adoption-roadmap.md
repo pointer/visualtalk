@@ -185,6 +185,47 @@ Egress lands.
 
 ---
 
+## 2026-12-09 desk check — an open Egress WIP exists (no spike run)
+
+The clone the reassessment used, `/Users/Kateb/_dev/mediacore`, is **not** a
+clean pin: it carries uncommitted work on exactly the gap that blocks Phase 1.
+
+```
+main @ aaf0b74 (2026-10-21) → origin https://github.com/GlobalArtInc/mediacore
+M  crates/server/src/http.rs        M  crates/server/src/peer.rs
+M  crates/server/src/lib.rs         M  crates/server/src/state.rs
+?? crates/server/src/egress.rs         (516 lines, 16 KB)
+?? crates/server/src/egress_service.rs (15 KB)
+?? crates/server/src/egress_worker.rs  (29 KB)
+?? docs/
+```
+
+- Last touched **2026-11-27**; no branch, no commit, no stash, nothing pushed —
+  roughly 61 KB of an Egress control-surface vertical slice that a
+  `git clean -fd` or a disk failure would erase silently.
+- `lib.rs` already declares `pub mod egress; pub mod egress_service;
+  pub mod egress_worker;`, so the three untracked modules are load-bearing: the
+  tree does not return to upstream state without deleting them.
+- **Status unknown: does it compile, and does it pass `cargo test -p
+  mediacore-server`?** Nobody has recorded that. Until it is committed and
+  built, treat it as unfinished work, not as "Egress exists".
+
+Consequences for scheduling:
+
+1. **The Phase 0 spike cannot sign off today**, independently of this WIP:
+   Gate 0 requires P0-10…P0-12 (media E2EE round-trip + simulcast under SFrame
+   + recording honesty), and media E2EE is accepted (ADR 0012) but not
+   implemented — only the Phase 0 probe exists (`src/lib/e2eeProbe.js`).
+2. **The owner decision above is still owed** before Phase 1 is scheduled.
+3. The spike's P0-2/P0-3/P0-14 need two physical devices on one LAN — the same
+   harness as the still-unverified host-controls two-client test
+   (`docs/handover/2026-12-07-*`). Book them as one session, not two.
+4. Before any of that: protect and assess the WIP (commit to a branch in the
+   clone, push to a fork, run `cargo check`/`cargo test`), otherwise a future
+   session re-discovers the same untracked files or loses them.
+
+---
+
 ## Notes / failures
 
 | Item | What happened (exact error, build, SFU version) |
