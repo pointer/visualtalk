@@ -240,6 +240,51 @@ une réécriture + force-push, volontairement non faite) — et les PDF de `docs
 doivent désormais être publiés explicitement par une ligne
 `!docs/<fichier>.pdf`.
 
+**État au 2026-12-09 — toujours « en examen » après 16 jours ; l'incohérence
+entité/adresse est la cause probable du blocage (constat du dirigeant, ajout du
+2026-12-09).** Constaté sur la page Business : déclaration de commerçant DSA
+inchangée depuis le 2026-11-23, Paid Apps Agreement « Processing » (mise à jour
+bancaire, gel de 24 h), compte bancaire `Miradata SAS` / pays France / devise
+bancaire EUR / devise de redevances USD « Processing », les deux formulaires
+fiscaux américains « Active », 175 pays proposés. Lecture : l'état
+bancaire/contractuel ne retient **pas** les 27 États membres — l'application CE
+gratuite relève du Free Apps Agreement (actif), donc le traitement du Paid Apps
+Agreement ne conditionne que le dossier Pro. **La déclaration de commerçant DSA
+reste le seul verrou UE.**
+
+Cause probable identifiée : trois enregistrements d'entité se contredisent.
+**L'entité légale et l'adresse au niveau du compte sont celles de la personne
+physique** (inscription individuelle, adresse personnelle aux Lilas —
+volontairement non consignée dans ce fichier public), **le document fourni pour
+la vérification d'adresse est le Kbis** de Miradata SASU à son siège social
+(12 rue Jacques Catric, 93260 Les Lilas — §1), et **l'entité déclarée comme
+commerçant est Miradata SASU** (RCS Bobigny 849 735 311). Apple vérifie un
+document au regard de l'adresse saisie sur le *compte* : un Kbis nommant une
+autre entité à une autre adresse ne peut pas vérifier l'adresse d'un compte
+individuel, et un compte individuel ne peut pas déclarer une société comme
+commerçant. Deux chemins cohérents — l'un des deux doit être choisi :
+
+- **A — vérifier la personne physique (rapide) :** téléverser un document à
+  l'adresse du *compte* au nom du titulaire (document de greffe, puis facture
+  d'énergie / avis d'imposition ; relevé bancaire seulement en dernier
+  recours). Conséquence, déjà assumée plus haut : la page produit UE affiche
+  publiquement le nom et **l'adresse personnelle** de la personne physique,
+  alors que `EULA` / `EULA-PRO` / `PRIVACY.md` nomment Miradata SASU.
+- **B — finaliser l'inscription « organisation » de Miradata SASU**
+  (D-U-N-S), transférer l'application, déclarer la société comme commerçant.
+  Plus lent, la fiche reste en ligne pendant le transfert, et c'est le seul
+  chemin qui rend la page produit cohérente avec tous les documents juridiques
+  de ce dépôt. Il supprime aussi l'incohérence de titulaire du compte bancaire
+  (`Miradata SAS` sous une inscription individuelle).
+
+Relance : répondre au dossier 103022306619 (ou ouvrir un dossier ASC sous
+*Agreements, Tax, and Banking*), en citant le dossier 35979941, la date de
+dépôt du 2026-11-23 et le téléversement du 2026-12-08. La disponibilité est une
+étape **distincte** par application, que l'approbation DSA n'exécute pas à
+votre place — revérifier `Pricing and Availability → App Availability →
+Countries and Regions` : les 27 États membres plus le monde moins CN/RU/BY
+(note du 2026-11-23 : seuls ~15–17 territoires avaient été sélectionnés).
+
 ## 6. App Store Connect — réponses chiffrement (dossier Pro)
 
 Déclaration du build actuel (définie dans `src-tauri/Info-pro.plist`) :

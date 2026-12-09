@@ -208,6 +208,48 @@ at commits before 2026-12-08 (a true purge would need a rewrite + force-push,
 deliberately not done) — and PDFs in `docs/` must now be published explicitly
 with a `!docs/<file>.pdf` line.
 
+**Status 2026-12-09 — still `In Review` after 16 days; the entity/address
+mismatch is the likely stall (owner-reported, added 2026-12-09).** Observed on
+the Business page: the DSA trader declaration is unchanged since 2026-11-23,
+the Paid Apps Agreement reads `Processing` (banking update, 24 h hold), the
+bank account is `Miradata SAS` / country France / bank currency EUR / royalty
+currency USD `Processing`, both US tax forms are `Active`, 175 countries are
+offered. Reading: the banking/agreement state does **not** hold the EU27 — the
+free CE app is governed by the Free Apps Agreement (`Active`), so paid-app
+processing only gates the Pro record. **The DSA trader declaration remains the
+sole EU27 blocker.**
+
+Likely cause, now identified: three entity records disagree. The
+**account-level legal entity and address are the individual's** (personal
+enrolment, home address in Les Lilas — deliberately not written down in this
+public file), the **document supplied for address verification is the Kbis** of
+Miradata SASU at its registered office (12 rue Jacques Catric, 93260 Les Lilas
+— §1), and the **declared trader entity is Miradata SASU** (RCS Bobigny
+849 735 311). Apple verifies a document against the address entered on the
+*account*: a Kbis naming a different entity at a different address cannot
+verify a personal-account address, and a personal account cannot declare a
+company as trader. Two coherent paths — one of them has to be chosen:
+
+- **A — verify the individual (fast):** upload a document at the *account*
+  address in the account holder's name (registration-office document, then a
+  utility bill / tax notice; bank statement only last). Consequence, already
+  accepted above: the EU product page publicly displays the individual's name
+  and **home address** while `EULA` / `EULA-PRO` / `PRIVACY.md` name
+  Miradata SASU.
+- **B — finish organisation enrolment for Miradata SASU** (D-U-N-S), transfer
+  the app, declare the company as trader. Slower, keeps the listing live during
+  the transfer, and is the only path that makes the store page consistent with
+  every legal document in this repo. It also removes the bank-holder mismatch
+  (`Miradata SAS` account under an individual enrolment).
+
+Chase action: reply on case 103022306619 (or open a fresh ASC case under
+*Agreements, Tax, and Banking*), quoting record 35979941, the 2026-11-23 filing
+date and the 2026-12-08 document upload. Availability is a **separate** per-app
+step that an approved DSA does not perform for you — re-check
+`Pricing and Availability → App Availability → Countries and Regions` for all
+EU27 plus worldwide-minus-CN/RU/BY (per the 2026-11-23 note, only ~15–17
+territories had ever been selected).
+
 ## 6. App Store Connect — encryption answers (Pro record)
 
 Current build declaration (set in `src-tauri/Info-pro.plist`):

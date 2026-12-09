@@ -338,6 +338,9 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Play production upload rejected | production **access** is a separate gate from a release | wait for the access approval, then upload the AAB |
 | Version numbers disagree between desktop and Play | Android versionCode can never be reused | `tauri.conf.json` is the source; bump both channels together next opportunity |
 | Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only | read `docs/export-compliance-pro.md` §6/§7 before touching the key |
+| EU27 dark and Compliance → Digital Services Act says "In Review" for weeks | three entity records disagree: individual account + company Kbis + company as declared trader | supply a document at the **account** address in the account holder's name, or finish organisation enrolment; then chase case 103022306619 (`export-compliance-pro` §5) |
+| Paid Apps Agreement "Processing" while the EU stays dark | a banking/payout hold, not the EU gate — free apps ride the Free Apps Agreement | wait out the 24 h and fix the DSA declaration instead of re-editing banking |
+| EU27 still dark after the DSA is approved | availability is a separate per-app step the DSA does not perform | `Pricing and Availability → App Availability → Countries and Regions`: all EU27, worldwide minus CN/RU/BY |
 
 **Owner-only facts** (never infer or "fix" these): the publisher entity (personal Play account
 vs Miradata SASU), territory list, counsel engagement status, BIS/SBDU position, and every
