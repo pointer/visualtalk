@@ -58,6 +58,7 @@ shipped bug class — see §3.
 | Google Play procedure, DSA/trader gate, versionCode | `docs/play-store-submission.md` |
 | Export compliance (ANSSI done, EAR/SBDU) | `docs/export-compliance-pro.md` (+ `.fr.md`) |
 | Store listing copy drafts | `docs/store-listing-drafts.md` |
+| Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-3.4.0.md` |
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |
 | Local LiveKit + Egress stack | `docker/README.md` |
 | Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |

@@ -120,27 +120,17 @@ see Guidance.md §3).
   replace showed `devkey`, `ws://10.0.2.2:7880` and a green preview artifact.
 - Ads: none. In-app purchases: none. Data safety: §5. Content rating: §6.
 
-### What's new — 3.4.0 (Play release notes, 500-char limit per language)
+### What's new — see `docs/release-notes-3.4.0.md`
 
-Paste into **Production → Create release → What's new** for each listing
-(en-US 400 chars, fr-FR 488 — both under Play's 500 limit). CE-facing only:
-Pro items (RTMP streaming, safety numbers) are not part of this listing.
-
-- **en-US**
-  > New: a local address book. Save people in Settings → Contacts, import a
-  > CSV (Gmail/Outlook export) or vCard files, and invite them by ticking
-  > names in the Schedule dialog. Typing or pasting addresses still works.
-  > Contacts stay on your device and are never uploaded. Also: joining a
-  > meeting opens a single window, sharing the app's own window is refused,
-  > and presenting is no longer offered on phones.
-- **fr-FR**
-  > Nouveau : un carnet d'adresses local. Enregistrez vos contacts dans
-  > Réglages → Contacts, importez un CSV (export Gmail/Outlook) ou des
-  > fichiers vCard, puis invitez-les en cochant leur nom dans Planifier. La
-  > saisie ou le collage d'adresses reste possible. Les contacts restent sur
-  > votre appareil et ne sont jamais envoyés. Aussi : rejoindre une réunion
-  > n'ouvre plus qu'une fenêtre, le partage de la fenêtre de l'application
-  > est refusé, et la présentation n'est plus proposée sur téléphone.
+Authoritative, per-channel, character-counted copy lives in
+`docs/release-notes-3.4.0.md`: Play closed track (§1, en-US + fr-FR, both under
+500), App Store (§3, en/fr/es), GitHub release body (§4) and the
+feedback→change map used as re-application evidence (§5). **Do not paste from
+this section any more.** The 3.4.0 note is now the **closed-track** update
+(production access was denied 2026-12-09), and it leads with organizer tools
+because Play testers upgrade from 3.3.43 and have never seen them — 3.3.44,
+which carried them, was never uploaded to Play. The old draft here also used the
+wrong French label ("Réglages" for Paramètres).
 
 ## 5. Data safety form (draft answers)
 
