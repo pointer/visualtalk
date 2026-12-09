@@ -169,7 +169,7 @@ SIGNING_NOTES = {
         "&ldquo;unknown publisher&rdquo;. Verify the SHA-256 below, then choose "
         "&ldquo;More info &rarr; Run anyway&rdquo;.",
     ("ad-hoc", "unsigned"):
-        "<strong>Neither build is notarized nor code-signed yet.</strong> macOS will "
+        "<strong>The builds are not notarized or code-signed yet.</strong> macOS will "
         "refuse to open the app until you right-click &rarr; Open; Windows SmartScreen "
         "will warn &ldquo;unknown publisher&rdquo;. Always verify the SHA-256 of what "
         "you download against this page.",
