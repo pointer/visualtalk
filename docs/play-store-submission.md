@@ -31,7 +31,7 @@ bundletool (AAB) and record it in the table below.
 | 2026-11-09 | 3.3.43 | 3034300 | rebuilt after the bump (version in package.json + Cargo.toml + tauri.conf.json, then `fix-android-project.py` refreshed the code). SHA-256 `5f4d1929741db9a3fb0bbe8dea256ac4675f1c2e97b4d32737b6df543d6e0542`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; same upload-key signingConfig | superseded by the 2026-11-10 rebuild (build outputs had been cleaned; never uploaded) |
 | 2026-11-10 | 3.3.43 | 3034300 | rebuilt for the closed-testing release (previous AAB no longer on disk). SHA-256 `d8c8b0e3c1a6aee0d4e15797f4baac6442b31cb99ff53f3b2b615d92ef233d22`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; upload-key cert re-verified `3F:83:5B:92…` (matches assetlinks.json) | **this is the bundle to upload** |
 | 2026-12-08 | — (3.4.0 never uploaded) | — | **No production release exists.** The owner filed the **production-access application** (Dashboard → "Apply for access to production", applied 2026-12-08 20:46) — a separate gate from submitting a release. Production stays **Inactive** until Google approves the closed-testing evidence (typically ≤ 7 days). Console state at application time: newest bundles are `3034300` (3.3.43 — Closed testing – Alpha, full rollout, available to testers, 178/178 countries) and `3034200` (3.3.42 — Internal testing). **No 3.4.0 bundle has ever been uploaded.** | awaiting access approval → **superseded by the 2026-12-09 denial below** |
-| 2026-12-08 | 3.4.0 | `3040000` | **built + validated, not uploaded** — `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab` (41,746,343 B; SHA-256 `e6c0de1a7c83b3a6997d40b416e70ff7c01e77b3b0d87a84cb6c9147c2223813`). `bundletool dump manifest`: `com.katebg.visualtalk` / 3040000 / 3.4.0, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified" with upload-key cert `3F:83:5B:92…:EF` (same key as 3.3.43). Built from the CE stub (no Pro crypto markers) — correct for the free listing. Note: `gen/android/keystore.properties` had been lost when the project was regenerated on 2026-12-03 and was restored from `~/Keys/visualtalk-play/` before this build — without it the bundle comes out **unsigned** and Play rejects it. | ready to upload once access is approved |
+| 2026-12-08 | 3.4.0 | `3040000` | **built + validated, not uploaded** — `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab` (41,746,343 B; SHA-256 `e6c0de1a7c83b3a6997d40b416e70ff7c01e77b3b0d87a84cb6c9147c2223813`). `bundletool dump manifest`: `com.katebg.visualtalk` / 3040000 / 3.4.0, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified" with upload-key cert `3F:83:5B:92…:EF` (same key as 3.3.43). Built from the CE stub (no Pro crypto markers) — correct for the free listing. Note: `gen/android/keystore.properties` had been lost when the project was regenerated on 2026-12-03 and was restored from `~/Keys/visualtalk-play/` before this build — without it the bundle comes out **unsigned** and Play rejects it. | **hold** — after the 2026-12-09 denial this bundle is spent on the **closed (Alpha) track** as the feedback-driven update; production then needs 3.4.1 → `3040100` (§7) |
 | 2026-12-09 | — (no bundle involved) | — | **Production-access application DENIED at 16:32** — Google email *"More testing required to access Google Play production"*. Quoted reasons: **"Testers were not engaged with your app during your closed test"** and **"You didn't follow testing best practices, which may include gathering and acting on user feedback through updates to your app"**. Required before re-applying: **closed testing for an additional 14 days with real testers**. No production release exists; `3040000` (3.4.0) is still unuploaded, so its versionCode is **not** consumed by this decision. | blocked — closed-testing gate re-opened, see §7 |
 
 ## 2. Signing
@@ -220,8 +220,15 @@ Console progress log:
   to testers, 178/178 countries) and `3034200` (3.3.42 — Internal testing).
   The 3.4.0 AAB has **never been uploaded**, so there is nothing in review
   against it and no production artifact to record.
+  ⚠️ **2026-12-09: this approval never came — the application was denied.**
+  Read the 2026-12-09 entry at the end of this log first. The sequence below
+  stays valid for the day access is finally granted, with one resequencing:
+  3.4.0 goes to the **closed** track as the feedback-driven update, so "that
+  AAB" in step 2 becomes **3.4.1 → `3040100`**.
   Once Google approves (email to the account owner, usually ≤ 7 days):
-  1. ~~Build the production bundle~~ **DONE 2026-12-08**:
+  1. ~~Build the production bundle~~ **DONE 2026-12-08** (that artifact is now
+     the **closed-track** update — production needs a fresh **3.4.1 /
+     `3040100`** build):
      `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab`
      (`com.katebg.visualtalk` / **3040000** / 3.4.0, SHA-256 `e6c0de1a…3813`,
      upload-key signed, `bundletool`/`jarsigner` verified — see §1). The
