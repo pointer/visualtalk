@@ -30,8 +30,9 @@ bundletool (AAB) and record it in the table below.
 | 2026-11-09 | 3.3.42 | 3034200 | (the artifact above) — **versionCode CONSUMED** by the first internal-upload attempt; Play rejects any further bundle carrying it, so this code is dead | consumed, never rolled out |
 | 2026-11-09 | 3.3.43 | 3034300 | rebuilt after the bump (version in package.json + Cargo.toml + tauri.conf.json, then `fix-android-project.py` refreshed the code). SHA-256 `5f4d1929741db9a3fb0bbe8dea256ac4675f1c2e97b4d32737b6df543d6e0542`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; same upload-key signingConfig | superseded by the 2026-11-10 rebuild (build outputs had been cleaned; never uploaded) |
 | 2026-11-10 | 3.3.43 | 3034300 | rebuilt for the closed-testing release (previous AAB no longer on disk). SHA-256 `d8c8b0e3c1a6aee0d4e15797f4baac6442b31cb99ff53f3b2b615d92ef233d22`; `bundletool validate` OK; manifest confirms `com.katebg.visualtalk` / 3034300 / 3.3.43; upload-key cert re-verified `3F:83:5B:92…` (matches assetlinks.json) | **this is the bundle to upload** |
-| 2026-12-08 | — (3.4.0 never uploaded) | — | **No production release exists.** The owner filed the **production-access application** (Dashboard → "Apply for access to production", applied 2026-12-08 20:46) — a separate gate from submitting a release. Production stays **Inactive** until Google approves the closed-testing evidence (typically ≤ 7 days). Console state at application time: newest bundles are `3034300` (3.3.43 — Closed testing – Alpha, full rollout, available to testers, 178/178 countries) and `3034200` (3.3.42 — Internal testing). **No 3.4.0 bundle has ever been uploaded.** | awaiting access approval |
+| 2026-12-08 | — (3.4.0 never uploaded) | — | **No production release exists.** The owner filed the **production-access application** (Dashboard → "Apply for access to production", applied 2026-12-08 20:46) — a separate gate from submitting a release. Production stays **Inactive** until Google approves the closed-testing evidence (typically ≤ 7 days). Console state at application time: newest bundles are `3034300` (3.3.43 — Closed testing – Alpha, full rollout, available to testers, 178/178 countries) and `3034200` (3.3.42 — Internal testing). **No 3.4.0 bundle has ever been uploaded.** | awaiting access approval → **superseded by the 2026-12-09 denial below** |
 | 2026-12-08 | 3.4.0 | `3040000` | **built + validated, not uploaded** — `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab` (41,746,343 B; SHA-256 `e6c0de1a7c83b3a6997d40b416e70ff7c01e77b3b0d87a84cb6c9147c2223813`). `bundletool dump manifest`: `com.katebg.visualtalk` / 3040000 / 3.4.0, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified" with upload-key cert `3F:83:5B:92…:EF` (same key as 3.3.43). Built from the CE stub (no Pro crypto markers) — correct for the free listing. Note: `gen/android/keystore.properties` had been lost when the project was regenerated on 2026-12-03 and was restored from `~/Keys/visualtalk-play/` before this build — without it the bundle comes out **unsigned** and Play rejects it. | ready to upload once access is approved |
+| 2026-12-09 | — (no bundle involved) | — | **Production-access application DENIED at 16:32** — Google email *"More testing required to access Google Play production"*. Quoted reasons: **"Testers were not engaged with your app during your closed test"** and **"You didn't follow testing best practices, which may include gathering and acting on user feedback through updates to your app"**. Required before re-applying: **closed testing for an additional 14 days with real testers**. No production release exists; `3040000` (3.4.0) is still unuploaded, so its versionCode is **not** consumed by this decision. | blocked — closed-testing gate re-opened, see §7 |
 
 ## 2. Signing
 
@@ -181,6 +182,10 @@ Pro items (RTMP streaming, safety numbers) are not part of this listing.
    Console's Testing page states the exact requirement for this account;
    organisation accounts are exempt. Internal testing is available immediately
    either way, to up to 100 chosen testers.
+   ⚠️ **The gate is not only a stopwatch.** Our application was **denied on
+   2026-12-09** for *insufficient tester engagement and no feedback-driven
+   updates*, even though the closed track was live — see the 2026-12-09 log
+   entry below before re-applying.
 5. Record date / versionName / versionCode / artifact in §1 after each upload.
    - Uploaded 2026-11-10 / 3.3.43 / 3034300  
 
@@ -272,6 +277,47 @@ Console progress log:
   `play.google.com/apps/testing/com.katebg.visualtalk` to be sent only once the
   closed release is live; gate start date to be logged here when the release
   is live AND opted-in ≥ 20.
+- 2026-12-09: **production-access application DENIED** (Google Play Console
+  email, 16:32, subject *"More testing required to access Google Play
+  production"*). Verbatim reasons: *"Testers were not engaged with your app
+  during your closed test"* and *"You didn't follow testing best practices,
+  which may include gathering and acting on user feedback through updates to
+  your app"*. Google's instruction: **"Before applying again, test your app
+  using closed testing for an additional 14 days with real testers."** Plan and
+  consequences:
+  1. Production stays **Inactive**; there is nothing to submit, and
+     `3040000`/3.4.0 is still unuploaded, so the denial itself consumes no
+     versionCode and forces no rebuild.
+  2. **Recommended: spend 3.4.0 as the closed-test update.** It is already
+     built, signed and validated (§1) and it *is* the "acted on feedback"
+     evidence Google is asking for (organizer role + host controls, participants
+     panel, the two raise-hand fixes, separate egress duration clocks, i18n).
+     Upload `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab`
+     to **Closed testing – Alpha**, state in *What's new* which tester-reported
+     problems each change answers, and ask the cohort to retest those specific
+     flows. Consequence: production then needs **3.4.1 → `3040100`** (bump
+     `package.json` + `Cargo.toml` + `tauri.conf.json`, re-run
+     `scripts/fix-android-project.py`, rebuild, re-validate). The alternative —
+     keeping 3.4.0 for production and building a separate closed-track update —
+     costs a whole build cycle, adds no product value, and leaves the production
+     bundle a month stale by the time it ships.
+  3. **Engagement is measured, opt-ins are not.** Installs and usage count, so
+     every tester must install and open the app on a real device inside the
+     window. Count with `python3 scripts/play-tester-tracker.py` (needs the
+     gitignored `tester-list.csv`; it is absent from this working copy — rebuild
+     it from the Play Console tester list). The Console Testing page is
+     authoritative for the minimum (tracker defaults: `MIN_TESTERS = 20`,
+     `GATE_DAYS = 14`, plus a 4-tester opt-out buffer); recruit above it.
+  4. **Keep the feedback trail visible.** Maintain a dated list of
+     tester feedback → shipped change, and reuse it in *What's new* and in the
+     reply to any follow-up. An application that shows no feedback round is the
+     one that gets denied.
+  5. **Do not re-apply early.** The 14 days restart from the engaged-testing
+     window; filing before it ends is another denial cycle.
+  6. While waiting, close the two Play gates that have nothing to do with
+     testing: the **per-app EU trader confirmation + ToS link** on *App content*
+     (watch-list item 1 above) and the **countries/regions** list for the
+     eventual production release (item 2).
 
 ## 8. Device-catalog notes
 
