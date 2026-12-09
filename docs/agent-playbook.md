@@ -1,0 +1,434 @@
+# VisualTalk agent field manual
+
+> Durable, version-controlled knowledge for anyone — human or agent — working on this
+> repository. It does **not** replace `Guidance.md` (the project's rules) or `AGENTS.md`
+> (the non-negotiables). It holds the layer those documents deliberately leave out:
+> what actually happens when you run the commands, which traps already cost this project
+> real time, and how to prove a claim instead of asserting it.
+
+Everything here was checked against the working tree on **2026-12-09** (Community stub
+installed, `cargo test` 113 passing). Counts and file paths drift. The mechanisms and the
+traps are the durable part — re-verify a number before quoting it.
+
+Legend used below:
+
+- **verified** — run or read during the session that wrote this file.
+- **recorded** — reported in a run log, ADR, or release note; not re-run since.
+- **owner-only** — store, legal, credential, or account facts only the owner can change.
+
+## 0. Reading order
+
+1. `AGENTS.md` — the 90-second index.
+2. `Guidance.md` — canonical rules. **If this file and `Guidance.md` disagree, `Guidance.md`
+   wins and this file has a bug.** Fix it here rather than bending the rule.
+3. This file — operating knowledge, traps, verification matrix.
+4. `docs/decisions/README.md`, then the ADRs your task touches.
+5. `docs/handover/` — the most recent two-client test plan and its run log (currently
+   `2026-12-07-contacts-streaming-hostcontrols-test-plan.md`).
+
+Then open the files you will change. Do not edit from a remembered copy: several traps in
+§6 exist precisely because a file was assumed rather than read.
+
+## 1. Orientation in one page
+
+**What it is.** A thin SolidJS UI over a Rust/Tauri v2 core, media through a LiveKit SFU.
+No bundled Chromium, no Node server, no database — a single native app plus an optional
+self-hosted LiveKit/Egress stack (`docker/`). Community Edition (CE) is public; the Pro
+Edition adds E2EE (chat/files, and media per ADR 0012) from private sources.
+
+**Process model.** One app instance, one window per purpose: the dashboard
+(`MainWindow.jsx`) and at most one meeting window (`MeetingView.jsx`). Mobile cannot open a
+second window at all, so `App.jsx` renders `MeetingView` in place there.
+
+**State model.** Solid signals/stores owned by the three root components and passed as
+props. Rust side: `AppState` (persisted `settings.json`) and `MediaState` (in-memory), both
+behind accessor helpers in `src-tauri/src/state.rs`. There is no `src/stores/` and no
+global store library.
+
+**Edition model.** Two separate compile-time switches, and gating the wrong one is a real
+shipped bug class — see §3.
+
+**Where the knowledge lives.**
+
+| Question | File |
+| --- | --- |
+| Rules, conventions, build commands | `Guidance.md` |
+| Durable "why" decisions | `docs/decisions/NNNN-*.md` |
+| Desktop release procedure + signing status | `docs/desktop-release-runbook.md` |
+| Google Play procedure, DSA/trader gate, versionCode | `docs/play-store-submission.md` |
+| Export compliance (ANSSI done, EAR/SBDU) | `docs/export-compliance-pro.md` (+ `.fr.md`) |
+| Store listing copy drafts | `docs/store-listing-drafts.md` |
+| Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |
+| Local LiveKit + Egress stack | `docker/README.md` |
+| Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |
+| What changed per release | `CHANGELOG.md`, `git log`, `git tag --list 'v*'` |
+| Live two-client test plans | `docs/handover/` |
+| Vendor notices (generated) | `THIRD_PARTY_NOTICES.md` — grep, never read whole |
+| Pro source + release runbook | `src-tauri/e2ee-pro/README` — private, gitignored, may be absent |
+
+**Editions at a glance** (verified in `package.json`, `vite.config.js`, `src/lib/edition.js`):
+
+| Switch | Rust | JSX | Meaning |
+| --- | --- | --- | --- |
+| `e2ee` | `#[cfg(feature = "e2ee")]` | `IS_E2EE_ENABLED` (`__E2EE_ENABLED__`) | crypto build flag: chat/files encrypted |
+| `pro` | `#[cfg(feature = "pro")]` | `IS_PRO_EDITION` (`__PRO_EDITION__`) | paid edition: `pro = ["e2ee"]` |
+
+`pnpm build` sets neither. `pnpm check:pro-frontend` sets only the JS flags (`VITE_EDITION=pro
+VITE_ENABLE_E2EE=true`) for a Vite smoke build — it is **not** a Pro app build.
+
+## 2. Command map (everything that actually exists)
+
+All scripts below are in `package.json` (verified) or are Python/`.sh` files in `scripts/`.
+
+| Goal | Command |
+| --- | --- |
+| Frontend dev (no Tauri APIs) | `pnpm dev` |
+| Frontend build (CE) | `pnpm build` |
+| Frontend build sanity, Pro flags only | `pnpm check:pro-frontend` |
+| Full app, dev mode | `pnpm desktop` |
+| CE production bundle | `pnpm desktop:build` |
+| Pro dev / Pro bundle (needs private sources) | `pnpm desktop:pro` / `pnpm desktop:build:pro` |
+| Rust type-check / tests / format | `cd src-tauri && cargo check` / `cargo test` / `cargo fmt` |
+| Pro Rust tests | `cd src-tauri && cargo test --features e2ee` (or `--features pro`) |
+| JS unit tests | `pnpm test` → `node --test`, picks up `src/lib/*.test.js` |
+| Notices regenerate / verify | `pnpm notices` / `pnpm license:check` |
+| Locale parity | `pnpm i18n:check` |
+| JSX import guard | `python3 scripts/check_jsx_refs.py` |
+| Pro readiness / restore CE stub | `python3 scripts/setup-pro.py --check` / `--revert` |
+| Local LiveKit stack | `cd docker && python3 ../scripts/livekit-local.py up` (`down`, `status`, `logs`, `smoke`, `restart -r`) |
+| Local RTMP sink for streaming tests | `scripts/rtmp-sink.sh [out.flv]` |
+| Per-platform bundles | `pnpm mac:build`, `mac:build:intel`, `mac:build:universal`, `win:build`, `linux:build`, `ios:build`, `android:build`, plus `*:pro` and `android:build:aab` |
+| Release through CI | tag `v<ver>` → `gh run watch` → publish the draft (`docs/desktop-release-runbook.md`) |
+| Downloads page | `python3 scripts/build-downloads-page.py --tag v<ver> --macos-signing … --windows-signing …` then `pnpm cf:site` |
+| Cloudflare publish | `pnpm cf:check` → `cf:stage` → `cf:pages` / `cf:r2` |
+| Android project patch | `pnpm android:fix`, verify with `pnpm android:fix:check` |
+| Mock CSV for the contacts importer | `python3 scripts/generate-fake-contacts.py --count 12 --out /tmp/c.csv` |
+
+**Does not exist — do not invent it:**
+
+- `pnpm lint`, `pnpm format`, ESLint/Prettier configs, `tailwind.config.js`, `tsconfig.json`.
+- A root `Cargo.toml`. Every cargo command runs from `src-tauri/`.
+- `npm` or `yarn`. `pnpm` only; `packageManager: pnpm@12.15.0` is authoritative.
+- A vite-only Pro *dev* mode. A Pro UI without the Pro Rust core renders commands that
+  cannot exist, so `check:pro-frontend` is deliberately named differently.
+- `src/stores/`. Put a new signal next to the component tree that owns it.
+
+**Context budget.** Never read whole: `THIRD_PARTY_NOTICES.md`, `Cargo.lock`,
+`pnpm-lock.yaml`, `dist/`, `node_modules/`, `src-tauri/target/`, `src-tauri/gen/`,
+`docker/recordings/`. Grep for the line range first. The owner's agents get the same rule
+from a local, uncommitted agent rules file.
+
+## 3. Edition gating and the Pro lifecycle
+
+**Rule.** A paid feature gates on `pro` (Rust `#[cfg(feature = "pro")]`, JSX
+`IS_PRO_EDITION`). The crypto switch `e2ee` only implies "chat/files are encrypted". A CE
+binary must contain **no reachable code path** for a paid feature — prefer `#[cfg]` over a
+runtime boolean, because the compiler then removes it. This is not theoretical: before the
+`pro` switch existed, the only thing stopping a CE build from starting an RTMP broadcast was
+the missing UI, and driving the IPC directly worked (ADR 0002 / `0008-pro-feature-gates`).
+
+Paid today: RTMP streaming (organizer-only), server-side and local recording, camera
+backgrounds, the AI assistant. Free in **both** editions: host controls, raised hands,
+contacts, invites, chat (CE plaintext, Pro E2EE).
+
+**Withdrawn switch.** `__TRANSLATION_ENABLED__` was a third, *completeness* flag hiding an
+unfinished screen. Feature withdrawn (ADR 0009); do not reintroduce a completeness flag —
+ship the feature or ship nothing.
+
+**Pro source lifecycle** (this is where sessions go wrong):
+
+```bash
+python3 scripts/setup-pro.py --check    # verifies the INSTALLED src/e2ee.rs is the Pro impl
+python3 scripts/setup-pro.py            # swap Pro impl in  (all *:pro scripts do this)
+python3 scripts/setup-pro.py --revert   # restore the committed CE stub — ALWAYS do this
+```
+
+- `src-tauri/e2ee-pro/` is **gitignored and private**. A fresh clone does not have it; every
+  Pro command fails at the swap step until it is restored from the private store.
+- `--check` compares the installed `src-tauri/src/e2ee.rs` against `e2ee-pro/e2ee.rs` and
+  greps for the `Aes256Gcm` marker, so a *stale* copy is caught, not just a missing one.
+- Leave the tree on the CE stub. `git status` showing `M src-tauri/src/e2ee.rs` after a Pro
+  session means the revert was forgotten; a CE commit would then publish Pro crypto.
+- Pro builds also merge `src-tauri/tauri.pro.conf.json` (`--config …`) and need
+  `VITE_EDITION=pro VITE_ENABLE_E2EE=true`. The scripts do all three; hand-typed tauri
+  commands usually miss one.
+
+## 4. Verification matrix
+
+Run only what the change touches. Report exactly what ran, what was skipped and why
+(`.agent/skills/vt-verify/SKILL.md` has the report template).
+
+| Change | Minimum proof |
+| --- | --- |
+| Frontend only (JSX/CSS) | `pnpm build` + `python3 scripts/check_jsx_refs.py`; `npx --yes impeccable@4.8.0 detect <changed files>` for UI polish (exit 2 = findings) |
+| Locale strings | `pnpm i18n:check` (all three of `en`, `fr`, `es`) |
+| New/changed JS unit logic | `pnpm test` |
+| Rust/Tauri | `cd src-tauri && cargo check && cargo test && cargo fmt` |
+| New Tauri command | the above **plus** registration in the single `generate_handler!` table in `lib.rs` |
+| Pro/E2EE code | `python3 scripts/setup-pro.py`, `cargo test --features e2ee` (122 tests at the 2026-12-08 Pro baseline), then **`--revert`** and re-run CE `cargo test` |
+| Dependency added/removed | `pnpm install`, `pnpm notices`, `pnpm license:check`; say why the dependency exists |
+| Permissions/CSP/bundle | `plutil -lint` the plists, then the manual macOS checks in §4.1 |
+| Version bump | `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` in lockstep, then `python3 scripts/fix-android-project.py` + `--check` |
+| Docs/compliance only | `git diff` hygiene; no build required |
+
+**Known baseline noise — do not "fix" it as a side effect:**
+
+- Four pre-existing Rust warnings (unused `chrono` imports in `commands.rs`, the CE stub's
+  unused `new`, `VkEvent::RecordingStatusChanged` unused in `events.rs`, `e2ee_session`
+  unused in `state.rs`). A change should add none; silencing them is a separate commit.
+- `cargo fmt --check` fails repo-wide on files nobody touched (rustfmt version drift).
+  Format the files you edited and stop there; never mass-reformat.
+- `pnpm i18n:check` may print a benign warning for a legitimate loanword listed in
+  `IDENTICAL_OK` in `scripts/check_i18n_parity.py`. Add to that set only when the word
+  really is identical in all three languages.
+
+### 4.1 Manual checks CI cannot do
+
+macOS: camera prompt + preview, microphone prompt + level, screen-share picker + stream,
+relaunch after a TCC reset (`tccutil reset Camera|Microphone com.katebg.visualtalk`).
+Two-client: microphone mute-all, "let them speak" invitation, participant removal, streaming
+banner on both sides. These need **two devices** — one meeting window per app instance, so
+two desktop windows of the same install cannot test it.
+
+## 5. Invariants: the things that silently break the app
+
+Each of these has already cost this project a debugging session or a bad release. Elsewhere
+in this file they are referenced as §5.1 … §5.12.
+
+1. **`lazy()` needs a default export.** Solid's `lazy` resolves `module.default`; a
+   named-only export renders *nothing* — black window, no console error (regression c549d8d).
+   `MeetingView.jsx` deliberately exports both; keep it that way.
+2. **One `generate_handler!` table.** Tauri v2's `Builder::invoke_handler` assigns, not
+   extends, and `generate_handler!` is a proc macro (no `macro_rules!` list). A second
+   per-module registration silently discards every earlier command.
+3. **Never `.lock()` state directly.** Use `read_data` / `with_data` / `update_data` /
+   `read_meetings` / `with_meetings` / `read_devices` / `with_devices` / `read_participants` /
+   `with_participants` from `state.rs`. They confine the guard to a closure, keeping it out of
+   `.await` points and out of `emit_event`. `update_data` rolls the mutation back if the
+   write fails — anything user-visible must use it.
+4. **Plain JSX + Solid primitives.** No `useState`/`useEffect`, no TypeScript (the lone
+   `components/Permissions.ts` predates the rule), no CSS modules, Tailwind v4 utilities only.
+5. **LiveKit stays behind `src/lib/`.** Components must not import `livekit-client`; tracks
+   and participants get cleaned up on unmount.
+6. **Permission plumbing is a four-way sync.** `Info.plist` / `Info-pro.plist` usage strings
+   ↔ `Entitlements.plist` ↔ `capabilities/default.json` ↔ `tauri.conf.json` /
+   `tauri.pro.conf.json`. Drift here is *the* usual cause of "camera works in dev, not in the
+   bundle".
+7. **CSP lives only in `src-tauri/tauri.conf.json`** (`app.security.csp`). Keep `media-src`
+   (`blob:`, `mediastream:`) and `connect-src` (`wss:`, `ipc:`) entries or LiveKit and IPC die.
+8. **Deep links agree in four places:** `tauri.conf.json` (`plugins.deep-link`), `Info.plist`,
+   `Info-pro.plist`, and the Android intent-filter patched by `scripts/fix-android-project.py`.
+   `tauri-plugin-single-instance` must be registered **before every other plugin** on desktop,
+   or a clicked link opens a second instance on Windows/Linux (ADR 0007).
+9. **Mobile is single-Activity.** No second window; `App.jsx` renders `MeetingView` in place,
+   leaving uses `leaveCall({ keepWindowOpen: true })` plus `onExit`. Closing the only window
+   quits the app.
+10. **Never build or Run from Android Studio.** Studio's Gradle build omits Tauri's
+    `custom-protocol` feature, installs a dev-mode APK pointed at `http://localhost:1420`,
+    and writes dev artifacts into the shared `src-tauri/target/<abi>/debug` that a later CLI
+    build can ship. It has overwritten a good install twice. Recovery: quit Studio,
+    `adb uninstall com.katebg.visualtalk`, `cargo clean -p visualtalk`, rebuild via
+    `pnpm android:*`.
+11. **No secrets in the frontend or config.** API keys and JWT signing live in Rust behind
+    `#[tauri::command]`.
+12. **`ITSAppUsesNonExemptEncryption` differs per edition on purpose.** CE `<false/>`; Pro
+    currently `<false/>` under an explicit owner decision (2026-12-08) whose comment block
+    explains the revert path. Do not "sync" the two files, and do not flip the key during an
+    unrelated task — read `docs/export-compliance-pro.md` §6 first.
+
+## 6. Failure catalogue
+
+Format: **symptom → cause → fix**. Everything here happened for real.
+
+### 6.1 Build / toolchain
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| CI dies at "Install pnpm" within seconds | a workflow pinned `pnpm version: 9` while `package.json` declares `packageManager: pnpm@12.15.0`; `pnpm/action-setup` rejects both | `packageManager` is the only source of truth; never add a version pin |
+| Android build: link errors about `<triple>-ar` / `-ranlib` missing | NDK r23+ dropped target-prefixed binutils | every `android:*` script (and CI's android job) runs `eval "$(python3 scripts/android-toolchain-env.py)"` first; keep that line if you add a script |
+| Pro build aborts in the swap step | `src-tauri/e2ee-pro/` missing (gitignored, private) | restore from the private store; `setup-pro.py --check` proves the installed file matches |
+| Pro build compiles the CE stub | `setup-pro.py` not run, or a hand-typed `tauri build --features pro` | always go through `pnpm *:pro`; `--check` reports "COMMUNITY STUB" |
+| `pnpm desktop:build` fails only on a fresh clone | `node_modules` absent / Node ≠ 24 | `pnpm install` with Node 24 (`.nvmrc`) |
+| Cloudflare Pages build fails with `cargo metadata` → `os error 2` | Pages has no Rust/Xcode/WebKitGTK; it cannot build this repo | build locally or in Actions, then `cf:stage` + `cf:r2`/`cf:pages` |
+| `pnpm notices` output changed without you touching deps | a transitive version moved | commit the regenerated file with the dependency change; never hand-edit it |
+| E2EE compile error `ToEncodedPoint` not found | elliptic-curve 0.14 renamed the trait to `ToSec1Point` (method name unchanged) | import fix in the private `e2ee-pro/e2ee.rs`; documented in that private runbook |
+
+### 6.2 Frontend / runtime
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Black window, no console error | `lazy()` component has no default export | export default (and keep the named export) |
+| UI shows `settings.someKey` | key missing from `fr.json`/`es.json` | add to all three, then `pnpm i18n:check` |
+| Vite build green, crash on render | capitalised JSX tag not imported/declared | `python3 scripts/check_jsx_refs.py` |
+| Camera/mic prompt never appears in the bundle but works in `pnpm dev` | plist usage strings / entitlements / capability / config drift | sync the four surfaces (§5.6) and rebuild |
+| LiveKit connects in dev, blocked in the bundle | CSP `connect-src`/`media-src` edited | restore `wss:`, `ipc:`, `blob:`, `mediastream:` in `tauri.conf.json` |
+| Meeting window opens twice / app quits on leave | single-instance plugin order, or mobile window assumption | §5.8 / §5.9 |
+| The `E2EE` panel claims more than is encrypted | labelling derived from a boolean | label exactly what is covered: chat and files yes, room-control messages no (ADR 0012 and the 3.4.0 safety-numbers work) |
+
+### 6.3 Mobile
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| White/black screen, "Failed to request http://localhost:1420" | Android Studio build (no `custom-protocol`) | never build from Studio; recover per §5.10 |
+| iOS device dev build dies with `Failed to request http://192…` | Tauri rewrote `devUrl` to CoreSimulator's `bridge100` address the phone cannot reach | `TAURI_DEV_HOST=$(ipconfig getifaddr en0) pnpm ios:dev:pro`; same Wi-Fi subnet as the Mac |
+| Android physical-device dev unreachable | auto-selected `bridge100` | scripts use `--force-ip-prompt`; pick the Mac's Wi-Fi IP |
+| AAB built but unsigned | `src-tauri/gen/android/keystore.properties` vanished with a project regeneration | restore it from the key store (gitignored); `fix-android-project.py --check` |
+| Play rejects the upload's versionCode | `fix-android-project.py` not re-run after the version bump | `pnpm android:fix` then `--check` (3.4.0 → `3040000`) |
+| Pro mobile build carries the CE bundle id | `gen/` was seeded with the CE identifier | `pnpm android:clean` / `ios:clean`, then `*:init:pro` |
+| `tauri android build` "hangs" when backgrounded | Gradle wrapper stops (state T) when the parent shell exits | run it in the foreground or babysit the log |
+
+### 6.4 Media, LiveKit, Egress
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Guest phone cannot join the local stack | `LIVEKIT_NODE_IP` in `docker/.env` names a previous LAN address | update it, `livekit-local.py restart --recording`, re-point Settings → LiveKit, create a **fresh** meeting (invite links embed the URL they were minted with) |
+| Streaming test receives nothing | no RTMP sink / sink already had a publisher | `scripts/rtmp-sink.sh [out.flv]`, one publisher per run |
+| Stop leaves the toolbar stuck after the sink died | egress answers `failed_precondition: cannot be stopped` | already handled — both stop paths treat it as "already over" (`e333fb5`); keep that behaviour |
+| Recording and streaming show the same elapsed time | shared `activeEgressId` / `recordingMode` | separate ids and clocks per mode (fixed 2026-11-30, `useRecording.js`) |
+| Stream button missing for the organizer | CE build, or no LiveKit credentials for that server | streaming is `pro` + organizer-only (ADR 0002) |
+| Guest cannot be unmuted silently | `livekit-client` 2.2x has no server→client mute handler; remote unmute needs `room.enable_remote_unmute` | designed two-layer: host sends a `vt-host-control` invitation, guest's mic opens only on their tap. There is deliberately no "unmute all" |
+| Delete a participant but they rejoin | invite token still valid | removal passes `revoke_token_ts` (ADR 0011) |
+| Linux desktop: no calls at all | WebKitGTK ships without `ENABLE_WEB_RTC` | expected; capability negotiation has a `no-webrtc` state (ADR 0013) |
+| macOS media E2EE stalls the WebView | WebKit bug documented in `docs/webkit-macos-e2ee-stall-report.md` | media E2EE is gated off on macOS until fixed (ADR 0012); Windows measured GO (ADR 0014) |
+
+### 6.5 E2EE / security review
+
+The full checklist lives in `.agent/skills/e2ee-review/SKILL.md`. The history that shaped
+it, so a reviewer knows what is *fixed* and what is *accepted*:
+
+| Symptom | Cause | State |
+| --- | --- | --- |
+| A modified client can impersonate another participant | ciphertext `sender` field not bound to the transport sender | **fixed** — `E2EE_SENDER_MISMATCH`, key import bound to the LiveKit identity |
+| Replayed ciphertext renders again | no seen-set | **fixed** — per-session replay window, silent drop (`E2EE_REPLAY`) |
+| Old key message rolls a peer back | key import overwrote unconditionally | **fixed** — TOFU pinning, `E2EE_KEY_CHANGED`, same-key re-import is a no-op |
+| Message shows "encrypted" with no recipients | empty `wrappedKeys` accepted | **fixed** — fail-hard wrapping; send aborts and keeps the draft |
+| Plaintext sent when encryption throws | fail-open fallback | **fixed** — no plaintext fallback; error bubble instead |
+| Reordered/omitted file chunks undetected | chunk metadata outside the AEAD | **fixed** — chunk AAD binding + whole-file manifest/completeness check |
+| Keys linger in memory | crate drop behaviour assumed | **fixed** — `zeroize` on HMAC/HKDF buffers, key maps, stack copies, decrypted plaintext; `Drop for E2EESession` |
+| SFU sees everything | metadata is not encrypted | **accepted & documented** — sender, name, timestamps, message ids, file name/size/chunk count, timing |
+| Compromised key exposes past messages | one ephemeral keypair per meeting, no ratchet | **accepted & documented** (Tier 3, doc-only) |
+| MITM possible on first contact | peer keys arrive in-band over the TLS signalling channel | **mitigated** — per-peer safety numbers for out-of-band comparison; there is still no OOB verification *by default* |
+
+Rules that keep this honest: never claim E2EE from a UI label, a boolean, or a comment; do not
+weaken a check to make a test pass; do not propose a rewrite when a narrow protocol fix is
+enough. Any change to algorithms, curves, key sizes or key usage **invalidates the ANSSI
+attestation** (dossier 34842510) — say so explicitly when reviewing crypto changes.
+
+### 6.6 Release / CI
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Tag pushed, nothing happens | the `Release` workflow was `disabled_manually` | re-enable it in repo settings; a disabled workflow silently ignores tags |
+| Release assets 404 | the workflow creates a **draft** | `gh release edit v<ver> --draft=false` after checking `.assets[].name` |
+| `gh release upload` says "no matches found" | `gh` honours `.gitignore` when globbing | copy the gitignored zip through `/tmp` first |
+| iOS job skipped | `IOS_CI_ENABLED` repo variable not `true` | set it; the job also needs the signing secrets |
+| iOS job cancelled ~15 min in with zero steps | runner acquisition, not a build | the job now logs `RUNNER_NAME`/ImageOS/`uname -m` and has a 60-min timeout — read those lines |
+| Removing a throwaway `v*` tag fails | `v*` tags are protected | lift the tag protection rule first |
+| Accidental push of stray history | a local backup branch still holds the pre-rewrite commits | **never** `git push --all` / `--tags`; push one tag by name; delete the branch when comfortable |
+| Downloads page shows stale versions | `build-downloads-page.py` not re-run | regenerate from GitHub digests (`--macos-signing`, `--windows-signing`) and `pnpm cf:site` |
+| Pro artifacts on the public CDN | `cf:*` defaults to CE | `scripts/deploy-cloudflare.py` refuses Pro without `--allow-pro`; leave it that way |
+
+### 6.7 Store / compliance
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| iOS build approved but invisible in the EU | DSA trader declaration missing → EU27 hard-blocked | file the trader declaration (done 2026-11-23); then re-select territories (all minus CN/RU/BY/embargoed) |
+| "Ready for Distribution" sits for days | availability limited to ~15 territories rather than the intended worldwide set | re-select every intended territory; Russia/Belarus deselected per packet §5 |
+| Apple asks for an address document | DSA address verification (case 103022306619) | Kbis first, utility bill/tax notice second, bank statement last (`export-compliance-pro` §5) |
+| Play production upload rejected | production **access** is a separate gate from a release | wait for the access approval, then upload the AAB |
+| Version numbers disagree between desktop and Play | Android versionCode can never be reused | `tauri.conf.json` is the source; bump both channels together next opportunity |
+| Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only | read `docs/export-compliance-pro.md` §6/§7 before touching the key |
+
+**Owner-only facts** (never infer or "fix" these): the publisher entity (personal Play account
+vs Miradata SASU), territory list, counsel engagement status, BIS/SBDU position, and every
+account-level approval state.
+
+### 6.8 Git, PII and local tooling
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `git add -A` about to publish identity documents | `docs/*.pdf`, `docs/anssi-*`, `docs/bis-*` are gitignored; a *new* official PDF is not | check `git check-ignore -v <path>` before staging; publishing a docs PDF on purpose needs an explicit `!docs/<file>.pdf` line |
+| A file appears ignored that should be tracked | the blanket `*.md` / `*.txt` / `*.lock` rules | add a `!path` negation **after** it (last match wins) and verify with `git check-ignore -v` |
+| Local agent rules want to be committed | owner decision: agent rules and the ship schedule stay local-only (history was rewritten to keep them out) | keep them ignored; never re-add a whitelist negation for them |
+| `docs/kBis.pdf` questions | it was tracked once (commit 59b4820), untracked 2026-12-08, still in older history | owner declined a history purge; do not re-add it |
+| Secrets appear in a diff | secrets scanning is not automatic locally | run `gitleaks` before pushing build/release work; the repo has a `.gitleaks.toml` allowlist |
+| Proposal to use graphify/gsd/other agent frameworks | policy | MCP is limited to `context7`; local agents/commands live in `.opencode/` (ADR 0001) |
+
+## 7. Working protocol
+
+1. **Plan before editing** for anything non-trivial; get agreement, then make the smallest
+   change that satisfies the task. No drive-by refactors, no mass reformat.
+2. **Read before writing.** Open the file, the ADR and the nearest test. If a decision looks
+   wrong, write a superseding ADR — do not re-litigate in chat and do not silently diverge.
+3. **One scoped task per session.** Long sessions lose track of which tree state (CE stub vs
+   Pro swap) they are in, which is how Pro sources get committed.
+4. **Report what actually ran.** "Builds" without a command and an exit code is not a claim.
+   Note skipped checks and manual steps explicitly.
+5. **Clean up state you created:** `setup-pro.py --revert`, `livekit-local.py down`, kill the
+   RTMP sink, delete temp files, leave the tree on the CE stub.
+6. **Commit style** (verified from `git log`): `type(scope): imperative summary` with types
+   `feat|fix|docs|chore|ci|refactor|test|perf`, scopes like `e2ee`, `scripts`, `play`,
+   `release`, `docker`, `streaming`, `privacy`, `compliance`, `repo`.
+7. **Dependencies are a decision.** Justify the package, keep pnpm the only manager, never
+   hand-edit a lockfile, run `pnpm notices`. Prefer using something already in the graph —
+   `zeroize` was used from the existing dependency tree instead of adding a crate.
+8. **Local-only knowledge stays local.** Local agent rules, `.agent/skills/`, `src-tauri/e2ee-pro/`,
+   `agentsi-submission/`, `Misc/`, owner credentials and identity PDFs never enter a commit.
+
+## 8. Where time actually goes
+
+Ranked by how often it has bitten this project (recorded + verified):
+
+1. **Wrong tree state** — Pro sources installed and not reverted; `gen/` stale after a
+   version bump; `keystore.properties` lost with a regeneration. Check `git status` plus
+   `setup-pro.py --check` at session start and end.
+2. **Environment addresses** — `LIVEKIT_NODE_IP`, `TAURI_DEV_HOST`, invite links carrying an
+   old URL, `host.docker.internal` from inside egress. Networking mistakes look like code bugs.
+3. **Store/account gates** — DSA trader status, territory selection, production access,
+   address verification. None of these are code; all of them stall a release.
+4. **Silent-failure frontend traps** — `lazy()` default export, missing i18n key, unimported
+   JSX component. Builds stay green; the UI does not.
+5. **Version/number drift** — three version files, Android versionCode, `product-release/`
+   contents, downloads page.
+
+## 9. Limits of this document
+
+- Session logs, ADRs and runbooks were written by agents and the owner; anything marked
+  *recorded* is believable but was not re-executed for this file.
+- Store, legal and account state changes daily and is **owner-only**. Do not "correct" the
+  Play/Apple/ANSSI sections from this file without asking.
+- The Pro implementation in `src-tauri/e2ee-pro/` is not readable from a fresh clone; the
+  E2EE rows above describe behaviour reported by its runbook and reviews, not code you can
+  inspect here.
+- Nothing here is a security, legal, or export-compliance opinion.
+
+## 10. Glossary
+
+| Term | Meaning here |
+| --- | --- |
+| CE / Community | Public edition; no purchases, no Pro features, E2EE stub |
+| Pro | Paid edition (`--features pro`): E2EE + streaming + recording + backgrounds + AI |
+| Organizer | Whoever holds LiveKit API credentials **for that server**; the role is credential-scoped, not a stored flag (ADR 0011) |
+| Egress | LiveKit's recording/streaming service (`docker/`, `egress.yaml`) |
+| E2EE | End-to-end encryption of chat and files; media E2EE is a separate feature (ADR 0012) |
+| TOFU | Trust on first use: a peer key is pinned and later changes are refused |
+| Safety number | Fingerprint of a peer key, for out-of-band comparison |
+| Handover | A live test plan plus its run log, in `docs/handover/` |
+| Packet | A store or export submission packet in `docs/` |
+| Tree state | Which `e2ee.rs` is installed (CE stub vs Pro) plus whether `gen/` matches the current version |
+
+## 11. Maintaining this file
+
+Add an entry only when something **actually happened** (a failed build, a bad release, a
+confusing recovery), and prefer a row in §6 over prose. Annotate or remove a row once the tool
+or version behind it changes. Keep it free of secrets, personal data, credentials and anything
+that belongs in `src-tauri/e2ee-pro/`.
+
+Change log:
+
+- 2026-12-09 — created. Compiled from `Guidance.md`, `AGENTS.md`, `docs/decisions/`,
+  `docs/desktop-release-runbook.md`, `docs/handover/`, `docs/play-store-submission.md`,
+  `CHANGELOG.md`, the owner's local ship schedule, `package.json` and `scripts/`;
+  verified against the working tree (`cargo test` 113 passing, `setup-pro.py --check`
+  reporting the CE stub, `git log` commit style, `.gitignore` states checked with
+  `git check-ignore -v`).

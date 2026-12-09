@@ -4,6 +4,11 @@
 guide for this repo; this file is only the short index for agents that auto-load
 `AGENTS.md`.
 
+Then read [`docs/agent-playbook.md`](./docs/agent-playbook.md) — the version-controlled
+operating manual: verification matrix, known baseline noise, and a failure catalogue of
+traps that have already cost this project time (tree state, `TAURI_DEV_HOST`,
+`LIVEKIT_NODE_IP`, versionCode drift, PII in `docs/`).
+
 ## What this repo is
 
 A lightweight desktop video-conferencing client: SolidJS (plain JSX) UI, Rust/Tauri v2
@@ -55,6 +60,7 @@ generator are listed in `Guidance.md` §3.
 | App config / CSP / bundle | `src-tauri/tauri.conf.json` (+ `tauri.pro.conf.json`) |
 | macOS permissions | `src-tauri/Info*.plist`, `Entitlements.plist` |
 | Build & release helpers | `scripts/` |
+| Operating knowledge / trap catalogue | `docs/agent-playbook.md` |
 | Durable decisions | `docs/decisions/` |
 
 State is Solid signals/stores owned by the three root components and passed as props —

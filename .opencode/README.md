@@ -30,6 +30,7 @@ you answer it.
 | `commands/*.md` | The four lane workflows. |
 | `skills/vt-verify/` | Verification checklist for any change. |
 | `skills/e2ee-review/` | Pro/E2EE audit checklist. |
+| `skills/vt-playbook/` | Operating knowledge + trap catalogue; indexes `docs/agent-playbook.md`. |
 
 ## Models
 

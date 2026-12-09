@@ -1,6 +1,8 @@
 # Guidance.md — VisualTalk
 
 > Guidance for you (or any coding agent) working on this project. Read this at the start of every session and follow it strictly.
+>
+> Operating knowledge lives in [`docs/agent-playbook.md`](./docs/agent-playbook.md): verification matrix, known baseline noise, a failure catalogue of traps that already cost this project time, and the tree-state discipline for Pro builds. Read it after this file; it never overrides the rules below.
 
 ## 1. Project overview
 
