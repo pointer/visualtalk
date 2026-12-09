@@ -327,6 +327,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Removing a throwaway `v*` tag fails | `v*` tags are protected | lift the tag protection rule first |
 | Accidental push of stray history | a local backup branch still holds the pre-rewrite commits | **never** `git push --all` / `--tags`; push one tag by name; delete the branch when comfortable |
 | Downloads page shows stale versions | `build-downloads-page.py` not re-run | regenerate from GitHub digests (`--macos-signing`, `--windows-signing`) and `pnpm cf:site` |
+| A corrected claim is still on the live site after deploying | the same claim existed twice on the page (visible prose **and** JSON-LD, or page **and** its generator script) and only one copy was edited | grep the whole `site/` for the phrase before committing; the structural checker validates tags/links, never truth |
 | Pro artifacts on the public CDN | `cf:*` defaults to CE | `scripts/deploy-cloudflare.py` refuses Pro without `--allow-pro`; leave it that way |
 
 ### 6.7 Store / compliance
