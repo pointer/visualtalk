@@ -46,6 +46,10 @@
     <string>VisualTalk Pro connects to an AI service on your local network to power live captions and summaries.</string>
 
     <!-- EXPORT COMPLIANCE — PRO DECLARES NO (exempt mass-market).
+         ITSAppUsesNonExemptEncryption = <false/>  —  i.e. NO, in both this
+         file and the archive Apple receives. NO means "no NON-EXEMPT
+         encryption": it does not claim the app is free of cryptography.
+
          On top of the community edition's transport crypto (TLS, DTLS-SRTP),
          Pro adds AES-256-GCM end-to-end encryption of chat and file transfers
          (ECDH P-256 key agreement, HKDF-SHA-256 KDF). Every primitive is a
@@ -58,12 +62,18 @@
          waiting for a written classification opinion. Accepted consequence:
          NO is an affirmative export declaration to Apple, so the claim rests
          on our own docs/export-compliance-pro.md §3 analysis until counsel
-         reviews it retrospectively. If counsel dissents, revert this key to
-         <true/> and rebuild before the next upload (§6 revert path, French:
-         .fr.md). Any archive built before 2026-12-08 still declares YES.
+         reviews it retrospectively.
 
-         The community edition's Info.plist keeps <false/> with its own
-         reasoning; do not "sync" this key between the two files. -->
+         DO NOT flip this key to <true/> outside the revert path in
+         docs/export-compliance-pro.md §6 (French: .fr.md). That path is
+         triggered only by a written opinion that contradicts the claim, and
+         it requires a rebuild before the next upload. YES is always shippable
+         — it only adds App Store Connect questionnaire friction. Any archive
+         built before 2026-12-08 still declares YES.
+
+         The community edition's Info.plist keeps <false/> for a different
+         reason (no custom crypto at all); do not "sync" this key between the
+         two files. -->
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
 
