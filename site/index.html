@@ -6,12 +6,16 @@
 <title>VisualTalk — private video meetings on your own server</title>
 <meta name="description" content="VisualTalk is a lightweight video-conferencing client for your own LiveKit server. No accounts, no licensor-operated infrastructure, no analytics.">
 <link rel="canonical" href="https://visualtalk.app/">
+<link rel="alternate" hreflang="en" href="https://visualtalk.app/">
+<link rel="alternate" hreflang="fr" href="https://visualtalk.app/fr/">
+<link rel="alternate" hreflang="x-default" href="https://visualtalk.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VisualTalk">
 <meta property="og:title" content="VisualTalk — private video meetings on your own server">
 <meta property="og:description" content="VisualTalk is a lightweight video-conferencing client for your own LiveKit server. No accounts, no licensor-operated infrastructure, no analytics.">
 <meta property="og:url" content="https://visualtalk.app/">
 <meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {
@@ -69,6 +73,8 @@
   .hero { margin-top: 2.2rem; }
   .hero h2 { margin: 0 0 .6rem; font-size: 1.75rem; letter-spacing: -.02em; line-height: 1.25; }
   .hero p { margin: .5rem 0; }
+  .meeting { margin-top: 2.2rem; }
+  .meeting h2 { margin: 0 0 .6rem; font-size: 1.35rem; letter-spacing: -.01em; }
   .pbadge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .72rem;
             font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #fff;
             background: linear-gradient(135deg, #8b5cf6, #ec4899); }
@@ -76,7 +82,7 @@
 </head>
 <body>
 <main>
-  <header class="site"><nav aria-label="Site"><strong>VisualTalk</strong> &middot; <a href="/">Home</a> &middot; <a href="/downloads/">Downloads</a> &middot; <a href="/how-to/">How to</a> &middot; <a href="/why-tauri/">Why Tauri</a> &middot; <a href="/pro/">Pro</a> &middot; <a href="/privacy">Privacy</a></nav></header>
+  <header class="site"><nav aria-label="Site"><strong>VisualTalk</strong> &middot; <a href="/">Home</a> &middot; <a href="/downloads/">Downloads</a> &middot; <a href="/how-to/">How to</a> &middot; <a href="/why-tauri/">Why Tauri</a> &middot; <a href="/pro/">Pro</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/fr/" hreflang="fr" lang="fr">Fran&ccedil;ais</a></nav></header>
   <div class="mark" aria-hidden="true"></div>
   <h1>VisualTalk</h1>
   <p class="tag">Private video meetings on <strong>your own</strong> LiveKit server.</p>
@@ -94,6 +100,17 @@
      keep your recordings on your device, and chat or share files inside the
      meeting. There are no accounts, no analytics, and no conferencing
      infrastructure operated by us.</p>
+  <section class="meeting">
+    <h2>Running the meeting is part of the product.</h2>
+    <p><strong>People</strong> lists everyone in the call, and the person who
+       created it gets <strong>Mute all</strong>, <strong>Let them speak</strong>
+       (a guest's microphone opens only if they accept) and
+       <strong>Remove</strong> &mdash; which ends that guest's invite for the
+       meeting. Raised hands show on the tile and queue in order, and the
+       organizer sees how many are up, even while presenting.</p>
+    <p><strong>Contacts</strong> is a local address book: import a CSV or vCards,
+       invite people by ticking names, and nothing leaves your device.</p>
+  </section>
   <ul class="links">
     <li><a href="/how-to/">How to</a></li>
     <li><a href="/downloads/">Downloads</a></li>
@@ -105,9 +122,10 @@
     <span class="pbadge">Pro &middot; coming soon</span>
     <h2>VisualTalk Pro</h2>
     <p>For conversations that need a guarantee: end-to-end encrypted chat and
-       files (your server sees only ciphertext), organizer streaming to your
-       own RTMP destination, and commercial licensing &mdash; as a separate
-       app. The Community Edition stays free, open and unchanged.</p>
+       files (your server sees only ciphertext), per-peer safety numbers to
+       confirm each key, organizer streaming to your own RTMP destination, and
+       commercial licensing &mdash; as a separate app. The Community Edition
+       stays free, open and unchanged.</p>
     <p><a href="/pro/">See what Pro adds &rarr;</a></p>
   </section>
   <p class="note">Received a meeting link? Open the VisualTalk app and join with the

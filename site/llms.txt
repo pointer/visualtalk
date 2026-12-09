@@ -22,6 +22,7 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 
 - [How to use VisualTalk](https://visualtalk.app/how-to/): plain-words setup — get the app, pick a server (LiveKit Cloud or the free Docker bundle), paste three values, first meeting, recording, troubleshooting. Also published as schema.org HowTo.
 - [Comment utiliser VisualTalk](https://visualtalk.app/how-to/fr/): the same guide in French (hreflang alternate of the English page).
+- [Accueil (fr)](https://visualtalk.app/fr/): the home page in French (hreflang alternate of `/`); Downloads, Why Tauri and Pro are English-only for now.
 
 ## Downloads
 

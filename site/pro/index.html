@@ -20,7 +20,7 @@
   "name": "VisualTalk Pro",
   "operatingSystem": "macOS, Windows, Linux, iOS, Android",
   "applicationCategory": "CommunicationApplication",
-  "description": "Separate paid app: end-to-end encrypted chat and file sharing (ECDH P-256 key agreement, per-message AES-256-GCM, key pinning with loud failure), organizer RTMP streaming, commercial licensing. Meeting media is not end-to-end encrypted in any edition.",
+  "description": "Separate paid app: end-to-end encrypted chat and file sharing (ECDH P-256 key agreement, per-message AES-256-GCM), per-peer safety numbers for out-of-band key verification, key pinning with loud failure, organizer RTMP streaming, commercial licensing. Meeting media is not end-to-end encrypted in any edition.",
   "url": "https://visualtalk.app/pro/",
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" }
 }
@@ -62,9 +62,12 @@ files are encrypted on your device and decrypted only on the other
 participants' devices &mdash; your LiveKit server, whoever operates it, sees
 ciphertext. Keys are agreed with elliptic-curve cryptography (ECDH P-256) and
 every message gets its own AES-256-GCM key.</p>
-<p><strong>Loud safety rails.</strong> Participant keys are pinned on first
-use: if a key ever changes unexpectedly, Pro stops and warns you instead of
-silently decrypting. Replayed or mis-sendered messages are refused.</p>
+<p><strong>Per-peer safety numbers, and loud safety rails.</strong> Compare a
+short fingerprint with each person out of band &mdash; in person, or on a
+channel you already trust &mdash; to confirm their key before you rely on it.
+Participant keys are pinned on first use: if a key ever changes unexpectedly,
+Pro stops and warns you instead of silently decrypting. Replayed or
+mis-attributed messages are refused.</p>
 <p><strong>Organizer streaming.</strong> Broadcast your meeting to an RTMP
 destination of your choice (your own CDN or streaming service), from your own
 LiveKit server. The broadcast layout deliberately excludes chat and files.</p>
@@ -76,8 +79,10 @@ EULA for professional use, with paid support agreements available.</p>
 <ul>
   <li><strong>Not a replacement for the Community Edition.</strong> CE stays
   free, open-source and fully functional for meetings on your own server &mdash;
-  video, audio, screen share, chat, files, scheduling, recording. Pro is CE
-  plus the confidentiality layer, sold as a separate app with its own icon.</li>
+  video, audio, screen share, chat, files, scheduling, recording, the organizer
+  tools (mute all, let a raised hand speak, remove a guest) and a local address
+  book. Pro is CE plus the confidentiality layer, sold as a separate app with
+  its own icon.</li>
   <li><strong>Not end-to-end encrypted video or audio.</strong> In both
   editions, meeting media travels through <em>your</em> LiveKit server (over
   TLS to it). What Pro encrypts end-to-end is chat and file content &mdash; we
@@ -88,11 +93,12 @@ EULA for professional use, with paid support agreements available.</p>
 </ul>
 
 <h2>Availability</h2>
-<p>Pro is currently in app-store review and will launch as a separate
-application (its own bundle and listing). Until then there is nothing to buy
-and nothing to sign up for: the <a href="/downloads/">Community Edition</a>
-covers everything in the How-to. Questions about Pro, its cryptography or its
-licence: <a href="mailto:support@visualtalk.app">support@visualtalk.app</a>.</p>
+<p>Pro is <strong>not released yet</strong>: it is being prepared as a separate
+application (its own bundle and listing), and no store listing for it is live.
+Until then there is nothing to buy and nothing to sign up for: the
+<a href="/downloads/">Community Edition</a> covers everything in the How-to.
+Questions about Pro, its cryptography or its licence:
+<a href="mailto:support@visualtalk.app">support@visualtalk.app</a>.</p>
 
 <p class="note"><strong>Want to hear when Pro launches?</strong> Email
 <a href="mailto:support@visualtalk.app?subject=VisualTalk%20Pro%20launch%20interest">support@visualtalk.app</a>.
