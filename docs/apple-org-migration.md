@@ -82,52 +82,46 @@ the same entity.
 
 ## 4. The note to send (fill the brackets)
 
-**Subject:** Case 103022306619 — Miradata SASU organisation account and app
-transfer (VisualTalk, record `[RECORD_ID]`)
+**Subject:** Case 103022306619 — VisualTalk: trader verification for Miradata
+SASU, and the organisation-account question
 
-`[RECORD_ID]` = the app's **Apple ID**: App Store Connect → *App Information*
-(also the number in the address bar, `.../apps/<number>/...`). It is **not**
-35979941 — that is a French administrative dossier number that ended up in these
-docs by mistake on 2026-12-09. If you cannot find the Apple ID quickly, drop the
-parenthetical: the case number plus "VisualTalk" identify the app.
+Send this as **one** message. Do not paste an older draft underneath it: an
+earlier version opened with "we are not resubmitting as the individual account
+holder", which stopped being true once the 2026-12-10 documents went in through
+the individual account. That contradiction is what made the last draft incoherent.
 
-**Because the 2026-12-10 uploads went into the DSA resubmission on the individual
-account, open the message with this paragraph** — it tells the reviewer why a
-company's documents arrived there, and folds both sequencing questions into the
-same answer:
-
-> On 10 December we submitted, through *Business → Complete Compliance
-> Requirements*, the documents of **Miradata SASU** (RCS Bobigny 849 735 311):
-> the Kbis, the corporate income tax (IS) declaration, the fiscal package
-> (`liasse fiscale`) and the IS balance statement. We did so because the
-> publisher of this app is Miradata SASU — named in our EULA and privacy policy —
-> while this App Store Connect account is still an individual enrolment held by
-> that company's president. We are preparing to move the account to the company
-> and hold its **D-U-N-S number**. Please tell us whether the trader can be
-> verified from these company documents while the account remains individual, or
-> whether we must complete organisation enrolment and transfer the app to it
-> first; and if a transfer is required, whether the rejected declaration on this
-> account blocks it.
+`[D-U-N-S]` is the company's D-U-N-S number. Keep the real digits out of this
+file (public repo); the owner holds them.
 
 Hello,
 
-We received your e-mail of 10 December about the Digital Services Act
-verification on our account. We are not resubmitting as the individual account
-holder: the publisher of this app is **Miradata SASU** (RCS Bobigny 849 735 311,
-VAT FR64849735311), and our EULA and privacy policy name that company, so the
-trader declaration must be made by the company.
+Thank you for your e-mail of 10 December. VisualTalk's publisher is **Miradata
+SASU** (RCS Bobigny 849 735 311, VAT FR64849735311) — the company named in our
+EULA and privacy policy. This App Store Connect account, however, is still an
+individual enrolment held by that company's president, and that difference is the
+reason the trader verification has not succeeded.
 
-We hold a **D-U-N-S number** for Miradata SASU and can provide the Kbis on
-request. Two questions before we proceed:
+In response to your e-mail, on 10 December we submitted the company's documents
+through *Business → Complete Compliance Requirements*: the Kbis, the corporate
+income tax (IS) declaration, the *liasse fiscale* and the IS balance statement.
+We also hold Miradata SASU's D-U-N-S number: `[D-U-N-S]`.
 
-1. Should this individual account be **converted** to an organisation account for
-   Miradata SASU, or should we **enrol a new organisation account** and transfer
-   the app (record `[RECORD_ID]`) to it?
-2. Does the **rejected DSA declaration** on this individual account prevent the
-   app from being transferred? If it does, what has to happen first?
+We would be grateful for three answers:
 
-Once we know the sequence we will complete enrolment and the trader declaration
-as Miradata SASU. We can supply any document within 24 hours.
+1. Can the trader be verified from those company documents while the account
+   remains an individual enrolment, or does the account have to be an
+   organisation account for Miradata SASU?
+2. If an organisation account is required: should **this** account be converted
+   to an organisation, or should we enrol a new organisation account and transfer
+   the app to it? And does the rejected declaration on this account block a
+   transfer?
+3. If the earlier rejection concerned a specific field or document rather than the
+   identity mismatch, could you tell us which item failed, so that we do not
+   repeat it?
+
+We will follow whichever sequence you confirm, and we can supply any further
+document within 24 hours. The app is not available in the EU pending this
+verification; it remains available elsewhere.
 
 Best regards,
 
@@ -136,8 +130,9 @@ Best regards,
 
 ## 5. Do not do these
 
-- Do not resubmit the trader declaration as the individual "in the meantime" —
-  it would recreate the mismatch and spend another review cycle.
+- Do not resubmit as the individual **again**. The 2026-12-10 submission is the
+  one the note above explains; repeating it recreates the mismatch and spends
+  another review cycle.
 - Do not upload the Kbis against the individual account again.
 - Do not enrol the organisation before the D-U-N-S matches the Kbis.
 - Do not transfer while a release is in review, and do not cancel the individual
