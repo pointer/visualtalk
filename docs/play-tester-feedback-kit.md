@@ -86,19 +86,43 @@ One closed-test cycle = opt-in → install → update → re-test → quotes. Sh
 | T+12 | Final form push, thank the group | evidence packet complete |
 | T+14 | Re-apply **only if** 12 testers were continuously opted in for 14 days | avoids denial #3 |
 
-Message templates (EN then FR, one short paragraph each — paste as-is):
+**Before the first message, create three things** (about 30 minutes total):
 
-> **T0** — "You're in the VisualTalk test group. Two things: use the link to
-> join (the Google account you use will be the one that installs the app), then
-> actually open the app twice this week — Google counts real use, not
-> sign-ups. When something catches your eye, one sentence in the form is enough:
-> `<form>`. Group: `<group>`."
+1. **The form** — Google Forms → blank form → add the seven fields from §3 →
+   "Collect email addresses: off" → copy the short link (`https://forms.gle/…`).
+2. **The group** — a normal group chat in whatever app those people already use
+   (WhatsApp, Telegram, Signal) → copy its invite link. Google's own guidance
+   suggests exactly this ("invite closed testers to a messaging group").
+3. **The opt-in link** — Play Console → *Test and release → Testing → Closed
+   testing → Testers* → `play.google.com/apps/testing/com.katebg.visualtalk`.
+
+The templates use `[SQUARE BRACKETS]` for the parts you fill in yourself
+(the same convention as `[RECORD_ID]` in `docs/apple-dsa-support-email.md`).
+Nothing else in them needs editing; send the language the tester speaks.
+
+**Filled-in example**, so the shape is unambiguous:
+
+> You're in the VisualTalk test group. Two things: tap
+> play.google.com/apps/testing/com.katebg.visualtalk to join (use the Google
+> account that will install the app), then actually open the app twice this
+> week — Google counts real use, not sign-ups. When something catches your eye,
+> one sentence in the form is enough: forms.gle/AbCd1234. Group:
+> chat.whatsapp.com/ABCdef123.
+
+Templates:
+
+> **T0** — "You're in the VisualTalk test group. Two things: tap
+> [OPT-IN LINK] to join (use the Google account that will install the app), then
+> actually open the app twice this week — Google counts real use, not sign-ups.
+> When something catches your eye, one sentence in the form is enough:
+> [FORM LINK]. Group: [GROUP LINK]."
 
 > **T0 (fr)** — « Vous êtes dans le groupe de test VisualTalk. Deux choses :
-> utilisez le lien pour rejoindre le test (le compte Google servira à installer
-> l'application), puis ouvrez vraiment l'application deux fois cette semaine —
-> Google compte l'usage réel, pas les inscriptions. Si quelque chose vous gêne,
-> une phrase dans le formulaire suffit : `<formulaire>`. Groupe : `<groupe>`. »
+> ouvrez [LIEN D'INSCRIPTION] pour rejoindre le test (utilisez le compte Google
+> qui installera l'application), puis ouvrez vraiment l'application deux fois
+> cette semaine — Google compte l'usage réel, pas les inscriptions. Si quelque
+> chose vous gêne, une phrase dans le formulaire suffit : [LIEN FORMULAIRE].
+> Groupe : [LIEN GROUPE]. »
 
 > **T+2** — "Quick check: did the app install, and did it open? If it stopped
 > somewhere, tell me exactly where." / « Vérification rapide : l'application
@@ -112,10 +136,10 @@ Message templates (EN then FR, one short paragraph each — paste as-is):
 > Exclure. Levez aussi la main et regardez la file. Qu'est-ce qui vous a gêné en
 > premier ? »
 
-> **T+9** — "The update is out. What changed, because of you: `<2–3 items, quoted
-> from the form>`. Please re-test exactly those and tell me better or worse." /
-> « La mise à jour est en ligne. Ce qui a changé, grâce à vous : `<2–3 éléments,
-> cités du formulaire>`. Retestez précisément ces points et dites-moi si c'est
+> **T+9** — "The update is out. What changed, because of you: [2–3 items, quoted
+> from the form]. Please re-test exactly those and tell me better or worse." /
+> « La mise à jour est en ligne. Ce qui a changé, grâce à vous : [2–3 éléments,
+> cités du formulaire]. Retestez précisément ces points et dites-moi si c'est
 > mieux ou pas. »
 
 ## 5. Recording it so it becomes evidence
