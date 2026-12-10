@@ -85,6 +85,12 @@ the same entity.
 **Subject:** Case 103022306619 — Miradata SASU organisation account and app
 transfer (VisualTalk, record `[RECORD_ID]`)
 
+`[RECORD_ID]` = the app's **Apple ID**: App Store Connect → *App Information*
+(also the number in the address bar, `.../apps/<number>/...`). It is **not**
+35979941 — that is a French administrative dossier number that ended up in these
+docs by mistake on 2026-12-09. If you cannot find the Apple ID quickly, drop the
+parenthetical: the case number plus "VisualTalk" identify the app.
+
 Hello,
 
 We received your e-mail of 10 December about the Digital Services Act
@@ -118,3 +124,19 @@ Best regards,
 - Do not enrol the organisation before the D-U-N-S matches the Kbis.
 - Do not transfer while a release is in review, and do not cancel the individual
   membership before the transfer is confirmed.
+
+## 6. If documents were already uploaded (2026-12-10)
+
+Four documents — Kbis plus fiscal/accounting material (balance sheet, etc.) —
+were submitted. What that means depends on **where** they went:
+
+| Flow | Effect | What to expect |
+| --- | --- | --- |
+| **Organisation enrolment** (the right place for a Kbis) | Apple verifies that the legal entity exists, at its registered address, with the named signer; fiscal documents are useful corroboration | Proceed: Apple should reply with the convert-vs-transfer answer (`§4`) |
+| **Individual account → DSA resubmission** (`Complete Compliance Requirements`) | The account's entity is still the person at a home address, so a company's Kbis cannot verify it | **Expect a second rejection.** It is not damaging — the migration supersedes it — but do not read it as a new problem |
+| **Reply on case 103022306619** | A human queues it, usually against the DSA question, sometimes against the org request | Wait for a written answer; do not re-upload the same set |
+
+In every case: **upload nothing further until Apple answers** (repeated submissions
+push the thread to the back of the queue), and do not pay for a second membership
+until Apple confirms whether this account is being converted or a new one is being
+enrolled.

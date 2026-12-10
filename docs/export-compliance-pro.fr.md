@@ -331,8 +331,14 @@ commerçant. Deux chemins cohérents — l'un des deux doit être choisi :
   (`Miradata SAS` sous une inscription individuelle).
 
 Relance : répondre au dossier 103022306619 (ou ouvrir un dossier ASC sous
-*Agreements, Tax, and Banking*), en citant le dossier 35979941, la date de
-dépôt du 2026-11-23 et le téléversement du 2026-12-08. La disponibilité est une
+*Agreements, Tax, and Banking*), en citant l'**Apple ID de l'application** —
+App Store Connect → *App Information*, également visible dans l'URL après
+`/apps/` — ainsi que la date de dépôt du 2026-11-23 et le téléversement du
+2026-12-08. (Attention : `docs/application-35979941.pdf` et
+`docs/attestation-dossier-35979941.pdf` sont des documents de l'**État français**
+émis par `demarche.numerique.gouv.fr` ; 35979941 est un numéro de dossier
+administratif, **pas** un identifiant Apple — il avait été écrit par erreur dans
+ce dossier le 2026-12-09 et ne doit pas être cité à Apple.) La disponibilité est une
 étape **distincte** par application, que l'approbation DSA n'exécute pas à
 votre place — revérifier `Pricing and Availability → App Availability →
 Countries and Regions` : les 27 États membres plus le monde moins CN/RU/BY

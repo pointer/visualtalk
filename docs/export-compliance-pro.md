@@ -294,8 +294,14 @@ company as trader. Two coherent paths — one of them has to be chosen:
   (`Miradata SAS` account under an individual enrolment).
 
 Chase action: reply on case 103022306619 (or open a fresh ASC case under
-*Agreements, Tax, and Banking*), quoting record 35979941, the 2026-11-23 filing
-date and the 2026-12-08 document upload. Availability is a **separate** per-app
+*Agreements, Tax, and Banking*), quoting the **app's Apple ID** — App Store
+Connect → *App Information*, also in the URL after `/apps/` — plus the
+2026-11-23 filing date and the 2026-12-08 document upload. (Careful:
+`docs/application-35979941.pdf` and `docs/attestation-dossier-35979941.pdf` are
+**French government** documents from `demarche.numerique.gouv.fr`; 35979941 is an
+administrative dossier number, **not** an Apple identifier — it was wrongly
+written into this packet on 2026-12-09 and must not be quoted to Apple.)
+Availability is a **separate** per-app
 step that an approved DSA does not perform for you — re-check
 `Pricing and Availability → App Availability → Countries and Regions` for all
 EU27 plus worldwide-minus-CN/RU/BY (per the 2026-11-23 note, only ~15–17
