@@ -171,6 +171,10 @@ feedback-driven update. This table answers the second — fill the middle column
 from your own testing notes, and keep it truthful: an unverified "a tester asked
 for this" is worse than silence when the reviewer checks.
 
+Rows come from the gitignored `feedback-log.csv` (`docs/play-tester-feedback-kit.md`
+§5), which also carries the build and the `shipped_in` versionCode. Quote only
+answers where form field 7 (permission to quote, without a name) was granted.
+
 | # | What a tester reported (verbatim, with date) | What shipped in 3.4.0 | Where the change is |
 | --- | --- | --- | --- |
 | 1 | _fill from notes_ | Organizer tools: People panel, Mute all, Let them speak, Remove | Meeting → People |

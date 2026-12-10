@@ -59,6 +59,7 @@ shipped bug class — see §3.
 | Export compliance (ANSSI done, EAR/SBDU) | `docs/export-compliance-pro.md` (+ `.fr.md`) |
 | Store listing copy drafts | `docs/store-listing-drafts.md` |
 | Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-3.4.0.md` |
+| Closed-test tester feedback (form, cadence, log) | `docs/play-tester-feedback-kit.md` |
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |
 | Local LiveKit + Egress stack | `docker/README.md` |
 | Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |
@@ -339,6 +340,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Apple asks for an address document | DSA address verification (case 103022306619) | Kbis first, utility bill/tax notice second, bank statement last (`export-compliance-pro` §5) |
 | Play production upload rejected | production **access** is a separate gate from a release | wait for the access approval, then upload the AAB |
 | Play production access **denied** — "More testing required" | the closed test had no engaged testers and no feedback-driven update; the gate is not a stopwatch | ship a feedback-driven closed-test update, keep ≥ the console minimum engaged for ≥14 more days, keep a dated feedback→change list, then re-apply (`play-store-submission` §7, 2026-12-09 entry) |
+| Testers opted in but the app still looks "untested" | opt-ins were counted, installs and opens were not; the published minimum is **12 continuous** testers, not 20 | run `docs/play-tester-feedback-kit.md` (form + group + `feedback-log.csv`), ship the update mid-window, and log `feedback_at` per tester |
 | Version numbers disagree between desktop and Play | Android versionCode can never be reused | `tauri.conf.json` is the source; bump both channels together next opportunity |
 | Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only | read `docs/export-compliance-pro.md` §6/§7 before touching the key |
 | EU27 dark and Compliance → Digital Services Act says "In Review" for weeks | three entity records disagree: individual account + company Kbis + company as declared trader | supply a document at the **account** address in the account holder's name, or finish organisation enrolment; then chase case 103022306619 (`export-compliance-pro` §5) |

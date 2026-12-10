@@ -168,14 +168,21 @@ wrong French label ("Réglages" for Paramètres).
    Gmail; install from the track on the emulator AND the moto g67.
 4. Closed testing → production, staged or 100%. **Not optional for personal
    developer accounts registered after 2023-11-13:** Play gates production access
-   behind closed testing with at least 20 testers for 14 consecutive days. The
-   Console's Testing page states the exact requirement for this account;
-   organisation accounts are exempt. Internal testing is available immediately
-   either way, to up to 100 chosen testers.
+   behind closed testing — the **published** requirement is a minimum of **12
+   testers opted in continuously for 14 consecutive days** (Play Console Help,
+   *App testing requirements for new personal developer accounts*; this packet
+   and `scripts/play-tester-tracker.py` previously said 20 — keep 20 as a
+   recruitment comfort zone, but the Console's *Test and release → Testing* page
+   is authoritative for this account). Organisation accounts are exempt.
+   Internal testing is available immediately either way, to up to 100 chosen
+   testers.
    ⚠️ **The gate is not only a stopwatch.** Our application was **denied on
    2026-12-09** for *insufficient tester engagement and no feedback-driven
    updates*, even though the closed track was live — see the 2026-12-09 log
    entry below before re-applying.
+   How to collect the comments that answer it: `docs/play-tester-feedback-kit.md`
+   (Google's quoted requirement, the seven-field form, the T0→T+12 cadence and
+   the gitignored `feedback-log.csv` schema).
 5. Record date / versionName / versionCode / artifact in §1 after each upload.
    - Uploaded 2026-11-10 / 3.3.43 / 3034300  
 
