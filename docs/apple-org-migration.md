@@ -91,6 +91,24 @@ transfer (VisualTalk, record `[RECORD_ID]`)
 docs by mistake on 2026-12-09. If you cannot find the Apple ID quickly, drop the
 parenthetical: the case number plus "VisualTalk" identify the app.
 
+**Because the 2026-12-10 uploads went into the DSA resubmission on the individual
+account, open the message with this paragraph** — it tells the reviewer why a
+company's documents arrived there, and folds both sequencing questions into the
+same answer:
+
+> On 10 December we submitted, through *Business → Complete Compliance
+> Requirements*, the documents of **Miradata SASU** (RCS Bobigny 849 735 311):
+> the Kbis, the corporate income tax (IS) declaration, the fiscal package
+> (`liasse fiscale`) and the IS balance statement. We did so because the
+> publisher of this app is Miradata SASU — named in our EULA and privacy policy —
+> while this App Store Connect account is still an individual enrolment held by
+> that company's president. We are preparing to move the account to the company
+> and hold its **D-U-N-S number**. Please tell us whether the trader can be
+> verified from these company documents while the account remains individual, or
+> whether we must complete organisation enrolment and transfer the app to it
+> first; and if a transfer is required, whether the rejected declaration on this
+> account blocks it.
+
 Hello,
 
 We received your e-mail of 10 December about the Digital Services Act
@@ -133,7 +151,7 @@ were submitted. What that means depends on **where** they went:
 | Flow | Effect | What to expect |
 | --- | --- | --- |
 | **Organisation enrolment** (the right place for a Kbis) | Apple verifies that the legal entity exists, at its registered address, with the named signer; fiscal documents are useful corroboration | Proceed: Apple should reply with the convert-vs-transfer answer (`§4`) |
-| **Individual account → DSA resubmission** (`Complete Compliance Requirements`) | The account's entity is still the person at a home address, so a company's Kbis cannot verify it | **Expect a second rejection.** It is not damaging — the migration supersedes it — but do not read it as a new problem |
+| **Individual account → DSA resubmission** (`Complete Compliance Requirements`) — **this is the branch taken on 2026-12-10** | The account's entity is still the person at a home address, so a company's Kbis cannot verify it — however complete the package is | **Expect a second rejection.** It is not damaging — the migration supersedes it — but do not read it as a new problem, and do not answer it with more documents |
 | **Reply on case 103022306619** | A human queues it, usually against the DSA question, sometimes against the org request | Wait for a written answer; do not re-upload the same set |
 
 In every case: **upload nothing further until Apple answers** (repeated submissions
