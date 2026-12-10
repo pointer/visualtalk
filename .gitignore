@@ -117,6 +117,16 @@ docs/bis-*
 # untracked 2026-12-08 — it remains in history before that commit). To publish
 # a PDF from docs/ on purpose, add an explicit `!docs/<file>.pdf` line below.
 docs/*.pdf
+# Same rule, one level down: on 2026-12-10 the owner dropped the four Apple
+# submission documents into `docs/Documents submitted to Apple/` (Kbis + French
+# corporate tax package: `liasse-fiscale.pdf`, `releve-de-solde-is.pdf`, an IS
+# declaration PDF and its CSV). A flat `docs/*.pdf` does NOT match nested paths,
+# so every one of them sat one `git add -A` from the public repo. Nested PDFs
+# and CSVs are now PII by default too; publishing one on purpose needs an
+# explicit `!docs/<path>.pdf` line.
+docs/**/*.pdf
+docs/**/*.csv
+docs/Documents submitted to Apple/
 !src-tauri/Cargo.lock
 !pnpm-lock.yaml
 # Local LiveKit stack: the template must be tracked, the real .env must not.
