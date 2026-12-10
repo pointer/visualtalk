@@ -97,7 +97,7 @@ One closed-test cycle = opt-in → install → update → re-test → quotes. Sh
    testing → Testers* → `play.google.com/apps/testing/com.katebg.visualtalk`.
 
 The templates use `[SQUARE BRACKETS]` for the parts you fill in yourself
-(the same convention as `[RECORD_ID]` in `docs/apple-dsa-resubmission.md`).
+(the same convention as `[RECORD_ID]` in `docs/apple-org-migration.md`).
 Nothing else in them needs editing; send the language the tester speaks.
 
 **Filled-in example**, so the shape is unambiguous:

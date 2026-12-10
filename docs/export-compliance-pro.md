@@ -232,29 +232,31 @@ the proof to the trader contact information on the account. The rejection is
 therefore consistent with the A/B fork below — it is not a new problem, it is
 that fork being decided *for* us.
 
+**Decision 2026-12-10 (owner) — path B: the account moves to Miradata SASU.**
+The owner holds the **D-U-N-S number** and the **Kbis**; path A (declaring the
+individual) is withdrawn, deliberately unhurried. Checklist, phases and the
+message to Apple: `docs/apple-org-migration.md`.
+
 What to do, in order:
 
 1. **There is no reason to read in the Console.** `View` on the `Rejected` row
-   only lists the 27 EU countries (owner-confirmed 2026-12-10) — the only Apple
-   statement is the e-mail sentence quoted above. The failing item therefore has
-   to be asked for in the resubmission message
-   (`docs/apple-dsa-resubmission.md`), not looked up.
-2. Resubmit through **`Complete Compliance Requirements`** in the red banner or
-   the e-mail's *"Resubmit your trader contact information"* link — this is the
-   editable surface that was missing on 2026-12-09.
-3. Submit evidence that matches the identity you are declaring: **path A**
-   (individual) needs a document in the account holder's name **at the account
-   address** — tax notice (`avis d'imposition`) first, then a utility bill;
-   **path B** (company) needs the account to be an organisation record first,
-   so the Kbis proves something.
-4. Give a contact e-mail and phone number Apple can actually reach and that you
-   are willing to see published on the EU product page, and answer anything
-   Apple sends.
+   only lists the 27 EU countries (owner-confirmed 2026-12-10); the only Apple
+   statement is the e-mail sentence quoted above.
+2. **Do not resubmit as the individual.** The rejection exists precisely because
+   the proof did not match the account's entity; repeating that spends another
+   review cycle for nothing.
+3. Ask Apple the sequencing question (`apple-org-migration.md` §4): convert this
+   account to an organisation, or enrol a new organisation account and transfer
+   the app — and whether the rejected declaration blocks the transfer.
+4. Then follow the phases: D-U-N-S parity with the Kbis → a visible company legal
+   notice on the site → enrolment → *Agreements, Tax, and Banking* as the company
+   → app transfer → trader declaration as Miradata SASU → EU27 clear.
 
-Deadline risk is real: Apple's wording ties the resubmission to the app
-remaining available in the EU. Because the EU27 were never lit up, the window
-is startable at any time — but nothing in the EU will show until this is
-approved, and the DSA row's date (2026-11-23) is the one to watch for movement.
+Accepted cost of doing this correctly rather than quickly: **the EU27 stay dark
+until the organisation's declaration is approved.** No deadline is lost by
+waiting — Apple's e-mail ties resubmission to the app remaining "available in the
+European Union", and it was never lit there; the app stays live outside the EU
+throughout the transfer.
 
 **Status 2026-12-09 — still `In Review` after 16 days; the entity/address
 mismatch is the likely stall (owner-reported, added 2026-12-09 — SUPERSEDED by
@@ -313,8 +315,8 @@ the one unexplored candidate. Two readings stay open — (a) a missing per-app
 confirmation step, (b) ASC rendering a pending declaration as "not provided" —
 **and (b) is the answer: the 2026-12-10 rejection e-mail and the red banner's
 `Complete Compliance Requirements` link are the submission surface, and the
-per-app rows simply mirror the account-level state.** Message to send after
-resubmitting: `docs/apple-dsa-resubmission.md`. Also noted: the page still
+per-app rows simply mirror the account-level state.** Path-B sequence and the
+message to Apple: `docs/apple-org-migration.md`. Also noted: the page still
 offers **Set Up
 Pre-Order**, which ASC normally shows only for an unreleased app, so the record
 may be in an unexpected state; ask Apple to check it.

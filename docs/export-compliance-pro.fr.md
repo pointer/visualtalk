@@ -264,29 +264,33 @@ pas pu rattacher la preuve aux coordonnées de commerçant du compte. Le refus e
 cohérent avec l'alternative A/B ci-dessous — ce n'est pas un problème nouveau,
 c'est cette alternative tranchée *à notre place*.
 
+**Décision du 2026-12-10 (dirigeant) — voie B : le compte passe à Miradata SASU.**
+Le dirigeant détient le **numéro D-U-N-S** et le **Kbis** ; la voie A (déclarer la
+personne physique) est abandonnée, volontairement sans précipitation. Checklist,
+phases et message à Apple : `docs/apple-org-migration.md`.
+
 À faire, dans l'ordre :
 
 1. **Il n'y a aucun motif à lire dans la Console.** `View` sur la ligne
    `Rejected` n'affiche que les 27 pays de l'UE (constat du dirigeant,
-   2026-12-10) — la seule déclaration d'Apple est la phrase de l'e-mail citée
-   ci-dessus. L'élément en échec doit donc être **demandé** dans le message de
-   re-soumission (`docs/apple-dsa-resubmission.md`), pas cherché.
-2. Re-soumettre via **`Complete Compliance Requirements`** dans la bannière rouge
-   ou le lien *« Resubmit your trader contact information »* de l'e-mail — c'est
-   la surface éditable qui manquait le 2026-12-09.
-3. Fournir une preuve qui corresponde à l'identité déclarée : **voie A** (personne
-   physique) exige un document au nom du titulaire **à l'adresse du compte** —
-   avis d'imposition d'abord, puis facture d'énergie ; **voie B** (société) exige
-   d'abord un dossier « organisation », sans quoi le Kbis ne prouve rien.
-4. Indiquer un e-mail et un téléphone qu'Apple peut réellement joindre et que
-   vous acceptez de voir publiés sur la page produit UE, et répondre à tout
-   message d'Apple.
+   2026-12-10) ; la seule déclaration d'Apple est la phrase de l'e-mail ci-dessus.
+2. **Ne pas re-soumettre en personne physique.** Le refus existe précisément
+   parce que la preuve ne correspondait pas à l'entité du compte ; répéter cela
+   consomme un cycle d'examen pour rien.
+3. Poser la question de séquencement à Apple (`apple-org-migration.md` §4) :
+   convertir ce compte en compte « organisation », ou en créer un et transférer
+   l'application — et si la déclaration refusée bloque le transfert.
+4. Puis suivre les phases : parité D-U-N-S / Kbis → mention légale visible sur le
+   site → inscription → *Agreements, Tax, and Banking* au nom de la société →
+   transfert de l'application → déclaration de commerçant au nom de Miradata SASU
+   → ouverture des 27 États membres.
 
-Le risque de délai est réel : la formulation d'Apple lie la re-soumission au
-maintien de l'application dans l'UE. Les 27 États membres n'ayant jamais été
-allumés, la fenêtre peut être ouverte à tout moment — mais rien ne s'affichera
-dans l'UE tant que ce n'est pas approuvé, et la date de la ligne DSA
-(2026-11-23) est celle à surveiller.
+Coût accepté de faire les choses correctement plutôt que vite : **les 27 États
+membres restent éteints tant que la déclaration de l'organisation n'est pas
+approuvée.** Aucun délai n'est perdu à attendre — l'e-mail d'Apple lie la
+re-soumission au maintien de l'application « dans l'Union européenne », or elle
+n'y a jamais été allumée ; l'application reste en ligne hors UE pendant tout le
+transfert.
 
 **État au 2026-12-09 — toujours « en examen » après 16 jours ; l'incohérence
 entité/adresse est la cause probable du blocage (constat du dirigeant, ajout du
@@ -351,8 +355,8 @@ manquante, (b) un affichage ASC d'une déclaration en attente comme « non
 fournie » — **et c'est (b) : l'e-mail de refus du 2026-12-10 et le lien
 `Complete Compliance Requirements` de la bannière rouge sont la surface de
 soumission, et les lignes par application ne font que refléter l'état du
-compte.** Message à envoyer après re-soumission :
-`docs/apple-dsa-resubmission.md`. À noter aussi : la page propose encore
+compte.** Séquence voie B et message à Apple :
+`docs/apple-org-migration.md`. À noter aussi : la page propose encore
 **Set Up Pre-Order**, qu'ASC n'affiche normalement que pour une application non
 publiée ; le dossier est peut-être dans un état inattendu, à faire vérifier par
 Apple.
