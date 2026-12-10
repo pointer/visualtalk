@@ -240,9 +240,56 @@ une réécriture + force-push, volontairement non faite) — et les PDF de `docs
 doivent désormais être publiés explicitement par une ligne
 `!docs/<fichier>.pdf`.
 
+**État au 2026-12-10 — la déclaration a été REFUSÉE, elle n'est pas en attente
+(constat du dirigeant). Ceci prévaut sur la lecture « en examen » ci-dessous.**
+E-mail d'Apple (App Store Team) : *« We weren't able to verify your trader
+contact information for the Digital Services Act compliance. Please resubmit
+your valid trader contact information as soon as possible so that your app
+remains available in the European Union. »* La Console affiche désormais
+*Compliance → Digital Services Act* — 27 pays/régions — mise à jour du
+2026-11-23 — **`Rejected`**, et la page Business porte une bannière rouge
+terminée par **`Complete Compliance Requirements`**.
+
+Tout le reste de cette page s'est débloqué depuis le 2026-12-09, ce qui réduit
+le verrou au seul DSA : Paid Apps Agreement **`Active`**, compte bancaire
+`Miradata SAS` **`Active`**, les deux formulaires fiscaux américains `Active`,
+et **`Directive on Administrative Cooperation – 7th Amendment`** (DAC7, la
+déclaration fiscale d'opérateur de plateforme UE) **`Active`**.
+
+Cause, en clair : le titulaire du compte est la **personne physique** à une
+adresse personnelle aux Lilas, alors que la pièce téléversée le 2026-12-08 était
+le **Kbis de Miradata SASU à son siège social** (12 rue Jacques Catric). Deux
+identités juridiques différentes, à deux adresses différentes : Apple n'a donc
+pas pu rattacher la preuve aux coordonnées de commerçant du compte. Le refus est
+cohérent avec l'alternative A/B ci-dessous — ce n'est pas un problème nouveau,
+c'est cette alternative tranchée *à notre place*.
+
+À faire, dans l'ordre :
+
+1. Ouvrir **`View`** sur la ligne `Rejected` (et le lien *page d'assistance* de
+   l'e-mail) et lire le motif indiqué, s'il y en a un. Ce texte prévaut sur
+   toutes les hypothèses de ce fichier.
+2. Re-soumettre via **`Complete Compliance Requirements`** dans la bannière rouge
+   ou le lien *« Resubmit your trader contact information »* de l'e-mail — c'est
+   la surface éditable qui manquait le 2026-12-09.
+3. Fournir une preuve qui corresponde à l'identité déclarée : **voie A** (personne
+   physique) exige un document au nom du titulaire **à l'adresse du compte** —
+   avis d'imposition d'abord, puis facture d'énergie ; **voie B** (société) exige
+   d'abord un dossier « organisation », sans quoi le Kbis ne prouve rien.
+4. Indiquer un e-mail et un téléphone qu'Apple peut réellement joindre et que
+   vous acceptez de voir publiés sur la page produit UE, et répondre à tout
+   message d'Apple.
+
+Le risque de délai est réel : la formulation d'Apple lie la re-soumission au
+maintien de l'application dans l'UE. Les 27 États membres n'ayant jamais été
+allumés, la fenêtre peut être ouverte à tout moment — mais rien ne s'affichera
+dans l'UE tant que ce n'est pas approuvé, et la date de la ligne DSA
+(2026-11-23) est celle à surveiller.
+
 **État au 2026-12-09 — toujours « en examen » après 16 jours ; l'incohérence
 entité/adresse est la cause probable du blocage (constat du dirigeant, ajout du
-2026-12-09).** Constaté sur la page Business : déclaration de commerçant DSA
+2026-12-09 — REMPLACÉ par le refus du 2026-12-10 ci-dessus ; conservé pour
+mémoire).** Constaté sur la page Business : déclaration de commerçant DSA
 inchangée depuis le 2026-11-23, Paid Apps Agreement « Processing » (mise à jour
 bancaire, gel de 24 h), compte bancaire `Miradata SAS` / pays France / devise
 bancaire EUR / devise de redevances USD « Processing », les deux formulaires
@@ -299,8 +346,11 @@ Availability` ne modifie que les territoires, et **`App Compliance`** (nouvelle
 entrée de barre latérale, badgée « New ») est le seul candidat non exploré.
 Deux lectures restent ouvertes — (a) une étape de confirmation par application
 manquante, (b) un affichage ASC d'une déclaration en attente comme « non
-fournie » — et seule Apple peut trancher ; cette ambiguïté est la question 1 de
-`docs/apple-dsa-support-email.md`. À noter aussi : la page propose encore
+fournie » — **et c'est (b) : l'e-mail de refus du 2026-12-10 et le lien
+`Complete Compliance Requirements` de la bannière rouge sont la surface de
+soumission, et les lignes par application ne font que refléter l'état du
+compte.** Message à envoyer après re-soumission :
+`docs/apple-dsa-resubmission.md`. À noter aussi : la page propose encore
 **Set Up Pre-Order**, qu'ASC n'affiche normalement que pour une application non
 publiée ; le dossier est peut-être dans un état inattendu, à faire vérifier par
 Apple.

@@ -208,8 +208,55 @@ at commits before 2026-12-08 (a true purge would need a rewrite + force-push,
 deliberately not done) — and PDFs in `docs/` must now be published explicitly
 with a `!docs/<file>.pdf` line.
 
+**Status 2026-12-10 — the declaration was REJECTED, not pending
+(owner-reported). This supersedes the `In Review` reading below.** Apple's
+e-mail (App Store Team): *"We weren't able to verify your trader contact
+information for the Digital Services Act compliance. Please resubmit your valid
+trader contact information as soon as possible so that your app remains
+available in the European Union."* The Console now shows
+*Compliance → Digital Services Act* — 27 countries/regions — last updated
+2026-11-23 — **`Rejected`**, and the Business page carries a red banner ending
+in **`Complete Compliance Requirements`**.
+
+Everything else on that page has cleared since 2026-12-09, which narrows the
+gate to the DSA alone: Paid Apps Agreement **`Active`**, bank account
+`Miradata SAS` **`Active`**, both US tax forms `Active`, and
+**`Directive on Administrative Cooperation – 7th Amendment`** (DAC7, the EU
+platform-operator tax declaration) **`Active`**.
+
+Plain-terms cause: the account holder is the **individual** at a home address in
+Les Lilas, while the evidence uploaded on 2026-12-08 was the **Kbis of
+Miradata SASU at its registered office** (12 rue Jacques Catric). Those are two
+different legal identities at two different addresses, so Apple could not tie
+the proof to the trader contact information on the account. The rejection is
+therefore consistent with the A/B fork below — it is not a new problem, it is
+that fork being decided *for* us.
+
+What to do, in order:
+
+1. Open **`View`** on the `Rejected` row (and the e-mail's *support page* link)
+   and read the stated reason, if Apple gave one. That text overrides every
+   guess in this file.
+2. Resubmit through **`Complete Compliance Requirements`** in the red banner or
+   the e-mail's *"Resubmit your trader contact information"* link — this is the
+   editable surface that was missing on 2026-12-09.
+3. Submit evidence that matches the identity you are declaring: **path A**
+   (individual) needs a document in the account holder's name **at the account
+   address** — tax notice (`avis d'imposition`) first, then a utility bill;
+   **path B** (company) needs the account to be an organisation record first,
+   so the Kbis proves something.
+4. Give a contact e-mail and phone number Apple can actually reach and that you
+   are willing to see published on the EU product page, and answer anything
+   Apple sends.
+
+Deadline risk is real: Apple's wording ties the resubmission to the app
+remaining available in the EU. Because the EU27 were never lit up, the window
+is startable at any time — but nothing in the EU will show until this is
+approved, and the DSA row's date (2026-11-23) is the one to watch for movement.
+
 **Status 2026-12-09 — still `In Review` after 16 days; the entity/address
-mismatch is the likely stall (owner-reported, added 2026-12-09).** Observed on
+mismatch is the likely stall (owner-reported, added 2026-12-09 — SUPERSEDED by
+the 2026-12-10 rejection above; kept for the record).** Observed on
 the Business page: the DSA trader declaration is unchanged since 2026-11-23,
 the Paid Apps Agreement reads `Processing` (banking update, 24 h hold), the
 bank account is `Miradata SAS` / country France / bank currency EUR / royalty
@@ -262,8 +309,11 @@ Act is read-only, `App Information` has none, `Pricing and Availability` only
 edits territories, and **`App Compliance`** (new sidebar entry, badged "New") is
 the one unexplored candidate. Two readings stay open — (a) a missing per-app
 confirmation step, (b) ASC rendering a pending declaration as "not provided" —
-and only Apple can say which; that ambiguity is question 1 of
-`docs/apple-dsa-support-email.md`. Also noted: the page still offers **Set Up
+**and (b) is the answer: the 2026-12-10 rejection e-mail and the red banner's
+`Complete Compliance Requirements` link are the submission surface, and the
+per-app rows simply mirror the account-level state.** Message to send after
+resubmitting: `docs/apple-dsa-resubmission.md`. Also noted: the page still
+offers **Set Up
 Pre-Order**, which ASC normally shows only for an unreleased app, so the record
 may be in an unexpected state; ask Apple to check it.
 
