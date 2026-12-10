@@ -301,7 +301,10 @@ Connect → *App Information*, also in the URL after `/apps/` — plus the
 **French government** documents from `demarche.numerique.gouv.fr`; 35979941 is an
 administrative dossier number, **not** an Apple identifier — it was wrongly
 written into this packet on 2026-12-09 and must not be quoted to Apple.)
-Availability is a **separate** per-app
+**Follow-up sent 2026-12-10** through the Developer Support contact form (Apple's
+DSA mail is a no-reply address; that form opens a *new* case each time) → **case
+103029271288**. Track both numbers: the reply will quote the new one. Availability
+is a **separate** per-app
 step that an approved DSA does not perform for you — re-check
 `Pricing and Availability → App Availability → Countries and Regions` for all
 EU27 plus worldwide-minus-CN/RU/BY (per the 2026-11-23 note, only ~15–17

@@ -38,8 +38,12 @@ assumed we were resubmitting as a person.
 3. Export a fresh Kbis PDF; confirm it is readable and complete.
 
 **Phase 2 — ask the sequencing question (~2 days, then Apple's pace)**
-Send the note in §4 on the existing thread (case 103022306619) or the enrolment
-case. Two answers are needed:
+Send the note in §4. **Delivered 2026-12-10** through the Developer Support
+contact form (`developer.apple.com/contact/case/.../submit`) because Apple's DSA
+mail is a **no-reply** address — that form **opens a new case**: the follow-up
+lives under **case 103029271288**, while the historical DSA
+address-verification case is **103022306619** (opened 2026-12-03). Track both;
+Apple's reply will quote the new number. Two answers are needed:
 - **Convert or re-enrol?** Does Apple convert this individual account to an
   organisation (same membership, same team ID), or must a new organisation
   account be enrolled and the app transferred (new team ID)?
@@ -89,6 +93,11 @@ Send this as **one** message. Do not paste an older draft underneath it: an
 earlier version opened with "we are not resubmitting as the individual account
 holder", which stopped being true once the 2026-12-10 documents went in through
 the individual account. That contradiction is what made the last draft incoherent.
+
+Delivered on 2026-12-10 via the Developer Support web form, it became **case
+103029271288**. The subject still names 103022306619 deliberately (that is the
+DSA thread the agent must cross-reference); if a reply says it cannot find that
+case, answer with both numbers: follow-up 103029271288 / DSA row 103022306619.
 
 `[D-U-N-S]` is the company's D-U-N-S number. Keep the real digits out of this
 file (public repo); the owner holds them.

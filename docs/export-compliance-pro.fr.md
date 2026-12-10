@@ -338,7 +338,11 @@ App Store Connect → *App Information*, également visible dans l'URL après
 `docs/attestation-dossier-35979941.pdf` sont des documents de l'**État français**
 émis par `demarche.numerique.gouv.fr` ; 35979941 est un numéro de dossier
 administratif, **pas** un identifiant Apple — il avait été écrit par erreur dans
-ce dossier le 2026-12-09 et ne doit pas être cité à Apple.) La disponibilité est une
+ce dossier le 2026-12-09 et ne doit pas être cité à Apple.) **Relance envoyée le
+2026-12-10** via le formulaire de contact du support développeur (l'e-mail DSA
+d'Apple est une adresse no-reply ; ce formulaire ouvre un *nouveau* dossier à
+chaque fois) → **dossier 103029271288**. Suivre les deux numéros : la réponse
+citera le nouveau. La disponibilité est une
 étape **distincte** par application, que l'approbation DSA n'exécute pas à
 votre place — revérifier `Pricing and Availability → App Availability →
 Countries and Regions` : les 27 États membres plus le monde moins CN/RU/BY
