@@ -234,9 +234,11 @@ that fork being decided *for* us.
 
 What to do, in order:
 
-1. Open **`View`** on the `Rejected` row (and the e-mail's *support page* link)
-   and read the stated reason, if Apple gave one. That text overrides every
-   guess in this file.
+1. **There is no reason to read in the Console.** `View` on the `Rejected` row
+   only lists the 27 EU countries (owner-confirmed 2026-12-10) — the only Apple
+   statement is the e-mail sentence quoted above. The failing item therefore has
+   to be asked for in the resubmission message
+   (`docs/apple-dsa-resubmission.md`), not looked up.
 2. Resubmit through **`Complete Compliance Requirements`** in the red banner or
    the e-mail's *"Resubmit your trader contact information"* link — this is the
    editable surface that was missing on 2026-12-09.

@@ -24,8 +24,12 @@ file only carries the message to send.
 
 ## Do these first — in this order
 
-1. **Open `View` on the `Rejected` row** and read the reason. If Apple names the
-   failing field or document, that overrides everything below.
+1. **Do not expect a reason in the Console.** The `View` link on the `Rejected`
+   row only lists the 27 EU countries the regulation covers (owner-confirmed
+   2026-12-10) — it carries no diagnostic, no field name, no document name. The
+   only statement Apple has made is the e-mail sentence quoted above, so the
+   cause has to be inferred from our own records and **asked for explicitly** (the
+   note below does that).
 2. **Choose the identity** you are declaring, and do not mix them:
    - **A — the individual** (the person on the account), at the address entered in
      App Store Connect. Fastest. The EU product page will show that name and
@@ -85,10 +89,11 @@ Best regards,
 `[ROLE]`, Miradata SASU
 `[PHONE]` · `[EMAIL]`
 
-## If `View` gives no reason at all
+## Why we still ask for the reason
 
-Send only the second question above, prefixed with: *"The Digital Services Act
-row in our Business page reads `Rejected` (last updated 23 November 2026) with no
-stated reason. Could you tell us which item failed verification?"* — and resubmit
-with path A evidence anyway, since the address mismatch is the one cause we can
-see from our side.
+The Console gives nothing to read — `View` is just the country list — so Apple is
+the only source that can name the failing item. Ask inside the same message as
+the resubmission, not in a separate thread: the answer arrives attached to the
+submission it is about. If Apple never answers, the resubmission itself is the
+answer we act on, because the identity mismatch is the one cause visible from our
+side.

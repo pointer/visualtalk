@@ -266,9 +266,11 @@ c'est cette alternative tranchée *à notre place*.
 
 À faire, dans l'ordre :
 
-1. Ouvrir **`View`** sur la ligne `Rejected` (et le lien *page d'assistance* de
-   l'e-mail) et lire le motif indiqué, s'il y en a un. Ce texte prévaut sur
-   toutes les hypothèses de ce fichier.
+1. **Il n'y a aucun motif à lire dans la Console.** `View` sur la ligne
+   `Rejected` n'affiche que les 27 pays de l'UE (constat du dirigeant,
+   2026-12-10) — la seule déclaration d'Apple est la phrase de l'e-mail citée
+   ci-dessus. L'élément en échec doit donc être **demandé** dans le message de
+   re-soumission (`docs/apple-dsa-resubmission.md`), pas cherché.
 2. Re-soumettre via **`Complete Compliance Requirements`** dans la bannière rouge
    ou le lien *« Resubmit your trader contact information »* de l'e-mail — c'est
    la surface éditable qui manquait le 2026-12-09.
