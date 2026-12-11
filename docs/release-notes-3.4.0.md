@@ -14,8 +14,9 @@ Context (2026-12-09):
   upgrading from `3034300` / 3.3.43, which means **organizer tools have never
   reached Play** — they shipped in 3.3.44, a tag that was never uploaded there.
   Hence the ordering of the copy in §1.
-- **App Store (CE)** — last shipped iOS build is 3.3.33 (2026-11-11). §3 is for
-  the next iOS submission; nothing is in review today.
+- **App Store (CE)** — 3.3.33 is what the store sells (2026-11-11). §3 covers the
+  **3.4.0** submission: build uploaded and submitted for review 2026-12-11
+  (ASC submission `8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`, *Waiting for Review*).
 - `v3.5.0-rc1` is a release-pipeline test tag (`package.json` still says 3.4.0).
   It is **not** a version and gets no notes.
 
@@ -89,6 +90,14 @@ GHEMARI (DYH963CSCN)`, profile `iOS Team Store Provisioning Profile`,
 `scripts/fix-ios-project.py` was extended to sync the version — the generated
 project still said 3.3.44 when this session started (the 2026-12-07 archive did
 too). Always read the version back out of the IPA before uploading.
+
+**Submitted for review 2026-12-11** — ASC submission ID
+`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`, status *Waiting for Review*. The build
+is attached to the **3.4.0** version record and *What's New* is the en-US block
+below (the listing is EN-only, so fr-FR / es-ES only surface once the listing is
+localised). Approval is the only remaining step; after release, the public
+`/how-to/` pages (EN + FR) must swap their "store carries 3.3.33 / organizer
+tools arrive with the next iOS update" caveat for the 3.4.0 wording.
 
 **en-US**
 

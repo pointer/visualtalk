@@ -274,10 +274,15 @@ Consequences:
    `apps.apple.com/fr/app/visualtalk/id6821962299`. If the home address is
    displayed there, that is exactly the exposure path A described, and it is a
    reason to keep path B moving rather than to reverse course.
-4. **The App Store carries 3.3.33, not 3.4.0.** No iOS 3.4.0 upload has
-   happened (`release-notes-3.4.0.md` §3), so organizer tools, saved contacts
-   and the streaming banner are not on iOS yet. Anything else asserted about
-   the shipped iOS build must be checked against 3.3.33.
+4. **The App Store still sells 3.3.33 — 3.4.0 is submitted, not live.** The
+   iOS 3.4.0 archive was uploaded 2026-12-11 (Transporter: *app has finished
+   processing*) and the version record was submitted for review the same day —
+   ASC submission **`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`**, status *Waiting
+   for Review* (`release-notes-3.4.0.md` §3). Until it is approved and released,
+   organizer tools, saved contacts and the streaming banner are **not** on iOS,
+   so every statement about the shipped iOS build must still be checked against
+   3.3.33 — and the public `/how-to/` caveat that says so must only be rewritten
+   once 3.4.0 is actually live.
 
 What to do, in order:
 

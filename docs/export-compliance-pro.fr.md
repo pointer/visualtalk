@@ -310,10 +310,16 @@ Conséquences :
    navigateur sur `apps.apple.com/fr/app/visualtalk/id6821962299`. Si l'adresse
    personnelle y figure, c'est exactement l'exposition décrite par la voie A —
    une raison de poursuivre la voie B, pas de revenir en arrière.
-4. **L'App Store publie 3.3.33, pas 3.4.0.** Aucun envoi iOS 3.4.0 n'a eu lieu
-   (`release-notes-3.4.0.md` §3) : les outils de l'organisateur, les contacts
-   enregistrés et la bannière de diffusion ne sont donc pas encore sur iOS.
-   Toute affirmation sur la version iOS publiée doit être confrontée à 3.3.33.
+4. **L'App Store publie toujours 3.3.33 — 3.4.0 est soumise, pas en ligne.**
+   L'archive iOS 3.4.0 a été envoyée le 2026-12-11 (Transporter : *app has
+   finished processing*) et la fiche de version a été soumise à l'examen le même
+   jour — soumission ASC **`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`**, état
+   *Waiting for Review* (`release-notes-3.4.0.md` §3). Tant qu'elle n'est pas
+   approuvée et publiée, les outils de l'organisateur, les contacts enregistrés
+   et la bannière de diffusion ne sont **pas** sur iOS : toute affirmation sur la
+   version iOS publiée doit encore être confrontée à 3.3.33 — et la mention
+   publique de `/how-to/` qui le dit ne doit être réécrite qu'une fois 3.4.0
+   réellement en ligne.
 
 À faire, dans l'ordre :
 
