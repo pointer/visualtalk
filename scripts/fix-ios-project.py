@@ -71,7 +71,33 @@ def set_kv(body: list[str], key: str, value: str, changes: list[str], after: str
     body.insert(position + 1, f"      {key}: {value}")
 
 
-def patch_project(team: str, check_only: bool) -> list[str]:
+def sync_version(lines: list[str], version: str, changes: list[str]) -> None:
+    """Keep the generated iOS version in step with tauri.conf.json.
+
+    ``tauri ios init`` bakes the version into project.yml **once**; a later bump
+    in tauri.conf.json does not reach the Xcode project. That is how a 3.3.44
+    archive was built from a 3.4.0 tree on 2026-12-07, and why a store build can
+    silently ship the previous version. CFBundleVersion uses the same value:
+    App Store treats it as period-separated integers and it stays monotonic
+    (3.4.0 > 3.3.44 > 3.3.33).
+    """
+
+    for key in ("CFBundleShortVersionString", "CFBundleVersion"):
+        pattern = re.compile(r"^(\s*)" + key + r"\s*:\s*(.*)$")
+        for index, line in enumerate(lines):
+            match = pattern.match(line)
+            if match is None:
+                continue
+            current = match.group(2).strip().strip('"').strip("'")
+            if current != version:
+                changes.append(f"{key}: {current or '(empty)'} -> {version}")
+                lines[index] = f'{match.group(1)}{key}: "{version}"'
+            break
+        else:
+            changes.append(f"MISSING {key} - cannot sync the iOS version")
+
+
+def patch_project(team: str, version: str, check_only: bool) -> list[str]:
     try:
         source = PROJECT_YML.read_text(encoding="utf-8")
     except OSError as error:
@@ -112,6 +138,8 @@ def patch_project(team: str, check_only: bool) -> list[str]:
             break
     if not found:
         changes.append("MISSING `tauri ios xcode-script` phase - cannot patch pnpm")
+
+    sync_version(lines, version, changes)
 
     output = "\n".join(lines)
     if changes and not check_only and output != source:
@@ -184,6 +212,17 @@ def resolve_team() -> str:
     return team
 
 
+def resolve_version() -> str:
+    try:
+        config = json.loads(TAURI_CONF.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"❌ Could not read the version from {TAURI_CONF}: {error}") from error
+    version = str(config.get("version") or "").strip()
+    if not version:
+        raise RuntimeError(f"❌ {TAURI_CONF} has no top-level \"version\" to sync into iOS.")
+    return version
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="report drift only (exit 1 if any)")
@@ -199,6 +238,7 @@ def main() -> int:
 
     try:
         team = resolve_team()
+        version = resolve_version()
     except RuntimeError as error:
         print(str(error), file=sys.stderr)
         return 1
@@ -217,7 +257,7 @@ def main() -> int:
         print(f"⚠️  No Apple Development certificates found; cannot verify that\n   '{team}' is a real Team ID. Proceeding on trust.")
 
     try:
-        changes = patch_project(team, check_only)
+        changes = patch_project(team, version, check_only)
     except RuntimeError as error:
         print(str(error), file=sys.stderr)
         return 1

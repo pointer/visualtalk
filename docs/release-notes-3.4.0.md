@@ -80,6 +80,16 @@ have). App Store allows 4000
 characters, so this version is fuller than the Play copy — it still must not
 mention Pro-only features.
 
+**Build 2026-12-11 (ready to upload):** `pnpm ios:build:store` →
+`src-tauri/gen/apple/build/arm64/visualtalk.ipa` (7,731,203 bytes, SHA-256
+`2759e2bfda7bdc5e2e6a126364e44fd6ff5c6f77b803099e569d4202d71444cf`),
+`com.katebg.visualtalk`, **3.4.0 / 3.4.0**, `Apple Distribution: AHMED KATEB
+GHEMARI (DYH963CSCN)`, profile `iOS Team Store Provisioning Profile`,
+`get-task-allow=false`. ⚠️ It only says 3.4.0 because
+`scripts/fix-ios-project.py` was extended to sync the version — the generated
+project still said 3.3.44 when this session started (the 2026-12-07 archive did
+too). Always read the version back out of the IPA before uploading.
+
 **en-US**
 
 ```

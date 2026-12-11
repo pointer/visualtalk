@@ -171,7 +171,7 @@ Run only what the change touches. Report exactly what ran, what was skipped and 
 | Pro/E2EE code | `python3 scripts/setup-pro.py`, `cargo test --features e2ee` (122 tests at the 2026-12-08 Pro baseline), then **`--revert`** and re-run CE `cargo test` |
 | Dependency added/removed | `pnpm install`, `pnpm notices`, `pnpm license:check`; say why the dependency exists |
 | Permissions/CSP/bundle | `plutil -lint` the plists, then the manual macOS checks in §4.1 |
-| Version bump | `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` in lockstep, then `python3 scripts/fix-android-project.py` + `--check` |
+| Version bump | `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` in lockstep, then `python3 scripts/fix-android-project.py` + `--check` **and** `python3 scripts/fix-ios-project.py` + `--check` (the iOS project bakes the version at `ios:init`; the script now syncs it) |
 | Docs/compliance only | `git diff` hygiene; no build required |
 
 **Known baseline noise — do not "fix" it as a side effect:**
@@ -340,6 +340,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | "Ready for Distribution" sits for days | availability limited to ~15 territories rather than the intended worldwide set | re-select every intended territory; Russia/Belarus deselected per packet §5 |
 | Apple asks for an address document | DSA address verification (case 103022306619) | Kbis first, utility bill/tax notice second, bank statement last (`export-compliance-pro` §5) |
 | Replying to Apple's DSA mail bounces or can't be sent | the DSA notice comes from a **no-reply** address; the Developer Support contact form **opens a new case** each time (2026-12-10 → case 103029271288) | send through the form, name the old case in the subject, and record both numbers in the packet (`apple-org-migration.md` §2/§4) |
+| App Store build carries the **previous** version (archive says 3.3.44 while the repo says 3.4.0) | `tauri ios init` bakes the version into `gen/apple/project.yml` **once**; a later `tauri.conf.json` bump never reaches the Xcode project | `python3 scripts/fix-ios-project.py` (syncs CFBundleShortVersionString/Version from `tauri.conf.json`, re-runs xcodegen), confirm with `--check`, then read the version back out of the built `.ipa` (`PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/*.app/Info.plist`) before uploading |
 | Play production upload rejected | production **access** is a separate gate from a release | wait for the access approval, then upload the AAB |
 | Play production access **denied** — "More testing required" | the closed test had no engaged testers and no feedback-driven update; the gate is not a stopwatch | ship a feedback-driven closed-test update, keep ≥ the console minimum engaged for ≥14 more days, keep a dated feedback→change list, then re-apply (`play-store-submission` §7, 2026-12-09 entry) |
 | Testers opted in but the app still looks "untested" | opt-ins were counted, installs and opens were not; the published minimum is **12 continuous** testers, not 20 | run `docs/play-tester-feedback-kit.md` (form + group + `feedback-log.csv`), ship the update mid-window, and log `feedback_at` per tester |
