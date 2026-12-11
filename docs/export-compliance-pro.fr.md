@@ -204,7 +204,10 @@ aussi des métadonnées publiques App Store. Règle opérationnelle :
 avant l'approbation du statut de commerçant**, sinon les storefronts UE
 restent éteints et peuvent retenir la première mise à disposition —
 exactement ce qui est arrivé à l'iOS CE 3.3.33 (approuvé le 2026-11-11,
-UE bloquée jusqu'au dépôt 12 jours plus tard).
+UE bloquée jusqu'au dépôt 12 jours plus tard). **Résultat au 2026-12-11 :
+condition levée — les 27 États membres sont en ligne** (voir le bloc d'état du
+2026-12-11 ci-dessous) ; la règle reste en vigueur pour le dossier Pro, qui n'a
+jamais été soumis.
 
 **Vérification d'adresse DSA demandée par Apple — documents téléversés le
 2026-12-08 (dossier 103022306619, ouvert le 2026-12-03).**
@@ -269,14 +272,60 @@ Le dirigeant détient le **numéro D-U-N-S** et le **Kbis** ; la voie A (déclar
 personne physique) est abandonnée, volontairement sans précipitation. Checklist,
 phases et message à Apple : `docs/apple-org-migration.md`.
 
+**État au 2026-12-11 — les 27 États membres sont EN LIGNE ; la re-soumission
+en personne physique semble APPROUVÉE, pas refusée.** Vérifié depuis
+l'extérieur de la Console avec l'API publique des boutiques
+(`itunes.apple.com/lookup?bundleId=com.katebg.visualtalk&country=fr`, `country=de`
+et `country=us`) :
+
+| Champ | Valeur |
+| --- | --- |
+| Application | VisualTalk, `trackId` 6821962299, `bundleId` com.katebg.visualtalk |
+| Boutiques qui la renvoient | **FR ✔, DE ✔, US ✔** — la distribution dans l'UE n'est plus bloquée |
+| Version / publication | **3.3.33**, `releaseDate` 2026-11-23T08:00:00Z |
+| Prix / classement / OS | Gratuit (`Gratuit`/`Gratis`), 4+, iOS 15.0+, iPhone + iPad |
+| Vendeur / artiste (public) | **AHMED KATEB GHEMARI** (le compte personne physique) |
+
+Conséquences :
+
+1. **La condition de commerçant DSA est satisfaite au niveau du compte** — une
+   application n'apparaît dans une boutique de l'UE qu'après cette vérification.
+   Cela remplace les lignes `✗ « Trader Status Not Provided »` du 2026-12-09 par
+   application et l'attente d'un *second* refus formulée le 2026-12-10 pour les
+   documents déposés via le compte personne physique (`apple-org-migration.md`
+   §6) : quelle que soit la différence du dossier du 2026-12-10, Apple l'a
+   accepté. Le dirigeant doit tout de même ouvrir
+   *Compliance → Digital Services Act* et relever l'état actuel de la ligne
+   (`Approved`/`Active` ?) ainsi que tout e-mail postérieur au 2026-12-10 —
+   ce bloc est une observation externe, pas une lecture de la Console.
+2. **La voie B est inchangée et un peu plus simple à séquencer.** Miradata SASU
+   reste l'éditeur visé ; la migration transfère désormais une fiche **en
+   ligne**, ce qui est le cas normal d'un transfert d'application (la fiche reste
+   publiée pendant l'opération). Rien à re-décider — mais les 27 États membres ne
+   sont plus éteints, donc le rythme « sans précipitation » ne coûte plus rien en
+   disponibilité.
+3. **Les coordonnées de commerçant sont désormais publiques sur les fiches de
+   l'UE.** Le bloc commerçant en bas d'une fiche européenne (nom, adresse/contact
+   tels que déclarés) n'est pas exposé par l'API : à vérifier une fois dans un
+   navigateur sur `apps.apple.com/fr/app/visualtalk/id6821962299`. Si l'adresse
+   personnelle y figure, c'est exactement l'exposition décrite par la voie A —
+   une raison de poursuivre la voie B, pas de revenir en arrière.
+4. **L'App Store publie 3.3.33, pas 3.4.0.** Aucun envoi iOS 3.4.0 n'a eu lieu
+   (`release-notes-3.4.0.md` §3) : les outils de l'organisateur, les contacts
+   enregistrés et la bannière de diffusion ne sont donc pas encore sur iOS.
+   Toute affirmation sur la version iOS publiée doit être confrontée à 3.3.33.
+
 À faire, dans l'ordre :
 
 1. **Il n'y a aucun motif à lire dans la Console.** `View` sur la ligne
    `Rejected` n'affiche que les 27 pays de l'UE (constat du dirigeant,
    2026-12-10) ; la seule déclaration d'Apple est la phrase de l'e-mail ci-dessus.
-2. **Ne pas re-soumettre en personne physique.** Le refus existe précisément
-   parce que la preuve ne correspondait pas à l'entité du compte ; répéter cela
-   consomme un cycle d'examen pour rien.
+2. **Ne pas re-soumettre en personne physique.** La voie A est abandonnée par la
+   décision du dirigeant du 2026-12-10, pas par les faits : la déclaration en
+   personne physique a bien été validée (voir le bloc du 2026-12-11). La raison de
+   ne pas la répéter est qu'elle maintient un éditeur personne physique à une
+   adresse personnelle, alors que l'EULA et PRIVACY nomment Miradata SASU ; de
+   nouvelles re-soumissions ne feraient pas avancer la voie B.
 3. Poser la question de séquencement à Apple (`apple-org-migration.md` §4) :
    convertir ce compte en compte « organisation », ou en créer un et transférer
    l'application — et si la déclaration refusée bloque le transfert.
@@ -285,12 +334,14 @@ phases et message à Apple : `docs/apple-org-migration.md`.
    transfert de l'application → déclaration de commerçant au nom de Miradata SASU
    → ouverture des 27 États membres.
 
-Coût accepté de faire les choses correctement plutôt que vite : **les 27 États
-membres restent éteints tant que la déclaration de l'organisation n'est pas
-approuvée.** Aucun délai n'est perdu à attendre — l'e-mail d'Apple lie la
-re-soumission au maintien de l'application « dans l'Union européenne », or elle
-n'y a jamais été allumée ; l'application reste en ligne hors UE pendant tout le
-transfert.
+Coût accepté de faire les choses correctement plutôt que vite : **l'identité de
+commerçant reste une personne physique alors que les 27 États membres sont déjà
+en ligne** (depuis le 2026-12-11), donc rien n'est perdu à avancer sereinement —
+la fiche reste en vente pendant un transfert d'application. La seule exposition
+réelle dans l'intervalle est que les coordonnées de commerçant publiées sur les
+fiches de l'UE sont celles de la personne physique ; vérifier ce bloc une fois
+dans un navigateur (`apps.apple.com/fr/app/visualtalk/id6821962299`), puis suivre
+les phases.
 
 **État au 2026-12-09 — toujours « en examen » après 16 jours ; l'incohérence
 entité/adresse est la cause probable du blocage (constat du dirigeant, ajout du

@@ -74,7 +74,9 @@ after the AAB exists and the 14-day engaged-testing window closes
 
 ## 3. App Store — next iOS submission (CE)
 
-Not submitted yet; last shipped iOS build is 3.3.33. App Store allows 4000
+Not submitted yet; last shipped iOS build is 3.3.33 (confirmed live on the App
+Store in FR/DE/US on 2026-12-11, so this copy is the delta from what iOS users
+have). App Store allows 4000
 characters, so this version is fuller than the Play copy — it still must not
 mention Pro-only features.
 

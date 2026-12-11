@@ -7,14 +7,24 @@ verify a company's Kbis against an individual's home address, so the account is
 moved to the company rather than downgrading the declaration to the person.
 
 The owner has: a **D-U-N-S number** for the entity, and the **Kbis**. No rush —
-the EU27 storefronts were never lit, so nothing is being lost while this is done
-properly. Path A (declaring the individual) is **not** being used; do not
-resubmit as the individual, and do not upload the Kbis against the individual
-account again.
+nothing is being lost while this is done properly. Path A (declaring the
+individual) is **not** being used; do not resubmit as the individual.
 
-Status state: `docs/export-compliance-pro.md` §5 (2026-12-10 block).
-This file supersedes `docs/apple-dsa-resubmission.md` (deleted): its message
-assumed we were resubmitting as a person.
+**Update 2026-12-11 — the EU27 are live on the individual account.** The public
+storefront lookup returns VisualTalk (3.3.33, free) in **FR, DE and US**, so the
+trader check cleared with the 2026-12-10 documents rather than rejecting them a
+second time. Two corrections follow: (a) the premise above ("the EU27 storefronts
+were never lit") is obsolete — the migration now transfers a **live** listing,
+which is the ordinary case and keeps the app on sale throughout; (b) the
+"expect a second rejection" line in §6 did not happen. Nothing else changes: the
+publisher is still meant to be Miradata SASU, and the individual's trader details
+are now public on the EU product pages, which makes finishing path B *more*
+worthwhile, not less. Console confirmation owed: the current state of
+*Compliance → Digital Services Act*.
+
+Status state: `docs/export-compliance-pro.md` §5 (2026-12-10 and 2026-12-11
+blocks). This file supersedes `docs/apple-dsa-resubmission.md` (deleted): its
+message assumed we were resubmitting as a person.
 
 ## 1. What Apple will check (get these right before paying anything)
 
@@ -155,7 +165,7 @@ were submitted. What that means depends on **where** they went:
 | Flow | Effect | What to expect |
 | --- | --- | --- |
 | **Organisation enrolment** (the right place for a Kbis) | Apple verifies that the legal entity exists, at its registered address, with the named signer; fiscal documents are useful corroboration | Proceed: Apple should reply with the convert-vs-transfer answer (`§4`) |
-| **Individual account → DSA resubmission** (`Complete Compliance Requirements`) — **this is the branch taken on 2026-12-10** | The account's entity is still the person at a home address, so a company's Kbis cannot verify it — however complete the package is | **Expect a second rejection.** It is not damaging — the migration supersedes it — but do not read it as a new problem, and do not answer it with more documents |
+| **Individual account → DSA resubmission** (`Complete Compliance Requirements`) — **this is the branch taken on 2026-12-10** | The account's entity is still the person at a home address, so a company's Kbis cannot verify it — however complete the package is | **Observed 2026-12-11: it was ACCEPTED, not rejected.** The app went live in FR/DE (see the header update and `export-compliance-pro.md` §5) |
 | **Reply on case 103022306619** | A human queues it, usually against the DSA question, sometimes against the org request | Wait for a written answer; do not re-upload the same set |
 
 In every case: **upload nothing further until Apple answers** (repeated submissions

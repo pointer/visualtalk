@@ -26,6 +26,7 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 
 ## Downloads
 
+- iOS: **available on the App Store** — `https://apps.apple.com/app/visualtalk/id6821962299` (free, iPhone/iPad, iOS 15+; 3.3.33 at the time of writing). Android: closed testing on Google Play, not public.
 - [Downloads](https://visualtalk.app/downloads/): current Community Edition installers (macOS dmg, Windows exe/msi, Linux deb/rpm/AppImage, self-hosted server zip) with sizes, signing status and per-file SHA-256.
 - [SHA-256 checksums](https://visualtalk.app/downloads/SHA256SUMS.txt): machine-readable manifest, `shasum -a 256 -c` compatible.
 

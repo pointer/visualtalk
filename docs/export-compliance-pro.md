@@ -176,7 +176,9 @@ metadata. Operational rule: **no App Store record (CE or Pro, any
 platform) is submitted before trader status is approved**, otherwise EU
 storefronts stay dark and can hold the first release — exactly what hit
 iOS CE 3.3.33 (approved 2026-11-11, EU blocked until the declaration was
-filed 12 days later).
+filed 12 days later). **Outcome 2026-12-11: cleared — the EU27 are live**
+(see the 2026-12-11 status block below); the rule stays in force for the Pro
+record, which has not been submitted yet.
 
 **Apple DSA address verification — documents uploaded 2026-12-08 (case
 103022306619, opened 2026-12-03).**
@@ -237,14 +239,56 @@ The owner holds the **D-U-N-S number** and the **Kbis**; path A (declaring the
 individual) is withdrawn, deliberately unhurried. Checklist, phases and the
 message to Apple: `docs/apple-org-migration.md`.
 
+**Status 2026-12-11 — the EU27 are LIVE; the individual resubmission looks
+APPROVED, not rejected.** Verified from outside the Console with the public
+storefront lookup API (`itunes.apple.com/lookup?bundleId=com.katebg.visualtalk&
+country=fr` and `country=de`, plus `country=us`):
+
+| Field | Value |
+| --- | --- |
+| App | VisualTalk, `trackId` 6821962299, `bundleId` com.katebg.visualtalk |
+| Storefronts returning it | **FR ✔, DE ✔, US ✔** — EU distribution is no longer blocked |
+| Version / release | **3.3.33**, `releaseDate` 2026-11-23T08:00:00Z |
+| Price / rating / OS | Free (`Gratuit`/`Gratis`), 4+, iOS 15.0+, iPhone + iPad |
+| Seller / artist (public) | **AHMED KATEB GHEMARI** (the individual account) |
+
+Consequences:
+
+1. **The DSA trader gate is satisfied at account level** — an app appears in an
+   EU storefront only after that check clears. This supersedes the 2026-12-09
+   per-app `✗ "Trader Status Not Provided"` rows and the 2026-12-10 expectation
+   of a *second* rejection for the documents filed through the individual
+   account (`apple-org-migration.md` §6): whatever was different about the
+   2026-12-10 package, Apple accepted it. The owner should still open
+   *Compliance → Digital Services Act* and record the row's current state
+   (`Approved`/`Active`?) and any mail dated after 2026-12-10 — this block is an
+   outside observation, not a Console reading.
+2. **Path B is unchanged and slightly easier to sequence.** Miradata SASU
+   remains the intended publisher; the migration now transfers a **live**
+   listing, which is the normal case for an app transfer (the listing stays up).
+   Nothing in it needs re-deciding — but the EU27 are no longer dark, so the
+   "unhurried" pace costs nothing in availability.
+3. **The trader details are now public on the EU product pages.** The trader
+   block at the bottom of an EU listing (name, address/contact as filed) is not
+   exposed by the lookup API — check it once in a browser on
+   `apps.apple.com/fr/app/visualtalk/id6821962299`. If the home address is
+   displayed there, that is exactly the exposure path A described, and it is a
+   reason to keep path B moving rather than to reverse course.
+4. **The App Store carries 3.3.33, not 3.4.0.** No iOS 3.4.0 upload has
+   happened (`release-notes-3.4.0.md` §3), so organizer tools, saved contacts
+   and the streaming banner are not on iOS yet. Anything else asserted about
+   the shipped iOS build must be checked against 3.3.33.
+
 What to do, in order:
 
 1. **There is no reason to read in the Console.** `View` on the `Rejected` row
    only lists the 27 EU countries (owner-confirmed 2026-12-10); the only Apple
    statement is the e-mail sentence quoted above.
-2. **Do not resubmit as the individual.** The rejection exists precisely because
-   the proof did not match the account's entity; repeating that spends another
-   review cycle for nothing.
+2. **Do not resubmit as the individual.** Path A is withdrawn by the owner's
+   2026-12-10 decision, not by the facts: the individual declaration did clear
+   (see the 2026-12-11 block), so the reason to avoid repeating it is that it
+   keeps the publisher a person at a home address while the EULA and PRIVACY
+   name Miradata SASU. Further resubmissions would not move path B forward.
 3. Ask Apple the sequencing question (`apple-org-migration.md` §4): convert this
    account to an organisation, or enrol a new organisation account and transfer
    the app — and whether the rejected declaration blocks the transfer.
@@ -252,11 +296,13 @@ What to do, in order:
    notice on the site → enrolment → *Agreements, Tax, and Banking* as the company
    → app transfer → trader declaration as Miradata SASU → EU27 clear.
 
-Accepted cost of doing this correctly rather than quickly: **the EU27 stay dark
-until the organisation's declaration is approved.** No deadline is lost by
-waiting — Apple's e-mail ties resubmission to the app remaining "available in the
-European Union", and it was never lit there; the app stays live outside the EU
-throughout the transfer.
+Accepted cost of doing this correctly rather than quickly: **the trader identity
+stays a person while the EU27 are already live** (since 2026-12-11), so nothing
+is lost by moving deliberately — the listing stays on sale through an app
+transfer. The one real exposure in the meantime is that the trader details the
+EU product pages publish are the individual's; check that block once in a browser
+(`apps.apple.com/fr/app/visualtalk/id6821962299`) and then proceed with the
+phases.
 
 **Status 2026-12-09 — still `In Review` after 16 days; the entity/address
 mismatch is the likely stall (owner-reported, added 2026-12-09 — SUPERSEDED by
@@ -396,7 +442,9 @@ TLS/DTLS (Apple exemption: limited to OS encryption / exempt usage).
       Russia/Belarus decision from counsel.
 - [x] DSA trader status approved for the record (Compliance → Digital
       Services Act) before submission; EU27 stay blocked until then
-      (lesson of the 2026-11-23 iOS CE release stall; see §5).
+      (lesson of the 2026-11-23 iOS CE release stall; see §5). **Satisfied in
+      effect 2026-12-11** — the app is listed in FR/DE storefronts. The Console
+      row's own state is still unread (see the 2026-12-11 block in §5).
 - [x] Confirmation that RustCrypto crates are the only cryptographic
       components in the Pro binary (spot-checked via `cargo tree`, see §2;
       `ring` present only as transitive TLS).

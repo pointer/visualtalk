@@ -60,6 +60,7 @@ shipped bug class — see §3.
 | Store listing copy drafts | `docs/store-listing-drafts.md` |
 | Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-3.4.0.md` |
 | Closed-test tester feedback (form, cadence, log) | `docs/play-tester-feedback-kit.md` |
+| Asking people to join the closed test (EN/FR/AR/ES messages) | `docs/play-tester-recruitment-campaign.md` |
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |
 | Local LiveKit + Egress stack | `docker/README.md` |
 | Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |
@@ -345,6 +346,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Version numbers disagree between desktop and Play | Android versionCode can never be reused | `tauri.conf.json` is the source; bump both channels together next opportunity |
 | Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only | read `docs/export-compliance-pro.md` §6/§7 before touching the key |
 | Compliance → Digital Services Act reads **Rejected** and the EU stays dark | trader contact could not be verified: the account is an individual at a home address, while the proof uploaded was the company's Kbis at its registered office | owner chose **path B** on 2026-12-10 — organisation enrolment for Miradata SASU (D-U-N-S + Kbis in hand), unhurried; sequence, prerequisites and the note to Apple in `docs/apple-org-migration.md` |
+| Console says **Rejected** / rows read "Trader Status Not Provided", but is the app actually on sale? | the Console state and per-app rows are **not** the storefront's truth, and they lag (2026-12-10 `Rejected` → EU live on 2026-12-11 with no Console re-read) | verify from **outside**: `curl 'https://itunes.apple.com/lookup?bundleId=com.katebg.visualtalk&country=fr'` (also `de`, `us`) — `resultCount: 1` **is** the proof the storefront lists it, and it also returns the live `version`, `releaseDate` and `sellerName`. Never conclude availability from a Console row alone |
 | Paid Apps Agreement "Processing" while the EU stays dark | a banking/payout hold, not the EU gate — free apps ride the Free Apps Agreement | wait out the 24 h and fix the DSA declaration instead of re-editing banking |
 | EU27 still dark after the DSA is approved | availability is a separate per-app step the DSA does not perform | `Pricing and Availability → App Availability → Countries and Regions`: all EU27, worldwide minus CN/RU/BY |
 | Availability rows read "Trader Status Not Provided" | the per-app rows mirror the account-level DSA state; ASC exposes no per-app control | fix the account-level declaration (red banner → `Complete Compliance Requirements`; path B in `docs/apple-org-migration.md`); the rows clear once it is approved |
