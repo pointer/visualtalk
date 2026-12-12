@@ -68,6 +68,7 @@ shipped bug class — see §3.
 | Live two-client test plans | `docs/handover/` |
 | Onsite trial: Windows host + Android guests | `docs/field-trial-runbook.md` |
 | One-page IT memo to send the firm (FR) | `docs/field-trial-it-memo.fr.md` |
+| Windows setup, 13 numbered steps (our laptop) | `docs/field-trial-setup-windows.md` |
 | Vendor notices (generated) | `THIRD_PARTY_NOTICES.md` — grep, never read whole |
 | Pro source + release runbook | `src-tauri/e2ee-pro/README` — private, gitignored, may be absent |
 

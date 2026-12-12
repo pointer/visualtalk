@@ -107,6 +107,9 @@ French memo with the same six questions, no jargon.
 The stack's "verified configuration" in `docker/README.md` is **macOS only**.
 A Windows dry run is part of the preparation, not the trial.
 
+**Short numbered version of §3–§5:** `docs/field-trial-setup-windows.md`
+(Steps 0–12, one action per step).
+
 - [ ] Download `visualtalk-server-3.4.0.zip` and the Windows installer from
   `https://visualtalk.app/downloads/`; check the SHA-256 against
   `SHA256SUMS.txt` on that page.
