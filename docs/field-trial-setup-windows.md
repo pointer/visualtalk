@@ -16,7 +16,9 @@ real LAN IP. (What to ask the firm's IT is in `field-trial-it-memo.fr.md`.)
   or a reboot can end the meeting.
 - **Whose PC?** If it is the firm's, you need local admin to install Docker and
   WebView2. If they will not grant it, run the server on our laptop and use
-  theirs as a guest only (installer + WebView2, no Docker, no Python).
+  theirs as a guest only (installer + WebView2, no Docker, no Python). After a
+  borrowed-PC test: uninstall the app and delete
+  `%APPDATA%\com.katebg.visualtalk` — it holds the LiveKit API key/secret.
 
 ---
 
