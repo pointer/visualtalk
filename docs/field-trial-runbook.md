@@ -97,6 +97,9 @@ not a LiveKit server (and/or the issuer URL was loopback), so the guest's
 - Is outbound UDP allowed on the Wi-Fi? (Affects cloud fallback.)
 - 45 minutes with 2–4 people, one phone each: acceptable?
 
+**To send instead of this section:** `docs/field-trial-it-memo.fr.md` — a one-page
+French memo with the same six questions, no jargon.
+
 ---
 
 ## 3. Pre-flight at home (do not skip)
