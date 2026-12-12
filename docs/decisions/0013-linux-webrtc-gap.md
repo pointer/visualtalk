@@ -62,6 +62,16 @@ precedes E2EE entirely: **that WebKitGTK exposes no WebRTC at all.**
   `ENABLE_WEB_RTC` to `${ENABLE_EXPERIMENTAL_FEATURES}`. A Flatpak on the GNOME
   runtime is portable across distros, but still cannot place a call. Wails apps
   link the same WebKitGTK, so the limit is not Tauri-specific.
+- **2.56 does not currently change this.** The 2.55.x development line is what
+  becomes 2.56, and `WebKitGTK 2.55.1`'s NEWS has **no** WebRTC default change
+  (checked 2026-12-12). The July 2026 `[WPE][GTK] Enable libwebrtc` commit
+  (7fdd66f7, bug 319100) only switches the backend used **when
+  `ENABLE_WEB_RTC` is already ON**; it does not flip the default. Master still
+  has `ENABLE_WEB_RTC PRIVATE ${ENABLE_EXPERIMENTAL_FEATURES}` with
+  experimental features OFF. Open WebRTC bugs also still block a support claim
+  (e.g. 214811 `getUserMedia` crash; 319889 remote media decoded but never
+  rendered). Revisit only when the NEWS entry itself says enabled by default
+  **and** the GNOME runtime ships that version; then re-run the §2.1 probe.
 - **Confirmed in the real shipping shell (2026-12-05).** With the toolchain now
   on this box, `pnpm exec tauri build --bundles deb` produced
   `visualtalk_3.3.44_amd64.deb` and the release binary launched on Ubuntu
