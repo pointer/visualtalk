@@ -96,6 +96,10 @@ One closed-test cycle = opt-in → install → update → re-test → quotes. Sh
 3. **The opt-in link** — Play Console → *Test and release → Testing → Closed
    testing → Testers* → `play.google.com/apps/testing/com.katebg.visualtalk`.
 
+Asking people who are **not** on board yet (near-strangers, WhatsApp, email) is
+`docs/play-tester-recruitment-campaign.md` — the ask plus Arabic and Spanish
+versions. The **T0** template below is what you send *after* they say yes.
+
 The templates use `[SQUARE BRACKETS]` for the parts you fill in yourself
 (the same convention as `[RECORD_ID]` in `docs/apple-org-migration.md`).
 Nothing else in them needs editing; send the language the tester speaks.
