@@ -54,6 +54,14 @@ precedes E2EE entirely: **that WebKitGTK exposes no WebRTC at all.**
   Note that the Flatpak route is *not* a workaround: the GNOME runtime builds
   WebKitGTK from `gnome-build-meta` with the feature off, so repackaging helps
   only if we build WebKitGTK ourselves.
+- **Re-checked 2026-12-12 against `master`** (this ADR's survey was 2026-12-04):
+  `gnome-build-meta` builds `webkitgtk.bst` **2.54.4** with
+  `-DPORT=GTK -DENABLE_SPEECH_SYNTHESIS=OFF -DUSE_GTK4=ON -DUSE_LIBBACKTRACE=OFF`
+  and no `ENABLE_WEB_RTC` / `ENABLE_EXPERIMENTAL_FEATURES`; upstream still
+  defaults both **OFF** (`WebKitFeatures.cmake`), and `OptionsGTK.cmake` maps
+  `ENABLE_WEB_RTC` to `${ENABLE_EXPERIMENTAL_FEATURES}`. A Flatpak on the GNOME
+  runtime is portable across distros, but still cannot place a call. Wails apps
+  link the same WebKitGTK, so the limit is not Tauri-specific.
 - **Confirmed in the real shipping shell (2026-12-05).** With the toolchain now
   on this box, `pnpm exec tauri build --bundles deb` produced
   `visualtalk_3.3.44_amd64.deb` and the release binary launched on Ubuntu
