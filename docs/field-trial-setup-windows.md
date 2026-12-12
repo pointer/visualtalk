@@ -14,6 +14,9 @@ real LAN IP. (What to ask the firm's IT is in `field-trial-it-memo.fr.md`.)
   a wrong clock rejects them.
 - **Pause Windows Update** for the trip (Settings → Windows Update → *Pause for 7 days*),
   or a reboot can end the meeting.
+- **Whose PC?** If it is the firm's, you need local admin to install Docker and
+  WebView2. If they will not grant it, run the server on our laptop and use
+  theirs as a guest only (installer + WebView2, no Docker, no Python).
 
 ---
 
@@ -153,6 +156,8 @@ name → **Join Now**.
 - **Node.js / pnpm** — not needed to run the stack; Docker builds the issuer image.
 - **Android SDK / adb** — only if you side-load the APK from the Mac.
 - **`lk` CLI** — optional test tool, not required.
+- **Rust / Cargo / MSVC Build Tools** — only needed to compile from source; the
+  release installer already contains the binary.
 - Any account, cloud subscription, or Microsoft Store app.
 
 ## If it fails (3 causes first, in order)
