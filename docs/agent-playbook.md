@@ -66,6 +66,7 @@ shipped bug class — see §3.
 | Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |
 | What changed per release | `CHANGELOG.md`, `git log`, `git tag --list 'v*'` |
 | Live two-client test plans | `docs/handover/` |
+| Onsite trial: Windows host + Android guests | `docs/field-trial-runbook.md` |
 | Vendor notices (generated) | `THIRD_PARTY_NOTICES.md` — grep, never read whole |
 | Pro source + release runbook | `src-tauri/e2ee-pro/README` — private, gitignored, may be absent |
 
