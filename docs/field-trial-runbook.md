@@ -275,9 +275,9 @@ and microphone prompts appear. Join. The tile grid is the meeting.
 
 Toolbar → **People**: Participants panel with **Mute all**, **Let them speak**,
 **Remove**, and the raised-hand queue. Removing a guest also revokes the invite
-token they used (`revoke_token_ts`). Screen sharing lives on the toolbar; local
-recording is a MediaRecorder capture on the host's own machine (server-side egress
-is not wired to the UI — do not promise it).
+token they used (`revoke_token_ts`). Screen sharing lives on the toolbar.
+**Recording and streaming are Pro-only** (ADR 0008): the CE toolbar has no Record
+button, and server-side egress has no UI — do not promise recording.
 
 ---
 
@@ -360,7 +360,7 @@ supported.
 | T-10 | Demo (on the laptop): mute/unmute, chat, raise hand, screen share, **People → Mute all**, **Let them speak**, **Remove** | Each control visibly works |
 | T+0 | Hand over: let testers drive. Watch, do not rescue too quickly | Tester completes a join unaided |
 | T+15 | Capture feedback (one sentence each), ask the two questions in §13 | Notes recorded |
-| T+20 | Stop recording, end meeting, `status` + logs saved | Evidence folder complete |
+| T+20 | End the meeting, `status` + logs saved | Evidence folder complete |
 
 **Stop rules.** If the phone cannot reach the server after 10 minutes of
 diagnosis, switch to the fallback (§11) instead of debugging in front of the
@@ -403,7 +403,7 @@ server-side recording, internet access, or an app-store listing you cannot show.
 | App opens blank / never renders | WebView2 missing or blocked | Install the Evergreen WebView2 Runtime, then restart the app |
 | Camera black on Windows | Windows privacy setting or another app holds the camera | Settings → Privacy → Camera → allow desktop apps; close Teams/Zoom; reload |
 | Chat/files arrive; media does not | Media path blocked while signalling (TCP 7880) works | Firewall UDP 7882; then TCP 7881 fallback; then hotspot |
-| Recording button stops early / no file | Local MediaRecorder capture; long recordings are bounded by disk and app lifetime | Keep recordings short; the server-side egress path has no UI |
+| Record button is missing | CE does not include recording — it is Pro-only (ADR 0008) | Nothing to fix in CE; do not promise recording |
 | Guest sees "invalid invitation" | Link truncated by the mail client, or expired | Resend the full link as plain text; instant invites last 24 h |
 
 ### Diagnose in this order (never skip a step)
@@ -445,12 +445,12 @@ Say these before they test; none of them is a surprise to discover later.
   **3.3.43** or a side-loaded 3.4.0 APK — there is **no public Play listing**, so
   "search for it on Play" will fail. 3.3.43 has no organizer tools; say which
   build they are getting.
-- **Recording.** The desktop can record locally (MediaRecorder). Server-side
-  recording exists in the code but has no UI, so do not offer it as a feature.
+- **No recording in this trial.** Recording and streaming are Pro features
+  (ADR 0008); the CE toolbar has no Record button, and server-side egress has no
+  UI. Do not offer to record the meeting.
 - **Data handling.** Chat/files are not end-to-end encrypted in CE; they pass
-  through your own LiveKit server, which you control. Recordings are plain files
-  on your laptop. Say where they will go and delete them after the debrief if
-  asked.
+  through your own LiveKit server, which you control. Say what you will do with
+  the chat history and delete it after the debrief if asked.
 - **What you are asking from them.** 45 minutes, one phone each, and one honest
   sentence about what broke or felt wrong.
 
@@ -504,7 +504,7 @@ report actionable:
 
 **After**
 
-- [ ] `down` the stack; delete `docker/recordings/` if anything was recorded.
+- [ ] `down` the stack; `docker/recordings/` should be empty (nothing records in CE).
 - [ ] Turn note into the feedback log; file a repo issue per real defect with the
   redacted link and logs.
 - [ ] If the URL/issuer mistake recurs, extend this runbook rather than relying

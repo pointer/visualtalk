@@ -4,18 +4,32 @@ For **our** laptop, before the visit. One action per step. Run `bash` blocks in
 **Git Bash**; `powershell` blocks in PowerShell. Replace `192.168.1.42` with the
 real LAN IP. (What to ask the firm's IT is in `field-trial-it-memo.fr.md`.)
 
+## Before Step 0 — 6 checks
+
+- Windows 10 21H2+ or Windows 11, 64-bit, **8 GB RAM**, **5 GB free** disk.
+- Virtualization **enabled** (Task Manager → Performance → CPU → *Virtualization: Enabled*).
+- You are the laptop's **administrator**.
+- Laptop on power, **Sleep = Never while plugged in** — this laptop is the server.
+- Clock set automatically (Settings → Time & language → *Sync now*). Tokens expire;
+  a wrong clock rejects them.
+- **Pause Windows Update** for the trip (Settings → Windows Update → *Pause for 7 days*),
+  or a reboot can end the meeting.
+
 ---
 
 **Step 0 — Install Docker Desktop**
 
 Download *Docker Desktop for Windows* from docker.com. During setup tick **Use
-WSL 2 instead of Hyper-V**, then reboot. Installation needs admin rights.
+WSL 2 instead of Hyper-V**, accept the WSL 2 update if it asks, then reboot.
+Installation needs admin rights and accepting Docker's licence.
 
 **Step 1 — Start Docker Desktop**
 
 First start: right-click → **Run as administrator** (needed once for WSL 2
 networking). Wait until the whale icon says **Engine running**. Normal starts
-afterwards do not need admin.
+afterwards do not need admin. Before the trip: Docker Desktop → Settings →
+*Software updates* → turn off automatic updates (an update must not restart the
+engine during a meeting).
 
 **Step 2 — Install Python 3.13**
 
@@ -26,10 +40,14 @@ Check in Git Bash:
 python --version        # Python 3.13.x
 ```
 
+If `python` opens the Microsoft Store, disable the alias in *Settings → Apps →
+App execution aliases* (both Python entries), or use `py -3` instead of `python`.
+
 **Step 3 — Install Git for Windows**
 
 git-scm.com → 64-bit installer, defaults are fine. This gives you **Git Bash**
-and `openssl` (Step 6 needs it).
+(used for the `bash` blocks below). `openssl` comes with it too, but is only
+needed for the optional mail sink (`--messaging`), which we do not use.
 
 **Step 4 — Download two files**
 
@@ -45,6 +63,8 @@ mkdir -p /c/vt && cd /c/vt
 unzip visualtalk-server-3.4.0.zip
 cd visualtalk-server-3.4.0
 ```
+
+If `unzip` is missing: right-click the zip → **Extract All** to `C:\vt`.
 
 **Step 6 — Create the config file**
 
@@ -90,7 +110,8 @@ New-NetFirewallRule -DisplayName "VT 7883" -Direction Inbound -Action Allow -Pro
 ```
 
 If the adapter is not called `Wi-Fi`, use the name printed by
-`Get-NetConnectionProfile`.
+`Get-NetConnectionProfile`. If Windows asks to allow **Docker Desktop**, tick
+**Private networks** only.
 
 **Step 10 — Install the app and fill Settings**
 
@@ -113,6 +134,9 @@ Phone on the same Wi-Fi, browser:
 
 Both OK → the meeting will work. One fails → see *If it fails* below.
 
+**Phone checklist (before the meeting):** charged, **VPN off**, battery saver
+**off** for VisualTalk, screen timeout ≥ 10 minutes, same Wi-Fi as the laptop.
+
 **Step 12 — Run the meeting**
 
 App → **New Meeting** → **Copy a single-guest invite**. The link must contain
@@ -121,13 +145,34 @@ name → **Join Now**.
 
 ---
 
-## If it fails (only 3 causes, in order)
+## Not needed — do not install
+
+- **ffmpeg** — only Pro recording uses it; CE has no Record button at all.
+- **ffprobe** — only used by the optional `smoke` test.
+- **openssl** — only for the optional mail sink (`--messaging`).
+- **Node.js / pnpm** — not needed to run the stack; Docker builds the issuer image.
+- **Android SDK / adb** — only if you side-load the APK from the Mac.
+- **`lk` CLI** — optional test tool, not required.
+- Any account, cloud subscription, or Microsoft Store app.
+
+## If it fails (3 causes first, in order)
 
 1. **Docker is not running** → Step 1.
 2. **Phone cannot open `http://<IP>:7880`** → Wi-Fi isolates clients → use a phone
    hotspot, or re-check Step 9.
 3. **"Connecting…" forever** → the link contains `127.0.0.1` or
    `cloud.livekit.io` → fix Step 10, then copy a **new** invite.
+
+### Less common
+
+- **Wi-Fi has a captive portal** (login page) → finish it, or use the hotspot.
+- **Port 7880 already used** → `netstat -ano | findstr :7880`; stop that app or
+  change `LIVEKIT_PORT` (and the URL in Settings).
+- **App does not start, missing DLL** → install *Microsoft Visual C++
+  2015–2022 Redistributable (x64)*, then restart the app.
+- **New network, new IP** → update `docker/.env`, `restart --issuer`, Settings →
+  LiveKit, and copy new invites. Old links keep the old IP.
+- **Phone sleeps mid-meeting** → battery saver; see the phone checklist.
 
 ## Everyday commands
 
