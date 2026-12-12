@@ -435,7 +435,9 @@ broken URL**. Regenerate them.
 Say these before they test; none of them is a surprise to discover later.
 
 - **Unsigned binaries.** Windows will warn "unknown publisher". There is no
-  Microsoft Store package and no paid code-signing certificate yet.
+  Microsoft Store package and no paid code-signing certificate yet. (A Store
+  account is in verification, but no MSIX listing exists — it changes nothing
+  for this trial.)
 - **Community Edition only.** The Pro edition (encrypted chat and files) is not
   released; this trial tests the free edition.
 - **Your server, your LAN.** The Windows laptop *is* the video server; nothing
