@@ -14,9 +14,14 @@ Context (2026-12-09):
   upgrading from `3034300` / 3.3.43, which means **organizer tools have never
   reached Play** — they shipped in 3.3.44, a tag that was never uploaded there.
   Hence the ordering of the copy in §1.
-- **App Store (CE)** — 3.3.33 is what the store sells (2026-11-11). §3 covers the
-  **3.4.0** submission: build uploaded and submitted for review 2026-12-11
-  (ASC submission `8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`, *Waiting for Review*).
+- **App Store (CE)** — **3.4.0 is LIVE since 2026-12-12.** Build uploaded and
+  submitted for review 2026-12-11 (ASC submission
+  `8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`), approved and released the next day;
+  verified from outside the Console via the public storefront lookup (`version`
+  **3.4.0**, `currentVersionReleaseDate` **2026-12-12T03:43:23Z**, in FR, DE and
+  US). §3 is what the App Store page shows. Play is unchanged: 3.4.0 /
+  `3040000` is still the closed-test update (production access denied
+  2026-12-09).
 - `v3.5.0-rc1` is a release-pipeline test tag (`package.json` still says 3.4.0).
   It is **not** a version and gets no notes.
 
@@ -73,11 +78,12 @@ build the testers saw, and must reference the completed feedback round. Fill in
 after the AAB exists and the 14-day engaged-testing window closes
 (`play-store-submission.md` §7, 2026-12-09 entry).
 
-## 3. App Store — next iOS submission (CE)
+## 3. App Store — the 3.4.0 submission (CE), LIVE since 2026-12-12
 
-Not submitted yet; last shipped iOS build is 3.3.33 (confirmed live on the App
-Store in FR/DE/US on 2026-12-11, so this copy is the delta from what iOS users
-have). App Store allows 4000
+**Shipped: released 2026-12-12** (submitted 2026-12-11, approved and released the
+next day). Users coming from 3.3.33 — the build that had been on sale since
+2026-11-23 — get this copy as the delta, which is why organizer tools lead it:
+they reached iOS for the first time here. App Store allows 4000
 characters, so this version is fuller than the Play copy — it still must not
 mention Pro-only features.
 
@@ -91,13 +97,14 @@ GHEMARI (DYH963CSCN)`, profile `iOS Team Store Provisioning Profile`,
 project still said 3.3.44 when this session started (the 2026-12-07 archive did
 too). Always read the version back out of the IPA before uploading.
 
-**Submitted for review 2026-12-11** — ASC submission ID
-`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`, status *Waiting for Review*. The build
+**Submitted for review 2026-12-11, released 2026-12-12** — ASC submission ID
+`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`. The build
 is attached to the **3.4.0** version record and *What's New* is the en-US block
 below (the listing is EN-only, so fr-FR / es-ES only surface once the listing is
-localised). Approval is the only remaining step; after release, the public
-`/how-to/` pages (EN + FR) must swap their "store carries 3.3.33 / organizer
-tools arrive with the next iOS update" caveat for the 3.4.0 wording.
+localised). **Done 2026-12-17:** the public `/how-to/` pages (EN + FR) and
+`/llms.txt` now carry the 3.4.0 wording instead of "store carries 3.3.33 /
+organizer tools arrive with the next iOS update" — committed to the repo,
+**`pnpm cf:site` still owed** to publish it.
 
 **en-US**
 

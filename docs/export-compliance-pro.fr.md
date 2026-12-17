@@ -299,11 +299,11 @@ Conséquences :
    (`Approved`/`Active` ?) ainsi que tout e-mail postérieur au 2026-12-10 —
    ce bloc est une observation externe, pas une lecture de la Console.
 2. **La voie B est inchangée et un peu plus simple à séquencer.** Miradata SASU
-   reste l'éditeur visé ; la migration transfère désormais une fiche **en
-   ligne**, ce qui est le cas normal d'un transfert d'application (la fiche reste
-   publiée pendant l'opération). Rien à re-décider — mais les 27 États membres ne
-   sont plus éteints, donc le rythme « sans précipitation » ne coûte plus rien en
-   disponibilité.
+   reste l'éditeur visé ; la migration agit désormais sur une fiche **en ligne**,
+   ce qui est le cas ordinaire *(rectifié le 2026-12-17 : c'est une migration sur
+   place de l'équipe — aucun transfert ; voir le bloc ci-dessus)*. Rien à re-décider
+   — mais les 27 États membres ne sont plus éteints, donc le rythme « sans
+   précipitation » ne coûte plus rien en disponibilité.
 3. **Les coordonnées de commerçant sont désormais publiques sur les fiches de
    l'UE.** Le bloc commerçant en bas d'une fiche européenne (nom, adresse/contact
    tels que déclarés) n'est pas exposé par l'API : à vérifier une fois dans un
@@ -311,6 +311,8 @@ Conséquences :
    personnelle y figure, c'est exactement l'exposition décrite par la voie A —
    une raison de poursuivre la voie B, pas de revenir en arrière.
 4. **L'App Store publie toujours 3.3.33 — 3.4.0 est soumise, pas en ligne.**
+   *(PÉRIMÉ depuis le 2026-12-17 : la 3.4.0 est en ligne depuis le 2026-12-12 —
+   voir le bloc ci-dessous. Conservé pour mémoire.)*
    L'archive iOS 3.4.0 a été envoyée le 2026-12-11 (Transporter : *app has
    finished processing*) et la fiche de version a été soumise à l'examen le même
    jour — soumission ASC **`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`**, état
@@ -320,6 +322,52 @@ Conséquences :
    version iOS publiée doit encore être confrontée à 3.3.33 — et la mention
    publique de `/how-to/` qui le dit ne doit être réécrite qu'une fois 3.4.0
    réellement en ligne.
+
+**État au 2026-12-17 — la 3.4.0 est EN LIGNE sur l'App Store (publiée le
+2026-12-12).** L'App Store vend désormais la **3.4.0** : la mise en garde
+ci-dessus sur la version iOS publiée appartient au passé. Vérifié depuis
+l'extérieur de la Console avec l'API publique des boutiques
+(`?bundleId=com.katebg.visualtalk&country=fr`, `de`, `us`) :
+
+| Champ | Valeur |
+| --- | --- |
+| `version` | **3.4.0** en FR, DE et US |
+| `currentVersionReleaseDate` | **2026-12-12T03:43:23Z** (les trois) |
+| `price` / OS | 0 (gratuit), iOS 15.0+ |
+| `sellerName` | **AHMED KATEB GHEMARI** — le compte personne physique est toujours le vendeur : la migration ci-dessous n'est pas faite, et l'identité publique de vendeur reste ce que la voie B corrige |
+
+Conséquences :
+
+1. **Les outils de l'organisateur, les mains levées, les contacts enregistrés et
+   la bannière de diffusion sont désormais sur iOS** — toute affirmation sur « ce
+   que fait la version iOS publiée » passe de 3.3.33 à 3.4.0. Les pages publiques
+   `/how-to/` (EN + FR) et `/llms.txt` ont été mises à jour dans le dépôt ;
+   **`pnpm cf:site` reste à faire** par le dirigeant, et ce sont les pages en
+   ligne qui comptent (leçon du 2026-12-09).
+2. **L'examen a pris un jour, pas deux semaines** : soumise le 2026-12-11, publiée
+   le 2026-12-12. Noter la vraie date — `releaseDate` reste le 2026-11-23 (première
+   publication de l'application) et `currentVersionReleaseDate` est la date de la
+   version.
+3. **Rien ne change pour le dossier Pro.** Pro n'a jamais été soumise ; ses
+   réponses d'export (`§6`) supposent toujours l'identifiant de bundle Pro.
+
+**Mise à jour 2026-12-17 — Apple confirme la voie de la migration (dossier
+103029271288).** Le support développeur a répondu à la question de séquencement,
+et la réponse est la voie sur place : *« the team itself will be migrated to the
+company account and the app will be in the team »* — donc **aucun transfert
+d'application** ; *« you don't need to pay for a second membership, and the new
+organization membership keeps the same expiration date »* ; *« your seller name
+and App Store Connect company name on the App Store automatically change to the
+organization's legal name »* ; *« this process doesn't disrupt the availability of
+apps already on the App Store »*. L'adhésion est « partiellement désactivée »
+pendant la finalisation de l'inscription de l'organisation. Les 27 États membres
+restent donc en ligne tout du long et l'identité publique de vendeur devient
+Miradata SASU sans étape de transfert. Trois points non précisés par Apple sont
+désormais posés sur le dossier : le maintien de l'**identifiant d'équipe** (Team
+ID) et de ses certificats/profils, le sort de la **déclaration DSA** acceptée et
+du bloc commerçant public de l'UE, et la manière dont les **données fiscales et
+contractuelles** sont ré-établies au nom de la société
+(`apple-org-migration.md` §3, §4b).
 
 À faire, dans l'ordre :
 
@@ -332,18 +380,21 @@ Conséquences :
    ne pas la répéter est qu'elle maintient un éditeur personne physique à une
    adresse personnelle, alors que l'EULA et PRIVACY nomment Miradata SASU ; de
    nouvelles re-soumissions ne feraient pas avancer la voie B.
-3. Poser la question de séquencement à Apple (`apple-org-migration.md` §4) :
-   convertir ce compte en compte « organisation », ou en créer un et transférer
-   l'application — et si la déclaration refusée bloque le transfert.
-4. Puis suivre les phases : parité D-U-N-S / Kbis → mention légale visible sur le
-   site → inscription → *Agreements, Tax, and Banking* au nom de la société →
-   transfert de l'application → déclaration de commerçant au nom de Miradata SASU
-   → ouverture des 27 États membres.
+3. ~~Poser la question de séquencement à Apple~~ **Répondu le 2026-12-17 : migration
+   sur place de l'équipe — aucun transfert d'application, aucun second
+   paiement.** La prochaine action est la réponse de `apple-org-migration.md` §4b :
+   qualité de fondateur, dénomination légale, D-U-N-S, plus les quatre
+   questions de suivi (Team ID/signature, reprise du DSA, fiscal/bancaire,
+   calendrier).
+4. Puis suivre les phases : réponse → attendre la sortie d'examen de 3.4.0 → la
+   fenêtre de migration (*Agreements, Tax, and Banking* repris au nom de la
+   société : W-8BEN-E, DAC7, compte bancaire) → vérifier le nom de vendeur, le
+   bloc commerçant public de l'UE, le Team ID et les territoires.
 
 Coût accepté de faire les choses correctement plutôt que vite : **l'identité de
 commerçant reste une personne physique alors que les 27 États membres sont déjà
 en ligne** (depuis le 2026-12-11), donc rien n'est perdu à avancer sereinement —
-la fiche reste en vente pendant un transfert d'application. La seule exposition
+la fiche reste en vente pendant la migration. La seule exposition
 réelle dans l'intervalle est que les coordonnées de commerçant publiées sur les
 fiches de l'UE sont celles de la personne physique ; vérifier ce bloc une fois
 dans un navigateur (`apps.apple.com/fr/app/visualtalk/id6821962299`), puis suivre

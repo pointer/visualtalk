@@ -264,8 +264,9 @@ Consequences:
    (`Approved`/`Active`?) and any mail dated after 2026-12-10 — this block is an
    outside observation, not a Console reading.
 2. **Path B is unchanged and slightly easier to sequence.** Miradata SASU
-   remains the intended publisher; the migration now transfers a **live**
-   listing, which is the normal case for an app transfer (the listing stays up).
+   remains the intended publisher; the migration now acts on a **live** listing,
+   which is the ordinary case *(corrected 2026-12-17: it is an in-place migration
+   of the team — there is no transfer at all; see the block above)*.
    Nothing in it needs re-deciding — but the EU27 are no longer dark, so the
    "unhurried" pace costs nothing in availability.
 3. **The trader details are now public on the EU product pages.** The trader
@@ -274,7 +275,9 @@ Consequences:
    `apps.apple.com/fr/app/visualtalk/id6821962299`. If the home address is
    displayed there, that is exactly the exposure path A described, and it is a
    reason to keep path B moving rather than to reverse course.
-4. **The App Store still sells 3.3.33 — 3.4.0 is submitted, not live.** The
+4. **The App Store still sells 3.3.33 — 3.4.0 is submitted, not live.**
+   *(SUPERSEDED 2026-12-17: 3.4.0 went live on 2026-12-12 — see the block
+   immediately below. Kept for the record.)* The
    iOS 3.4.0 archive was uploaded 2026-12-11 (Transporter: *app has finished
    processing*) and the version record was submitted for review the same day —
    ASC submission **`8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`**, status *Waiting
@@ -283,6 +286,47 @@ Consequences:
    so every statement about the shipped iOS build must still be checked against
    3.3.33 — and the public `/how-to/` caveat that says so must only be rewritten
    once 3.4.0 is actually live.
+
+**Status 2026-12-17 — 3.4.0 is LIVE on the App Store (released 2026-12-12).**
+The App Store now sells **3.4.0**, so the shipped-iOS caveat above is history.
+Verified from outside the Console with the public storefront lookup
+(`?bundleId=com.katebg.visualtalk&country=fr`, `de`, `us`):
+
+| Field | Value |
+| --- | --- |
+| `version` | **3.4.0** in FR, DE and US |
+| `currentVersionReleaseDate` | **2026-12-12T03:43:23Z** (all three) |
+| `price` / OS | 0 (free), iOS 15.0+ |
+| `sellerName` | **AHMED KATEB GHEMARI** — the individual account is still the seller, so the migration below is not done and the public seller identity is still the thing path B fixes |
+
+Consequences:
+
+1. **Organizer tools, raised hands, saved contacts and the streaming banner are
+   now on iOS** — every statement about "what the shipped iOS build does" moves
+   from 3.3.33 to 3.4.0. The public `/how-to/` (EN + FR) and `/llms.txt` copy has
+   been swapped in the repo; **`pnpm cf:site` still owed** by the owner, and the
+   live pages are the ones that matter (the 2026-12-09 lesson).
+2. **Approval took one day, not two weeks**: submitted 2026-12-11, released
+   2026-12-12. Record the real date — `releaseDate` stays 2026-11-23 (the app's
+   first release) and `currentVersionReleaseDate` is the version date.
+3. **Nothing about the Pro record changes.** Pro has never been submitted; its
+   export answers (`§6`) still assume the Pro bundle id.
+
+**Update 2026-12-17 — Apple confirmed the migration route (case 103029271288).**
+Developer Support answered the sequencing question, and the answer is the
+in-place route: *"the team itself will be migrated to the company account and the
+app will be in the team"* — so **no app transfer**; *"you don't need to pay for a
+second membership, and the new organization membership keeps the same expiration
+date"*; *"your seller name and App Store Connect company name on the App Store
+automatically change to the organization's legal name"*; *"this process doesn't
+disrupt the availability of apps already on the App Store"*. The membership is
+"partially deactivated" while the organisation enrolment completes. So the EU27
+stay live throughout and the public seller identity becomes Miradata SASU with no
+transfer step. Three things Apple did not state, now asked on the case: whether
+the **Team ID** (and its certificates/profiles) survives, whether the accepted
+**DSA declaration** and the public EU trader block follow the entity, and how the
+**tax/agreement** records are re-filed as the company
+(`apple-org-migration.md` §3, §4b).
 
 What to do, in order:
 
@@ -294,17 +338,20 @@ What to do, in order:
    (see the 2026-12-11 block), so the reason to avoid repeating it is that it
    keeps the publisher a person at a home address while the EULA and PRIVACY
    name Miradata SASU. Further resubmissions would not move path B forward.
-3. Ask Apple the sequencing question (`apple-org-migration.md` §4): convert this
-   account to an organisation, or enrol a new organisation account and transfer
-   the app — and whether the rejected declaration blocks the transfer.
-4. Then follow the phases: D-U-N-S parity with the Kbis → a visible company legal
-   notice on the site → enrolment → *Agreements, Tax, and Banking* as the company
-   → app transfer → trader declaration as Miradata SASU → EU27 clear.
+3. ~~Ask Apple the sequencing question~~ **Answered 2026-12-17: an in-place
+   migration of the team — no app transfer, no second fee.** The next action is
+   the reply in `apple-org-migration.md` §4b: founder status, legal entity name,
+   D-U-N-S, plus the four follow-ups (Team ID/signing, DSA carry-over,
+   tax/banking, timing).
+4. Then follow the phases: reply → let 3.4.0 leave review → the migration window
+   (*Agreements, Tax, and Banking* redone as the company: W-8BEN-E, DAC7, bank)
+   → verify the seller name, the public EU trader block, the Team ID and the
+   territories.
 
 Accepted cost of doing this correctly rather than quickly: **the trader identity
 stays a person while the EU27 are already live** (since 2026-12-11), so nothing
-is lost by moving deliberately — the listing stays on sale through an app
-transfer. The one real exposure in the meantime is that the trader details the
+is lost by moving deliberately — the listing stays on sale through the migration.
+The one real exposure in the meantime is that the trader details the
 EU product pages publish are the individual's; check that block once in a browser
 (`apps.apple.com/fr/app/visualtalk/id6821962299`) and then proceed with the
 phases.
