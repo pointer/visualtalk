@@ -1,7 +1,6 @@
 # Test VisualTalk — fiche pour le service informatique
 
-**But :** essai de 45 minutes de notre logiciel de visioconférence, sur **notre**
-matériel. Nous ne touchons pas à vos postes ni à vos serveurs.
+**But :** essai de 45 minutes de notre logiciel de visioconférence.
 
 **Date :** ____________________  **Heure :** ____________  **Salle :** ______________
 **Contact sur place :** ____________________  **Téléphone :** ____________________
@@ -12,7 +11,7 @@ matériel. Nous ne touchons pas à vos postes ni à vos serveurs.
 
 Nous venons avec :
 
-- 1 PC portable **Windows** (il fait serveur + client),
+- 1 PC **Windows** (il fait serveur + client),
 - 2 à 4 **téléphones Android** (les nôtres),
 - l'application déjà installée.
 
@@ -31,7 +30,7 @@ votre réseau interne.
 
 | # | Question | Réponse |
 | --- | --- | --- |
-| 1 | Le Wi-Fi (visiteur ou interne) donne une adresse IP à un PC portable **et** à un téléphone ? (DHCP) | ☐ OUI ☐ NON |
+| 1 | Le Wi-Fi (visiteur ou interne) donne une adresse IP à un PC **et** à un téléphone ? (DHCP) | ☐ OUI ☐ NON |
 | 2 | Deux appareils connectés à ce Wi-Fi **peuvent communiquer entre eux** ? (pas d'« isolation des clients », pas de VLAN séparé) | ☐ OUI ☐ NON |
 | 3 | Le Wi-Fi autorise les connexions **UDP** entre appareils ? (nécessaire pour l'audio et la vidéo) | ☐ OUI ☐ NON |
 | 4 | Un pare-feu ou un proxy bloque-t-il les connexions **entre postes** du même Wi-Fi ? | ☐ OUI ☐ NON |
@@ -93,13 +92,13 @@ Merci !
 
 ## EN — short version (for your own reference)
 
-- We bring our own Windows laptop (server + client) and 2–4 Android phones, app
+- Windows (server + client) and 2–4 Android phones, app
   pre-installed. We need power, a table, and the Wi-Fi.
 - Key questions: (1) DHCP on the Wi-Fi? (2) can two devices on it reach each
   other, i.e. no client isolation / no separate VLAN? (3) is UDP allowed between
   them? (4) any firewall/proxy blocking peer-to-peer? (5) can they allow TCP
   7880, TCP 7881, UDP 7882, TCP 7883 locally? (6) is a 4G hotspot allowed?
-- Acceptance test: from a phone browser, `http://<laptop-IP>:7880` must answer.
+- Acceptance test: from a phone browser, `http://<computer-IP>:7880` must answer.
   If it does not, it is client isolation or the firewall.
 - No cloud, no accounts, no access to their systems, no admin rights, nothing
   installed on their machines. Fallback: our own 4G hotspot.
