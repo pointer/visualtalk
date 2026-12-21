@@ -50,5 +50,5 @@ decision to change its meaning; add a new one that supersedes it.
 - [0013](0013-linux-webrtc-gap.md) — Linux desktop: WebKitGTK ships without WebRTC (`ENABLE_WEB_RTC` is off by default upstream and Debian/Ubuntu, Fedora and Arch leave it off), so no calls and no media E2EE there; capability negotiation gains a third `no-webrtc` state
 - [0014](0014-windows-media-e2ee-go.md) — Windows desktop measured **GO** for media E2EE (WebView2 156 in the real Tauri shell, on the standard `RTCRtpScriptTransform` path, not the legacy insertable-streams fallback); joins ADR 0012's rollout as the first desktop shell
 - [0015](0015-blockchain-not-adopted.md) — Blockchain not adopted for identity, key directory or audit trails; the audit need is the "compliance packaging" roadmap item, met by an HMAC-authenticated meeting record with customer-side anchoring
-- [0016](0016-local-logging.md) — Local logging with a user-controlled file switch (proposed; not implemented)
+- [0016](0016-local-logging.md) — Local logging with a user-controlled file switch, off by default (accepted; not implemented)
 - [0017](0017-integration-surface.md) — Integration surface: deep links now, no embedded REST API until a named consumer exists

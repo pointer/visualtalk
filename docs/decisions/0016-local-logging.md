@@ -1,7 +1,7 @@
 # 0016: Local logging with a user-controlled file switch
 
 - Date: 2026-12-21
-- Status: proposed (implementation pending; owner to confirm the default in §Open question)
+- Status: accepted (implementation pending)
 
 ## Context
 
@@ -50,11 +50,11 @@ Constraints that shape the decision:
 3. **The file sink is user-controlled** by a Settings switch (items 4-5). It is a
    *persistence* switch only: verbosity stays Info in release / Debug in development,
    with `level_for("visualtalk_lib", …)` as the escape hatch. No level dropdown.
-4. **Persistence:** `UserSettings.log_to_file: bool` with
-   `#[serde(default = "default_true")]` so pre-existing `settings.json` files load (same
-   technique as `report_email`, `demo_mode`, `contacts`). It is applied after the
-   persisted write succeeds inside `update_user_settings` (`commands/profile.rs`) — no new
-   command registration is needed for the switch itself.
+4. **Persistence:** `UserSettings.log_to_file: bool` with `#[serde(default)]` so
+   pre-existing `settings.json` files load (same technique as `report_email`, `demo_mode`,
+   `contacts`). **Default: `false`** — see §Default. It is applied after the persisted write
+   succeeds inside `update_user_settings` (`commands/profile.rs`) — no new command
+   registration is needed for the switch itself.
 5. **Runtime toggle without restart** via a *per-target* filter over a static atomic.
    Verified 2026-12-21 against tauri-plugin-log 2.10.2:
    `Target::filter<F>(self, F) where F: Fn(&Metadata<'_>) -> bool + Send + Sync + 'static`
@@ -75,13 +75,28 @@ Constraints that shape the decision:
 7. **`PRIVACY.md`** gains one line in the local-data section: logs stay on the device and
    are shared only if the user exports them.
 
-## Open question (owner)
+## Default: off (owner decision, 2026-12-21)
 
-Default value of `log_to_file`. Recommendation: **on**, at Info level with identities
-excluded, so a support case starts from evidence instead of "turn it on and reproduce".
-Alternative: **off** by default (strictly privacy-tight) at the cost of one round trip per
-report. Flipping it later is one token in `Default for UserSettings` plus the serde
-default fn.
+`log_to_file` ships **off**: a fresh install writes no log records until the user enables
+Settings → About → Logging. What follows from that choice, accepted deliberately:
+
+- **No custom serde default is needed.** `#[serde(default)]` on a `bool` already yields
+  `false`, so a legacy `settings.json` without the key loads with logging off — the
+  `default_true` helper in the earlier draft is dropped, and the setting needs no migration.
+- **Support costs one round trip.** A report now starts with "Settings → About → Logging →
+  on, reproduce, then Show folder". The Settings hint and `SUPPORT.md` must say that instead
+  of implying a file is already being written.
+- **Silent first-run failures stay invisible** — a crash or hang before the user turns
+  logging on leaves nothing to attach. That is the price of the tighter default, recorded
+  rather than mitigated: no debug-only "force on" build flag is adopted here.
+- **Accepted cosmetic consequence:** the LogDir target is set up at launch, so an *empty*
+  log file can exist while the switch is off (see Consequences). Empty is not a record,
+  nothing is appended to it, and switching off never deletes existing content.
+- **Late data beats no data:** with the per-target filter, turning logging on takes effect
+  on the next record — the round trip costs a minute, not a restart or a new build.
+
+`PRIVACY.md` and the Settings hint keep the wording decided above: local only, stripped of
+secrets and identities, shared only if the user exports it.
 
 ## Proposed file layout
 
@@ -90,7 +105,7 @@ default fn.
 | `src-tauri/Cargo.toml` | add `log`, `tauri-plugin-log` |
 | `src-tauri/src/logging.rs` (new) | atomic, `redact`, `log_frontend`, filter helper, tests |
 | `src-tauri/src/lib.rs` | plugin + targets; apply the persisted flag in `setup()` |
-| `src-tauri/src/settings.rs` | field + serde default + `Default` + tests |
+| `src-tauri/src/settings.rs` | field + `#[serde(default)]` + `Default` + tests (legacy file loads off; round-trip preserves on) |
 | `src-tauri/src/commands/profile.rs` | apply the flag after `update_data` succeeds (invariant §5.3 rollback) |
 | `src-tauri/src/commands/system.rs` | `get_log_dir`, `reveal_log_dir`, `clear_logs` |
 | `src-tauri/src/events.rs:97` | `eprintln!` → `log::warn!`; close the `[CONCERN]` TODO at line 23 |
