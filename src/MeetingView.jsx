@@ -104,9 +104,6 @@ export function MeetingView(props) {
     );
   });
 
-  // ---- DOM ref for background effect preview ----
-  let previewVideoEl = null;
-
   // ---- Lifecycle ----
   onMount(async () => {
     // Apply the persisted block list *before* connecting, so a blocked
@@ -132,7 +129,7 @@ export function MeetingView(props) {
     // Backgrounds and recording are Pro features (ADR 0008): their commands are
     // compiled out of Community builds, so never call them there.
     if (IS_PRO_EDITION) {
-      bg.loadSavedBackground(previewVideoEl);
+      bg.loadSavedBackground();
       rec.checkFfmpeg();
     }
   });
@@ -567,7 +564,6 @@ export function MeetingView(props) {
       }>
         {/* ===== Pre-Join Screen ===== */}
         <PreJoinScreen
-          onVideoRef={(el) => { previewVideoEl = el; }}
           previewVideoEnabled={room.previewVideoEnabled}
           previewAudioEnabled={room.previewAudioEnabled}
           previewStream={room.previewStream}
@@ -585,7 +581,7 @@ export function MeetingView(props) {
           onToggleAlwaysShow={() => setAlwaysShowPreview(!alwaysShowPreview())}
           onJoin={handleJoin}
           onToggleBackgrounds={bg.toggleBackgroundsPanel}
-          onSelectBackground={(effect) => bg.selectBackground(effect, previewVideoEl)}
+          onSelectBackground={bg.selectBackground}
         />
       </Show>
 

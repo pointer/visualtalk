@@ -52,3 +52,4 @@ decision to change its meaning; add a new one that supersedes it.
 - [0015](0015-blockchain-not-adopted.md) — Blockchain not adopted for identity, key directory or audit trails; the audit need is the "compliance packaging" roadmap item, met by an HMAC-authenticated meeting record with customer-side anchoring
 - [0016](0016-local-logging.md) — Local logging with a user-controlled file switch, off by default (accepted; not implemented)
 - [0017](0017-integration-surface.md) — Integration surface: deep links now, no embedded REST API until a named consumer exists
+- [0018](0018-background-blur-segmentation.md) — Background blur runs a MediaPipe selfie segmenter, Pro-only and lazily loaded (person stays sharp, ~14 MB WASM in Pro bundles only)

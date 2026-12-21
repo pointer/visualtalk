@@ -17,22 +17,46 @@ export default defineConfig(async ({ command }) => {
   const probeActive = command === "serve" || process.env.VITE_ENABLE_PROBE === "1";
   const stub = (rel) => path.resolve(here, rel);
 
+  // Background blur runs Google's MediaPipe selfie segmenter (ADR 0018). It is
+  // a Pro feature (ADR 0008): Community builds get the no-op stub instead, so
+  // neither the code nor the ~14 MB WebAssembly and the .tflite model are
+  // emitted into a CE bundle. Kept separate from __PRO_EDITION__ dead-code
+  // elimination because a dynamic import is not reliably tree-shaken.
+  const proEdition = process.env.VITE_EDITION === "pro";
+
   return {
     plugins: [tailwindcss(), solid()],
 
-    resolve: probeActive
-      ? undefined
-      : {
-          alias: [
-            { find: "./lib/e2eeProbe", replacement: stub("src/lib/e2eeProbe.disabled.js") },
-            { find: "../lib/e2eeProbe", replacement: stub("src/lib/e2eeProbe.disabled.js") },
-            {
-              find: "./components/E2eeProbePanel",
-              replacement: stub("src/components/E2eeProbePanel.disabled.jsx"),
-            },
-            { find: "./E2eeProbePanel", replacement: stub("src/components/E2eeProbePanel.disabled.jsx") },
-          ],
-        },
+    resolve: {
+      alias: [
+        ...(probeActive
+          ? []
+          : [
+              { find: "./lib/e2eeProbe", replacement: stub("src/lib/e2eeProbe.disabled.js") },
+              { find: "../lib/e2eeProbe", replacement: stub("src/lib/e2eeProbe.disabled.js") },
+              {
+                find: "./components/E2eeProbePanel",
+                replacement: stub("src/components/E2eeProbePanel.disabled.jsx"),
+              },
+              {
+                find: "./E2eeProbePanel",
+                replacement: stub("src/components/E2eeProbePanel.disabled.jsx"),
+              },
+            ]),
+        ...(proEdition
+          ? []
+          : [
+              {
+                find: "../lib/backgroundSegmenter",
+                replacement: stub("src/lib/backgroundSegmenter.disabled.js"),
+              },
+              {
+                find: "./lib/backgroundSegmenter",
+                replacement: stub("src/lib/backgroundSegmenter.disabled.js"),
+              },
+            ]),
+      ],
+    },
 
   // Compile-time constants for edition gating.
   //  * __PRO_EDITION__ is the edition flag: streaming, recording, backgrounds

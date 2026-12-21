@@ -1,7 +1,7 @@
 # VisualTalk — Third-Party Software Notices
 
 Product version: 3.4.0  
-Generated: 2026-12-07  
+Generated: 2026-12-21  
 Regenerate with: `pnpm notices` (runs `scripts/generate-notices.py`)
 
 VisualTalk incorporates the third-party software listed below. This document satisfies the attribution and notice requirements of those licenses (MIT, Apache-2.0 §4, BSD, ISC, Zlib, Unicode-3.0, MPL-2.0 §3, CDLA-Permissive-2.0 and others). The full text of each license is reproduced in section 5.
@@ -10,7 +10,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 
 ## 1. Summary
 
-- Shipped (statically linked or bundled) components: **792**
+- Shipped (statically linked or bundled) components: **793**
 - Build-time-only components (not distributed): **85**
 - No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause component is linked into any distributed binary.
 - Weak copyleft present: MPL-2.0 (file-scoped, see section 6) and CDLA-Permissive-2.0 (root CA certificate data).
@@ -25,7 +25,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `MIT` | 190 |
 | `Apache-2.0 OR MIT` | 68 |
 | `MIT/Apache-2.0` | 29 |
-| `Apache-2.0` | 24 |
+| `Apache-2.0` | 25 |
 | `Unicode-3.0` | 24 |
 | `Zlib OR Apache-2.0 OR MIT` | 19 |
 | `Unlicense OR MIT` | 9 |
@@ -92,6 +92,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | crates.io | `tokio` | 1.53.2 | MIT |
 | crates.io | `url` | 2.5.8 | MIT OR Apache-2.0 |
 | crates.io | `urlencoding` | 2.1.3 | MIT |
+| npm | `@mediapipe/tasks-vision` | 1.5.0 | Apache-2.0 |
 | npm | `@tauri-apps/api` | 2.12.4 | Apache-2.0 OR MIT |
 | npm | `@tauri-apps/plugin-deep-link` | 2.6.3 | MIT OR Apache-2.0 |
 | npm | `@tauri-apps/plugin-dialog` | 2.8.3 | MIT OR Apache-2.0 |
@@ -875,7 +876,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `zvariant_derive` | 5.15.0 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
 | `zvariant_utils` | 4.2.0 | MIT | The above copyright notice and this permission notice |
 
-### npm (25)
+### npm (26)
 
 | Component | Version | License | Copyright |
 | --- | --- | --- | --- |
@@ -883,6 +884,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `@livekit/mutex` | 1.1.1 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `@livekit/protocol` | 1.52.1 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `@livekit/protocol` | 1.53.0 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
+| `@mediapipe/tasks-vision` | 1.5.0 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `@tauri-apps/api` | 2.12.4 | Apache-2.0 OR MIT | "Licensor" shall mean the copyright owner or entity authorized by |
 | `@tauri-apps/plugin-deep-link` | 2.6.3 | MIT OR Apache-2.0 | PackageCopyrightText: 2019-2022, The Tauri Programme in the Commons Conservancy |
 | `@tauri-apps/plugin-dialog` | 2.8.3 | MIT OR Apache-2.0 | PackageCopyrightText: 2019-2022, The Tauri Programme in the Commons Conservancy |

@@ -159,6 +159,10 @@ python3 scripts/setup-pro.py --revert   # restore the committed CE stub — ALWA
 - Pro builds also merge `src-tauri/tauri.pro.conf.json` (`--config …`) and need
   `VITE_EDITION=pro VITE_ENABLE_E2EE=true`. The scripts do all three; hand-typed tauri
   commands usually miss one.
+- **Pro-only JS dependencies are aliased out, not just runtime-gated.** `vite.config.js`
+  rewrites `../lib/backgroundSegmenter` to a no-op stub unless `VITE_EDITION=pro`, because
+  a dynamic `import()` survives dead-code elimination. Prove it with an asset inventory:
+  `ls dist/assets | grep -E 'wasm|tflite'` must print nothing for a CE build (ADR 0018).
 
 ## 4. Verification matrix
 
@@ -271,6 +275,9 @@ Format: **symptom → cause → fix**. Everything here happened for real.
 | LiveKit connects in dev, blocked in the bundle | CSP `connect-src`/`media-src` edited | restore `wss:`, `ipc:`, `blob:`, `mediastream:` in `tauri.conf.json` |
 | Meeting window opens twice / app quits on leave | single-instance plugin order, or mobile window assumption | §5.8 / §5.9 |
 | The `E2EE` panel claims more than is encrypted | labelling derived from a boolean | label exactly what is covered: chat and files yes, room-control messages no (ADR 0012 and the 3.4.0 safety-numbers work) |
+| Pro background Blur looks dead, then blurs the participant too | (1) the effect was set on the `<video>`, which is `opacity: 0` on macOS/iOS because WKWebView never composites the native video layer; (2) a CSS `blur()` softens the whole frame — the person included — and only segmentation can spare them | paint on the surface that is on screen, and keep the person sharp with the segmentation mask: `lib/backgroundSegmenter.js` (ADR 0018). CE gets `backgroundSegmenter.disabled.js` via a Vite alias |
+| Pro blur works for a second, then the preview snaps back to the sharp camera | two painters on one canvas: `segmenter ready` logged twice, `first mask` once — or a stale WKWebView mirror loop still painting plain frames (typical after a hot reload) | one painter only: both `startCanvasVideo` and `startBackgroundBlurPreview` claim the canvas via `Symbol.for("visualtalk.preview-painter")` and stop the previous owner; `selectBackground` must not re-emit an unchanged selection. A full app restart clears loops left by HMR |
+| Pro blur: first mask looks right, then `person 0%` for ever (CPU **and** GPU) | MediaPipe was fed the raw `<video>`; in the Tauri webview that segments a black frame even though `drawImage` from the same element shows the live picture | feed it a canvas we drew: `drawImage(video → source)` then `segmentForVideo(source, …)` (ADR 0018 §4a). `first mask … input N/255` proves the frame is not black |
 
 ### 6.3 Mobile
 
@@ -356,7 +363,9 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Paid Apps Agreement "Processing" while the EU stays dark | a banking/payout hold, not the EU gate — free apps ride the Free Apps Agreement | wait out the 24 h and fix the DSA declaration instead of re-editing banking |
 | EU27 still dark after the DSA is approved | availability is a separate per-app step the DSA does not perform | `Pricing and Availability → App Availability → Countries and Regions`: all EU27, worldwide minus CN/RU/BY |
 | Availability rows read "Trader Status Not Provided" | the per-app rows mirror the account-level DSA state; ASC exposes no per-app control | fix the account-level declaration (red banner → `Complete Compliance Requirements`; path B in `docs/apple-org-migration.md`); the rows clear once it is approved |
-| Apple says it will "migrate your individual membership to the organization" | that is **not** enrol-a-new-organisation + transfer-the-app: the **team** is migrated, the app stays inside it, there is **no second $99**, the expiry date carries over, and the seller / ASC company name changes to the legal entity automatically (2026-12-17, case 103029271288) | plan the in-place migration (`docs/apple-org-migration.md` §2–§4b) and schedule it **outside a review window** — the membership is "partially deactivated" meanwhile, so no upload or submission can happen. Verify the **Team ID** immediately afterwards: Apple never states whether it survives |
+| Apple says it will "migrate your individual membership to the organization" | that is **not** enrol-a-new-organisation + transfer-the-app: the **team** is migrated, the app stays inside it, there is **no second $99**, the expiry date carries over, and the seller / ASC company name changes to the legal entity automatically (2026-12-17 and 2026-12-21, case 103029271288) | plan the in-place migration (`docs/apple-org-migration.md` §2–§4c) in a **quiet week**: the *Certificates, Identifiers & Profiles* portal is offline for the duration and Apple says the account "can't be accessed as long as organization enrollment will take to complete", so no upload, submission, certificate or profile work can happen. **The Team ID does not change** (Apple, 2026-12-21) — do not re-issue certificates, profiles or CI secrets "for the new team"; read the Team ID once afterwards anyway |
+| The EU27 go dark **again** after an org migration | the DSA trader declaration does **not** follow the entity — Apple: "you have to submit the Digital Services Act again for the company" (2026-12-21) | file the company declaration the day the account is usable again, then verify from outside with the storefront lookup (`?bundleId=com.katebg.visualtalk&country=fr`); a pending declaration hid a live app from all 27 EU storefronts for 18 days in Nov–Dec 2026 |
+| Tax/agreements after an org migration | they are re-filed, not carried over — Apple: "the Tax information with new agreements" (2026-12-21) | as the company: W-8BEN → **W-8BEN-E**, agreements re-accepted, DAC7 re-filed, bank holder matching the entity. Export *Sales and Trends* for the individual membership **before** starting; it is unavailable afterwards |
 
 **Owner-only facts** (never infer or "fix" these): the publisher entity (personal Play account
 vs Miradata SASU), territory list, counsel engagement status, BIS/SBDU position, and every

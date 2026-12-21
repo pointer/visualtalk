@@ -380,16 +380,51 @@ contractuelles** sont ré-établies au nom de la société
    ne pas la répéter est qu'elle maintient un éditeur personne physique à une
    adresse personnelle, alors que l'EULA et PRIVACY nomment Miradata SASU ; de
    nouvelles re-soumissions ne feraient pas avancer la voie B.
-3. ~~Poser la question de séquencement à Apple~~ **Répondu le 2026-12-17 : migration
-   sur place de l'équipe — aucun transfert d'application, aucun second
-   paiement.** La prochaine action est la réponse de `apple-org-migration.md` §4b :
-   qualité de fondateur, dénomination légale, D-U-N-S, plus les quatre
-   questions de suivi (Team ID/signature, reprise du DSA, fiscal/bancaire,
-   calendrier).
-4. Puis suivre les phases : réponse → attendre la sortie d'examen de 3.4.0 → la
-   fenêtre de migration (*Agreements, Tax, and Banking* repris au nom de la
-   société : W-8BEN-E, DAC7, compte bancaire) → vérifier le nom de vendeur, le
-   bloc commerçant public de l'UE, le Team ID et les territoires.
+3. ~~Poser la question de séquencement à Apple~~ **Répondu le 2026-12-17 et
+   complété le 2026-12-21.** Migration sur place de l'équipe — aucun transfert
+   d'application, aucun second paiement — et les trois questions de suivi sont
+   tranchées : **le Team ID ne change pas**, **le DSA doit être re-soumis au nom de
+   la société**, et **les données fiscales sont ressaisies avec de nouveaux
+   accords** (voir le bloc du 2026-12-21 ci-dessous). Le message à envoyer
+   désormais est `apple-org-migration.md` §4c.
+4. Puis suivre les phases : réponse à Apple (`apple-org-migration.md` §4c, la
+   confirmation du pré-vol) → la fenêtre de migration (le portail CIP est
+   inaccessible ; *Agreements, Tax, and Banking* repris au nom de la société :
+   W-8BEN-E, DAC7, compte bancaire) → **re-soumettre le DSA au nom de la société**
+   → vérifier le nom de vendeur, le bloc commerçant public de l'UE, le Team ID et
+   les territoires.
+
+**État au 2026-12-21 — Apple a énoncé le pré-vol de la migration, et deux éléments
+NE suivent PAS (dossier 103029271288).** Le second e-mail du support développeur
+indique que la migration peut commencer *« at any time »* et tranche les trois
+questions restées ouvertes le 2026-12-17. Ce que chaque point implique pour ce
+dossier :
+
+| Point d'Apple (2026-12-21) | Conséquence ici |
+| --- | --- |
+| *« The team ID will not change after the migration »* | les certificats, les profils de provisionnement, `gen/apple` et les secrets de signature CI **survivent** — aucune vague de re-signature, donc aucune fenêtre pendant laquelle l'application en ligne ne peut plus être mise à jour |
+| *« Once the account becomes migrated, then you have to submit the Digital Services Act again for the company »* | **la déclaration de commerçant du compte personne physique ne suit pas l'entité.** C'est là l'exposition de conformité de la migration : une déclaration en attente est exactement ce qui a tenu une application en ligne hors des 27 boutiques de l'UE du 2026-11-23 au 2026-12-11. Déposer la déclaration société **en premier**, puis vérifier la disponibilité avec `?bundleId=com.katebg.visualtalk&country=fr` (aussi `de`, `us`), jamais à partir d'une ligne de la Console |
+| *« …and also the Tax information with new agreements »* | W-8BEN → **W-8BEN-E**, accords ré-acceptés, DAC7 re-déclaré, titulaire du compte bancaire enfin aligné sur l'entité. Aucun impact sur le contrôle des exportations |
+| *« The Certificates, Identifiers & Profiles portal is unavailable during the migration process »* et *« the account can't be accessed as long as organization enrollment will take to complete »* | planifier la fenêtre sur une semaine calme. Les deux phrases se contredisent sur l'accès à App Store Connect : retenir la lecture la plus stricte. Rien n'est en attente (3.4.0 publiée le 2026-12-12, Pro jamais soumise) |
+| *« Sales and Trends reports for the individual membership won't be available after the migration is complete »* | exporter tout rapport voulu pour mémoire **avant** de commencer ; rien dans ce dossier n'en dépend |
+| *« earnings … are sent to the bank account that was active when the migration started »* | sans objet pour CE : application gratuite, aucun achat intégré |
+
+**Position contrôle des exportations : inchangée.** La migration change *qui
+publie*, pas *ce qui est exporté* — aucun changement d'algorithme, de courbe, de
+taille de clé ni d'usage : **l'attestation ANSSI 34842510 reste valide**, aucune
+position BIS/SBDU ne bouge, et les réponses `ITSAppUsesNonExemptEncryption` CE/Pro
+restent intactes. L'identité d'éditeur dans `EULA`, `EULA-PRO`, `PRIVACY.md` et sur
+chaque page du site est *déjà* Miradata SASU ; la migration est ce qui fait
+concorder l'App Store avec les documents.
+
+**Vérifié également le 2026-12-21, depuis l'extérieur du dépôt :** le déploiement
+encore dû le 2026-12-17 a eu lieu — la page `/how-to/` en ligne annonce **3.4.0
+(2026-12-12)** et la mention d'éditeur figure dans le pied de page des accueils EN
+et FR, de `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/` et `/pro/`. Cela
+clôt le point « `pnpm cf:site` reste à faire » du bloc du 2026-12-17, et la
+condition d'Apple sur le site de l'organisation est satisfaite du côté **site** ;
+seule reste ouverte la question du titulaire du domaine
+(`apple-org-migration.md` §1).
 
 Coût accepté de faire les choses correctement plutôt que vite : **l'identité de
 commerçant reste une personne physique alors que les 27 États membres sont déjà

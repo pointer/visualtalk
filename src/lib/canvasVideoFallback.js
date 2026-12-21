@@ -26,6 +26,21 @@ export const IS_WKWEBVIEW_IOS = IN_TAURI_SHELL && IS_IOS;
 export const USE_CANVAS_VIDEO = IS_WKWEBVIEW_MAC || IS_WKWEBVIEW_IOS;
 
 /**
+ * One marker for "the loop currently painting this element", shared by every
+ * painter in the app (`startCanvasVideo` here, the background-blur renderer in
+ * `backgroundSegmenter.js`). Whichever starts last owns the canvas and stops the
+ * previous owner.
+ *
+ * Two painters on one canvas is not cosmetic: they interleave frames, so the
+ * plain mirror can repaint a sharp picture over the blurred composite (or the
+ * reverse) and the preview ends up sharp with nothing in the console to explain
+ * it. It also happens across a hot reload, where an old module's loop keeps
+ * running — hence a property on the element (`Symbol.for`, so separate module
+ * copies agree) rather than a variable in module scope.
+ */
+export const PREVIEW_PAINTER = Symbol.for("visualtalk.preview-painter");
+
+/**
  * Continuously draws `video` frames into `canvas` (cover by default,
  * `contain` for screen shares, optional horizontal mirror for selfies).
  * Returns a stop function. Prefers requestVideoFrameCallback so we only
@@ -33,6 +48,7 @@ export const USE_CANVAS_VIDEO = IS_WKWEBVIEW_MAC || IS_WKWEBVIEW_IOS;
  */
 export function startCanvasVideo(video, canvas, { mirror = false, contain = false } = {}) {
   if (!video || !canvas) return () => {};
+  canvas[PREVIEW_PAINTER]?.();
   let stopped = false;
   let rafId = 0;
   let vfcId = 0;
@@ -82,7 +98,7 @@ export function startCanvasVideo(video, canvas, { mirror = false, contain = fals
 
   schedule();
 
-  return () => {
+  function stop() {
     stopped = true;
     if (vfcId && typeof video.cancelVideoFrameCallback === "function") {
       video.cancelVideoFrameCallback(vfcId);
@@ -92,5 +108,9 @@ export function startCanvasVideo(video, canvas, { mirror = false, contain = fals
       cancelAnimationFrame(rafId);
       rafId = 0;
     }
-  };
+    if (canvas[PREVIEW_PAINTER] === stop) delete canvas[PREVIEW_PAINTER];
+  }
+
+  canvas[PREVIEW_PAINTER] = stop;
+  return stop;
 }

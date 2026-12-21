@@ -141,6 +141,7 @@
   "preJoin.none": "None",
   "preJoin.blur": "Blur",
   "preJoin.blue": "Blue",
+  "preJoin.backgroundUnavailable": "Background blur is unavailable on this device.",
   "preJoin.alwaysShowPreview": "Always show preview",
   "preJoin.start": "Start",
   "preJoin.connecting": "Connecting...",

@@ -2,10 +2,19 @@ import { createSignal } from "solid-js";
 // Typed pass-through to @tauri-apps/api/core: identical at runtime, but the
 // editor now knows `get_background` resolves to a BackgroundSettings.
 import { invoke } from "./ipc";
+import { sameBackground } from "./backgroundPreview";
 
 /**
- * Composable for background effect state and CSS preview effects.
- * Manages background selection, panel visibility, and visual preview on the video element.
+ * Background-effect selection and persistence for the pre-join picker.
+ *
+ * This hook owns state, not painting: `PreJoinScreen` applies
+ * `applyPreviewEffect()` from `./backgroundPreview` reactively, because only
+ * that component knows which surface is actually on screen (on macOS and iOS a
+ * `<canvas>` mirror stands in for the never-composited `<video>`).
+ *
+ * The previous version styled the `<video>` itself, and only after
+ * `set_background` resolved — so on WKWebView the effect landed on an
+ * `opacity: 0` element and any IPC hiccup left the picker looking dead.
  */
 export function useBackgroundEffects() {
   const [background, setBackground] = createSignal({
@@ -14,12 +23,11 @@ export function useBackgroundEffects() {
   });
   const [backgroundsOpen, setBackgroundsOpen] = createSignal(false);
 
-  // ---- Load saved background from Rust and apply to preview element ----
-  const loadSavedBackground = async (videoEl) => {
+  // ---- Load the saved selection from Rust (in-memory, so "none" on launch) ----
+  const loadSavedBackground = async () => {
     try {
       const saved = await invoke("get_background");
-      setBackground(saved);
-      applyBackgroundEffect(saved, videoEl);
+      setBackground((current) => (sameBackground(current, saved) ? current : saved));
     } catch (error) {
       console.error("Could not load background settings:", error);
     }
@@ -30,44 +38,19 @@ export function useBackgroundEffects() {
     setBackgroundsOpen((prev) => !prev);
   };
 
-  // ---- Select a new background, save via Rust, apply to preview ----
-  const selectBackground = async (next, videoEl) => {
+  // ---- Select a background: preview at once, then persist ----
+  const selectBackground = async (next) => {
+    // The preview is a function of this signal, so the choice shows
+    // immediately; Rust echoes the stored value back and stays authoritative.
+    setBackground((current) => (sameBackground(current, next) ? current : next));
+    setBackgroundsOpen(false);
     try {
       const saved = await invoke("set_background", { settings: next });
-      setBackground(saved);
-      setBackgroundsOpen(false);
-      applyBackgroundEffect(saved, videoEl);
+      // Only churn the signal when the answer actually differs: every change
+      // re-runs the preview effects, and a restart of the renderer is not free.
+      setBackground((current) => (sameBackground(current, saved) ? current : saved));
     } catch (error) {
       console.error("Could not set background:", error);
-    }
-  };
-
-  // ---- Apply a CSS-based preview effect to the video element ----
-  // NOTE: This is a visual preview only. It does NOT modify the outgoing WebRTC stream.
-  // A true virtual background requires WASM/MediaPipe processing (Phase 4).
-  const applyBackgroundEffect = (settings, videoEl) => {
-    if (!videoEl) return;
-
-    const selected = settings?.kind?.type;
-
-    if (!settings.enabled || selected === "none") {
-      videoEl.style.filter = "";
-      videoEl.style.backgroundColor = "";
-      videoEl.style.backgroundImage = "";
-      return;
-    }
-
-    if (selected === "blur") {
-      videoEl.style.filter = "blur(8px)";
-      videoEl.style.backgroundColor = "";
-      videoEl.style.backgroundImage = "";
-      return;
-    }
-
-    if (selected === "color") {
-      videoEl.style.filter = "";
-      videoEl.style.backgroundColor = settings.kind.value;
-      videoEl.style.backgroundImage = "";
     }
   };
 
@@ -77,6 +60,5 @@ export function useBackgroundEffects() {
     loadSavedBackground,
     toggleBackgroundsPanel,
     selectBackground,
-    applyBackgroundEffect,
   };
 }

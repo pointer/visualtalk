@@ -141,6 +141,7 @@
   "preJoin.none": "Ninguno",
   "preJoin.blur": "Desenfoque",
   "preJoin.blue": "Azul",
+  "preJoin.backgroundUnavailable": "El desenfoque de fondo no está disponible en este dispositivo.",
   "preJoin.alwaysShowPreview": "Mostrar siempre la vista previa",
   "preJoin.start": "Iniciar",
   "preJoin.connecting": "Conectando...",

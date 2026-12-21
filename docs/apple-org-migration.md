@@ -47,15 +47,64 @@ convert-vs-re-enrol question in §2 and removes the transfer phase that §2 phas
   2026-12-11, **went live on 2026-12-12** (verified by storefront lookup), so
   nothing stands between us and the migration window.
 
-What Apple did **not** answer, and what we therefore must not assume: whether the
-**Team ID** survives (§3), what happens to the already-accepted **DSA trader
-declaration** and the public EU trader block, and how the **tax/agreement**
-records get re-filed as the entity. Those three, plus the migration's **timing**
-against our review calendar, are the four questions in the reply draft, §4b.
+At this point three things were unstated (Team ID, the accepted DSA declaration,
+the tax/agreement records) and were asked in the §4b reply.
 
-Status state: `docs/export-compliance-pro.md` §5 (2026-12-10, 2026-12-11 and
-2026-12-17 blocks). This file supersedes `docs/apple-dsa-resubmission.md` (deleted): its
-message assumed we were resubmitting as a person.
+**Update 2026-12-21 — Apple sent the migration pre-flight and answered all four
+open questions.** Preetham's second mail on the same case (**103029271288**)
+says the migration can start *"at any time"* and lists six conditions; the closing
+paragraph answers the Team-ID, DSA and tax questions that §4b asked. What each
+point changes here:
+
+| Apple's point (2026-12-21) | What it changes |
+| --- | --- |
+| 1. *"Your Apple Developer Program Apple Account must have two-factor authentication turned on."* | Owner pre-check. If 2FA is off, turn it on **before** saying go — it is an Apple-Account setting, not a developer setting |
+| 2. *"A valid organization website is required … publicly available and the domain name must be associated with your organization."* | Site side **done and verified live 2026-12-21** — fetched EN home, FR home (« Édité par Miradata SASU »), `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/` and `/pro/`; the notice is also in the repo on all 12 pages and in the downloads-page generator. The remaining half is the **domain-side association** — registrant/WHOIS on `visualtalk.app` is an owner check, not a repo change (§1) |
+| 3. *"The Certificates, Identifiers & Profiles portal is unavailable during the migration process. Access to all other developer resources, including App Store Connect, remains intact."* | This is the real cost of the window: **no certificates, identifiers or profiles** while it runs. It also contradicts Apple's own closing paragraph — see the warning after this table |
+| 4. *"After the migration is complete, your legal entity name is applied to all apps that you distribute on the App Store."* | Same statement as 2026-12-17, now repeated: the seller/company name fixes itself, and it cannot be set back |
+| 5. *"Sales and Trends reports for the individual membership won't be available after the migration is complete."* | If any individual-membership report is wanted for the record, **export it before** the migration starts. Nothing in the product depends on it |
+| 6. *"If you distribute paid apps or apps with in-app purchases, earnings … are sent to the bank account that was active when the migration started. To change the destination … change the bank account before the migration starts."* | **Not applicable to CE** — the app is free and the repo contains no in-app-purchase code (verified 2026-12-17). Keep it in mind only if a paid Pro is ever shipped before the migration: then set the company bank first |
+
+The three answers that matter:
+
+- **The Team ID does not change.** *"The team ID will not change after the
+  migration"* — §3's only open unknown is **CLOSED**. `DYH963CSCN` survives, so
+  `src-tauri/gen/apple`, the distribution certificate, the provisioning profiles
+  and the CI signing secrets keep working; do **not** re-issue them. What does
+  *not* survive is access to the CIP portal for the duration (point 3).
+- **The DSA declaration does NOT carry over.** *"Once the account becomes
+  migrated, then you have to submit the Digital Services Act again for the
+  company."* This is the one consequence with an availability cost, and it is the
+  reason the migration is not free: a pending trader declaration is exactly what
+  hid a live app from all 27 EU storefronts from 2026-11-23 to 2026-12-11
+  (`export-compliance-pro.md` §5). **Budget for a possible repeat dark window
+  after the migration**, file the company declaration the same day the account
+  becomes usable, and verify from outside with the storefront lookup rather than
+  from a Console row.
+- **Tax information and new agreements must be re-filed.** *"…and also the Tax
+  information with new agreements."* So §2 Phase 4 was not defensive: the
+  individual's W-8BEN → **W-8BEN-E**, the agreements re-accepted and DAC7 re-filed
+  as the company are mandatory steps of finishing the migration.
+
+⚠️ **Apple's mail contradicts itself about access, so plan for the strict
+reading.** Point 3 says App Store Connect "remains intact"; the closing paragraph
+says *"the account can't be accessed as long as organization enrollment will take
+to complete."* Treat the window as **no uploads, no submissions, no cert/profile
+work, and possibly no ASC at all**, of unknown length — Apple again gave no
+number, only *"earlier than you can expect"*. The availability promise from
+2026-12-17 still holds (the app stays on sale; nothing needs submitting now:
+3.4.0 shipped 2026-12-12 and Pro has never been submitted).
+
+Still unstated after this mail: the **duration** of the window, whether the
+individual-account trader declaration is deleted or merely superseded, and whether
+point 2's *"domain name must be associated with your organization"* is satisfied
+by the site footer or requires the domain registration itself to name Miradata
+SASU. None of the three blocks starting; all three are in §4c.
+
+Status state: `docs/export-compliance-pro.md` §5 (2026-12-10, 2026-12-11,
+2026-12-17 and 2026-12-21 blocks). This file supersedes
+`docs/apple-dsa-resubmission.md` (deleted): its message assumed we were
+resubmitting as a person.
 
 ## 1. What Apple will check (get these right before starting the migration)
 
@@ -64,9 +113,12 @@ message assumed we were resubmitting as a person.
 | D-U-N-S | Legal name **and** registered address must match the entity exactly as on the Kbis | If D&B holds "MIRADATA" while the Kbis says "MIRADATA SASU", or the address is formatted differently, enrolment fails the match. Correct it with D&B first (free update, allow 5–30 days) |
 | Kbis | Recent `extrait RCS`, ideally under 3 months, showing name, SIREN, registered office and the président | `docs/kBis.pdf` is local-only and gitignored — keep it out of the repo |
 | Authority | The person enrolling must be able to bind the entity | The Kbis names the président; Apple may ask for confirmation of authority |
-| Website | A site clearly associated with the entity | **Closed 2026-12-10:** both home pages carry *"Published by / Édité par Miradata SASU, RCS Bobigny 849 735 311"* and it is live (deployed with `pnpm cf:site`, verified in EN and FR) |
+| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-21** (EN home, FR home, `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/`, `/pro/` fetched: *"Published by / Édité par Miradata SASU, RCS Bobigny 849 735 311"* in every footer; present in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Open (owner check):** whether `visualtalk.app`'s own public registrant/WHOIS record names the company — the site half is done, the domain half was never inspected |
 | Contact | Email on a domain you control, phone you answer | These become the public EU trader contact. Use `support@visualtalk.app` (already published in `EULA`, `EULA-PRO`, `PRIVACY.md`, `SUPPORT.md`) — not a personal mailbox |
-| Money | Organisation membership is a **separate $99/year** ~~unless Apple converts the existing individual membership~~ | **Closed 2026-12-17: no second fee.** Apple migrates the existing membership, keeping "the same expiration date". If an enrolment flow still asks for payment, stop and ask why (§4b Q4) |
+| Two-factor | *"Your Apple Developer Program Apple Account must have two-factor authentication turned on"* (2026-12-21) | Owner check, no repo action. Confirm it before saying go — an enrolment that stalls on 2FA is a week lost for a one-minute setting |
+| Reports | *"Sales and Trends reports for the individual membership won't be available after the migration is complete"* (2026-12-21) | If the individual-membership figures are wanted for the record, **export them before** the migration starts. Nothing in the product or the filings depends on them |
+| Blackout | *"The Certificates, Identifiers & Profiles portal is unavailable during the migration process"* **and** *"the account can't be accessed as long as organization enrollment will take to complete"* (2026-12-21, Apple's two sentences disagree with each other) | The window is **no new certificates/profiles and no uploads or submissions**, possibly no ASC at all, of unstated length. Start it only when no build, profile renewal or release is pending |
+| Money | Organisation membership is a **separate $99/year** ~~unless Apple converts the existing individual membership~~ | **Closed 2026-12-17: no second fee.** Apple migrates the existing membership, keeping "the same expiration date". If an enrolment flow still asks for payment, stop and ask on the case. **2026-12-21:** the bank that is active when the migration starts receives any earnings accrued before completion — moot for CE (free, no IAP), relevant only if a paid Pro ships first |
 
 ## 2. The sequencing (weeks, not days)
 
@@ -93,41 +145,65 @@ Apple's reply will quote the new number. Two answers were needed:
   account be enrolled and the app transferred (new team ID)?~~
   **ANSWERED 2026-12-17 — converted/migrated in place.** "The team itself will be
   migrated to the company account and the app will be in the team", no second
-  fee, same expiration date. The *Team ID* half of the question is still
-  unstated: see §3.
+  fee, same expiration date. The *Team ID* half was answered on **2026-12-21:
+  it does not change** — see §3.
 - ~~**Does the DSA rejection block a transfer?**~~
   **Moot 2026-12-17** — there is no transfer. It was also factually overtaken: the
   declaration was *accepted* and the EU27 are live since 2026-12-11 (header).
   What remains is not a blocked transfer but a declaration that must end up
-  naming the company instead of the individual (§4b Q3).
+  naming the company instead of the individual — which Apple confirmed on
+  2026-12-21: *"you have to submit the Digital Services Act again for the
+  company"* (§4c).
 
-**Phase 3 — answer Apple's three questions (next action, 2026-12-17)**
-Apple asked: founder/co-founder? legal entity name in Roman characters? D-U-N-S?
-Send §4b, which answers those and asks the four things Apple's mail left open.
+**Phase 3 — reply and say go (next action, 2026-12-21)**
+Apple's 2026-12-17 questions (founder/co-founder, legal entity name in Roman
+characters, D-U-N-S) were **answered** by the §4b reply, and the 2026-12-21 mail
+supplied the pre-flight list plus the Team-ID, DSA and tax answers, closing with
+*"When you're ready to start the migration, or if you have any questions, please
+respond to this email."* So §4b is now history and **§4c is the message to send**:
+it confirms the pre-flight is done and asks when the window opens. Send it once
+the §1 boxes are green — at that point nothing on our side is waiting on us.
 
-**Phase 4 — the migration window (Apple's pace)**
-Apple partially deactivates the individual membership while the organisation
-enrolment is completed under the same Apple ID. **Do not enter this window with a
-version in review or a build waiting to be uploaded** — 3.4.0 was *Waiting for
-Review* on 2026-12-11 and **was released on 2026-12-12**, so that condition is
-now satisfied and the review queue is empty: schedule the migration as soon as
-Apple answers. In the same pass,
-*Agreements, Tax, and Banking* is redone as the company: the individual's W-8BEN
-is replaced by a **W-8BEN-E**, DAC7 is re-filed, and the bank account finally
-matches its holder (`Miradata SAS` has been sitting under an individual account).
-The Tax ID on the account becomes the entity's — that is the part of "associated
-with the organization name and Tax ID" that has accounting consequences.
+**Phase 4 — the migration window (Apple's pace, our scheduling)**
+Before saying go, confirm in this order: **2FA** on the Apple Account; the site
+live with the company legal notice (already true on all 12 pages); the **domain
+association** checked (owner: does `visualtalk.app`'s registrant record name
+Miradata SASU?); a fresh Kbis exported and readable; **Sales and Trends exported**
+if wanted; **no build, profile renewal or release pending**; and the bank decision
+made (only relevant if anything paid exists — CE is free with no IAP).
+Then Apple migrates the membership in place: the **CIP portal goes dark**, the
+account may be inaccessible for the duration, and the **seller / ASC company name
+becomes Miradata SASU automatically**.
+**Tax is re-filed as the company in the same pass** (Apple, 2026-12-21): the
+individual's W-8BEN becomes a **W-8BEN-E**, the agreements are re-accepted, DAC7 is
+re-filed, and the bank account finally matches its holder (`Miradata SAS` has been
+sitting under an individual account). The Tax ID on the account becomes the
+entity's — that is the part of "associated with the organization name and Tax ID"
+with accounting consequences.
+**Then the DSA is submitted again, as the company** — Apple states this explicitly
+(*"you have to submit the Digital Services Act again for the company"*). It is the
+step that can darken the EU27, so do it first, the day the account is usable.
 
 **Phase 5 — verify on the day it completes (do not assume)**
 1. **Seller and App Store Connect company name** read **Miradata SASU**. Apple
    states this is automatic and irreversible — if it reads the person, the
    migration did not finish.
-2. **The EU trader block** at the bottom of
-   `apps.apple.com/fr/app/visualtalk/id6821962299` names the company at its
-   registered office, not the individual at a home address. If it still shows the
-   person, the declaration must be re-filed as the company (§4b Q3).
-3. **Team ID** in *Certificates, IDs & Profiles* — same or new? (§3.)
-4. **Territories** still correct: all EU27 plus worldwide minus CN/RU/BY
+2. **DSA resubmission filed as the company, and its outcome tracked.** The EU
+   trader block at the bottom of `apps.apple.com/fr/app/visualtalk/id6821962299`
+   must name the company at its registered office, not the individual at a home
+   address. Until the new declaration clears, **the EU27 may be dark again**
+   (the 2026-11-23 → 2026-12-11 precedent) — check availability with the
+   storefront lookup (`?bundleId=com.katebg.visualtalk&country=fr`, `de`, `us`),
+   never from a Console row.
+3. **Team ID unchanged.** Apple's 2026-12-21 mail says it will not change, so read
+   it once in *Certificates, IDs & Profiles* when the portal returns and confirm it
+   is still **`DYH963CSCN`**. Only if it differs does §3's regeneration list apply.
+4. **Tax and agreements**: W-8BEN-E active, the agreements accepted as the
+   company, DAC7 re-filed, bank holder matching the entity.
+5. **The first post-migration upload** is the acceptance test for signing: build a
+   store IPA and confirm it signs with the surviving profile before any release
+   needs it (do not leave this for a real submission).
+6. **Territories** still correct: all EU27 plus worldwide minus CN/RU/BY
    (`export-compliance-pro.md` §5).
 
 **Phase 6 — Pro**
@@ -137,30 +213,37 @@ the same entity.
 
 ## 3. What the migration can break (do not discover this the hard way)
 
-**The one open unknown: the Team ID.** Apple's 2026-12-17 mail says the *team* is
-migrated — which suggests the Team ID survives — but it never says so explicitly,
-and Apple's public help pages for this flow do not state it either (checked
-2026-12-17). Plan for both outcomes: write down the current Team ID **before**
-the migration starts (it is the `(DYH963CSCN)` suffix in the distribution
-certificate below), then compare after. If it changed, this is the todo list:
+**The Team ID is settled: it does not change (Apple, 2026-12-21).** *"The team ID
+will not change after the migration"* — so `src-tauri/gen/apple`, the distribution
+certificate (`Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)`; the parenthesised
+suffix is the team), the provisioning profiles and the CI signing secrets all keep
+working, and the `gen/` regeneration todo list that used to live here is retired.
+What actually bites is the *blackout*, not the identifier:
 
-- **Team ID changes**: certificates, provisioning profiles and
-  `src-tauri/gen/apple` must be regenerated — `pnpm ios:init` path plus
-  `scripts/fix-ios-project.py`, then re-sign. Note the current certificate is
-  `Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)`: the person's name in
-  the CN is cosmetic, the team prefix is not.
-- **The membership cannot ship builds while it is "partially deactivated"** —
-  Apple's own wording. An approval that lands mid-migration, or a rejection that
-  needs a new binary, has nowhere to go. That is why the window is opened only
-  after 3.4.0 is out.
-- **CI signing secrets** (`APPLE_*`, and the `IOS_CI_ENABLED` job) must be
-  re-issued for the new team; the old credentials stop working.
-- **Notarization / App Store Connect API keys** are per-account: regenerate. This
-  is also the natural moment to close the 2026-12-11 gap — no ASC API key exists
-  on this machine, so every iOS upload has to go through Transporter by hand.
-  Create it **after** the migration, under the organisation
-  (Users and Access → Integrations → App Store Connect API), not before.
-- **Not affected:** Google Play, LiveKit, Android signing, the website.
+- **No certificates, identifiers or profiles while the migration runs** — Apple's
+  point 3 — and Apple's own closing paragraph adds that *"the account can't be
+  accessed as long as organization enrollment will take to complete"*. Two
+  sentences that disagree; plan for the stricter one. Nothing that needs CIP, an
+  upload or a submission can happen inside the window, and no length was quoted
+  (only *"earlier than you can expect"*). That is why the window opens now: 3.4.0
+  shipped 2026-12-12 and Pro has never been submitted, so nothing is pending.
+- **If CIP ever reports a different Team ID** (it should not): certificates,
+  provisioning profiles and `src-tauri/gen/apple` must be regenerated — the
+  `pnpm ios:init` path plus `scripts/fix-ios-project.py`, then re-sign — and the CI
+  secrets re-issued. The person's name in the certificate CN is cosmetic; the team
+  prefix is not.
+- **App Store Connect API keys** are per-account: the migration is the natural
+  moment to close the 2026-12-11 gap — no ASC API key exists on this machine, so
+  every iOS upload goes through Transporter by hand. Create it **after** the
+  migration, under the organisation (Users and Access → Integrations → App Store
+  Connect API), not before.
+- **Two things do NOT ride along (2026-12-21).** The **trader declaration must be
+  filed again for the company**, and the **tax information re-entered with new
+  agreements**. Neither is automatic, which is why the post-migration EU27 risk in
+  Phase 5 is real: a pending trader declaration hid the app from all 27 EU
+  storefronts for 18 days in November–December.
+- **Not affected:** Google Play, LiveKit, Android signing, the website, and the
+  app's availability during the migration (Apple, 2026-12-17).
 - **No cancellation step any more** (2026-12-17): there is no second membership,
   so there is no second $99 to avoid — and the individual membership must **not**
   be cancelled, because that membership is precisely what gets migrated.
@@ -223,7 +306,11 @@ available in the EU pending this verification" (the EU27 went live 2026-12-11) a
 the suggestion that the rejected declaration might block anything. **§4b is the
 current message.***
 
-## 4b. The reply to send now — answers first, then four questions
+## 4b. The reply sent on 2026-12-17 — answers first, then four questions
+
+**Status: SENT, and ANSWERED on 2026-12-21** (header). The four questions in this
+draft produced Apple's pre-flight mail, so this section is kept as the record of
+what was asked; **§4c is the message to send now.**
 
 **Send it in the thread on case 103029271288.** Unlike the DSA notification mail
 (which is no-reply and is why 2026-12-10 went through the web form), Preetham's
@@ -312,6 +399,78 @@ here next to it rather than replacing it. Attach the Kbis: Apple asked for three
 facts, and the Kbis is what substantiates the authority answer, so send it with
 the reply instead of waiting to be asked.
 
+## 4c. The message to send now — confirm the pre-flight, then ask three last things
+
+**Nothing needs asking in order to start** — Apple said "at any time" and listed the
+six pre-conditions. This reply confirms each one, then asks the three things the
+2026-12-21 mail left open (window length, whether the old trader declaration is
+deleted or superseded, and what "the domain name must be associated with your
+organization" requires concretely). Send it in the thread on **103029271288**.
+
+Before sending, make each claim below **true**, not merely plausible:
+
+- 2FA — check it on the Apple Account itself. Do not assert it from memory.
+- The site — `https://visualtalk.app` is live on the company-controlled domain and
+  the legal notice is in the footer of every page (**verified 2026-12-21** by
+  fetching the EN and FR homes, `/how-to/`, `/downloads/`, `/privacy`,
+  `/why-tauri/` and `/pro/`).
+- The domain registrant — **owner check**. If `visualtalk.app`'s public
+  registration still names the individual, either correct it first or say so in the
+  mail and ask whether it matters (that is question 3). Do not describe the domain
+  as "registered to Miradata SASU" until it is.
+- Sales and Trends — export any individual-membership report wanted for the record
+  **before** the reply, because Apple removes it at completion.
+- Nothing pending — 3.4.0 released 2026-12-12; Pro never submitted; no profile
+  renewal due.
+
+---
+
+Hello Preetham,
+
+Thank you — the list is clear, and we are ready to start whenever you are.
+
+1. **Two-factor authentication** is enabled on the Apple Account (`[APPLE_ID]`).
+2. **The organization website** is `https://visualtalk.app`, on the domain we
+   control and publicly available; the legal notice *"Published by Miradata SASU,
+   RCS Bobigny 849 735 311"* appears in the footer of every page.
+   `[If the registrar still names an individual, say so here and refer to question 3.]`
+3. **Nothing is pending on our side.** Version 3.4.0 was released on 12 December
+   2026, no version is in review, and no upload is waiting. The app is free and has
+   no in-app purchases, so the earnings/bank point does not apply to us — we will
+   still have the company's bank details in place before the migration starts if
+   anything needs re-filing.
+
+Three things we would like to know, so that we can plan around the parts of the
+process we cannot see:
+
+- **Duration.** Roughly how long does the migration take, i.e. for how long is the
+  Certificates, Identifiers & Profiles portal unavailable and the account not
+  accessible? We can plan a quiet period if we know the order of magnitude.
+- **The trader declaration (Digital Services Act).** After the migration we will
+  submit the declaration again for the company, as you describe. While that new
+  declaration is under review, does VisualTalk remain on sale in the 27 EU
+  countries? In November a pending declaration kept the app out of the EU
+  storefronts until it was approved, so we would like to know whether to expect
+  that again.
+- **The domain requirement.** Your point 2 asks that "the domain name must be
+  associated with your organization". Is the company legal notice on every page of
+  the site sufficient, or does the public registration of `visualtalk.app` itself
+  need to name Miradata SASU? If the latter, we will correct it before we start.
+
+We can supply any further document within 24 hours, and we can start on a date that
+suits your process — we would rather arrange it than have it begin mid-release.
+
+Best regards,
+
+`[FULL NAME]` — président, MIRADATA SASU
+`support@visualtalk.app` · `[PHONE]`
+
+---
+
+**If it will not accept a reply**, use the Developer Support form and quote
+**103029271288** — that form opens a **new** case each time (the 2026-12-10
+lesson), so record the new number here next to it rather than replacing it.
+
 ## 5. Do not do these
 
 - Do not resubmit as the individual **again**. The 2026-12-10 submission is the
@@ -321,10 +480,21 @@ the reply instead of waiting to be asked.
   **do not use *Business → Complete Compliance Requirements* as the reply to
   this mail** — that is the DSA surface, not the migration. Answer the case.
 - Do not enrol the organisation before the D-U-N-S matches the Kbis.
-- Do not start the migration while a version is in review or a build is mid-upload
-  (Apple deactivates the membership "partially" for the duration), and **do not
-  cancel the individual membership at any point** — that membership is what gets
-  migrated.
+- Do not start the migration while a version is in review, a build is mid-upload, or
+  a certificate/profile is due for renewal — Apple's 2026-12-21 mail puts the whole
+  *Certificates, Identifiers & Profiles* portal offline for the duration and says
+  the account "can't be accessed as long as organization enrollment will take to
+  complete". Start it in a quiet week, on purpose.
+- Do not assume the **DSA trader declaration** or the **tax/agreement records**
+  survive the migration. Apple states the opposite on 2026-12-21: the declaration
+  must be **submitted again for the company** and the tax information re-entered
+  with new agreements. Treat the EU27 going dark again during the new declaration
+  as a real possibility and verify with the storefront lookup, not the Console.
+- Do not re-issue certificates, profiles or CI secrets in preparation "for the new
+  team" — **the Team ID does not change** (2026-12-21). Re-issuing would be churn on
+  a live listing for nothing, and it cannot be done during the window anyway.
+- Do not cancel the individual membership at any point (2026-12-17) — that
+  membership is what gets migrated.
 - Do not expect, budget or pay for a second $99 (2026-12-17). If an enrolment
   screen asks for payment, stop and put the question on the case.
 
@@ -335,7 +505,7 @@ were submitted. What that means depends on **where** they went:
 
 | Flow | Effect | What to expect |
 | --- | --- | --- |
-| **Organisation enrolment** (the right place for a Kbis) | Apple verifies that the legal entity exists, at its registered address, with the named signer; fiscal documents are useful corroboration | Proceed: this is the route Apple's 2026-12-17 mail put us on — answer it with §4b |
+| **Organisation enrolment** (the right place for a Kbis) | Apple verifies that the legal entity exists, at its registered address, with the named signer; fiscal documents are useful corroboration | Proceed: this is the route Apple's 2026-12-17 mail put us on — answer it with §4c |
 | **Individual account → DSA resubmission** (`Complete Compliance Requirements`) — **this is the branch taken on 2026-12-10** | The account's entity is still the person at a home address, so a company's Kbis cannot verify it — however complete the package is | **Observed 2026-12-11: it was ACCEPTED, not rejected.** The app went live in FR/DE (see the header update and `export-compliance-pro.md` §5) |
 | **Reply on case 103022306619** | A human queues it, usually against the DSA question, sometimes against the org request | Wait for a written answer; do not re-upload the same set |
 
@@ -345,3 +515,10 @@ D-U-N-S — which is the organisation-enrolment verification *starting* on the
 already-uploaded package. Send the Kbis again with the reply so the two cannot be
 untangled, and note that sending nothing else is the correct move: no second
 compliance submission, no new document set.
+
+**2026-12-21:** the second Apple mail asks for **no documents at all** — it is a
+pre-flight list, not an evidence request. Attach the Kbis with §4c anyway (it costs
+nothing and it substantiates the authority answer), but do not reopen *Complete
+Compliance Requirements* and do not upload a fiscal package a third time. The
+document set Apple needs for the migration is the Kbis; the rest is already with
+them.

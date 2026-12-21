@@ -1,6 +1,7 @@
-import { For, Show, createEffect, onCleanup } from "solid-js";
+import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { useI18n } from "../i18n/I18nProvider";
 import { USE_CANVAS_VIDEO, startCanvasVideo } from "../lib/canvasVideoFallback";
+import { applyPreviewEffect } from "../lib/backgroundPreview";
 import { IS_PRO_EDITION } from "../lib/edition";
 
 /**
@@ -9,30 +10,74 @@ import { IS_PRO_EDITION } from "../lib/edition";
  */
 export function PreJoinScreen(props) {
   const { t } = useI18n();
-  let videoRef = null;
-  let canvasRef = null;
-  let stopCanvas = null;
+  // Element references are signals so the effects below re-run when the
+  // <video> is recreated (camera toggled off and on) or when the canvas mirror
+  // mounts — a plain variable would leave a restarted preview unstyled.
+  const [videoEl, setVideoEl] = createSignal(null);
+  const [canvasEl, setCanvasEl] = createSignal(null);
+  // Set when the segmentation runtime cannot start (ADR 0018): the panel then
+  // says so instead of leaving a button that appears to do nothing.
+  const [blurError, setBlurError] = createSignal(false);
 
-  // Attach preview stream to video element whenever it changes
+  /** True while Blur is the selection — the canvas then paints the composite. */
+  const blurActive = () => {
+    const settings = props.background?.();
+    return !!settings?.enabled && settings.kind?.type === "blur";
+  };
+  /** The canvas is the only surface that can be styled or composited reliably:
+   *  on macOS/iOS the <video> is never composited, and with Blur selected the
+   *  canvas carries the person-over-backdrop picture on every platform. */
+  const canvasVisible = () => USE_CANVAS_VIDEO || blurActive();
+
+  // Attach the preview stream and paint it through the renderer that matches
+  // the selection: the plain WKWebView mirror, or the background segmenter.
   createEffect(() => {
     const stream = props.previewStream();
-    if (videoRef && stream) {
-      videoRef.srcObject = stream;
-      videoRef.play().catch(() => {});
+    const video = videoEl();
+    const canvas = canvasEl();
+    const blur = blurActive();
+    if (!video || !stream) return;
+    // With the camera off the stream is audio-only and the <video>/<canvas> are
+    // replaced by a placeholder: nothing to attach, nothing to paint.
+    if (stream.getVideoTracks().length === 0) return;
+    video.srcObject = stream;
+    video.play().catch(() => {});
+    if (!canvas) return;
+
+    let stop = null;
+    let cancelled = false;
+    // Scoped to this run: Solid calls it before the next run and on unmount.
+    onCleanup(() => {
+      cancelled = true;
+      if (stop) stop();
+    });
+
+    if (blur) {
+      // Lazy on purpose: the MediaPipe runtime (WASM + model) is fetched on
+      // first use, and Community builds alias this module to a no-op stub.
+      import("../lib/backgroundSegmenter")
+        .then(({ startBackgroundBlurPreview }) => {
+          if (cancelled) return;
+          setBlurError(false);
+          stop = startBackgroundBlurPreview(video, canvas, {
+            onError: () => setBlurError(true),
+          });
+        })
+        .catch((error) => {
+          console.error("[background] blur unavailable:", error);
+          setBlurError(true);
+        });
+    } else if (USE_CANVAS_VIDEO) {
       // WKWebView macOS/iOS: mirror frames to canvas (native video layer may
       // never composite on screen).
-      if (USE_CANVAS_VIDEO && canvasRef) {
-        if (stopCanvas) stopCanvas();
-        stopCanvas = startCanvasVideo(videoRef, canvasRef, {
-          mirror: false,
-          contain: false,
-        });
-      }
+      stop = startCanvasVideo(video, canvas, { mirror: false, contain: false });
     }
   });
 
-  onCleanup(() => {
-    if (stopCanvas) stopCanvas();
+  // Paint the selected CSS backdrop (the colour option) on whichever surface is
+  // visible. Blur is not CSS any more — see `backgroundSegmenter.js`.
+  createEffect(() => {
+    applyPreviewEffect(props.background?.(), [videoEl(), canvasEl()]);
   });
 
   return (
@@ -59,27 +104,33 @@ export function PreJoinScreen(props) {
                 autoplay
                 playsinline
                 muted
-                ref={(el) => {
-                  videoRef = el;
-                  if (props.onVideoRef) props.onVideoRef(el);
-                }}
+                ref={setVideoEl}
                 style="transform: scaleX(1); -webkit-transform: scaleX(1);"
                 class={
-                  USE_CANVAS_VIDEO
+                  canvasVisible()
                     ? "absolute inset-0 w-full h-full opacity-0 pointer-events-none"
                     : "w-full h-full object-cover"
                 }
               />
-              {/* Canvas mirror for WKWebView macOS/iOS (video layer compositing bug) */}
-              <Show when={USE_CANVAS_VIDEO}>
-                <canvas
-                  ref={(el) => {
-                    canvasRef = el;
-                  }}
-                  class="absolute inset-0 w-full h-full pointer-events-none"
-                />
-              </Show>
+              {/* Painted surface. On WKWebView (macOS/iOS) it is the only thing
+                  that composites at all; with Blur selected it also carries the
+                  person-over-backdrop composite on every platform. Kept mounted
+                  so the render effects always have a stable ref — a hidden
+                  canvas paints nothing and costs nothing. */}
+              <canvas
+                ref={setCanvasEl}
+                class={`absolute inset-0 w-full h-full pointer-events-none ${canvasVisible() ? "" : "hidden"}`}
+              />
             </>
+          </Show>
+
+          {/* Blur failed to start: say so where the user is looking. The
+              background panel closes as soon as a swatch is picked, so a
+              message inside it would never be read. */}
+          <Show when={blurError()}>
+            <div class="absolute top-3 left-3 z-30 rounded-lg bg-red-600/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg">
+              {t("preJoin.backgroundUnavailable")}
+            </div>
           </Show>
 
           {/* Floating control panel */}

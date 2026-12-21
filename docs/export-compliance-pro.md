@@ -338,15 +338,46 @@ What to do, in order:
    (see the 2026-12-11 block), so the reason to avoid repeating it is that it
    keeps the publisher a person at a home address while the EULA and PRIVACY
    name Miradata SASU. Further resubmissions would not move path B forward.
-3. ~~Ask Apple the sequencing question~~ **Answered 2026-12-17: an in-place
-   migration of the team — no app transfer, no second fee.** The next action is
-   the reply in `apple-org-migration.md` §4b: founder status, legal entity name,
-   D-U-N-S, plus the four follow-ups (Team ID/signing, DSA carry-over,
-   tax/banking, timing).
-4. Then follow the phases: reply → let 3.4.0 leave review → the migration window
-   (*Agreements, Tax, and Banking* redone as the company: W-8BEN-E, DAC7, bank)
-   → verify the seller name, the public EU trader block, the Team ID and the
-   territories.
+3. ~~Ask Apple the sequencing question~~ **Answered 2026-12-17, completed
+   2026-12-21.** In-place migration of the team — no app transfer, no second fee —
+   and the three follow-ups are answered as well: the **Team ID does not change**,
+   the **DSA must be submitted again for the company**, and the **tax information
+   is re-entered with new agreements** (see the 2026-12-21 block below). The
+   message to send now is `apple-org-migration.md` §4c.
+4. Then follow the phases: reply to Apple (`apple-org-migration.md` §4c, the
+   pre-flight confirmation) → the migration window (the CIP portal is dark;
+   *Agreements, Tax, and Banking* redone as the company: W-8BEN-E, DAC7, bank)
+   → **resubmit the DSA as the company** → verify the seller name, the public EU
+   trader block, the Team ID and the territories.
+
+**Status 2026-12-21 — Apple stated the migration's pre-flight, and two things do
+NOT carry over (case 103029271288).** The second Developer Support mail says the
+migration can start *"at any time"* and settles the three questions that were open
+on 2026-12-17. What each part means for this packet:
+
+| Apple's 2026-12-21 point | Consequence here |
+| --- | --- |
+| *"The team ID will not change after the migration"* | certificates, provisioning profiles, `gen/apple` and the CI signing secrets survive — no re-signing wave, so no gap in which the live app cannot be updated |
+| *"Once the account becomes migrated, then you have to submit the Digital Services Act again for the company"* | **the individual-account trader declaration does not follow the entity.** This is the compliance exposure of the migration: a pending declaration is exactly what kept a live app out of all 27 EU storefronts from 2026-11-23 to 2026-12-11. File the company declaration first, then verify availability with `?bundleId=com.katebg.visualtalk&country=fr` (also `de`, `us`) rather than a Console row |
+| *"…and also the Tax information with new agreements"* | W-8BEN → **W-8BEN-E**, agreements re-accepted, DAC7 re-filed, bank holder finally matching the entity. No export-control impact |
+| *"The Certificates, Identifiers & Profiles portal is unavailable during the migration process"*, and *"the account can't be accessed as long as organization enrollment will take to complete"* | plan the window in a quiet week. The two sentences disagree about App Store Connect access, so assume the stricter reading; nothing is pending now (3.4.0 released 2026-12-12, Pro never submitted) |
+| *"Sales and Trends reports for the individual membership won't be available after the migration is complete"* | export any report wanted for the record before starting; nothing in this packet depends on it |
+| *"earnings … are sent to the bank account that was active when the migration started"* | moot for CE: free app, no in-app purchases |
+
+**Export-control position: unchanged.** The migration changes *who publishes*, not
+*what is exported* — no algorithm, curve, key size or usage changes, so **ANSSI
+attestation 34842510 stays valid**, no BIS/SBDU position moves, and the CE/Pro
+`ITSAppUsesNonExemptEncryption` answers are untouched. The publication identity in
+`EULA`, `EULA-PRO`, `PRIVACY.md` and every page of the site is *already* Miradata
+SASU; the migration is what makes the App Store agree with the documents.
+
+**Also verified 2026-12-21, from outside the repo:** the deploy that was still owed
+on 2026-12-17 has run — the live `/how-to/` advertises **3.4.0 (2026-12-12)** and
+the publisher notice sits in the footer of the EN and FR homes, `/how-to/`,
+`/downloads/`, `/privacy`, `/why-tauri/` and `/pro/`. That closes the "`pnpm
+cf:site` still owed" item of the 2026-12-17 block, and it means Apple's website
+pre-condition is satisfied on the **site** side; only the domain-registrant
+question remains open (`apple-org-migration.md` §1).
 
 Accepted cost of doing this correctly rather than quickly: **the trader identity
 stays a person while the EU27 are already live** (since 2026-12-11), so nothing

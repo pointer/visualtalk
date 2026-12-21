@@ -141,6 +141,7 @@
   "preJoin.none": "Aucun",
   "preJoin.blur": "Flou",
   "preJoin.blue": "Bleu",
+  "preJoin.backgroundUnavailable": "Le flou d'arrière-plan n'est pas disponible sur cet appareil.",
   "preJoin.alwaysShowPreview": "Toujours afficher l'aperçu",
   "preJoin.start": "Démarrer",
   "preJoin.connecting": "Connexion...",
