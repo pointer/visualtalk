@@ -341,6 +341,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | `gh release upload` says "no matches found" | `gh` honours `.gitignore` when globbing | copy the gitignored zip through `/tmp` first |
 | iOS job skipped | `IOS_CI_ENABLED` repo variable not `true` | set it; the job also needs the signing secrets |
 | iOS job cancelled ~15 min in with zero steps | runner acquisition, not a build | the job now logs `RUNNER_NAME`/ImageOS/`uname -m` and has a 60-min timeout — read those lines |
+| a **desktop** macOS matrix leg cancelled with zero steps while its sibling built fine | the account's macOS runner/quota, not the code: the queued leg is reaped ~15 min in, and a re-run still cannot get a slot | `gh run rerun <id> --failed` retries only the cancelled leg; if it recurs, publish later or accept the leg being absent — do **not** substitute a local build into a CI release without saying so |
 | Removing a throwaway `v*` tag fails | `v*` tags are protected | lift the tag protection rule first |
 | Accidental push of stray history | a local backup branch still holds the pre-rewrite commits | **never** `git push --all` / `--tags`; push one tag by name; delete the branch when comfortable |
 | Downloads page shows stale versions | `build-downloads-page.py` not re-run | regenerate from GitHub digests (`--macos-signing`, `--windows-signing`) and `pnpm cf:site` |
