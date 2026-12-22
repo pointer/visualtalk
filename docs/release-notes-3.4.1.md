@@ -3,6 +3,12 @@
 Authoritative, per-channel copy for 3.4.1. Paste from here, never from a chat
 message or a stale section.
 
+**Status 2026-12-22 18:30** — iOS **submitted to App Review**: ASC submission
+`aaa91767-d85a-42f5-8d44-0ca087883ff7` ("1 Item Submitted"), item *iOS App
+3.4.1 — 3.4.1 (3.4.1)*, submitted by kateb G. Android: AAB built and verified,
+still to be uploaded to the Play closed-testing track (production access
+denied 2026-12-09).
+
 ## 0. What is in this build, and why 3.4.1
 
 Three user-visible changes since 3.4.0:
@@ -135,6 +141,19 @@ Transporter and click **Deliver**, then in App Store Connect create the 3.4.1
 version record, attach the build once it finishes processing, paste the en-US
 copy from §2 (the listing is EN-only — fr/es only surface after localisation),
 and submit for review.
+
+Status 2026-12-22: Transporter delivered the build, it was **attached to the
+3.4.1 version record** (App Store tab → Build → `3.4.1 (3.4.1)`) and the version
+was **submitted for review at 18:30** — ASC submission
+`aaa91767-d85a-42f5-8d44-0ca087883ff7`, status *Waiting for Review*. Quote that
+ID in any support case (3.4.0 used `8e0cf5d0-fbf4-4798-9d88-efe8d5d5f8ae`).
+
+If approval arrives: check *Version Release* was left on **automatically
+release** (as for 3.4.0), then verify from outside the Console — storefront
+lookup `version` must read **3.4.1** and `currentVersionReleaseDate` must move
+(`releaseDate` stays 2026-11-23, the first release). A rejection needs a new
+build (`pnpm ios:build:store` → Transporter → attach to the same record), not a
+new version.
 
 **Play.** Production access remains **denied** (2026-12-09: 14 further days of
 engaged closed testing before re-applying), so 3.4.1 goes to the **closed
