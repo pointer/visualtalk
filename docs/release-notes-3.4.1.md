@@ -170,3 +170,49 @@ twice on that page) and `/llms.txt`; swap those to 3.4.1 and re-run
 `pnpm cf:site`. Confirm the release from outside the Console with the
 storefront lookup (`currentVersionReleaseDate` changes, `releaseDate` does not).
 
+
+## 5. GitHub release body — `v3.4.1` (CE desktop)
+
+`release.yml` creates the release as a **draft with an empty body** and builds
+the desktop bundles from the tag; paste this Markdown, check the nine assets,
+then publish. (Tagged `v3.4.1` — the first attempt used `3.4.1` without the `v`,
+which matches none of the `v*` triggers and so built nothing.)
+
+```markdown
+VisualTalk 3.4.1 — Community Edition
+
+### Fixed: chat now reaches the other side
+
+Messages, files and images sent from one participant now arrive for everyone.
+Since the 3.4.0 builds (2026-12-08 onward) each client only showed its own
+messages: the data-channel listener was unregistered while its teardown stayed
+behind, so chat, file transfer and end-to-end key exchange were never received.
+Group video was unaffected. A message that fails to send now says so instead of
+appearing in your own transcript only.
+
+### Contacts: manage the list
+
+Settings → Contacts (and the Schedule picker) gain a filter box, "Select all",
+"Delete selected" and "Delete all contacts" — both behind a confirmation — and
+**Export to CSV**, which writes the same `name,email,phone` file the importer
+reads, so the local address book finally has a backup. Nothing leaves the
+device.
+
+### Fixed: invitation email credentials
+
+- A Gmail App Password pasted with the spaces Google displays (`abcd efgh ijkl
+  mnop`) is no longer rejected: the grouping is dropped when sending.
+- A refused sign-in now names the fix (App Password for Gmail/Workspace, SMTP
+  AUTH for Microsoft 365) instead of only the server's raw reply, and Settings →
+  Invitations explains it next to the password field.
+- A batch stops after the first rejected sign-in instead of retrying for every
+  guest; unreached guests are reported as not sent.
+- Ticking "Remove saved credential" no longer deletes the saved password while
+  discarding a newly typed one, and a typed password always wins.
+
+Artifacts are checksummed in `SHA256SUMS`. The workflow builds macOS (aarch64 +
+Intel), Windows and Linux bundles and creates the release as a draft; see
+`docs/desktop-release-runbook.md` for the current signing status and the
+server-stack attachment step.
+```
+
