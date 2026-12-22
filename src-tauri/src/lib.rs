@@ -303,6 +303,8 @@ pub fn run() {
             commands::contacts::add_contact,
             commands::contacts::update_contact,
             commands::contacts::remove_contact,
+            commands::contacts::remove_contacts,
+            commands::contacts::remove_all_contacts,
             commands::contacts::import_contacts,
             commands::safety::get_demo_available,
             // Host controls: organizer-only room administration. Free in every

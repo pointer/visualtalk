@@ -126,6 +126,8 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @property {SavedContact[]} add_contact
  * @property {SavedContact[]} update_contact
  * @property {SavedContact[]} remove_contact
+ * @property {SavedContact[]} remove_contacts
+ * @property {SavedContact[]} remove_all_contacts
  * @property {ImportReport} import_contacts
  * @property {boolean} get_demo_available
  * @property {string} ask_ai

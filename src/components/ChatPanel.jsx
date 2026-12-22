@@ -357,9 +357,10 @@ export function ChatPanel(props) {
       return;
     }
 
-    // Fail-closed send: with E2EE active, sendChatMessage throws rather than
-    // leaking plaintext. On failure the message was NOT sent — keep the draft
-    // in the input and surface a visible error bubble instead.
+    // Fail-closed send: sendChatMessage throws when the message could not be
+    // published (E2EE failure, or a dead/refused data channel). On failure the
+    // message was NOT sent — keep the draft in the input and surface a visible
+    // error bubble instead of pretending it went out.
     try {
       const msg = await chat.sendChatMessage(props.room, text, props.displayName, e2eeActive());
       setMessages((prev) => [...prev, { ...msg, kind: "chat", isLocal: true }]);
@@ -374,7 +375,7 @@ export function ChatPanel(props) {
           isLocal: true,
           sender: props.room?.localParticipant?.identity || "",
           senderName: props.displayName || "",
-          text: `⚠️ [Message NOT sent — encryption failed: ${err}]`,
+          text: `⚠️ [Message NOT sent: ${err}]`,
           timestamp: Date.now(),
         },
       ]);

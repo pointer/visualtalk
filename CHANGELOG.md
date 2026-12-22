@@ -5,6 +5,79 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
+## [3.4.1] - 2026-12-22
+
+### Added
+
+- **Contacts: select all, bulk delete, delete all, and CSV export.** Settings →
+  Contacts now has a filter box, a "Select all" check-box with an
+  indeterminate state, "Delete selected (n)" and "Delete all contacts" (both
+  behind a confirmation, since the address book only exists on this device),
+  plus "Export to CSV" — the same `name,email,phone` layout the importer reads,
+  saved to `Downloads/VisualTalk/`, so the local book has a backup. The filter
+  limits what "Select all" acts on but never deletes anything by itself. In the
+  Schedule dialog the same controls tick contacts for the invitation; a
+  contact without an address for the current delivery method stays
+  unselectable, and Escape cancels an inline edit.
+
+### Internal
+
+- **Android builds: two Gradle-side traps fixed.** (1) `:app:rustBuildArm64Debug`
+  failed with `A problem occurred starting process 'command 'pnpm''` because a
+  **Gradle daemon keeps the environment it was started with** — the running one
+  had the launchd default `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, so pnpm, node and
+  cargo were all invisible; `scripts/android-gradle-daemon.py`
+  (`pnpm android:gradle`) stops the daemon so the next build inherits the
+  caller's PATH, and every `android:dev*` / `android:build*` script now runs it
+  first. (2) With pnpm reachable, the task then failed with
+  `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL × Command "tauri" not found`: Tauri
+  generates `rootDirRel = "../../../"`, which resolves to `src-tauri/`, where no
+  `@tauri-apps/cli` is installed (pnpm does not walk up directories like npm);
+  `fix-android-project.py` now moves that working directory to the repo root and
+  `--check` reports drift. Verified by rebuilding the Rust half for `arm64`.
+- `pnpm android:device` (new `scripts/android-device-check.py`) names why adb
+  cannot see a phone — nothing attached, `unauthorized` (RSA dialog unanswered),
+  `offline` — and prints the platform-specific fix, including Motorola's USB
+  preferences step and the `adb pair` wireless route. The `android:dev*` scripts
+  run it with `--wait 30` before `adb reverse`, replacing the bare
+  `adb: no devices/emulators found` with instructions. It also reports when
+  macOS enumerates a USB device that adb does not, which separates "bad cable"
+  from "USB debugging off".
+
+### Fixed
+
+- **Chat never reached the other side (regression since 3.4.0 builds).** Commit
+  `be09153` (2026-12-08) rewrote the data-channel cleanup and dropped the
+  matching `room.on(RoomEvent.DataReceived, …)` while keeping its `room.off()`,
+  so no client subscribed to incoming data packets: each side echoed its own
+  message locally and received nothing — chats, file transfers and E2EE key
+  exchange all silently stopped crossing (group video was unaffected). The
+  listener is back, `chatWiring.test.js` now fails if an unsubscribe loses its
+  subscription, and a chat publish that fails (dead room, refused data channel)
+  raises "Message NOT sent" instead of showing a bubble only the sender sees.
+  **Builds made from this tree between 2026-12-08 and this fix carry the bug** —
+  including the iOS 3.4.0 uploaded 2026-12-11 and the Play closed-test 3.4.0 —
+  so both need a rebuild; 3.3.33 is unaffected.
+- **Saved credentials could be silently deleted by the settings form.** Ticking
+  "Remove saved credential" made the save delete the SMTP password (or Twilio
+  token) and *discard* a password typed in the same pass, while reporting
+  success — the next send then said "Save the SMTP password in Settings before
+  sending email" with nothing to explain where it went. A typed value now
+  always wins over the checkbox, the checkbox is disabled while the field has
+  content (and unticks itself on typing), and the missing-credential message
+  names where to re-enter it.
+- **Invitation email: `535 5.7.8 Username and Password not accepted` (Gmail,
+  Google Workspace, Microsoft 365).** A Google App Password is shown grouped in
+  fours (`abcd efgh ijkl mnop`) and was sent to the server verbatim, which the
+  server rejects; the grouping spaces are now dropped at send time, so an
+  already-saved password is repaired without re-entering it. A credential
+  rejection now also carries one actionable line naming the fix (Gmail: a
+  16-character App Password; Microsoft 365: enable SMTP AUTH) instead of only
+  the provider's raw reply, and Settings → Invitations explains the same thing
+  next to the SMTP password field in en/fr/es. A rejected sign-in stops the
+  batch on that channel: the rest of the invitations are reported as not sent
+  rather than replayed as dozens of identical failures against the account.
+
 ## [3.4.0] - 2026-12-07
 
 ### Added

@@ -73,7 +73,10 @@ export async function sendChatMessage(room, text, senderName, e2eeActive) {
     });
 
     const encoder = new TextEncoder();
-    room.localParticipant.publishData(
+    // Awaited on purpose: a publish that fails (dead room, no permission) must
+    // reject so the caller shows "message NOT sent" instead of a bubble only
+    // this client will ever see.
+    await room.localParticipant.publishData(
       encoder.encode(JSON.stringify(encrypted)),
       { reliable: true, topic: CHAT_TOPIC }
     );
@@ -93,7 +96,7 @@ export async function sendChatMessage(room, text, senderName, e2eeActive) {
   };
 
   const encoder = new TextEncoder();
-  room.localParticipant.publishData(encoder.encode(JSON.stringify(base)), {
+  await room.localParticipant.publishData(encoder.encode(JSON.stringify(base)), {
     reliable: true,
     topic: CHAT_TOPIC,
   });
@@ -424,6 +427,13 @@ export function setupChatListener(room, handlers, e2eeActive) {
 
     handlers.onFileChunk(fileId, sequence, chunkData, participant);
   };
+
+  // Register BEFORE returning the cleanup: the handler below is the only path
+  // chat, file transfers and E2EE key exchange arrive through. It was dropped
+  // in be09153 while its `room.off()` stayed behind, so every client sent fine
+  // and received nothing — each side only ever saw its own echo.
+  // `chatWiring.test.js` pins the on/off pairing.
+  room.on(RoomEvent.DataReceived, handleData);
 
   // Forget a departing peer's key material: their rejoin re-establishes keys
   // through TOFU instead of silently reusing a stale shared secret, and their

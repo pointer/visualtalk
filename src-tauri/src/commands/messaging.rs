@@ -20,6 +20,20 @@ const TWILIO_AUTH_TOKEN_KEY: &str = "twilio-auth-token";
 const TWILIO_API_BASE: &str = "https://api.twilio.com/2010-04-01/Accounts";
 const MAX_MESSAGE_LENGTH: usize = 1_500;
 
+/// Pre-flight failures that repeat identically for every guest, so the bulk
+/// dispatcher stops after the first one instead of piling up copies
+/// (`stops_the_batch` compares against these exact strings). Each names the
+/// place to fix it, because the alternative is a wall of text in the feedback
+/// dialog with no clue where to start.
+pub(super) const NO_SMTP_CONFIG: &str =
+    "Configure the SMTP server, username, and sender address in Settings.";
+pub(super) const NO_SMTP_PASSWORD: &str =
+    "No SMTP password is saved on this device: open Settings → Invitations, paste your App Password, and send again.";
+pub(super) const NO_TWILIO_CONFIG: &str =
+    "Configure the Twilio Account SID and sender phone in Settings.";
+pub(super) const NO_TWILIO_TOKEN: &str =
+    "Save the Twilio authentication token in Settings before sending SMS.";
+
 #[derive(Debug, Serialize)]
 pub struct MessagingSettingsResponse {
     pub settings: MessagingConfig,
@@ -111,11 +125,25 @@ pub async fn send_meeting_invite(
 ///
 /// Shared by `send_meeting_invite` (single row) and `schedule::send_invitations`
 /// (bulk) so the two paths cannot drift on validation rules or message format.
-pub(super) async fn deliver_invite(
-    settings: &MessagingConfig,
+/// One invitation, checked and rendered, ready for either transport.
+///
+/// Validation is split from delivery so the bulk dispatcher can settle every
+/// row first: a guest the user must fix (no address, broken link) gets that
+/// message even when the batch has already stopped on a credential failure.
+pub(super) struct PreparedInvite {
+    method: InviteDeliveryMethod,
+    recipient: String,
+    subject: String,
+    body: String,
+}
+
+/// The per-invitation checks and the message body. No I/O, so this runs for
+/// every row before the dispatcher decides whether the transport is worth
+/// calling at all.
+pub(super) fn prepare_invite(
     invite: &AttendeeInvite,
     context: &InviteContext,
-) -> Result<(), String> {
+) -> Result<PreparedInvite, String> {
     let recipient = invite
         .recipient
         .as_deref()
@@ -152,10 +180,40 @@ pub(super) async fn deliver_invite(
         ));
     }
 
-    match invite.delivery_method {
-        InviteDeliveryMethod::Email => send_email(settings, recipient, subject, &body).await,
-        InviteDeliveryMethod::Sms => send_sms(settings, recipient, &body).await,
+    Ok(PreparedInvite {
+        method: invite.delivery_method,
+        recipient: recipient.to_string(),
+        subject: subject.to_string(),
+        body,
+    })
+}
+
+/// Hand a prepared invitation to its transport.
+pub(super) async fn deliver_prepared(
+    settings: &MessagingConfig,
+    prepared: &PreparedInvite,
+) -> Result<(), String> {
+    match prepared.method {
+        InviteDeliveryMethod::Email => {
+            send_email(
+                settings,
+                &prepared.recipient,
+                &prepared.subject,
+                &prepared.body,
+            )
+            .await
+        }
+        InviteDeliveryMethod::Sms => send_sms(settings, &prepared.recipient, &prepared.body).await,
     }
+}
+
+pub(super) async fn deliver_invite(
+    settings: &MessagingConfig,
+    invite: &AttendeeInvite,
+    context: &InviteContext,
+) -> Result<(), String> {
+    let prepared = prepare_invite(invite, context)?;
+    deliver_prepared(settings, &prepared).await
 }
 
 pub(super) fn validate_messaging_config(
@@ -228,13 +286,14 @@ async fn send_email(
         || settings.smtp_username.is_empty()
         || settings.smtp_from_email.is_empty()
     {
-        return Err(
-            "Configure the SMTP server, username, and sender address in Settings.".to_string(),
-        );
+        return Err(NO_SMTP_CONFIG.to_string());
     }
     let password = get_secret(SMTP_PASSWORD_KEY)?
         .filter(|password| !password.is_empty())
-        .ok_or("Save the SMTP password in Settings before sending email.")?;
+        .ok_or(NO_SMTP_PASSWORD)?;
+    // Applied at send time, not at save time: this also repairs a password
+    // stored before the grouping was tolerated, with no re-save needed.
+    let password = normalize_smtp_password(&password);
     if !is_valid_email(recipient) {
         return Err("The invitation recipient is not a valid email address.".to_string());
     }
@@ -271,11 +330,90 @@ async fn send_email(
         .credentials(credentials)
         .timeout(Some(Duration::from_secs(30)))
         .build();
-    mailer
-        .send(email)
-        .await
-        .map_err(|error| format!("SMTP delivery failed: {error}"))?;
+    mailer.send(email).await.map_err(|error| {
+        let raw = error.to_string();
+        match authentication_hint(&settings.smtp_host) {
+            Some(hint) if is_authentication_failure(&raw) => {
+                format!("SMTP delivery failed: {raw}\n{hint}")
+            }
+            _ => format!("SMTP delivery failed: {raw}"),
+        }
+    })?;
     Ok(())
+}
+
+/// Google prints app passwords grouped in fours — `abcd efgh ijkl mnop` — while
+/// SMTP expects the 16 characters unbroken, so the value exactly as the web page
+/// shows it is what a user pastes and what the server then rejects. Drop the
+/// spaces for that shape only; every other secret is returned untouched, so a
+/// password that legitimately contains spaces still works.
+fn normalize_smtp_password(password: &str) -> String {
+    let compact: String = password.chars().filter(|c| !c.is_whitespace()).collect();
+    let grouped_in_fours = password
+        .split_whitespace()
+        .map(str::len)
+        .collect::<Vec<_>>()
+        == [4, 4, 4, 4];
+    if grouped_in_fours && compact.len() == 16 && compact.chars().all(|c| c.is_ascii_alphabetic()) {
+        compact
+    } else {
+        password.to_string()
+    }
+}
+
+/// True when the SMTP error is a credential rejection rather than a network or
+/// TLS problem: retrying with the same credentials can only fail again, so the
+/// message is worth explaining. 535 / 5.7.8 are the standard replies Gmail,
+/// Microsoft 365 and most other relays send for "wrong username or password".
+///
+/// `pub(super)` because the bulk dispatcher uses it to stop a batch: one bad
+/// password would otherwise be replayed against the server once per guest.
+pub(super) fn is_authentication_failure(error: &str) -> bool {
+    let lower = error.to_ascii_lowercase();
+    error.contains("535")
+        || error.contains("5.7.8")
+        || lower.contains("username and password not accepted")
+        || lower.contains("invalid credentials")
+        || lower.contains("authentication failed")
+}
+
+/// One actionable sentence for a refused sign-in, tailored to the host.
+///
+/// The provider's own text ("535 5.7.8 Username and Password not accepted … go
+/// to support.google.com") names the symptom but not the cause, and the cause
+/// is nearly always the same mistake: the account password was used where an
+/// app password is required. Kept to a single line because one bad credential
+/// fails every invitation in a batch — the step-by-step lives in
+/// Settings → Invitations.
+fn authentication_hint(host: &str) -> Option<&'static str> {
+    let host = host.to_ascii_lowercase();
+    if host.contains("gmail") || host.contains("google") {
+        Some(
+            "Gmail rejects your account password — use a 16-character App Password (steps in Settings → Invitations).",
+        )
+    } else if host.contains("outlook") || host.contains("office365") || host.contains("microsoft") {
+        Some(
+            "Microsoft 365 refuses password sign-in — enable SMTP AUTH on the mailbox or use an App Password (steps in Settings → Invitations).",
+        )
+    } else {
+        None
+    }
+}
+
+/// True when every remaining row of a batch would fail for the same reason, so
+/// the dispatcher should stop instead of repeating it once per guest: the
+/// transport is not configured, the credential is missing, or the provider
+/// rejected the sign-in. A bad recipient or a rejected message is per-row and
+/// deliberately does not match.
+pub(super) fn stops_the_batch(error: &str) -> bool {
+    if error == NO_SMTP_CONFIG
+        || error == NO_SMTP_PASSWORD
+        || error == NO_TWILIO_CONFIG
+        || error == NO_TWILIO_TOKEN
+    {
+        return true;
+    }
+    is_authentication_failure(error)
 }
 
 async fn send_sms(settings: &MessagingConfig, recipient: &str, body: &str) -> Result<(), String> {
@@ -283,9 +421,9 @@ async fn send_sms(settings: &MessagingConfig, recipient: &str, body: &str) -> Re
     let from = settings.twilio_from_phone.trim();
     let auth_token = get_secret(TWILIO_AUTH_TOKEN_KEY)?
         .filter(|token| !token.is_empty())
-        .ok_or("Save the Twilio authentication token in Settings before sending SMS.")?;
+        .ok_or(NO_TWILIO_TOKEN)?;
     if account_sid.is_empty() || from.is_empty() {
-        return Err("Configure the Twilio Account SID and sender phone in Settings.".to_string());
+        return Err(NO_TWILIO_CONFIG.to_string());
     }
     let recipient =
         normalize_recipient_values(&[recipient.to_string()], InviteDeliveryMethod::Sms)?
@@ -322,17 +460,45 @@ async fn send_sms(settings: &MessagingConfig, recipient: &str, body: &str) -> Re
     Ok(())
 }
 
-fn update_secret(key: &str, value: Option<String>, clear: bool) -> Result<(), String> {
-    if clear {
-        return delete_secret(key);
-    }
-    if let Some(value) = value.filter(|value| !value.is_empty()) {
+/// What one secret update should do.
+///
+/// Split out from `update_secret` because the ordering bug this replaces was
+/// invisible: `clear` used to win over a typed value, so ticking "Remove saved
+/// credential" and pasting a new password deleted the saved one and threw the
+/// pasted value away — the save still reported success, and the next send said
+/// "Save the SMTP password in Settings".
+#[derive(Debug, PartialEq)]
+enum SecretAction {
+    Store(String),
+    Delete,
+    Keep,
+}
+
+/// Decide from the two form fields what happens to one secret.
+///
+/// A typed value always wins: the field and the checkbox answer the same
+/// question, and the field is emptied after every save, so a value can only be
+/// new. `clear` therefore only deletes when nothing was typed.
+fn secret_action(value: Option<String>, clear: bool) -> Result<SecretAction, String> {
+    if let Some(value) = value.filter(|value| !value.trim().is_empty()) {
         if value.len() > 2_048 || value.chars().any(char::is_control) {
             return Err("Credential values must be under 2048 characters and contain no control characters.".to_string());
         }
-        set_secret(key, &value)?;
+        return Ok(SecretAction::Store(value));
     }
-    Ok(())
+    Ok(if clear {
+        SecretAction::Delete
+    } else {
+        SecretAction::Keep
+    })
+}
+
+fn update_secret(key: &str, value: Option<String>, clear: bool) -> Result<(), String> {
+    match secret_action(value, clear)? {
+        SecretAction::Store(value) => set_secret(key, &value),
+        SecretAction::Delete => delete_secret(key),
+        SecretAction::Keep => Ok(()),
+    }
 }
 
 fn get_secret(key: &str) -> Result<Option<String>, String> {
@@ -428,5 +594,136 @@ mod tests {
         assert_eq!(json["smtp_port"], 587);
         assert!(json.get("smtp_password").is_none());
         assert!(json.get("twilio_auth_token").is_none());
+    }
+
+    /// Google shows app passwords grouped in fours; the server wants them
+    /// unbroken. Pasting what Google shows is the single most common cause of
+    /// `535 5.7.8 Username and Password not accepted`, so it is tolerated.
+    #[test]
+    fn a_google_app_password_pasted_with_spaces_is_accepted() {
+        assert_eq!(
+            normalize_smtp_password("abcd efgh ijkl mnop"),
+            "abcdefghijklmnop"
+        );
+        // Google's own copy-paste button keeps the spaces but not the case.
+        assert_eq!(
+            normalize_smtp_password("ABCD EFGH IJKL MNOP"),
+            "ABCDEFGHIJKLMNOP"
+        );
+    }
+
+    /// Only Google's exact shape is rewritten: a real password that happens to
+    /// contain spaces, or a 16-character secret without them, is left alone.
+    #[test]
+    fn other_smtp_passwords_are_never_rewritten() {
+        for password in [
+            "my secret pass phrase",
+            "correct horse battery staple",
+            "abcdefghijklmnop",
+            "abcd efgh ijkl",           // three groups: not an app password
+            "abcd efgh ijkl mnop qrst", // five groups
+            "abc1 efg2 ijk3 mnp4",      // groups contain digits
+            "",
+        ] {
+            assert_eq!(normalize_smtp_password(password), password);
+        }
+    }
+
+    /// The exact reply from the failure report this fixes, verbatim.
+    #[test]
+    fn gmail_535_is_recognised_as_an_authentication_failure() {
+        let reply = "permanent error (535): 5.7.8 Username and Password not accepted. \
+                     For more information, go to https://support.google.com/mail/?p=BadCredentials";
+        assert!(is_authentication_failure(reply));
+        // Transport problems are not credential problems and get no hint.
+        assert!(!is_authentication_failure(
+            "connection refused (os error 61)"
+        ));
+        assert!(!is_authentication_failure(
+            "permanent error (554): 5.7.1 message rejected as spam"
+        ));
+    }
+
+    #[test]
+    fn the_authentication_hint_matches_the_smtp_host() {
+        let gmail = authentication_hint("smtp.gmail.com").expect("gmail hint");
+        assert!(gmail.contains("App Password"));
+        assert!(
+            authentication_hint("SMTP.GMAIL.COM").is_some(),
+            "host is case-insensitive"
+        );
+        assert!(authentication_hint("smtp.office365.com").is_some());
+        assert!(authentication_hint("smtp-mail.outlook.com").is_some());
+        // A self-hosted relay gets the provider's own message and nothing else.
+        assert!(authentication_hint("smtp.example.com").is_none());
+    }
+
+    /// The bug behind "Save the SMTP password in Settings before sending email":
+    /// `clear` used to run first, so ticking "Remove saved credential" and
+    /// pasting a new password deleted the saved one and threw the pasted value
+    /// away while the save reported success.
+    #[test]
+    fn a_typed_secret_wins_over_the_clear_check_box() {
+        assert_eq!(
+            secret_action(Some("new-app-password".to_string()), true).unwrap(),
+            SecretAction::Store("new-app-password".to_string())
+        );
+    }
+
+    #[test]
+    fn clearing_only_deletes_when_nothing_was_typed() {
+        // Checkbox ticked, field empty: forget the saved credential.
+        assert_eq!(secret_action(None, true).unwrap(), SecretAction::Delete);
+        // Field blanked out to whitespace counts as nothing typed.
+        assert_eq!(
+            secret_action(Some("   ".to_string()), true).unwrap(),
+            SecretAction::Delete
+        );
+        // Neither: the saved credential stays, so re-saving other fields is safe.
+        assert_eq!(secret_action(None, false).unwrap(), SecretAction::Keep);
+        assert_eq!(
+            secret_action(Some(String::new()), false).unwrap(),
+            SecretAction::Keep
+        );
+    }
+
+    #[test]
+    fn a_typed_secret_is_stored_verbatim() {
+        // Internal spaces are significant (an app password may carry them) and
+        // must not be trimmed on the way in; send-time handles the grouping.
+        assert_eq!(
+            secret_action(Some("abcd efgh ijkl mnop".to_string()), false).unwrap(),
+            SecretAction::Store("abcd efgh ijkl mnop".to_string())
+        );
+    }
+
+    #[test]
+    fn an_unusable_secret_is_rejected_instead_of_stored() {
+        assert!(secret_action(Some("a".repeat(2_049)), false).is_err());
+        assert!(secret_action(Some("app\npassword".to_string()), false).is_err());
+        // ...even when the clear box is ticked: silently deleting the saved
+        // credential on a rejected value would be the same silent-loss bug.
+        assert!(secret_action(Some("app\npassword".to_string()), true).is_err());
+    }
+
+    /// A batch must stop on failures every guest would hit, and keep going on
+    /// the ones only that guest did.
+    #[test]
+    fn only_batch_wide_failures_stop_the_dispatch() {
+        assert!(stops_the_batch(NO_SMTP_PASSWORD));
+        assert!(stops_the_batch(NO_SMTP_CONFIG));
+        assert!(stops_the_batch(NO_TWILIO_TOKEN));
+        assert!(stops_the_batch(NO_TWILIO_CONFIG));
+        assert!(stops_the_batch(
+            "SMTP delivery failed: permanent error (535): 5.7.8 Username and Password not accepted."
+        ));
+        // Per-row problems must not abort the remaining guests.
+        assert!(!stops_the_batch(
+            "The invitation recipient is not a valid email address."
+        ));
+        assert!(!stops_the_batch(
+            "SMS provider rejected the message (400 Bad Request): {\"code\": 21211}"
+        ));
+        assert!(!stops_the_batch("connection refused (os error 61)"));
     }
 }

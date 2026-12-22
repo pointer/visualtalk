@@ -140,6 +140,25 @@ pub(crate) fn delete_contact(contacts: &mut Vec<SavedContact>, id: &str) -> Resu
     Ok(())
 }
 
+/// Delete every contact whose id appears in `ids`; returns how many rows went.
+///
+/// Unknown ids are ignored on purpose: a bulk delete carries a selection the
+/// UI captured earlier, and a row another window already removed must not make
+/// the whole action fail. Repeating the same request is therefore a no-op.
+pub(crate) fn delete_contacts(contacts: &mut Vec<SavedContact>, ids: &[String]) -> usize {
+    let before = contacts.len();
+    contacts.retain(|existing| !ids.iter().any(|id| id.trim() == existing.id));
+    before - contacts.len()
+}
+
+/// Empty the address book (Settings → Contacts "Delete all"); returns how many
+/// rows went. The rest of `AppData` — profile, notes, block list — is untouched.
+pub(crate) fn delete_all_contacts(contacts: &mut Vec<SavedContact>) -> usize {
+    let removed = contacts.len();
+    contacts.clear();
+    removed
+}
+
 /// The saved contact list, oldest first.
 #[tauri::command]
 pub fn get_contacts(state: State<'_, AppState>) -> Result<Vec<SavedContact>, String> {
@@ -181,6 +200,30 @@ pub fn update_contact(
 pub fn remove_contact(state: State<'_, AppState>, id: String) -> Result<Vec<SavedContact>, String> {
     state.update_data(|data| {
         delete_contact(&mut data.contacts, &id)?;
+        Ok(data.contacts.clone())
+    })?
+}
+
+/// Delete several contacts at once (the Settings → Contacts bulk selection);
+/// returns the updated list. Ids that are no longer saved are skipped, so a
+/// stale selection still succeeds instead of failing the whole action.
+#[tauri::command]
+pub fn remove_contacts(
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+) -> Result<Vec<SavedContact>, String> {
+    state.update_data(|data| {
+        delete_contacts(&mut data.contacts, &ids);
+        Ok(data.contacts.clone())
+    })?
+}
+
+/// Delete the whole saved-contact list; returns the (now empty) list. Only the
+/// address book is cleared — profile, notes and the block list stay.
+#[tauri::command]
+pub fn remove_all_contacts(state: State<'_, AppState>) -> Result<Vec<SavedContact>, String> {
+    state.update_data(|data| {
+        delete_all_contacts(&mut data.contacts);
         Ok(data.contacts.clone())
     })?
 }
@@ -355,6 +398,95 @@ mod tests {
         let contacts = reloaded.read_data(|data| data.contacts.clone()).unwrap();
         assert_eq!(contacts.len(), 1);
         assert_eq!(contacts[0].email, "alice@example.com");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Three contacts with distinct addresses — the fixture the bulk-delete
+    /// tests share.
+    fn three_contacts() -> Vec<SavedContact> {
+        let mut list = Vec::new();
+        insert_contact(&mut list, "Alice", "alice@example.com", "").unwrap();
+        insert_contact(&mut list, "Bob", "bob@example.com", "").unwrap();
+        insert_contact(&mut list, "Cara", "cara@example.com", "").unwrap();
+        list
+    }
+
+    #[test]
+    fn bulk_delete_removes_only_the_selected_rows() {
+        let mut list = three_contacts();
+        let doomed = vec![list[0].id.clone(), list[2].id.clone()];
+        assert_eq!(delete_contacts(&mut list, &doomed), 2);
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].email, "bob@example.com");
+    }
+
+    #[test]
+    fn bulk_delete_ignores_unknown_and_repeated_ids() {
+        let mut list = three_contacts();
+        let ids = vec![
+            list[1].id.clone(),
+            "already-gone".to_string(),
+            "  ".to_string(),
+        ];
+        assert_eq!(delete_contacts(&mut list, &ids), 1);
+        // Replaying the same request is a no-op, not an error: the UI may hold
+        // a selection from before another window deleted the row.
+        assert_eq!(delete_contacts(&mut list, &ids), 0);
+        assert_eq!(list.len(), 2);
+    }
+
+    #[test]
+    fn deleting_all_contacts_empties_the_list() {
+        let mut list = three_contacts();
+        assert_eq!(delete_all_contacts(&mut list), 3);
+        assert!(list.is_empty());
+        // ...and an already-empty book stays a clean no-op.
+        assert_eq!(delete_all_contacts(&mut list), 0);
+    }
+
+    #[test]
+    fn bulk_delete_and_delete_all_persist_to_disk() {
+        let dir = std::env::temp_dir().join(format!("vt-contacts-bulk-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let state = AppState::new(dir.clone());
+        state
+            .update_data(|data| {
+                data.contacts = three_contacts();
+                data.notes = "keep me".to_string();
+            })
+            .unwrap();
+
+        let keep = state.read_data(|data| data.contacts[1].id.clone()).unwrap();
+        state
+            .update_data(|data| {
+                let other = data
+                    .contacts
+                    .iter()
+                    .filter(|contact| contact.id != keep)
+                    .map(|contact| contact.id.clone())
+                    .collect::<Vec<_>>();
+                delete_contacts(&mut data.contacts, &other);
+            })
+            .unwrap();
+
+        let reloaded = AppState::new(dir.clone());
+        let contacts = reloaded.read_data(|data| data.contacts.clone()).unwrap();
+        assert_eq!(contacts.len(), 1);
+        assert_eq!(contacts[0].id, keep);
+
+        reloaded
+            .update_data(|data| delete_all_contacts(&mut data.contacts))
+            .unwrap();
+        let again = AppState::new(dir.clone());
+        assert!(again
+            .read_data(|data| data.contacts.clone())
+            .unwrap()
+            .is_empty());
+        // Clearing the address book must not reset anything else.
+        assert_eq!(
+            again.read_data(|data| data.notes.clone()).unwrap(),
+            "keep me"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

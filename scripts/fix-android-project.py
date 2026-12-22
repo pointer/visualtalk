@@ -125,6 +125,49 @@ def patch(path: Path, marker: str, edits: list[tuple[str, str, bool]], descripti
 VERSIONCODE_MARKER = "Deterministic Play versionCode"
 VERSIONCODE_ANCHOR = '        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()\n'
 
+# ── Working directory of the rustBuild* tasks ──
+# Tauri registers `rustBuild<Arch><Profile>` tasks that shell out to
+# `pnpm tauri android android-studio-script`. pnpm resolves that bin from the
+# project it is invoked in, and it does NOT walk up parent directories the way
+# npm does. The template's "../../../" lands in `src-tauri/`, whose
+# package.json carries only two plugin dependencies — no @tauri-apps/cli — so the
+# Android build dies with:
+#
+#   ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+#     × Command "tauri" not found
+#
+# One more level reaches the repo root, which is where pnpm installs the CLI.
+ROOTDIR_MARKER = "Gradle task working directory"
+ROOTDIR_ANCHOR = '    rootDirRel = "../../../"\n'
+ROOTDIR_PATCH = """\
+    // %s: `rustBuild*` shells out to `pnpm tauri android android-studio-script`,
+    // and pnpm resolves the CLI bin from the project it runs in (it does not
+    // walk up like npm). "../../../" lands in src-tauri/, which has no
+    // @tauri-apps/cli, so the build fails with "Command \\"tauri\\" not found".
+    // One level up is the repo root, where the CLI is installed.
+    // Added by scripts/fix-android-project.py.
+    rootDirRel = "../../../../"
+""" % ROOTDIR_MARKER
+
+
+def patch_root_dir(gradle: Path, check_only: bool) -> bool:
+    source = gradle.read_text(encoding="utf-8")
+    if ROOTDIR_MARKER in source:
+        if check_only:
+            print("• Gradle task working-directory patch already applied")
+            return True
+        return True
+    if check_only:
+        print("✗ Gradle task working-directory patch NOT applied — %s" % gradle, file=sys.stderr)
+        return False
+    if source.count(ROOTDIR_ANCHOR) != 1:
+        raise ValueError(
+            'rootDirRel anchor found %d× — template drifted' % source.count(ROOTDIR_ANCHOR)
+        )
+    gradle.write_text(source.replace(ROOTDIR_ANCHOR, ROOTDIR_PATCH), encoding="utf-8")
+    print("✓ Gradle rustBuild* working directory moved to the repo root (so `pnpm tauri` resolves)")
+    return True
+
 
 def play_version_code() -> int:
     """major*1_000_000 + minor*10_000 + patch*100, from tauri.conf.json.
@@ -228,6 +271,7 @@ def main() -> int:
             args.check,
         )
         failed |= not patch_version_code(gradle, args.check)
+        failed |= not patch_root_dir(gradle, args.check)
     except (OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 1
@@ -236,7 +280,10 @@ def main() -> int:
         print("✗ Android project patches missing — run python3 scripts/fix-android-project.py", file=sys.stderr)
         return 1
     if args.check:
-        print("✓ Android project patches applied (upload-key signing + media permissions)")
+        print(
+            "✓ Android project patches applied (upload-key signing, media permissions, "
+            "Gradle task working directory)"
+        )
     return 0
 
 

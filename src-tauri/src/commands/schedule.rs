@@ -15,7 +15,9 @@ use super::invitees::InviteDeliveryMethod;
 use super::invites::AttendeeInvite;
 // Bulk sending reuses the single-send transport (SMTP via `lettre`, SMS via
 // Twilio) and its validation, so the two paths cannot drift.
-use super::messaging::{deliver_invite, validate_messaging_config, InviteContext};
+use super::messaging::{
+    deliver_prepared, prepare_invite, stops_the_batch, validate_messaging_config, InviteContext,
+};
 use crate::events::{emit as emit_event, VtEvent};
 use crate::meeting::ScheduledMeeting;
 use crate::settings::MessagingConfig;
@@ -202,12 +204,25 @@ pub async fn send_invitations(
 /// (`invitees::MAX_INVITEES`), and fanning out would hammer the SMTP server and
 /// the Twilio rate limit at once. Split out from the command wrapper so it can
 /// be tested without a live Tauri `State`.
+///
+/// A rejected sign-in stops the batch: the provider refused the credentials,
+/// not the message, so every remaining row on that channel would fail
+/// identically — and each retry is one more bad login against the account
+/// (Gmail rate-limits those and can lock it). The remaining guests are reported
+/// as not sent rather than attempted, which is also what keeps the feedback
+/// from becoming 50 copies of the same paragraph. Tracked per channel: a wrong
+/// SMTP password says nothing about the Twilio token.
+///
+/// Every row is still validated first, so a guest the user has to fix (no
+/// address, broken link) keeps that message even after the batch has stopped.
 async fn dispatch_invitations(
     settings: &MessagingConfig,
     invites: &[AttendeeInvite],
     context: &InviteContext,
 ) -> Vec<InviteResult> {
     let mut results = Vec::with_capacity(invites.len());
+    let mut email_rejected = false;
+    let mut sms_rejected = false;
 
     for (index, invite) in invites.iter().enumerate() {
         let recipient = invite
@@ -223,9 +238,27 @@ async fn dispatch_invitations(
             InviteDeliveryMethod::Sms => "sms",
         };
 
-        let (accepted, error) = match deliver_invite(settings, invite, context).await {
-            Ok(()) => (true, None),
+        let (accepted, error) = match prepare_invite(invite, context) {
             Err(message) => (false, Some(message)),
+            Ok(prepared) => {
+                // Same value `prepare_invite` copied; read it from the invite so
+                // the prepared struct keeps its fields private.
+                let rejected = match invite.delivery_method {
+                    InviteDeliveryMethod::Email => &mut email_rejected,
+                    InviteDeliveryMethod::Sms => &mut sms_rejected,
+                };
+                if *rejected {
+                    (false, Some(SKIPPED_AFTER_CREDENTIAL_FAILURE.to_string()))
+                } else {
+                    match deliver_prepared(settings, &prepared).await {
+                        Ok(()) => (true, None),
+                        Err(message) => {
+                            *rejected = stops_the_batch(&message);
+                            (false, Some(message))
+                        }
+                    }
+                }
+            }
         };
 
         results.push(InviteResult {
@@ -240,9 +273,16 @@ async fn dispatch_invitations(
     results
 }
 
+/// What a guest is told when the batch stopped before their row was attempted.
+const SKIPPED_AFTER_CREDENTIAL_FAILURE: &str =
+    "Not sent: the provider rejected the credentials, so the rest of this batch was not attempted.";
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Only the tests compare against the exact pre-flight message; importing it
+    // at module level would be an unused import in normal builds.
+    use crate::commands::messaging::NO_SMTP_CONFIG;
 
     /// Regression guard: `send_invitations` receives exactly the JSON that
     /// `create_meeting_invite` emits for `attendee_invites`, and the webview
@@ -293,6 +333,47 @@ mod tests {
             meeting_time: "14:30".into(),
             share_link_label: "Share this Invite Link:".into(),
         }
+    }
+
+    /// The counterpart: once a row fails for a reason that will repeat, the rest
+    /// of that channel is reported as not sent instead of being attempted (and
+    /// instead of piling up identical paragraphs in the feedback dialog).
+    ///
+    /// Same offline setup: default settings mean `send_email` returns the
+    /// configuration error before touching the network or the OS keychain.
+    #[test]
+    fn a_batch_wide_failure_stops_the_remaining_rows() {
+        let invites: Vec<AttendeeInvite> = serde_json::from_value(serde_json::json!([
+            {
+                "recipient": "first@example.com",
+                "delivery_method": "email",
+                "identity": "guest-cccccccccccccccccccccccccccccccc",
+                "invite_link": "visualtalk://join?room=demo",
+            },
+            {
+                "recipient": "second@example.com",
+                "delivery_method": "email",
+                "identity": "guest-dddddddddddddddddddddddddddddddd",
+                "invite_link": "visualtalk://join?room=demo",
+            },
+        ]))
+        .unwrap();
+
+        let results = tauri::async_runtime::block_on(dispatch_invitations(
+            &MessagingConfig::default(),
+            &invites,
+            &test_context(),
+        ));
+
+        assert_eq!(results.len(), 2, "every guest still gets a row");
+        assert_eq!(results[0].error.as_deref(), Some(NO_SMTP_CONFIG));
+        // The second row names the guest but was never attempted.
+        assert_eq!(results[1].recipient, "second@example.com");
+        assert_eq!(
+            results[1].error.as_deref(),
+            Some(SKIPPED_AFTER_CREDENTIAL_FAILURE)
+        );
+        assert!(!results[1].accepted);
     }
 
     /// A batch reports one row per invite and never fails wholesale: the

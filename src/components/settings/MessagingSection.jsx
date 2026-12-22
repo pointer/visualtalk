@@ -152,7 +152,14 @@ export function MessagingSection() {
                   type="password"
                   autoComplete="new-password"
                   value={smtpPassword()}
-                  onInput={(event) => setSmtpPassword(event.currentTarget.value)}
+                  onInput={(event) => {
+                    const value = event.currentTarget.value;
+                    setSmtpPassword(value);
+                    // Typing is the newer answer: untick "Remove saved
+                    // credential" so the form never shows both "replace" and
+                    // "delete" at once.
+                    if (value) setClearSmtpPassword(false);
+                  }}
                   placeholder={smtpPasswordConfigured() ? t("settings.messaging.secretSaved") : ""}
                   class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
                 />
@@ -161,12 +168,19 @@ export function MessagingSection() {
                     <input
                       type="checkbox"
                       checked={clearSmtpPassword()}
+                      disabled={smtpPassword().length > 0}
                       onChange={(event) => setClearSmtpPassword(event.currentTarget.checked)}
                     />
                     {t("settings.messaging.clearSavedSecret")}
                   </span>
                 </Show>
               </label>
+              {/* Where the mistake actually happens: Gmail (and Microsoft 365)
+                  refuse the account password, so the fix belongs next to the
+                  field rather than only in the delivery error. */}
+              <p class="text-xs text-gray-500 sm:col-span-2">
+                {t("settings.messaging.appPasswordHint")}
+              </p>
             </div>
           </section>
 
@@ -208,7 +222,11 @@ export function MessagingSection() {
                   type="password"
                   autoComplete="new-password"
                   value={twilioAuthToken()}
-                  onInput={(event) => setTwilioAuthToken(event.currentTarget.value)}
+                  onInput={(event) => {
+                    const value = event.currentTarget.value;
+                    setTwilioAuthToken(value);
+                    if (value) setClearTwilioAuthToken(false);
+                  }}
                   placeholder={twilioAuthTokenConfigured() ? t("settings.messaging.secretSaved") : ""}
                   class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 font-mono text-white outline-none focus:border-blue-500"
                 />
@@ -217,6 +235,7 @@ export function MessagingSection() {
                     <input
                       type="checkbox"
                       checked={clearTwilioAuthToken()}
+                      disabled={twilioAuthToken().length > 0}
                       onChange={(event) => setClearTwilioAuthToken(event.currentTarget.checked)}
                     />
                     {t("settings.messaging.clearSavedSecret")}
