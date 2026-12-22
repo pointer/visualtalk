@@ -5,9 +5,10 @@ message or a stale section.
 
 **Status 2026-12-22 18:30** — iOS **submitted to App Review**: ASC submission
 `aaa91767-d85a-42f5-8d44-0ca087883ff7` ("1 Item Submitted"), item *iOS App
-3.4.1 — 3.4.1 (3.4.1)*, submitted by kateb G. Android: AAB built and verified,
-still to be uploaded to the Play closed-testing track (production access
-denied 2026-12-09).
+3.4.1 — 3.4.1 (3.4.1)*, submitted by kateb G. Android: AAB uploaded to the Play
+**closed testing (Alpha)** track — track Active, release **3040100 (3.4.1) in
+review**, 178 countries / regions, 18,503 supported devices. Nothing is on the
+production track (access still denied 2026-12-09).
 
 ## 0. What is in this build, and why 3.4.1
 
