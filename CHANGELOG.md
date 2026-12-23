@@ -16,6 +16,12 @@ Pro; unmarked items ship in every edition.
   rows behind the system navigation bar and the button labels disappeared. The
   insets now live on `#root`, the shells fill it (`h-full`), and the meeting
   footer and mobile tab bar own the bottom inset themselves.
+- **Toolbar buttons fill the bar instead of the first two thirds of it.** The
+  grid was hardcoded to 8/9 columns while Community renders 6 buttons on mobile
+  (no screen share, no Record/Stream) and 7 on desktop, so labels truncated to
+  "Mus…" / "Participa…" and a quarter of the bar stayed empty. The column count
+  now follows the buttons that actually render, including the organizer-only
+  Stream button.
 
 ## [3.4.1] - 2026-12-22
 

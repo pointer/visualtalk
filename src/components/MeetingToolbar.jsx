@@ -4,20 +4,37 @@ import { SUPPORTS_SCREEN_SHARE } from "../lib/platform";
 import { IS_PRO_EDITION } from "../lib/edition";
 
 /**
- * Meeting action toolbar with 8 buttons:
- * Mute, Camera, Screen Share, Raise Hand, Chat, People, Record, Leave.
- * All state props are SolidJS signal accessors.
+ * Meeting action toolbar: Mute, Camera, Screen Share, Raise Hand, Chat, People,
+ * Record, Stream, Leave. All state props are SolidJS signal accessors.
  *
- * Screen Share is desktop-only (see lib/platform.js), so mobile renders 7 cells.
+ * Screen Share is desktop-only (see lib/platform.js), Record/Stream are Pro
+ * only (ADR 0002/0008) and Stream additionally needs the organizer role — so
+ * the number of cells on screen ranges from 6 (Community, mobile) to 9.
  */
-// Tailwind's scanner only sees whole class names in the source, hence the
-// literal ternary instead of an interpolated `grid-cols-${count}`.
-const GRID_COLS = SUPPORTS_SCREEN_SHARE ? "grid-cols-9" : "grid-cols-8";
+// Tailwind's scanner only sees whole class names in the source, hence a lookup
+// table of literals instead of an interpolated `grid-cols-${count}`. The cell
+// count MUST follow the rendered buttons: a fixed 8/9-column grid squeezed the
+// Community mobile toolbar into the first 6 of 8 columns, truncating every
+// label ("Mus…", "Participa…") and leaving a dead quarter on the right.
+const GRID_COLS = {
+  6: "grid-cols-6",
+  7: "grid-cols-7",
+  8: "grid-cols-8",
+  9: "grid-cols-9",
+};
+// mute, camera, raise hand, chat, people, leave
+const ALWAYS_VISIBLE = 6;
 
 export function MeetingToolbar(props) {
   const { t } = useI18n();
+  const buttonCount = () =>
+    ALWAYS_VISIBLE +
+    (SUPPORTS_SCREEN_SHARE ? 1 : 0) +
+    (IS_PRO_EDITION ? 1 : 0) +
+    (IS_PRO_EDITION && props.canStream?.() ? 1 : 0);
+  const gridCols = () => GRID_COLS[buttonCount()] || GRID_COLS[9];
   return (
-    <div class={`max-w-lg mx-auto grid ${GRID_COLS} gap-x-0.5 justify-items-center items-start`}>
+    <div class={`max-w-lg mx-auto grid ${gridCols()} gap-x-0.5 justify-items-center items-start`}>
 
       {/* 1. Mute */}
       <button
