@@ -159,6 +159,11 @@ product-release/visualtalk-server-*.zip
 # regenerated per release; not source.
 product-release/play/
 
+# iOS store artifacts (VisualTalk-<ver>-<bundle>.ipa): local-only. The IPA is
+# reproducible from the tree with `pnpm ios:build:store`, and the committed
+# provenance lives in docs/release-notes-<ver>.md (§4) with its SHA-256.
+product-release/ios/
+
 # Owner's Play working folder (policy copy + HTML render): local-only. The
 # hosted policy at visualtalk.app/privacy is rendered from the canonical
 # PRIVACY.md at deploy time, so a second copy here can only drift.

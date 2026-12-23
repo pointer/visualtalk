@@ -1,0 +1,195 @@
+# Release notes — 3.4.2
+
+Authoritative, per-channel copy for 3.4.2. Paste from here, never from a chat
+message or a stale section.
+
+**Status 2026-12-23 — BUILT, NOT SUBMITTED.** Both store artifacts exist and are
+verified (§4); the two uploads are owner-gated and have not happened:
+
+- **App Store**: no App Store Connect API key on this machine
+  (`~/.appstoreconnect`, `AC_PASSWORD`, `~/.netrc` all absent), so the IPA must
+  be delivered with Transporter and submitted from the Console (§3).
+- **Play**: production access was **denied 2026-12-09** and nothing in this
+  session shows that changing, so the reachable track is **closed testing
+  (Alpha)**. Production stays blocked until Google grants access — do not
+  attempt a production release before Console shows *Production → Active*.
+
+Nothing is in review on either store while this file says BUILT, which is also
+the only safe window for the Apple organisation migration (see §6).
+
+## 0. What is in this build, and why 3.4.2
+
+Three user-visible changes since 3.4.1 (live on iOS since 2026-12-22, on Play
+alpha `3040100`):
+
+1. **The chat composer writes across several lines** — `fix(chat)` `3c8094c`.
+   The composer was an `<input type="text">`, which can never hold a newline, so
+   Shift+Return did nothing and a long draft could not be laid out or reviewed
+   before sending. It is now a textarea that grows to about five lines and then
+   scrolls, with an explicit Return policy: Return sends, Shift+Return breaks
+   the line, an autocorrect/IME Return never sends half-composed text, and a
+   held or repeated Return is swallowed instead of re-publishing the draft (or
+   typing a newline into the draft it failed to send). Message bubbles keep the
+   newlines and the mobile Return key reads "Send".
+2. **Phones: the meeting buttons are no longer cut off** — `fix(mobile)`
+   `a11b966`. The safe-area insets were padding on `html, body` while the
+   window shells used `h-screen` (100vh); the child overflowed the body's
+   content box and `overflow: hidden` clipped the footer's last rows behind the
+   navigation bar (reported on a Moto G67 with a screenshot). The insets now
+   live on `#root`, both shells are `h-full`, and the footer / mobile tab bar
+   own the bottom inset.
+3. **Every toolbar label fits its row** — `fix(toolbar)` `8728917`. The grid was
+   hardcoded to 8/9 columns while Community renders 6 buttons on mobile (no
+   screen share, no Record/Stream) and 7 on desktop, so labels truncated to
+   "Mus…" / "Participa…" and a quarter of the bar stayed empty. The column count
+   now follows the rendered buttons, including the organizer-only Stream button.
+
+Internal only (no store copy needed): `pnpm check:mobile-layout`
+(`scripts/check-mobile-layout.py`, `953811a`) measures both shells in headless
+Chrome at 370×768 and fails on a clipped footer or a mismatched grid, with
+`--before` re-rendering the pre-fix rules to prove the check still catches the
+regression.
+
+Version arithmetic: **3.4.2** → `3040200` on Play (`major*1e6 + minor*1e4 +
+patch*1e2`, injected by `scripts/fix-android-project.py`), `CFBundleShortVersionString`
+/ `CFBundleVersion` `3.4.2` on iOS.
+
+## 1. Play — closed testing (Alpha), 3.4.2 / `3040200`
+
+500-character limit per language (counted, not estimated).
+
+**en-US — 264 chars**
+
+```
+Chat accepts several lines: Shift+Return starts a new line, the box grows as you type, and an autocorrect or repeated Return no longer sends half-written text. On phones the meeting buttons are no longer cut off by the system bar, and every label now fits the row.
+```
+
+**fr-FR — 307 chars**
+
+```
+Le chat accepte plusieurs lignes : Maj+Entrée ajoute un saut de ligne, le champ grandit à la frappe, et une correction automatique ou un Entrée répété n'envoie plus un texte à moitié écrit. Sur téléphone, les boutons de réunion ne sont plus coupés par la barre système et chaque libellé tient dans la ligne.
+```
+
+Testers on 3.3.43 / 3.4.0 also receive organizer tools, saved contacts and the
+3.4.1 chat-delivery fix with their first update — the copy above only describes
+*this* build, which is correct for an update note.
+
+## 2. App Store — "What's New"
+
+The listing is **EN-only** (`languageCodesISO2A: ["EN"]`), so fr/es surface only
+after the listing is localised. Counted lengths in brackets.
+
+**en-US — 373 chars**
+
+```
+Chat now writes across several lines. Shift+Return starts a new line, the composer grows as you type and scrolls past about five lines, and an autocorrect pop-up or a repeated Return no longer sends half-written text. Every message keeps its line breaks.
+
+On phones, the meeting buttons are no longer cut off by the system navigation bar, and all of the labels fit the row.
+```
+
+**fr-FR — 427 chars**
+
+```
+Le chat écrit désormais sur plusieurs lignes : Maj+Entrée ajoute un saut de ligne, le champ grandit à la frappe et défile au-delà d'environ cinq lignes, et une correction automatique ou un Entrée répété n'envoie plus un texte à moitié écrit. Chaque message conserve ses sauts de ligne.
+
+Sur téléphone, les boutons de réunion ne sont plus coupés par la barre de navigation du système et tous les libellés tiennent dans la ligne.
+```
+
+**es-ES — 422 chars**
+
+```
+El chat ahora escribe en varias líneas: Mayús+Intro añade un salto de línea, el campo crece al escribir y se desplaza a partir de unas cinco líneas, y una corrección automática o un Intro repetido ya no envía un texto a medio escribir. Cada mensaje conserva sus saltos de línea.
+
+En el teléfono, los botones de la reunión ya no quedan cortados por la barra de navegación del sistema y todas las etiquetas caben en la fila.
+```
+
+## 3. Upload hand-off (owner — both stores need your login)
+
+**App Store — 3.4.2**
+
+1. Open **Transporter.app**, add
+   `product-release/ios/VisualTalk-3.4.2-com.katebg.visualtalk.ipa`, Deliver.
+   Wait for "the app has finished processing" (a delivered build is *not* a
+   submission).
+2. App Store Connect → VisualTalk → **3.4.2** version record → paste the §2
+   en-US *What's New* → attach the processed build → answer the encryption
+   question as already recorded in `docs/export-compliance-pro.md` §6
+   (`ITSAppUsesNonExemptEncryption` ships **false**, exempt mass-market basis)
+   → **Submit for review**.
+3. To make future uploads scriptable: Users and Access → Integrations → App
+   Store Connect API → drop the `.p8` in `~/.appstoreconnect/private_keys/`,
+   then `xcrun altool --upload-app -f <ipa> -t ios --apiKey <KEY_ID>
+   --apiIssuer <ISSUER_ID>`.
+
+**Play — 3.4.2 / `3040200`**
+
+1. Play Console → **Closed testing (Alpha)** → Create new release → upload
+   `product-release/play/VisualTalk-3.4.2-3040200-universal-signed.aab` → paste
+   §1 en-US and fr-FR → roll out to 100 %.
+2. **Do not touch the production track.** Access was denied 2026-12-09; the
+   14-day engaged-testing requirement is what the closed track is for. If
+   Console now shows *Production → Active*, this same AAB can be promoted —
+   its `3040200` is unconsumed until a bundle carrying it is processed.
+3. Record the upload in `docs/play-store-submission.md` §1 (date, versionName,
+   versionCode, artifact, SHA-256). A rebuild after an upload needs a version
+   bump first, or Play rejects the bundle.
+
+## 4. Artifact verification (2026-12-23, this machine)
+
+| | Android | iOS |
+| --- | --- | --- |
+| file | `product-release/play/VisualTalk-3.4.2-3040200-universal-signed.aab` | `product-release/ios/VisualTalk-3.4.2-com.katebg.visualtalk.ipa` |
+| size | 41 808 755 B | 7 722 279 B |
+| SHA-256 | `1b6ee2d9a0ae579e91ee553a5e486cb1a62635c65f907c764748acb9210b46f8` | `3494f81df72be7138b034e19597e60da677fd4cccf48a8ed33d3a677a1ffedc8` |
+| id / version | `com.katebg.visualtalk` / **3040200** / 3.4.2 | `com.katebg.visualtalk` / **3.4.2** (both keys) |
+| signing | upload key `CN=VisualTalk Upload Key` `3F:83:5B:92:8D:00:38:0E:26:95:FB:1A:7E:E0:4D:10:F0:87:72:48:63:6B:84:FA:D0:08:32:42:F5:DD:3A:EF`; `jarsigner -verify` → "jar verified." | `Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)`, TeamIdentifier `DYH963CSCN`, `get-task-allow=false`, `beta-reports-active=true` |
+| other | `bundletool dump manifest`: minSdk 26, targetSdk 37, ABIs arm64-v8a / armeabi-v7a / x86 / x86_64 | `ITSAppUsesNonExemptEncryption=false`, `MinimumOSVersion 15.0`, display name `VisualTalk` |
+| build provenance | CE stub (`setup-pro.py --check` reports COMMUNITY STUB; no `Aes256Gcm` marker) — correct for the free listing | CE bundle id, not the Pro overlay |
+
+Both files are also copied to `~/Backups/` with identical hashes.
+
+Tree state for the builds: `gen/android` regenerated and re-patched
+(`fix-android-project.py`: signing, media/contacts permissions, deep links,
+`versionCode` 3040200, Gradle working directory); `keystore.properties` had to
+be restored from `~/Keys/visualtalk-play/` (the documented 2026-12-08 trap —
+without it the bundle comes out unsigned); `gen/apple` regenerated with
+`pnpm ios:init`, `fix-ios-project.py --check` clean, version 3.4.2 in
+`visualtalk_iOS/Info.plist`.
+
+## 5. Checks run before the builds
+
+`pnpm test` 59/59 · `pnpm build` · `pnpm check:pro-frontend` ·
+`scripts/check_jsx_refs.py` 41 files · `pnpm i18n:check` 407 keys ·
+`pnpm check:mobile-layout` 11 checks (13 with `--before`) ·
+`cargo check` clean (only the four known baseline warnings) ·
+`pnpm notices` regenerated + `pnpm license:check` green (version header only) ·
+`fix-android-project.py --check` · `fix-ios-project.py --check`.
+
+## 6. Open gates that are not code
+
+- **Play production access** — denied 2026-12-09 ("testers were not engaged",
+  "no testing best practices"). Nothing here changes that; the closed track
+  accumulates the evidence.
+- **Apple organisation migration** (Miradata SASU) — Developer Support gave the
+  go on 2026-12-21: Team ID `DYH963CSCN` survives, the DSA declaration must be
+  re-submitted **for the company** (the EU27 can go dark while it is reviewed;
+  the 2026-11-23 → 2026-12-11 precedent was 18 days), and tax/agreements are
+  re-filed (W-8BEN → W-8BEN-E, DAC7, bank holder). **Do not start the window
+  while 3.4.2 is in review** — the membership is partially deactivated during
+  the migration, so a rejection that needs a new build would have nowhere to go.
+  Sequence: submit 3.4.2 → release → then migrate.
+- **Encryption** — `ITSAppUsesNonExemptEncryption=false` is an owner decision
+  (2026-12-08) resting on the §3 analysis in `docs/export-compliance-pro.md`;
+  the written counsel opinion and the SBDU/EU position are still owed and a
+  dissent forces the documented revert to YES before submission.
+
+## 7. After the release actually happens
+
+1. Verify from **outside** the Console — storefront lookup
+   (`?bundleId=com.katebg.visualtalk&country=fr|de|us`) must report
+   `version` **3.4.2** and a `currentVersionReleaseDate` of that day. A Console
+   row saying "Ready for Distribution" is not proof.
+2. Swap the site copy (`site/how-to/` prose **and** JSON-LD step 1, `/llms.txt`)
+   to 3.4.2, then run `pnpm cf:site` — the deploy is a separate step.
+3. Update `docs/export-compliance-pro.md` §5 status block (EN + FR) and the
+   Play packet §1 row with the real upload/release dates.

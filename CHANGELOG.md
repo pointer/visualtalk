@@ -5,10 +5,18 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
-## [Unreleased]
+## [3.4.2] - 2026-12-23
 
 ### Fixed
 
+- **Chat writes across several lines.** The composer was an `<input type="text">`,
+  which can never hold a newline — so Shift+Return did nothing and a long draft
+  could not be laid out or reviewed before sending. It is now a textarea that
+  grows to about five lines and then scrolls, with an explicit Return policy:
+  Return sends, Shift+Return breaks the line, an autocorrect/IME Return never
+  sends half-composed text, and a held or repeated Return is swallowed instead
+  of re-publishing the draft (or typing a newline into the one it failed to
+  send). Message bubbles keep the newlines. The mobile Return key reads "Send".
 - **Android/iOS: the meeting toolbar is no longer cut off at the bottom.** The
   safe-area insets used to be padding on `html, body` while the meeting and
   dashboard shells were sized with `h-screen` (100vh) — the child was taller
@@ -22,6 +30,17 @@ Pro; unmarked items ship in every edition.
   "Mus…" / "Participa…" and a quarter of the bar stayed empty. The column count
   now follows the buttons that actually render, including the organizer-only
   Stream button.
+
+### Internal
+
+- `pnpm check:mobile-layout` (`scripts/check-mobile-layout.py`) measures the
+  meeting and dashboard shells in headless Chrome at 370×768 with the system-bar
+  insets written out as numbers, so neither failure above can come back
+  unnoticed. `--before` renders the pre-fix rules and asserts they still
+  overflow; a drift guard fails the check when the mirrored classes move.
+- `chatComposer.test.js` pins the Return policy and `chatWiring.test.js` pins
+  the textarea/policy pairing, so a "simplification" back to an `<input>` fails
+  the suite instead of silently losing multi-line drafts.
 
 ## [3.4.1] - 2026-12-22
 
