@@ -68,6 +68,7 @@
     "notices": "python3 scripts/generate-notices.py",
     "license:check": "python3 scripts/generate-notices.py --check",
     "i18n:check": "python3 scripts/check_i18n_parity.py",
+    "check:mobile-layout": "python3 scripts/check-mobile-layout.py",
     "cf:check": "python3 scripts/deploy-cloudflare.py check",
     "cf:stage": "python3 scripts/deploy-cloudflare.py stage",
     "cf:pages": "python3 scripts/deploy-cloudflare.py pages",
