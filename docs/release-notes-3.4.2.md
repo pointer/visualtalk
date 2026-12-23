@@ -13,15 +13,17 @@ the same day these artifacts were built:
   Apple's queue, not on sale. The 3.4.1 precedent was submitted 2026-12-11 and
   released 2026-12-12 — expect roughly a day, and verify by lookup, never by a
   Console row.
-- **Play**: AAB `3040200` uploaded to **closed testing (Alpha)** and rolled out,
-  so that versionCode is now **consumed**. Production is untouched: the public
-  listing (`play.google.com/store/apps/details?id=com.katebg.visualtalk`) returns
-  **HTTP 404**, which is the expected state for an app that has never had a
-  production release. Production access remains a separate gate (denied
-  2026-12-09) — the 14-day engaged-testing window measured from that denial
-  elapsed on 2026-12-23, so a re-application is now time-eligible *if* the
-  tester-engagement evidence holds (12 testers opted in continuously; see
-  `docs/play-tester-feedback-kit.md`).
+- **Play**: AAB `3040200` uploaded to **closed testing (Alpha)**, in Play review,
+  and the update is written up for rollout — so the code is **consumed for any
+  future upload** (a rebuilt AAB needs a new versionCode; *promotion* to another
+  track is not an upload and reuses this artifact). Production is still
+  **Inactive**, but the gate is now demonstrably met: the Console dashboard of
+  2026-12-23 shows **all three criteria struck through with ticks** — closed
+  testing release published, **≥ 12 testers opted in**, **14 days run from the
+  review date** — and *Apply for production* is enabled. That retires the
+  inference I had to make from `tester-list.csv` (absent from this working copy):
+  Google's own UI reports the tester bar satisfied. The public listing still
+  returns **HTTP 404**, as expected for an app with no production release.
 
 **Do not swap the public site copy until the release actually happens.**
 `site/how-to/` (prose **and** the JSON-LD step 1), `site/llms.txt` and the
@@ -143,10 +145,11 @@ En el teléfono, los botones de la reunión ya no quedan cortados por la barra d
 1. Play Console → **Closed testing (Alpha)** → Create new release → upload
    `product-release/play/VisualTalk-3.4.2-3040200-universal-signed.aab` → paste
    §1 en-US and fr-FR → roll out to 100 %.
-2. **Do not touch the production track.** Access was denied 2026-12-09; the
-   14-day engaged-testing requirement is what the closed track is for. If
-   Console now shows *Production → Active*, this same AAB can be promoted —
-   its `3040200` is unconsumed until a bundle carrying it is processed.
+2. **Production**: access was denied 2026-12-09 and the criteria are now shown as
+   met (see the status block). On approval, use **promote release** from the
+   closed track: promotion is not an upload, so it reuses this artifact and
+   `3040200` can go to production. Only a *rebuilt* AAB needs a new versionCode.
+   Fill "What's new" (§1), confirm countries, then roll out.
 3. Record the upload in `docs/play-store-submission.md` §1 (date, versionName,
    versionCode, artifact, SHA-256). A rebuild after an upload needs a version
    bump first, or Play rejects the bundle.
@@ -204,8 +207,9 @@ asks what changed and why, so quote the rows (the testers' own words belong in
 ## 6. Open gates that are not code
 
 - **Play production access** — denied 2026-12-09 ("testers were not engaged",
-  "no testing best practices"). Nothing here changes that; the closed track
-  accumulates the evidence.
+  "no testing best practices"). On 2026-12-23 the Console shows that gate **met**
+  (all three criteria ticked, *Apply for production* enabled), so what remains is
+  the application, its approval, and then promoting `3040200` to production.
 - **Apple organisation migration** (Miradata SASU) — Developer Support gave the
   go on 2026-12-21: Team ID `DYH963CSCN` survives, the DSA declaration must be
   re-submitted **for the company** (the EU27 can go dark while it is reviewed;

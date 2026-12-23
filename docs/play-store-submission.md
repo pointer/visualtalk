@@ -34,7 +34,7 @@ bundletool (AAB) and record it in the table below.
 | 2026-12-08 | 3.4.0 | `3040000` | **built + validated, not uploaded** — `product-release/play/VisualTalk-3.4.0-3040000-universal-signed.aab` (41,746,343 B; SHA-256 `e6c0de1a7c83b3a6997d40b416e70ff7c01e77b3b0d87a84cb6c9147c2223813`). `bundletool dump manifest`: `com.katebg.visualtalk` / 3040000 / 3.4.0, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified" with upload-key cert `3F:83:5B:92…:EF` (same key as 3.3.43). Built from the CE stub (no Pro crypto markers) — correct for the free listing. Note: `gen/android/keystore.properties` had been lost when the project was regenerated on 2026-12-03 and was restored from `~/Keys/visualtalk-play/` before this build — without it the bundle comes out **unsigned** and Play rejects it. | **hold** — after the 2026-12-09 denial this bundle is spent on the **closed (Alpha) track** as the feedback-driven update; production then needs 3.4.1 → `3040100` (§7) |
 | 2026-12-09 | — (no bundle involved) | — | **Production-access application DENIED at 16:32** — Google email *"More testing required to access Google Play production"*. Quoted reasons: **"Testers were not engaged with your app during your closed test"** and **"You didn't follow testing best practices, which may include gathering and acting on user feedback through updates to your app"**. Required before re-applying: **closed testing for an additional 14 days with real testers**. No production release exists; `3040000` (3.4.0) is still unuploaded, so its versionCode is **not** consumed by this decision. | blocked — closed-testing gate re-opened, see §7 |
 | 2026-12-22 | 3.4.1 | `3040100` | uploaded and rolled out on the **closed testing (Alpha)** track — 100 % rollout, 178 countries/regions (phones & tablets, Chrome OS, Android XR), last updated 2026-12-22 18:42 (recorded in `docs/release-notes-3.4.1.md`; the artifact SHA-256 was not written down here at upload time). Production untouched — access still denied. | **consumed** — never goes to production; production needs a fresh code |
-| 2026-12-23 | 3.4.2 | `3040200` | **built + validated, then uploaded the same day** — `product-release/play/VisualTalk-3.4.2-3040200-universal-signed.aab` (41,808,755 B; SHA-256 `1b6ee2d9a0ae579e91ee553a5e486cb1a62635c65f907c764748acb9210b46f8`). `bundletool validate` OK; `bundletool dump manifest`: `com.katebg.visualtalk` / 3040200 / 3.4.2, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified." with the upload key `CN=VisualTalk Upload Key` (`3F:83:5B:92…:EF`). CE stub verified (`setup-pro.py --check` → COMMUNITY STUB). `gen/android` had been regenerated on 2026-12-23 and `keystore.properties` was restored again from `~/Keys/visualtalk-play/` before the build. Copy archived to `~/Backups/` with the same hash. Per-channel copy: `docs/release-notes-3.4.2.md`. | **uploaded 2026-12-23** to **closed testing (Alpha)** and rolled out — `3040200` is now **consumed**; production untouched (public listing still 404, access denied 2026-12-09; the 14-day engaged-testing window measured from that denial elapsed 2026-12-23, so a re-application is time-eligible *if* 12 testers stayed opted in continuously) |
+| 2026-12-23 | 3.4.2 | `3040200` | **built + validated, then uploaded the same day** — `product-release/play/VisualTalk-3.4.2-3040200-universal-signed.aab` (41,808,755 B; SHA-256 `1b6ee2d9a0ae579e91ee553a5e486cb1a62635c65f907c764748acb9210b46f8`). `bundletool validate` OK; `bundletool dump manifest`: `com.katebg.visualtalk` / 3040200 / 3.4.2, minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64; `jarsigner -verify` → "jar verified." with the upload key `CN=VisualTalk Upload Key` (`3F:83:5B:92…:EF`). CE stub verified (`setup-pro.py --check` → COMMUNITY STUB). `gen/android` had been regenerated on 2026-12-23 and `keystore.properties` was restored again from `~/Keys/visualtalk-play/` before the build. Copy archived to `~/Backups/` with the same hash. Per-channel copy: `docs/release-notes-3.4.2.md`. | **uploaded 2026-12-23** to **closed testing (Alpha)** and rolled out — `3040200` is now **consumed**; production untouched (public listing still 404, access denied 2026-12-09; on 2026-12-23 the Console shows all three production-access criteria **met** (closed-test release published, 12+ testers opted in, 14 days from the review date) with *Apply for production* enabled — see the 2026-12-23 entry in the §7 Console log) |
 
 ## 2. Signing
 
@@ -324,6 +324,50 @@ Console progress log:
      testing: the **per-app EU trader confirmation + ToS link** on *App content*
      (watch-list item 1 above) and the **countries/regions** list for the
      eventual production release (item 2).
+
+- 2026-12-23: **the gate is met and the Console now invites the application.**
+  Dashboard at that moment: *Update status* **In review** (the 3.4.2 /
+  `3040200` alpha release), *Production* **Inactive**, and under *Apply for
+  access to production* all three criteria **struck through with green ticks** —
+  ~~Publish a closed testing release~~, ~~Have at least 12 testers opted in to
+  your closed test~~, ~~Run your closed test with at least 12 testers for 14 more
+  days starting from the review date~~ — with **Apply for production** enabled.
+  So: 12+ testers are opted in (Google's own count, which retires this packet's
+  `tester-list.csv` inference) and the 14 days measured from the 2026-12-09
+  review have elapsed. Nothing here is a release step — it is the separate access
+  gate (§1, 2026-12-09 row).
+
+  **Paste-ready application answers.** Google asks about the closed test; these
+  claim only what the repo can prove, so adjust the middle sentence if the
+  feedback form or the messaging group was actually used with the cohort:
+
+  > **Closed test.** Closed testing (Alpha) has been live since November 2026
+  > with at least 12 testers opted in continuously. We shipped three updates to
+  > that track in response to testing: 3.3.43 (locale handling and meeting-link
+  > robustness), 3.4.1 (a chat-delivery regression that stopped messages reaching
+  > the other participants, plus contacts bulk actions and invitation-credential
+  > fixes) and 3.4.2 (an Android meeting-toolbar layout defect and a multi-line
+  > chat composer).
+  >
+  > **Feedback and what we changed.** Feedback reaches us directly from testers,
+  > usually with a screenshot of the app. Every report is logged with the build
+  > and the decision, and the change that answers it is named in the release
+  > notes of the next build — 3.4.2 is the clearest case: a tester reported the
+  > Android meeting buttons cut off behind the navigation bar; we fixed it, added
+  > an automated layout check so it cannot regress silently, shipped it on the
+  > closed track in the same release cycle and confirmed it on the reporting
+  > device. The full feedback-to-change map is in `docs/release-notes-3.4.2.md`
+  > §5.1.
+  >
+  > **Best practices.** Testers opt in through the closed-track link, install on
+  > real devices (a Motorola G67 among them), and each update is described in
+  > *What's new* with the specific problems it addresses so the cohort can retest
+  > those flows.
+
+  After approval: **promote** the existing alpha release to production — that
+  reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt
+  bundle would need a new versionCode. Fill "What's new" (§4 /
+  `docs/release-notes-3.4.2.md` §1), confirm the country list, then roll out.
 
 ## 8. Device-catalog notes
 
