@@ -58,7 +58,7 @@ shipped bug class — see §3.
 | Google Play procedure, DSA/trader gate, versionCode | `docs/play-store-submission.md` |
 | Export compliance (ANSSI done, EAR/SBDU) | `docs/export-compliance-pro.md` (+ `.fr.md`) |
 | Store listing copy drafts | `docs/store-listing-drafts.md` |
-| Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-3.4.0.md` |
+| Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-<version>.md` — newest: `3.4.2` |
 | Closed-test tester feedback (form, cadence, log) | `docs/play-tester-feedback-kit.md` |
 | Asking people to join the closed test (EN/FR/AR/ES messages) | `docs/play-tester-recruitment-campaign.md` |
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |

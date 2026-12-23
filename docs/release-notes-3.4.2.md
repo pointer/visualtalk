@@ -143,7 +143,7 @@ En el teléfono, los botones de la reunión ya no quedan cortados por la barra d
 | SHA-256 | `1b6ee2d9a0ae579e91ee553a5e486cb1a62635c65f907c764748acb9210b46f8` | `3494f81df72be7138b034e19597e60da677fd4cccf48a8ed33d3a677a1ffedc8` |
 | id / version | `com.katebg.visualtalk` / **3040200** / 3.4.2 | `com.katebg.visualtalk` / **3.4.2** (both keys) |
 | signing | upload key `CN=VisualTalk Upload Key` `3F:83:5B:92:8D:00:38:0E:26:95:FB:1A:7E:E0:4D:10:F0:87:72:48:63:6B:84:FA:D0:08:32:42:F5:DD:3A:EF`; `jarsigner -verify` → "jar verified." | `Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)`, TeamIdentifier `DYH963CSCN`, `get-task-allow=false`, `beta-reports-active=true` |
-| other | `bundletool dump manifest`: minSdk 26, targetSdk 37, ABIs arm64-v8a / armeabi-v7a / x86 / x86_64 | `ITSAppUsesNonExemptEncryption=false`, `MinimumOSVersion 15.0`, display name `VisualTalk` |
+| other | `bundletool validate` OK; `bundletool dump manifest`: minSdk 26, targetSdk 37, ABIs arm64-v8a / armeabi-v7a / x86 / x86_64 | `ITSAppUsesNonExemptEncryption=false`, `MinimumOSVersion 15.0`, display name `VisualTalk` |
 | build provenance | CE stub (`setup-pro.py --check` reports COMMUNITY STUB; no `Aes256Gcm` marker) — correct for the free listing | CE bundle id, not the Pro overlay |
 
 Both files are also copied to `~/Backups/` with identical hashes.
