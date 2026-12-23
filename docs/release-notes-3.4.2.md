@@ -236,11 +236,22 @@ belong in `feedback-log.csv`, not in either document.
 
 ## 7. After the release actually happens
 
-1. Verify from **outside** the Console — storefront lookup
-   (`?bundleId=com.katebg.visualtalk&country=fr|de|us`) must report
-   `version` **3.4.2** and a `currentVersionReleaseDate` of that day. A Console
-   row saying "Ready for Distribution" is not proof.
-2. Swap the site copy (`site/how-to/` prose **and** JSON-LD step 1, `/llms.txt`)
-   to 3.4.2, then run `pnpm cf:site` — the deploy is a separate step.
-3. Update `docs/export-compliance-pro.md` §5 status block (EN + FR) and the
-   Play packet §1 row with the real upload/release dates.
+Two separate triggers, and both touch the public site. Grep for the phrases
+rather than trusting these line numbers.
+
+1. **iOS 3.4.2 is released** — verify from **outside** the Console first: the
+   storefront lookup (`?bundleId=com.katebg.visualtalk&country=fr|de|us`) must
+   report `version` **3.4.2** and a `currentVersionReleaseDate` of that day. A
+   Console row saying "Ready for Distribution" is not proof. Then swap the
+   version line in `site/how-to/index.html` (JSON-LD step 1 **and** the visible
+   prose) and `site/how-to/fr/index.html` (both), plus `site/llms.txt` §iOS, and
+   run `pnpm cf:site` — publishing is a separate step.
+2. **Play production is approved and rolled out** — the site currently says
+   "Android is in **closed testing** on Google Play and is not public yet" in
+   `site/how-to/index.html` (JSON-LD step 1 and the visible prose around the
+   Android note), the French mirror, and `site/llms.txt` ("Android: closed
+   testing on Google Play, not public"). Replace with the Play listing URL and
+   the released version, then `pnpm cf:site`. Verify by fetching the live page —
+   not by re-reading the file you just edited.
+3. Update `docs/export-compliance-pro.md` §5 status block (EN + FR) and the Play
+   packet §1 row with the real upload/release dates.
