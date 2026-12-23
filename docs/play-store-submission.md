@@ -423,6 +423,20 @@ Console progress log:
   `bundletool validate` on the shipped AAB. If a reviewer asks for proof rather
   than a summary, that section is the citation.
 
+  **8. What did you do differently this time?** — 276 chars
+
+  > We tested live with testers instead of collecting installs: 14-day opt-ins
+  > confirmed before recruiting, one call each, two feedback-driven updates
+  > shipped inside the window (3.4.1, 3.4.2) fixing reported defects, and an
+  > automated layout check so the toolbar bug cannot return.
+
+  This is the one answer that has to rebut the denial, so it opens with the
+  behaviour change rather than the result. The 2026-12-09 mail said testers were
+  not engaged and no feedback-driven updates followed; "tested live with testers
+  instead of collecting installs" answers the first, the two named updates and
+  the automated check answer the second. Everything in it is already done and
+  dated — do not re-word it into a promise for the future.
+
   After approval: **promote** the existing alpha release to production — that
   reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt
   bundle would need a new versionCode. Fill "What's new" (§4 /
