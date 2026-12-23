@@ -55,3 +55,41 @@ test("the chat data listener is registered, not just torn down", () => {
         "the handler for incoming chat/file/E2EE packets must be subscribed",
     );
 });
+
+/**
+ * The composer half of the same problem. It used to be an `<input type="text">`,
+ * which can never hold a newline — so the `!e.shiftKey` guard in its keydown
+ * handler was dead code and multi-line drafts were impossible. The Return
+ * policy now lives in `lib/chatComposer.js` (and is unit-tested there); these
+ * guards keep the element and the policy wired to each other.
+ */
+const panel = readFileSync(
+    fileURLToPath(new URL("../components/ChatPanel.jsx", import.meta.url)),
+    "utf8",
+);
+
+test("the chat composer is a textarea routed through the Return policy", () => {
+    assert.match(
+        panel,
+        /<textarea[\s\S]{0,400}?ref=\{composerRef\}/,
+        "the composer must stay a textarea: an <input> cannot hold a Shift+Return newline",
+    );
+    assert.match(
+        panel,
+        /composerKeyAction\(e, isSending\(\)\)/,
+        "the keydown handler must defer to lib/chatComposer, including the in-flight guard",
+    );
+    assert.match(
+        panel,
+        /enterkeyhint="send"/,
+        "mobile Return keys should read Send, matching what the key actually does",
+    );
+});
+
+test("the transcript renders the newlines a draft can now contain", () => {
+    assert.match(
+        panel,
+        /whitespace-pre-wrap/,
+        "message bubbles must preserve newlines, or a multi-line draft arrives as one paragraph",
+    );
+});

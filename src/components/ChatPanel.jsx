@@ -2,6 +2,11 @@ import { createSignal, createEffect, onMount, For, Show } from "solid-js";
 import { IS_E2EE_ENABLED, IS_PRO_EDITION } from "../lib/edition";
 import { invoke } from "@tauri-apps/api/core";
 import { errorI18nKey, errorMessage } from "../lib/errors";
+import {
+  COMPOSER_BLOCKED,
+  COMPOSER_SEND,
+  composerKeyAction,
+} from "../lib/chatComposer";
 import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { RoomEvent } from "livekit-client";
 import * as chat from "./chat";
@@ -15,10 +20,21 @@ import {
 
 // Compile-time feature flag — tree-shaken out in community builds
 
+/**
+ * Height at which the composer stops growing and starts scrolling (~5 lines).
+ * `field-sizing: content` would do this in CSS, but the iOS WKWebView and
+ * Android System WebView reachable at our minimum targets do not support it, so
+ * the height is measured in JS instead.
+ */
+const COMPOSER_MAX_HEIGHT_PX = 132;
+
 export function ChatPanel(props) {
   const { t, locale } = useI18n();
   const [messages, setMessages] = createSignal([]);
   const [inputText, setInputText] = createSignal("");
+  // True while a publish is in flight. The draft only clears once the publish
+  // resolves, so without this a second Return would send the same text again.
+  const [isSending, setIsSending] = createSignal(false);
   const [isUploading, setIsUploading] = createSignal(false);
   const [uploadProgress, setUploadProgress] = createSignal(0);
   const [activeTransfers, setActiveTransfers] = createSignal({});
@@ -347,7 +363,7 @@ export function ChatPanel(props) {
 
   const handleSend = async () => {
     const text = inputText().trim();
-    if (!text || !props.room) return;
+    if (!text || !props.room || isSending()) return;
 
     // ── AI assistant path: "@ai <question>" (local only, never broadcast) ──
     const aiMatch = text.match(/^@ai\s+([\s\S]+)/i);
@@ -361,6 +377,7 @@ export function ChatPanel(props) {
     // published (E2EE failure, or a dead/refused data channel). On failure the
     // message was NOT sent — keep the draft in the input and surface a visible
     // error bubble instead of pretending it went out.
+    setIsSending(true);
     try {
       const msg = await chat.sendChatMessage(props.room, text, props.displayName, e2eeActive());
       setMessages((prev) => [...prev, { ...msg, kind: "chat", isLocal: true }]);
@@ -379,6 +396,8 @@ export function ChatPanel(props) {
           timestamp: Date.now(),
         },
       ]);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -483,10 +502,41 @@ export function ChatPanel(props) {
     }
   };
 
+  // ── Composer sizing ──
+  // One line tall until the draft wraps, then grows to COMPOSER_MAX_HEIGHT_PX
+  // and scrolls. Measured on every draft change so a programmatic clear (after
+  // a send, or when switching meetings) collapses it back.
+  let composerRef = null;
+  createEffect(() => {
+    inputText(); // track
+    const el = composerRef;
+    if (!el) return;
+    el.style.height = "auto";
+    const measured = el.scrollHeight;
+    // Hidden tab: scrollHeight is 0, so leave the natural one-row height alone.
+    if (!measured) return;
+    el.style.height = `${Math.min(measured, COMPOSER_MAX_HEIGHT_PX)}px`;
+  });
+
+  /**
+   * Plain Return sends, Shift+Return inserts a newline, and the two failure
+   * cases (an IME candidate being committed, a Return that repeats or lands
+   * while the previous publish is still in flight) never send. The decision
+   * itself lives in `lib/chatComposer` so it is unit-tested.
+   */
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
+    switch (composerKeyAction(e, isSending())) {
+      case COMPOSER_SEND:
+        e.preventDefault();
+        handleSend();
+        break;
+      case COMPOSER_BLOCKED:
+        // Swallow it: letting the default through would type a newline into the
+        // draft the user just tried to send a second time.
+        e.preventDefault();
+        break;
+      // COMPOSER_NEWLINE / COMPOSER_COMPOSING / COMPOSER_IGNORE: let the
+      // textarea do its normal editing.
     }
   };
 
@@ -865,7 +915,7 @@ export function ChatPanel(props) {
 
       {/* Input Area */}
       <div class="px-3 py-3 border-t border-[#2a2a2a] bg-[#1c1c1c]">
-        <div class="flex items-center gap-2">
+        <div class="flex items-end gap-2">
           <button
             onClick={handleFileSelect}
             disabled={isUploading()}
@@ -876,13 +926,15 @@ export function ChatPanel(props) {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
             </svg>
           </button>
-          <input
-            type="text"
+          <textarea
+            ref={composerRef}
+            rows={1}
+            enterkeyhint="send"
             placeholder={t("chat.placeholder")}
             value={inputText()}
             onInput={(e) => setInputText(e.currentTarget.value)}
             onKeyDown={handleKeyDown}
-            class="flex-1 bg-[#2a2a2a] text-white rounded-xl px-3 py-2 text-sm border border-[#3a3a3a] focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-gray-500"
+            class="flex-1 resize-none bg-[#2a2a2a] text-white rounded-xl px-3 py-2 text-sm leading-5 border border-[#3a3a3a] focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-gray-500 overflow-y-auto"
           />
           <button
             onClick={handleSend}
