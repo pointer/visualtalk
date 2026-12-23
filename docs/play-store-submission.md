@@ -375,6 +375,33 @@ Console progress log:
   field allows more room, point at `docs/release-notes-3.4.2.md` §5.1 rather than
   inflating these.
 
+  **Audience and value fields** — 256 / 273 chars. These are app-description
+  fields rather than test questions; the 300-character cap is assumed, so watch
+  the counter. No age claim is made on purpose: this packet does not record which
+  age groups were declared under *App content → Target audience*, and the answer
+  must not contradict that declaration.
+
+  **4. Who is the intended audience of your app?** — 256 chars
+
+  > Adults and organisations that need private video meetings: small teams,
+  > remote workers, privacy-conscious users and self-hosters who already run, or
+  > can set up, a LiveKit server. Business and productivity users, not consumers
+  > expecting a one-click service.
+
+  **5. Describe how your app provides value to users** — 273 chars
+
+  > Runs on a LiveKit server you control: audio, video, chat and files never pass
+  > through a vendor cloud, with no account, no analytics and no telemetry.
+  > Calls, chat, file sharing, notes, scheduling with email invites, organizer
+  > controls, local recording. Free and open source.
+
+  ⚠️ **"Open source" is the listing's word, not the licence's.** The App Store
+  description (and this answer, which mirrors it) says the Community Edition is
+  "fully open source", but `LICENSE` is the **PolyForm Noncommercial 1.0.0** —
+  source-available, not OSI-approved. Nothing to fix for this application (it is
+  consistent with the shipped store text), but if either listing is edited later,
+  "free, with the Community Edition's source public" is the accurate phrasing.
+
   After approval: **promote** the existing alpha release to production — that
   reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt
   bundle would need a new versionCode. Fill "What's new" (§4 /
