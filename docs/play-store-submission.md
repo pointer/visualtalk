@@ -402,6 +402,27 @@ Console progress log:
   consistent with the shipped store text), but if either listing is edited later,
   "free, with the Community Edition's source public" is the accurate phrasing.
 
+  **6. What changes did you make to your app based on what you learned during
+  your closed test?** — 260 chars
+
+  > From the closed test: 3.4.1 fixed chat and files not reaching other
+  > participants, plus Gmail app-password sign-in for invitations. 3.4.2 fixed
+  > the Android meeting toolbar cut off by the navigation bar, added a multi-line
+  > composer and an automated layout check.
+
+  **7. How did you decide that your app is ready for production?** — 269 chars
+
+  > Each reported problem was fixed, re-tested on the reporting device and shipped
+  > to the same testers. We then ran the full check suite (59 JS and 127 Rust
+  > tests, plus a layout check), built and validated a signed release bundle, and
+  > confirmed the toolbar on a real phone.
+
+  The numbers in answer 7 are the ones on the 3.4.2 checklist
+  (`docs/release-notes-3.4.2.md` §5) and can be re-run at any time: `pnpm test`
+  (59), `cd src-tauri && cargo test` (127), `pnpm check:mobile-layout`,
+  `bundletool validate` on the shipped AAB. If a reviewer asks for proof rather
+  than a summary, that section is the citation.
+
   After approval: **promote** the existing alpha release to production — that
   reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt
   bundle would need a new versionCode. Fill "What's new" (§4 /
