@@ -437,6 +437,19 @@ Console progress log:
   the automated check answer the second. Everything in it is already done and
   dated — do not re-word it into a promise for the future.
 
+  **Filed 2026-12-23 at 21:42, in review.** The Console then shows *"We have your
+  application for production access — we're reviewing your application form.
+  We'll email the account owner with an update. This usually takes 7 days or
+  less, but may occasionally take longer."* Two reviews are in flight and must
+  never be mixed up: *Update status: In review* is the **3.4.2 / `3040200` app
+  release** on the closed track, while the access application is a separate queue
+  with its own mail. While it is open: leave the production track alone (there is
+  nothing there to touch), keep the alpha rollout live so the evidence stays
+  current, and do **not** start the Apple organisation migration (iOS 3.4.2 is in
+  review and that window partially deactivates the membership). A denial arrives
+  by email to the account owner — record it verbatim here and read it before
+  changing anything; an approval shows *Production → Active* on this dashboard.
+
   After approval: **promote** the existing alpha release to production — that
   reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt
   bundle would need a new versionCode. Fill "What's new" (§4 /

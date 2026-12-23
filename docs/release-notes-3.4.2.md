@@ -23,7 +23,10 @@ the same day these artifacts were built:
   review date** — and *Apply for production* is enabled. That retires the
   inference I had to make from `tester-list.csv` (absent from this working copy):
   Google's own UI reports the tester bar satisfied. The public listing still
-  returns **HTTP 404**, as expected for an app with no production release.
+  returns **HTTP 404**, as expected for an app with no production release. The
+  **production-access application was filed at 21:42 the same day** and is in
+  review ("usually 7 days or less, but may occasionally take longer"). Two
+  reviews are in flight: that application, and the 3.4.2 alpha release.
 
 **Do not swap the public site copy until the release actually happens.**
 `site/how-to/` (prose **and** the JSON-LD step 1), `site/llms.txt` and the
@@ -215,8 +218,9 @@ belong in `feedback-log.csv`, not in either document.
 
 - **Play production access** — denied 2026-12-09 ("testers were not engaged",
   "no testing best practices"). On 2026-12-23 the Console shows that gate **met**
-  (all three criteria ticked, *Apply for production* enabled), so what remains is
-  the application, its approval, and then promoting `3040200` to production.
+  (all three criteria ticked, *Apply for production* enabled) and **the
+  application was filed at 21:42 the same day** — in review, "usually 7 days or
+  less". What remains: approval, then promoting `3040200` to production.
 - **Apple organisation migration** (Miradata SASU) — Developer Support gave the
   go on 2026-12-21: Team ID `DYH963CSCN` survives, the DSA declaration must be
   re-submitted **for the company** (the EU27 can go dark while it is reviewed;
