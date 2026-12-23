@@ -182,6 +182,25 @@ without it the bundle comes out unsigned); `gen/apple` regenerated with
 `pnpm notices` regenerated + `pnpm license:check` green (version header only) ·
 `fix-android-project.py --check` · `fix-ios-project.py --check`.
 
+### 5.1 Feedback → change map (Play re-application evidence)
+
+The 2026-12-09 denial was for *"testers were not engaged"* and *"no testing best
+practices, which may include gathering and acting on user feedback through
+updates"*. 3.4.2 is that update. Provenance is stated per row so nothing here is
+reconstructed after the fact:
+
+| What was reported | Where it came from | What shipped in 3.4.2 |
+| --- | --- | --- |
+| The meeting button bar is unusable on Android: cut off behind the navigation bar, every label truncated | owner report with a phone screenshot (older 3-button-navigation Android) | `a11b966` insets moved to `#root` + `h-full` shells; `8728917` grid follows the rendered buttons; `953811a` `pnpm check:mobile-layout` so it cannot regress silently. Confirmed afterwards on the **closed-test device** (Moto G67) |
+| Multi-line chat is impossible: Shift+Return does nothing, a long draft cannot be reviewed | observed while using the chat composer during testing | `3c8094c` textarea composer with an explicit Return policy, pinned by `chatComposer.test.js` and `chatWiring.test.js` |
+
+Both fixes are in the artifact rolled out to the **closed track** on 2026-12-23
+(`3040200`): the toolbar one was reported, fixed and seen working on the
+closed-test Moto G67 all within this release cycle, and both are pinned by tests
+so the fix cannot quietly disappear. Do not paste this table as-is: Google's form
+asks what changed and why, so quote the rows (the testers' own words belong in
+`feedback-log.csv`, not here).
+
 ## 6. Open gates that are not code
 
 - **Play production access** — denied 2026-12-09 ("testers were not engaged",
