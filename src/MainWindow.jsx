@@ -22,7 +22,7 @@ export function MainWindow(props) {
   });
 
   return (
-    <div class="flex h-screen bg-[#111111] text-white select-none overflow-hidden">
+    <div class="flex h-full bg-[#111111] text-white select-none overflow-hidden">
       {/* Sidebar */}
       <aside class="hidden md:flex w-16 bg-[#1c1c1c] flex-col items-center justify-between py-5 border-r border-gray-800/40 shrink-0">
         <div class="flex flex-col items-center space-y-5">

@@ -5,6 +5,18 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
+## [Unreleased]
+
+### Fixed
+
+- **Android/iOS: the meeting toolbar is no longer cut off at the bottom.** The
+  safe-area insets used to be padding on `html, body` while the meeting and
+  dashboard shells were sized with `h-screen` (100vh) — the child was taller
+  than the body's content box, so `overflow: hidden` clipped the footer's last
+  rows behind the system navigation bar and the button labels disappeared. The
+  insets now live on `#root`, the shells fill it (`h-full`), and the meeting
+  footer and mobile tab bar own the bottom inset themselves.
+
 ## [3.4.1] - 2026-12-22
 
 ### Added

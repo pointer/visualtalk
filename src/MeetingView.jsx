@@ -425,7 +425,7 @@ export function MeetingView(props) {
 
   // ---- Render ----
   return (
-    <div class="flex flex-col h-screen w-full bg-[#1a1a1a] text-white select-none overflow-hidden">
+    <div class="flex flex-col h-full w-full bg-[#1a1a1a] text-white select-none overflow-hidden">
       <Show when={preJoin()} fallback={
         <Show when={room.isSharingScreen()} fallback={
         /* ===== In-Meeting View ===== */
@@ -473,8 +473,13 @@ export function MeetingView(props) {
               <VideoGrid participants={room.visibleParticipants()} raisedHands={room.raisedHandTileIds()} />
             </main>
 
-            {/* Action Bar */}
-            <footer class="border-t border-[#2a2a2a] bg-[#1c1c1c] shrink-0 w-full px-1 pt-3 pb-[4rem] sm:py-4 shadow-xl z-10">
+            {/* Action Bar.
+                The bottom padding is the safe-area inset, not a magic 4rem: the
+                footer is the last flex child of a shell that already ends at the
+                window bottom, so the labels have to be lifted above the Android
+                navigation bar / iOS home indicator by hand — and the footer's own
+                background still stretches behind the bar. */}
+            <footer class="border-t border-[#2a2a2a] bg-[#1c1c1c] shrink-0 w-full px-1 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:pt-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl z-10">
               <MeetingToolbar
                 isMuted={room.isMuted}
                 isCameraOff={room.isCameraOff}

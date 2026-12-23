@@ -81,7 +81,7 @@ export function PreJoinScreen(props) {
   });
 
   return (
-    <div class="flex flex-col h-screen w-full bg-[#1a1a1a] overflow-hidden" style="height: 100dvh;">
+    <div class="flex flex-col h-full w-full bg-[#1a1a1a] overflow-hidden">
       {/* Video Preview Area */}
       <div class="relative flex-1 w-full px-2 sm:px-4 py-2 overflow-hidden flex items-center justify-center" style="max-height: 65vh;">
 
