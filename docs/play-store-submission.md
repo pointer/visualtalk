@@ -337,36 +337,43 @@ Console progress log:
   review have elapsed. Nothing here is a release step — it is the separate access
   gate (§1, 2026-12-09 row).
 
-  **Paste-ready application answers — 300-character limit per field.** Counts
-  below are measured (278 / 289 / 219), not estimated. They claim only what the
-  repo can prove: 3.3.43 and 3.4.1 were not reporter-driven, and the toolbar
-  report came from the owner on an older phone, so no answer says a *tester*
-  reported anything — do not add that; insufficient, unverifiable engagement
-  claims are exactly what the 2026-12-09 denial punished.
+  **Paste-ready application answers — the three real form questions, 300-character
+  limit each.** Counts are measured from the committed markdown after unwrapping
+  (263 / 285 / 276). Provenance: Q1 is the campaign actually run
+  (`docs/play-tester-recruitment-campaign.md`); Q3's "test calls and by message"
+  plus the two written responses are owner-confirmed (2026-12-23). The feedback
+  form's URL is deliberately **not** recorded in this repository — a public
+  checkout must not carry a link that accepts submissions.
 
-  **1. Closed test** — 278 chars
+  **1. How did you recruit users for your closed test?** — 263 chars
 
-  > Closed testing (Alpha) has run since November 2026 with 12+ testers opted in
-  > continuously. We shipped three updates to that track: 3.3.43 (locales,
-  > meeting links), 3.4.1 (chat reaching other participants, contacts,
-  > invitations), 3.4.2 (Android meeting toolbar, multi-line chat).
+  > Personal outreach over WhatsApp and email: invitation messages in English,
+  > French, Arabic and Spanish to contacts with an Android phone, each asked to
+  > stay opted in for 14 days and to join one short test call with the developer.
+  > No paid testing provider was used.
 
-  **2. Feedback and what we changed** — 289 chars
+  **2. Describe the engagement you received from testers during your closed test
+  — including whether testers utilized all of the app's features, and whether the
+  usage matched how a real user would use it.** — 285 chars
 
-  > Every report is logged with the build and answered in the next update's
-  > notes, and fixes are verified on the test device. Example, 3.4.2: Android
-  > meeting buttons cut off by the navigation bar - fixed, covered by an
-  > automated layout check, shipped the same cycle, confirmed on the Moto G67.
+  > 12+ testers stayed opted in for 14 days. The app is bring-your-own-server, so
+  > they joined guest links we sent for a short call with us instead of starting
+  > meetings, and used join, chat, scheduling, contacts and settings. Real users
+  > would hold longer, recurring calls and share screens.
 
-  **3. Best practices** — 219 chars
+  **3. Provide a summary of the feedback you received from testers, including how
+  you collected it.** — 276 chars
 
-  > Testers opt in through the closed-testing link and install on real devices, a
-  > Motorola G67 among them. Every update names the specific problems it fixes in
-  > What's new, so the cohort retests those flows and reports back.
+  > Two written form responses, plus reports given live during test calls and by
+  > message. They led to shipped fixes: Android meeting buttons cut off by the
+  > navigation bar, and email invitations failing Gmail sign-in, fixed in 3.4.1
+  > and 3.4.2, with an automated layout check added.
 
-  If a field allows more, do not pad it: the long-form evidence behind answer 2
-  lives in `docs/release-notes-3.4.2.md` §5.1 (feedback → change map) and the
-  per-update copy in §1–§2 — quote from there if a reviewer asks for detail.
+  Two of these are thin on volume (12+ testers, two written responses) and should
+  stay that way: the count is checkable against the Console and the form, and the
+  strength of this application is the fix trail, not the number. If a follow-up
+  field allows more room, point at `docs/release-notes-3.4.2.md` §5.1 rather than
+  inflating these.
 
   After approval: **promote** the existing alpha release to production — that
   reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt

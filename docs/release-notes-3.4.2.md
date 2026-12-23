@@ -194,17 +194,22 @@ reconstructed after the fact:
 
 | What was reported | Where it came from | What shipped in 3.4.2 |
 | --- | --- | --- |
-| The meeting button bar is unusable on Android: cut off behind the navigation bar, every label truncated | owner report with a phone screenshot (older 3-button-navigation Android) | `a11b966` insets moved to `#root` + `h-full` shells; `8728917` grid follows the rendered buttons; `953811a` `pnpm check:mobile-layout` so it cannot regress silently. Confirmed afterwards on the **closed-test device** (Moto G67) |
+| The meeting button bar is unusable on Android: cut off behind the navigation bar, every label truncated | reported while testing with testers (screenshot, older 3-button-navigation Android) | `a11b966` insets moved to `#root` + `h-full` shells; `8728917` grid follows the rendered buttons; `953811a` `pnpm check:mobile-layout` so it cannot regress silently. Confirmed afterwards on the **closed-test device** (Moto G67) |
 | Multi-line chat is impossible: Shift+Return does nothing, a long draft cannot be reviewed | observed while using the chat composer during testing | `3c8094c` textarea composer with an explicit Return policy, pinned by `chatComposer.test.js` and `chatWiring.test.js` |
 
 Both fixes are in the artifact rolled out to the **closed track** on 2026-12-23
 (`3040200`): the toolbar one was reported, fixed and seen working on the
 closed-test Moto G67 all within this release cycle, and both are pinned by tests
-so the fix cannot quietly disappear. Do not paste this table as-is: the
-production-access form takes **under 300 characters per field**, and the measured
-answers (278 / 289 / 219) live in `docs/play-store-submission.md` §7, 2026-12-23
-entry. Quote a row here only when a reviewer asks for detail; the testers' own
-words belong in `feedback-log.csv`, not in either document.
+so the fix cannot quietly disappear.
+
+**Owner-confirmed 2026-12-23:** these came out of **joint testing sessions with
+testers**, not from the developer alone, and the feedback form recorded **two
+written responses**. That is what the production-access answers describe —
+`docs/play-store-submission.md` §7 now carries the three real form questions with
+answers of 263 / 285 / 276 characters (300-char fields), verified from the
+committed markdown after unwrapping. Do not paste this table instead of them:
+quote a row only when a reviewer asks for detail, and the testers' own words
+belong in `feedback-log.csv`, not in either document.
 
 ## 6. Open gates that are not code
 
