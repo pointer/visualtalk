@@ -8,10 +8,14 @@ message or a stale section.
 Console — storefront lookup `version` **3.4.1**, `currentVersionReleaseDate`
 **2026-12-22T21:30:08Z** in FR, DE and US). ASC submission
 `aaa91767-d85a-42f5-8d44-0ca087883ff7`. Site copy (`/how-to/` prose + JSON-LD,
-`/llms.txt`) swapped to 3.4.1 and deployed. Android: AAB uploaded to the Play
-**closed testing (Alpha)** track — release **3040100 (3.4.1) in review**, 178
-countries / regions, 18,503 supported devices. Nothing is on the production
-track (access still denied 2026-12-09).
+`/llms.txt`) swapped to 3.4.1 and deployed.
+
+Android 3.4.1 is **available on Play** too: closed testing (**alpha**) track,
+release **3040100**, **100 % rollout**, 178 countries / regions (Phones and
+tablets, Chrome OS, Android XR), last updated 2026-12-22 18:42. Testers get it as
+an ordinary Play update — the track's opt-in link is unchanged, no new link to
+send. Nothing is on the production track (access still denied 2026-12-09); the
+engaged-testing window for the re-application is what runs next.
 
 ## 0. What is in this build, and why 3.4.1
 
