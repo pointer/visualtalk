@@ -200,9 +200,11 @@ reconstructed after the fact:
 Both fixes are in the artifact rolled out to the **closed track** on 2026-12-23
 (`3040200`): the toolbar one was reported, fixed and seen working on the
 closed-test Moto G67 all within this release cycle, and both are pinned by tests
-so the fix cannot quietly disappear. Do not paste this table as-is: Google's form
-asks what changed and why, so quote the rows (the testers' own words belong in
-`feedback-log.csv`, not here).
+so the fix cannot quietly disappear. Do not paste this table as-is: the
+production-access form takes **under 300 characters per field**, and the measured
+answers (278 / 289 / 219) live in `docs/play-store-submission.md` §7, 2026-12-23
+entry. Quote a row here only when a reviewer asks for detail; the testers' own
+words belong in `feedback-log.csv`, not in either document.
 
 ## 6. Open gates that are not code
 

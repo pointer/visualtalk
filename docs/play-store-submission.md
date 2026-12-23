@@ -337,32 +337,36 @@ Console progress log:
   review have elapsed. Nothing here is a release step — it is the separate access
   gate (§1, 2026-12-09 row).
 
-  **Paste-ready application answers.** Google asks about the closed test; these
-  claim only what the repo can prove, so adjust the middle sentence if the
-  feedback form or the messaging group was actually used with the cohort:
+  **Paste-ready application answers — 300-character limit per field.** Counts
+  below are measured (278 / 289 / 219), not estimated. They claim only what the
+  repo can prove: 3.3.43 and 3.4.1 were not reporter-driven, and the toolbar
+  report came from the owner on an older phone, so no answer says a *tester*
+  reported anything — do not add that; insufficient, unverifiable engagement
+  claims are exactly what the 2026-12-09 denial punished.
 
-  > **Closed test.** Closed testing (Alpha) has been live since November 2026
-  > with at least 12 testers opted in continuously. We shipped three updates to
-  > that track in response to testing: 3.3.43 (locale handling and meeting-link
-  > robustness), 3.4.1 (a chat-delivery regression that stopped messages reaching
-  > the other participants, plus contacts bulk actions and invitation-credential
-  > fixes) and 3.4.2 (an Android meeting-toolbar layout defect and a multi-line
-  > chat composer).
-  >
-  > **Feedback and what we changed.** Feedback reaches us directly from testers,
-  > usually with a screenshot of the app. Every report is logged with the build
-  > and the decision, and the change that answers it is named in the release
-  > notes of the next build — 3.4.2 is the clearest case: a tester reported the
-  > Android meeting buttons cut off behind the navigation bar; we fixed it, added
-  > an automated layout check so it cannot regress silently, shipped it on the
-  > closed track in the same release cycle and confirmed it on the reporting
-  > device. The full feedback-to-change map is in `docs/release-notes-3.4.2.md`
-  > §5.1.
-  >
-  > **Best practices.** Testers opt in through the closed-track link, install on
-  > real devices (a Motorola G67 among them), and each update is described in
-  > *What's new* with the specific problems it addresses so the cohort can retest
-  > those flows.
+  **1. Closed test** — 278 chars
+
+  > Closed testing (Alpha) has run since November 2026 with 12+ testers opted in
+  > continuously. We shipped three updates to that track: 3.3.43 (locales,
+  > meeting links), 3.4.1 (chat reaching other participants, contacts,
+  > invitations), 3.4.2 (Android meeting toolbar, multi-line chat).
+
+  **2. Feedback and what we changed** — 289 chars
+
+  > Every report is logged with the build and answered in the next update's
+  > notes, and fixes are verified on the test device. Example, 3.4.2: Android
+  > meeting buttons cut off by the navigation bar - fixed, covered by an
+  > automated layout check, shipped the same cycle, confirmed on the Moto G67.
+
+  **3. Best practices** — 219 chars
+
+  > Testers opt in through the closed-testing link and install on real devices, a
+  > Motorola G67 among them. Every update names the specific problems it fixes in
+  > What's new, so the cohort retests those flows and reports back.
+
+  If a field allows more, do not pad it: the long-form evidence behind answer 2
+  lives in `docs/release-notes-3.4.2.md` §5.1 (feedback → change map) and the
+  per-update copy in §1–§2 — quote from there if a reviewer asks for detail.
 
   After approval: **promote** the existing alpha release to production — that
   reuses the artifact (`3040200`), because promotion is not an upload. A rebuilt
