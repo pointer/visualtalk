@@ -3,19 +3,36 @@
 Authoritative, per-channel copy for 3.4.2. Paste from here, never from a chat
 message or a stale section.
 
-**Status 2026-12-23 — BUILT, NOT SUBMITTED.** Both store artifacts exist and are
-verified (§4); the two uploads are owner-gated and have not happened:
+**Status 2026-12-23 — SUBMITTED, NOT LIVE.** The owner completed both uploads
+the same day these artifacts were built:
 
-- **App Store**: no App Store Connect API key on this machine
-  (`~/.appstoreconnect`, `AC_PASSWORD`, `~/.netrc` all absent), so the IPA must
-  be delivered with Transporter and submitted from the Console (§3).
-- **Play**: production access was **denied 2026-12-09** and nothing in this
-  session shows that changing, so the reachable track is **closed testing
-  (Alpha)**. Production stays blocked until Google grants access — do not
-  attempt a production release before Console shows *Production → Active*.
+- **App Store**: the IPA was delivered with Transporter and **3.4.2 submitted for
+  review**. Verified from *outside* the Console on 2026-12-23: the storefront
+  lookup still returns **3.4.1** (`currentVersionReleaseDate
+  2026-12-22T21:30:08Z`, seller `AHMED KATEB GHEMARI`), so the update is in
+  Apple's queue, not on sale. The 3.4.1 precedent was submitted 2026-12-11 and
+  released 2026-12-12 — expect roughly a day, and verify by lookup, never by a
+  Console row.
+- **Play**: AAB `3040200` uploaded to **closed testing (Alpha)** and rolled out,
+  so that versionCode is now **consumed**. Production is untouched: the public
+  listing (`play.google.com/store/apps/details?id=com.katebg.visualtalk`) returns
+  **HTTP 404**, which is the expected state for an app that has never had a
+  production release. Production access remains a separate gate (denied
+  2026-12-09) — the 14-day engaged-testing window measured from that denial
+  elapsed on 2026-12-23, so a re-application is now time-eligible *if* the
+  tester-engagement evidence holds (12 testers opted in continuously; see
+  `docs/play-tester-feedback-kit.md`).
 
-Nothing is in review on either store while this file says BUILT, which is also
-the only safe window for the Apple organisation migration (see §6).
+**Do not swap the public site copy until the release actually happens.**
+`site/how-to/` (prose **and** the JSON-LD step 1), `site/llms.txt` and the
+`docs/export-compliance-pro.md` §5 status blocks keep saying 3.4.1 until the
+storefront lookup returns 3.4.2 — §7 is the checklist for that moment, including
+the `pnpm cf:site` deploy that publishing requires.
+
+The Apple organisation migration is still waiting on purpose: the recorded
+sequence is submit → **release** → migrate, and 3.4.2 is only at step one
+(§6). Starting the window now would deactivate the membership while the only
+build that could fix a rejection is in review.
 
 ## 0. What is in this build, and why 3.4.2
 
