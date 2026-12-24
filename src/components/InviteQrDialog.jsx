@@ -111,6 +111,11 @@ export function InviteQrDialog(props) {
             <Show when={qr().shared_link}>
               <p class="text-xs text-gray-500 text-center">{t("qr.shared")}</p>
             </Show>
+            <Show when={qr().local_network_only}>
+              <p class="text-xs text-amber-300 bg-amber-500/10 p-2 rounded-lg text-center">
+                {t("invite.localOnly")}
+              </p>
+            </Show>
           </Show>
         </div>
 

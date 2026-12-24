@@ -5,6 +5,19 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
+## [Unreleased]
+
+### Added
+
+- **Invitations say when they cannot leave your network.** If Settings → LiveKit
+  points at a server on a private address — loopback, `10/8`, `172.16/12`,
+  `192.168/16`, `169.254/16`, IPv6 loopback/ULA/link-local, `localhost` or a
+  `.local` name — then copying an invitation, scheduling one, and showing its QR
+  code all say so, instead of producing a link that only works for guests on the
+  same Wi-Fi. The check lives in Rust (`is_local_network_url`) and travels with
+  the invite objects, so the verdict is computed once and the UI never
+  re-implements the address rules.
+
 ## [3.4.3] - 2026-12-24
 
 ### Added

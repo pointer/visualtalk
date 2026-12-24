@@ -32,6 +32,35 @@ pub fn is_invite_link(link: &str) -> bool {
     link.starts_with(PREFIX) && link.len() > PREFIX.len() && link.len() <= 8_192
 }
 
+/// True when `url` is only reachable from this machine's own network, so an
+/// invitation minted against it can never be used by a guest elsewhere.
+///
+/// Loopback, RFC 1918, IPv4 link-local, IPv6 unique-local/link-local and
+/// `localhost` / `.local` names all count. Anything unparseable is treated as
+/// public: a warning the user cannot act on is worse than no warning, and the
+/// organizer may legitimately be behind a tunnel or reverse proxy whose hostname
+/// resolves to a private address only for them.
+pub fn is_local_network_url(url: &str) -> bool {
+    let Ok(parsed) = Url::parse(url.trim()) else {
+        return false;
+    };
+    match parsed.host() {
+        Some(url::Host::Domain(domain)) => {
+            let domain = domain.trim_end_matches('.').to_ascii_lowercase();
+            domain == "localhost" || domain.ends_with(".local")
+        }
+        Some(url::Host::Ipv4(address)) => {
+            // is_private covers 10/8, 172.16/12 and 192.168/16; is_link_local
+            // covers the 169.254/16 self-assigned range.
+            address.is_loopback() || address.is_private() || address.is_link_local()
+        }
+        Some(url::Host::Ipv6(address)) => {
+            address.is_loopback() || address.is_unique_local() || address.is_unicast_link_local()
+        }
+        None => false,
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct CreateMeetingInviteRequest {
     pub room: String,
@@ -67,6 +96,21 @@ pub struct MeetingInvite {
     /// mints a fresh identity per redemption (ADR 0006).
     #[serde(default)]
     pub shared_link: bool,
+    /// True when the configured LiveKit server is only reachable from this
+    /// machine's network (loopback or a private address). The links above then
+    /// work for nobody outside it, so the UI warns instead of handing out a
+    /// dead invitation — the failure mode that looked like "participants cannot
+    /// connect" on 2026-12-24.
+    #[serde(default)]
+    pub local_network_only: bool,
+}
+
+/// The copyable invitation message, plus whether it can travel at all.
+#[derive(Debug, Serialize)]
+pub struct MeetingInviteText {
+    pub message: String,
+    #[serde(default)]
+    pub local_network_only: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -148,11 +192,12 @@ pub async fn create_meeting_invite(
         invite_link,
         attendee_invites,
         shared_link,
+        local_network_only: is_local_network_url(&settings.url),
     })
 }
 
 #[tauri::command]
-pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<String, String> {
+pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<MeetingInviteText, String> {
     let settings = load_livekit_settings(&app)?;
     let (invite_link, _shared_link) =
         build_guest_invite(&settings, &room, GUEST_TOKEN_TTL_SECONDS)?;
@@ -163,10 +208,13 @@ pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<String, 
         "Each guest who opens this link gets their own pass, so it is safe to share. It expires in 24 hours."
     };
 
-    Ok(format!(
-        "Join my VisualTalk meeting!\nRoom: {}\n{}\nLink: {}",
-        room, guidance, invite_link
-    ))
+    Ok(MeetingInviteText {
+        message: format!(
+            "Join my VisualTalk meeting!\nRoom: {}\n{}\nLink: {}",
+            room, guidance, invite_link
+        ),
+        local_network_only: is_local_network_url(&settings.url),
+    })
 }
 
 /// A freshly minted guest invitation: the link, and whether it is shareable.
@@ -215,6 +263,10 @@ pub struct QrInvite {
     /// show to a group.
     pub shared_link: bool,
     pub expires_in_seconds: u64,
+    /// True when the configured server is only reachable from this network, so
+    /// the code scans but the join cannot leave the LAN.
+    #[serde(default)]
+    pub local_network_only: bool,
 }
 
 /// Mints a fresh, short-lived invite link for display as a QR code (ADR 0019).
@@ -235,6 +287,7 @@ pub async fn create_qr_invite(app: AppHandle, room: String) -> Result<QrInvite, 
         invite_link,
         shared_link,
         expires_in_seconds: QR_INVITE_TTL_SECONDS,
+        local_network_only: is_local_network_url(&settings.url),
     })
 }
 
@@ -779,5 +832,47 @@ mod tests {
         let uri = invite_qr_png(invites[0].invite_link.clone()).expect("a data URI");
         assert!(uri.starts_with("data:image/png;base64,"));
         assert!(invite_qr_png("https://evil.example/join".to_string()).is_err());
+    }
+
+    /// The warning the UI shows hinges entirely on this classification, so both
+    /// sides of the boundary are pinned: everything inside the private ranges
+    /// warns, and the neighbouring public addresses right next to them do not.
+    #[test]
+    fn local_network_servers_are_recognised() {
+        for url in [
+            "ws://127.0.0.1:7880",
+            "ws://localhost:7880",
+            "wss://localhost",
+            "ws://10.0.0.5:7880",
+            "ws://172.16.0.14:7880",
+            "ws://172.31.255.254:7880",
+            "ws://192.168.1.20:7880",
+            "ws://169.254.10.1:7880",
+            "ws://[::1]:7880",
+            "ws://[fd00::1]:7880",
+            "ws://[fe80::1]:7880",
+            "ws://Macbook.local:7880",
+        ] {
+            assert!(is_local_network_url(url), "{url} should count as local");
+        }
+
+        for url in [
+            "wss://visual-talk-84j2fcwy.livekit.cloud",
+            "ws://8.8.8.8:7880",
+            // The addresses immediately outside the private ranges: a warning
+            // here would be a false alarm the organizer cannot act on.
+            "ws://172.32.0.1:7880",
+            "ws://192.169.0.1:7880",
+            "ws://11.0.0.1:7880",
+            "wss://meet.example.com:7880",
+            // Unparseable settings must not raise a warning.
+            "",
+            "not a url",
+        ] {
+            assert!(
+                !is_local_network_url(url),
+                "{url} should not count as local"
+            );
+        }
     }
 }

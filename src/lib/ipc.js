@@ -28,6 +28,7 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @typedef {import("../models").MeetingSession} MeetingSession
  * @typedef {import("../models").ScheduledMeeting} ScheduledMeeting
  * @typedef {import("../models").MeetingInvite} MeetingInvite
+ * @typedef {import("../models").MeetingInviteText} MeetingInviteText
  * @typedef {import("../models").InviteResult} InviteResult
  * @typedef {import("../models").HostMeetingData} HostMeetingData
  * @typedef {import("../models").ParsedInvite} ParsedInvite
@@ -71,7 +72,7 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @property {MessagingSettingsResponse} update_messaging_settings
  * @property {void} send_meeting_invite
  * @property {string} create_icalendar_event
- * @property {string} get_meeting_invite
+ * @property {MeetingInviteText} get_meeting_invite
  * @property {QrInvite} create_qr_invite
  * @property {string} invite_qr_png
  * @property {HostMeetingData} get_host_meeting_data

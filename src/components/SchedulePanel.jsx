@@ -365,6 +365,11 @@ export default function SchedulePanel({ onClose }) {
                         note explains link lifetime, so it only makes sense once
                         the meeting — and therefore the links — exist. */}
                     <Show when={inviteData()}>
+                        <Show when={inviteData().local_network_only}>
+                            <p class="mt-3 text-xs text-amber-300 bg-amber-500/10 p-2 rounded-lg">
+                                {t("invite.localOnly")}
+                            </p>
+                        </Show>
                         <p class="mt-3 text-xs text-gray-500">
                             {t(inviteData().shared_link ? "schedule.sharedLinkNote" : "schedule.linkNote")}
                         </p>

@@ -119,6 +119,8 @@
  *   a photographed code does not stay valid for the text link's 24 hours.
  * @property {boolean} shared_link - Issuer mode: safe to show to a group.
  * @property {number} expires_in_seconds
+ * @property {boolean} local_network_only - The code scans, but the join cannot
+ *   leave this network.
  */
 
 /**
@@ -141,6 +143,16 @@
  * @property {AttendeeInvite[]} attendee_invites
  * @property {boolean} shared_link - True when an external issuer produced these
  *   links, so one link may be sent to every guest (ADR 0006).
+ * @property {boolean} local_network_only - True when the configured LiveKit
+ *   server is only reachable from this network (loopback or private address):
+ *   the links then work for nobody outside it, and the UI warns.
+ */
+
+/**
+ * The copyable invitation message returned by `get_meeting_invite`.
+ * @typedef {Object} MeetingInviteText
+ * @property {string} message - Ready for the clipboard.
+ * @property {boolean} local_network_only - See `MeetingInvite`.
  */
 
 /**

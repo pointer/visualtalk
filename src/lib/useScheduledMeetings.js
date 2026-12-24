@@ -95,8 +95,18 @@ export function useScheduledMeetings(options = {}) {
   const copyInvite = async (meeting) => {
     try {
       const invite = await invoke("get_meeting_invite", { room: meeting.room_id });
-      await navigator.clipboard.writeText(invite);
-      alert(t("mainWindow.inviteCopied"));
+      await navigator.clipboard.writeText(invite.message);
+      // A server on a private address produces a link nobody outside this
+      // network can open, so say it at the moment it is handed out instead of
+      // letting the guest discover it. The verdict comes from Rust: one rule,
+      // shared with the QR and scheduling paths.
+      alert(
+        t(
+          invite.local_network_only
+            ? "mainWindow.inviteCopiedLocalOnly"
+            : "mainWindow.inviteCopied"
+        )
+      );
     } catch (err) {
       console.error("Failed to copy invite link:", err);
     }

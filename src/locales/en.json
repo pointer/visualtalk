@@ -48,6 +48,8 @@
   "mainWindow.upcomingMeetings": "Upcoming Meetings",
   "mainWindow.noMeetings": "No meetings scheduled.",
   "mainWindow.inviteCopied": "Single-guest invite copied. Send it to one guest only.",
+  "mainWindow.inviteCopiedLocalOnly": "Invite copied — but this server is on your local network, so only guests on the same network can join.",
+  "invite.localOnly": "Only guests on your local network can join with this link. For remote participants, set Settings → LiveKit to a server they can reach (LiveKit Cloud, for example) and create a new invitation.",
   "mainWindow.copyInviteLink": "Copy a single-guest invite",
   "mainWindow.startError": "Could not start meeting. Are LiveKit keys configured?",
   "mainWindow.invalidLink": "Invalid Invite Link: {error}",

@@ -121,9 +121,17 @@ export function HomeTab(props) {
       alert(t("mainWindow.copiedLink", { link }));
     } else if (action === "Copy invitation") {
       try {
-        const inviteText = await invoke("get_meeting_invite", { room: activeRoom });
-        await navigator.clipboard.writeText(inviteText);
-        alert(t("mainWindow.invitationCopied"));
+        const invite = await invoke("get_meeting_invite", { room: activeRoom });
+        await navigator.clipboard.writeText(invite.message);
+        // Same caveat as the Meetings tab: a private server address produces a
+        // link no remote guest can open, so say so while it is being handed out.
+        alert(
+          t(
+            invite.local_network_only
+              ? "mainWindow.inviteCopiedLocalOnly"
+              : "mainWindow.invitationCopied"
+          )
+        );
       } catch (err) {
         console.error("Failed to copy invite:", err);
       }

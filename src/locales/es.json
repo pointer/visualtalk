@@ -48,6 +48,8 @@
   "mainWindow.upcomingMeetings": "Próximas reuniones",
   "mainWindow.noMeetings": "No hay reuniones programadas.",
   "mainWindow.inviteCopied": "Invitación para un solo invitado copiada. Envíala a una sola persona.",
+  "mainWindow.inviteCopiedLocalOnly": "Invitación copiada, pero este servidor está en tu red local: solo pueden unirse invitados de la misma red.",
+  "invite.localOnly": "Solo pueden unirse con este enlace invitados de tu red local. Para participantes remotos, indica en Ajustes → LiveKit un servidor al que puedan llegar (LiveKit Cloud, por ejemplo) y crea una nueva invitación.",
   "mainWindow.copyInviteLink": "Copiar invitación para un invitado",
   "mainWindow.startError": "No se pudo iniciar la reunión. ¿Están configuradas las claves de LiveKit?",
   "mainWindow.invalidLink": "Enlace de invitación inválido: {error}",
