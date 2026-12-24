@@ -64,6 +64,7 @@ shipped bug class — see §3.
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |
 | Local LiveKit + Egress stack | `docker/README.md` |
 | On-prem LiveKit with **remote** phone guests (glossary, mnemonics, runbooks) | `docs/on-prem-livekit-remote-guests.md` |
+| On-prem appliance decision — **the headline capability** (edge + verdict, LiveKit stays the SFU) | `docs/decisions/0020-on-prem-appliance.md` |
 | Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |
 | What changed per release | `CHANGELOG.md`, `git log`, `git tag --list 'v*'` |
 | Live two-client test plans | `docs/handover/` |

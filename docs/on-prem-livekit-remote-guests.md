@@ -10,6 +10,11 @@ test), `docs/agent-playbook.md` §6.4 (trap catalogue), and the
 `livekit_preflight` dev tool in `src-tauri/examples` — §7 of this document as a
 single command.
 
+This document is the **operational** half of a capability the project treats as
+its headline: [ADR 0020](decisions/0020-on-prem-appliance.md) records why "your
+server, in your building, their phones" is the differentiator, and what it will
+take to productise.
+
 ---
 
 ## 1. The model: two doors, one key
