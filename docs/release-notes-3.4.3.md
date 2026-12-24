@@ -89,13 +89,25 @@ ships no updater plugin (`plugins` = `deep-link`, `window`), so nothing consumes
 
 Publishing is a human step, then the downloads page follows the release:
 
-1. Review the draft, confirm the 8 assets, click **Publish** (this moves the
-   `Latest` badge off v3.4.1).
-2. `python3 scripts/build-downloads-page.py --tag v3.4.3` — it renders
-   `site/downloads/index.html` from the release's asset names and computes each
-   SHA-256 itself. The **"macOS (Apple Silicon)"** row matches `*.dmg` containing
-   `aarch64`, so this asset is load-bearing for that page.
-3. `pnpm cf:site`, then fetch the live page — not the file.
+1. ~~Review the draft, confirm the 8 assets, click **Publish**~~ — **done
+   2026-12-24T15:01:37Z**; `App v3.4.3` is now the repository's **Latest**
+   release and v3.4.1 lost the badge.
+2. ~~`python3 scripts/build-downloads-page.py --tag v3.4.3`~~ — **done**; it
+   wrote `site/downloads/index.html` + `SHA256SUMS.txt`. The
+   **"macOS (Apple Silicon)"** row matches `*.dmg` containing `aarch64`, so the
+   locally built dmg is load-bearing for that page — and the SHA-256 it computed
+   *by downloading the asset*
+   (`22f0891bee6da84f40b90a331458ec187c53918bc7e0774993672a52a0532db7`) matches
+   the local build byte for byte, which is the strongest check available that the
+   upload is intact.
+3. ~~`pnpm cf:site`, then fetch the live page~~ — **done**; 5 files uploaded.
+   Verified live with a cache-buster: `/downloads/` returns HTTP 200 with 34
+   references to 3.4.3 and two links to `visualtalk_3.4.3_aarch64.dmg`, while
+   `/how-to/` still reads 3.4.2 — **intentionally**, because that copy tracks the
+   App Store release and 3.4.3 is still in review there.
+
+Remaining after the App Store releases 3.4.3: the `/how-to/` EN+FR (prose *and*
+JSON-LD) and `/llms.txt` swap plus a redeploy (§5).
 That matters for the copy: there is nothing else to advertise, and nothing to
 apologise for.
 
