@@ -31,8 +31,9 @@ daemon stayed alive). The artifact was therefore validated independently rather
 than trusting the log — validate that way on every future build too.
 
 What is in this release: **one product change**, `2a70d13` *QR handoff for
-invitations (ADR 0019)*. Everything else since 3.4.2 was documentation
-(`git log --oneline v3.5.0-rc1..HEAD` shows `2a70d13` plus docs-only commits).
+invitations (ADR 0019)*. Every other commit between `a6c6b42` (the 3.4.2 bump)
+and `HEAD` is documentation, so there is nothing else to advertise and nothing
+to apologise for.
 That matters for the copy: there is nothing else to advertise, and nothing to
 apologise for.
 

@@ -22,8 +22,10 @@ Context (2026-12-09):
   US). §3 is what the App Store page shows. Play is unchanged: 3.4.0 /
   `3040000` is still the closed-test update (production access denied
   2026-12-09).
-- `v3.5.0-rc1` is a release-pipeline test tag (`package.json` still says 3.4.0).
-  It is **not** a version and gets no notes.
+- ~~`v3.5.0-rc1`~~ was a release-pipeline test tag (`package.json` still said 3.4.0).
+  It is **not** a version and gets no notes. The tag and its empty **draft**
+  release were deleted on 2026-12-24, so the number stops showing up in
+  `git tag`, in `git ls-remote`, and in the GitHub releases list.
 
 ## 0. Channel rules
 
