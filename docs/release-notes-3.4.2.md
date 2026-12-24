@@ -7,10 +7,15 @@ message or a stale section.
 review finished the day after the upload and the storefront now sells 3.4.2:
 
 - **App Store — approved 2026-12-23, live 2026-12-24.** The approval notice
-  (2026-12-23, 11:30 AM PST) reads *"Review of your submission has been
-  completed. It is now eligible for distribution."* — submission
+  reads *"Review of your submission has been completed. It is now eligible for
+  distribution."* — submission
   **`7700aadb-6887-49ce-a1a5-5af649ecf5d7`**, accepted item *App Version 3.4.2
-  for iOS*. Verified from **outside** the Console on 2026-12-24:
+  for iOS*. The only timestamp the notice carries is **"Submitted: Dec 23, 2026
+  at 11:30 AM PST"**, which is the *submission* time, **not** the approval: the
+  storefront released at **2026-12-24T05:38:20Z = 2026-12-23 21:38 PST**, so the
+  approval happened somewhere in that ~10-hour window. Record it that way — do
+  not quote 11:30 AM as the approval moment. Verified from **outside** the
+  Console on 2026-12-24:
   `itunes.apple.com/lookup?bundleId=com.katebg.visualtalk` returns `version`
   **3.4.2** with `currentVersionReleaseDate` **2026-12-24T05:38:20Z** in
   **fr, de, us, gb, ca, es, it, be, ch** — 3.4.1 → 3.4.2 in two days, the same
