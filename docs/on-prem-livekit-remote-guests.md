@@ -1,0 +1,284 @@
+# On-prem LiveKit with remote mobile guests
+
+How to run meetings on a LiveKit server that lives on the company network while
+participants join from their phones, anywhere.
+
+Companion documents: `docker/README.md` (the local stack itself),
+`docs/field-trial-runbook.md` (guests *on site*, same Wi-Fi),
+`docs/handover/2026-12-24-qr-invite-physical-test.md` (the two-client device
+test), `docs/agent-playbook.md` §6.4 (trap catalogue).
+
+---
+
+## 1. The model: two doors, one key
+
+An invitation is not one connection, it is **two**, and they fail differently:
+
+```
+        phone                                   company network
+   ┌──────────────┐   ① SIGNALLING (WebSocket, wss://)   ┌───────────────┐
+   │ VisualTalk   │ ──────────────────────────────────▶ │ LiveKit       │
+   │              │   ② MEDIA (WebRTC: UDP, or TURN)    │ livekit:7880  │
+   │              │ ◀──────────────────────────────────▶│ media 7881/82 │
+   └──────────────┘                                      └───────────────┘
+              the invite token is the key to the ROOM — not to either door
+```
+
+- **Door ①, signalling**: a plain WebSocket over TCP/TLS. If it cannot be
+  reached, the app never gets as far as the meeting — and the server log stays
+  **completely empty**, because nobody arrived to authenticate.
+- **Door ②, media**: WebRTC. If it cannot be established, the guest *does* join
+  (the log shows a session) and then the app reports
+  `could not establish pc connection`. Nothing flows.
+
+Because the doors fail in opposite ways, a LAN-only setup "half works" in a way
+that looks like a broken app: open door ① by forwarding a port, and the failure
+merely moves from silence to a red banner.
+
+---
+
+## 2. Glossary
+
+**Network layer**
+
+| Term | Meaning |
+| --- | --- |
+| **Public IP** | The address the internet sees for the company's connection. Usually one, shared by everyone behind it. |
+| **Private address** (RFC 1918) | `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. Routable only inside the LAN — what an office LiveKit server normally has. |
+| **NAT** | Router translation between private addresses and the public one. Outbound connections work; **inbound ones need a forward**. |
+| **CGNAT** (carrier-grade NAT) | The mobile carrier does NAT for thousands of phones. From the server's side the phone has no reachable address at all — this is why direct media often fails on cellular. |
+| **Hairpin NAT** (NAT loopback) | A device *inside* the LAN reaching the public name and having to come back in. Frequently unsupported, which makes "works on cellular, fails in the office" possible. |
+| **Port forward** | Explicit router rule: `public:7882/udp → 172.16.0.x:7882`. A firewall rule alone is not enough. |
+| **Reverse proxy / TLS termination** | Caddy/nginx in front of LiveKit, holding the certificate and forwarding WebSocket upgrades to `127.0.0.1:7880`. |
+| **A record** | DNS entry mapping `livekit.example.com` to the public IP. Needed for a certificate. |
+| **VPN / mesh** (WireGuard, Tailscale, OpenVPN) | Gives the phone a *route into* the LAN, so the private address becomes reachable without publishing anything. |
+
+**WebRTC layer**
+
+| Term | Meaning |
+| --- | --- |
+| **ICE** | The negotiation that finds a working pair of addresses for media, by trying several and keeping the first that answers. |
+| **Candidate** | One address the client or server offers to try. Three flavours: `host`, `srflx`, `relay`. |
+| **host** | My own address as I know it (e.g. `172.16.0.14`). |
+| **srflx** (server-reflexive) | "How the internet sees me", learned via STUN. |
+| **relay** | A TURN server carrying the traffic for me. |
+| **STUN** | A question: *what is my public address?* Discovery only — it never carries media. |
+| **TURN** | A relay: *send my media through you*. The fallback that survives CGNAT and strict firewalls. Costs bandwidth on the relay. |
+| **DTLS-SRTP** | Encryption of the media streams themselves. Unrelated to TLS on the signalling door. |
+| **SDP** | The text offer/answer describing codecs and candidates. Only interesting when reading logs. |
+| **SFU** | Selective Forwarding Unit — LiveKit's role: each participant sends one stream, the server forwards it to everyone else. |
+
+**LiveKit / VisualTalk layer**
+
+| Term | Meaning |
+| --- | --- |
+| **`node_ip`** | The address LiveKit **advertises to clients** as its media address. A private value here is unreachable from outside — the classic failure. |
+| **`use_external_ip`** | Let LiveKit discover the public address via STUN and advertise that instead. Required for a published server. |
+| **mux port** | One UDP port (`7882`) carrying all media, instead of a 10 000-port range. Easier to forward. |
+| **ICE-TCP** (`7881/tcp`) | Media over TCP for networks that block UDP entirely. Slower, better than nothing. |
+| **room** | The meeting. LiveKit auto-creates it on the first join and deletes it when empty. |
+| **token (JWT)** | The credential inside the invitation: which room, which identity, until when. |
+| **invite link** | `visualtalk://join?room=…&url=…&token=…` — the **URL is baked in at creation time**, which is why server changes invalidate old links. |
+| **QR invite** | The same link as a picture, minted on demand with a **one-hour** lifetime (ADR 0019). |
+| **re-mint** | Issue a new invitation after the server URL or credentials change. Old ones never come back to life. |
+
+**Platform layer**
+
+| Term | Meaning |
+| --- | --- |
+| **TLS / `wss://`** | Encrypted WebSocket. Mandatory for a public server. |
+| **ATS** (iOS) | App Transport Security: blocks cleartext to hostnames. |
+| **Cleartext** (Android) | `ws://` / `http://`. Blocked by default for `targetSdk ≥ 28`; VisualTalk ships no exception, so a public server must be `wss://`. |
+
+---
+
+## 3. Mnemonics
+
+Five phrases that encode this document, short enough to recall while staring at
+a log.
+
+1. **"Two doors, one key."**
+   Signalling and media are separate; the token opens the room, not the doors.
+   Fixing one door never fixes the other.
+
+2. **"Public name, private pipe."**
+   The *name* in the invitation (`wss://livekit.example.com`) must resolve and be
+   trusted by anyone; the *pipe* (media) may stay private — provided a relay
+   exists.
+
+3. **"N-T-P-T: Name, Transport, Path, Relay."**
+   The diagnostic order, cheapest first: DNS+TLS → TCP ports → UDP/ICE → TURN.
+   Never debug out of order; tuning TURN on a broken DNS record is wasted time.
+
+4. **"Silence = Signalling; half a session = Stream."**
+   Empty server log → the phone never arrived (door ①). Session opened, then
+   `could not establish pc connection` → media never flowed (door ②).
+
+5. **"Links are Locked to their Location."**
+   Both `L`s. Change the server URL → every link already sent is dead. Re-mint,
+   re-send, and only then ask people to retry.
+
+For the relay: **"STUN asks, TURN carries."**
+
+---
+
+## 4. Choose a shape
+
+| | **A. Publish the server** | **B. VPN / mesh** |
+| --- | --- | --- |
+| What you build | DNS + certificate + reverse proxy + port forwards + TURN | Nothing on the server: give phones a VPN client |
+| Guest experience | Tap the link, anywhere | Tap the link **after** enabling the VPN |
+| Server exposure | On the public internet | None |
+| Effort | Days (plus monitoring) | Hours, if a VPN already exists |
+| Works on cellular | Yes, with TURN | Yes — the VPN carries media |
+| Good for | Customers, contractors, mixed audiences | Employees with company-managed devices |
+
+Both are legitimate. Pick **B** when the audience is staff and a VPN already
+exists; pick **A** when you cannot require a VPN from the guest.
+
+---
+
+## 5. Path A — publish the server (runbook)
+
+Order matters; every step is verifiable on its own.
+
+1. **Name.** `A` record `livekit.example.com` → the public IP.
+   *Check:* `dig +short livekit.example.com` returns it.
+2. **Certificate / TLS termination.** Caddy or nginx in front, proxying the
+   WebSocket upgrade for `/rtc` to `127.0.0.1:7880`. Two settings are always
+   forgotten: the `Upgrade`/`Connection` headers, and a **long read timeout** —
+   an hour, not 60 s, because a meeting is one long-lived socket.
+   *Check:* `curl -sI https://livekit.example.com/rtc` answers. Any HTTP status
+   proves DNS + TLS + proxy; a timeout proves they are not there yet.
+3. **Ports.** Inbound: `443/tcp` (proxy), `7881/tcp` (ICE-TCP), `7882/udp`
+   (media mux). If you would rather forward a UDP *range*, prefer TURN on `443`.
+4. **Advertise the public address.** `use_external_ip: true` in the LiveKit
+   config — the repo's `docker/livekit.yaml` sets it to `false` on purpose, it is
+   a dev loop. Without this, ICE hands the phone `172.16.0.x` and media dies.
+   *Caveat:* office clients then reach the public name too, so **hairpin NAT**
+   must work (§8).
+5. **Turn relay** — the step most often skipped. Enable TURN (LiveKit ships a
+   built-in TURN service; coturn is the classic alternative), reachable on
+   `443/tcp` with TLS. This is what rescues phones behind CGNAT.
+6. **App settings.** Settings → LiveKit: `wss://livekit.example.com` plus the
+   server's API key/secret. `wss://` is not optional — see the platform glossary.
+7. **Re-mint invitations.** Every previously issued link carried the old URL and
+   is permanently dead.
+8. **Verify from cellular**, not from the office (§7).
+
+> Never expose this repository's `docker/` stack as-is: it uses `devkey`, has no
+> TURN, no TLS, and `auto_create` rooms. It is a development loop.
+
+---
+
+## 6. Path B — VPN / mesh (runbook)
+
+1. Issue VPN profiles (WireGuard, Tailscale, OpenVPN) to the phones.
+2. Ensure the profile **routes the LiveKit subnet** — many corporate mobile
+   clients route only specific "internal" ranges by default.
+3. Keep Settings → LiveKit at the private URL (`ws://172.16.0.x:7880`) and
+   re-mint invitations only if that address changed.
+4. **Verify**: phone on cellular, **with the VPN on** → join → the server log
+   shows a session and `connectionType: udp`.
+5. Give support one sentence: *"Turn on the company VPN before tapping the
+   invitation."*
+
+Worth stating in a policy note: nothing is published, no certificate to renew,
+no TURN to size, and the attack surface stays inside the VPN.
+
+---
+
+## 7. Verification checklist
+
+Run these in order; each answers a specific layer of the N-T-P-T ladder.
+
+| # | From | Command / action | Pass means |
+| --- | --- | --- | --- |
+| 1 | any machine | `dig +short livekit.example.com` | the name resolves to the public IP |
+| 2 | any machine | `curl -sI https://livekit.example.com/rtc` | any HTTP answer (401/426…) — DNS + TLS + proxy alive |
+| 3 | any machine | `openssl s_client -connect livekit.example.com:443 -servername livekit.example.com` | a valid, unexpired certificate chain |
+| 4 | server | `docker logs -f visualtalk-livekit` while a phone tries | a `starting RTC session` line → door ① crossed |
+| 5 | server | same log, `participant active` line | `connectionType: udp` (or `tcp` when TURN/ICE-TCP saved it) → door ② crossed |
+| 6 | phone, **cellular** | join the meeting | audio **and** video, no red banner |
+| 7 | phone, **office Wi-Fi** | join again | still works — if this one fails while cellular works, it is hairpin NAT |
+
+The last row is the one people skip, and it is the one that produces the
+"works for guests, not for us" report.
+
+---
+
+## 8. Failure catalogue
+
+| Symptom | Door | Cause | Fix |
+| --- | --- | --- | --- |
+| **Nothing** in the server log while a phone tries | ① | DNS, TLS, port, proxy, or the VPN is off | walk N-T-P-T rows 1–3 of §7 |
+| Reaches the server, then "invalid token" / 401 | ① (post-auth) | app's API key/secret do not match the server — typical after `.env` regeneration | copy key/secret from the server, then **re-mint** |
+| Session opens, then `could not establish pc connection` | ② | media ports not forwarded, `use_external_ip` false, firewall | forward `7881/tcp` + `7882/udp`, set `use_external_ip: true`, restart |
+| Works on cellular, fails on office Wi-Fi | ② | hairpin NAT | enable NAT loopback, or hand LAN users the internal URL |
+| Works on office Wi-Fi, some cellular phones fail | ② | CGNAT / symmetric NAT with no relay | enable TURN on `443/tcp` with TLS |
+| Joins, then everyone degrades after a few minutes | ② | office uplink or CPU saturated | see capacity below |
+| A second device "kicks" the first one out | room | both used the same invitation (same identity) | one link per guest, or issuer mode (ADR 0006) |
+
+---
+
+## 9. Running a meeting on it
+
+**Before**
+
+- Pre-flight once per day from a phone on **cellular** (§7 rows 1–2). Cheap, and
+  it turns a mid-meeting surprise into a two-minute fix.
+- Decide the server URL for the whole day. Changing Settings → LiveKit cancels
+  every invitation already in circulation.
+- Mint invitations **after** the URL is final. Two flavours: the copied link
+  lives 24 h; the QR code lives 1 h (ADR 0019) — QR for in-person and
+  last-minute, link for email.
+- If the app shows the amber *"only guests on your local network"* notice, stop
+  and fix the server; do not send that invitation.
+
+**During**
+
+- The organizer's own connection matters as much as the guests': they are
+  uploading their streams to the same server.
+- Host controls (People, mute all, let them speak, remove, raised hands) are
+  server-side and behave identically on-prem — nothing to configure.
+- When one guest cannot join, ask two questions — *VPN on? Wi-Fi or cellular?* —
+  then read the ladder from the server: `docker logs -f visualtalk-livekit`.
+  Empty log and a red banner point at different doors.
+- Do not restart the server mid-meeting. Rooms live in memory; `auto_create`
+  recreates them, but every participant is dropped.
+
+**After**
+
+- Nothing to clean: rooms are deleted when empty and tokens expire on their own.
+- On a published server, never keep the development `devkey`/secret.
+
+**Capacity** — the number that decides the meeting
+
+The server forwards rather than transcodes, so CPU is rarely the limit; the
+**office uplink** is. Each participant's stream is uploaded once by that
+participant and then sent to everyone else, so the server's outbound is
+approximately `(N − 1) × bitrate`:
+
+| Meeting | Rough server egress | Note |
+| --- | --- | --- |
+| 3 people, video | ~4–5 Mbps | fine on any business line |
+| 6 people, video | ~10–13 Mbps | check the upload figure, not the download |
+| 10 people, video | ~20–25 Mbps | plan QoS on the router; TURN relays add to it |
+
+Budget ~1.5–2.5 Mbps per video stream and ~40 kbps per audio stream, and add the
+relay traffic separately if guests are on TURN.
+
+---
+
+## 10. Do not
+
+- **Do not expose the `docker/` stack.** `devkey`, no TLS, no TURN, `auto_create`:
+  a development loop, not a deployment.
+- **Do not forward only `7880`.** That is the worst outcome: door ① opens, guests
+  join, and media fails — which reads as "the app is broken" rather than "the
+  network is half-open".
+- **Do not use `ws://` to a public hostname.** Android blocks cleartext in
+  release builds and iOS ATS blocks it for hostnames.
+- **Do not change the server URL without re-minting** — links are locked to their
+  location.
+- **Do not debug TURN before DNS and ports.**

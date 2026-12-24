@@ -63,6 +63,7 @@ shipped bug class — see §3.
 | Asking people to join the closed test (EN/FR/AR/ES messages) | `docs/play-tester-recruitment-campaign.md` |
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |
 | Local LiveKit + Egress stack | `docker/README.md` |
+| On-prem LiveKit with **remote** phone guests (glossary, mnemonics, runbooks) | `docs/on-prem-livekit-remote-guests.md` |
 | Media E2EE feasibility, macOS stall, platform matrix | `docs/e2ee-media-feasibility.md`, `docs/webkit-macos-e2ee-stall-report.md`, ADR 0012–0014 |
 | What changed per release | `CHANGELOG.md`, `git log`, `git tag --list 'v*'` |
 | Live two-client test plans | `docs/handover/` |

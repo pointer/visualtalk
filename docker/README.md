@@ -62,6 +62,13 @@ not send one guest's link to a group. Environment variables are deliberately
 not consulted by the app (see
 `src-tauri/src/egress.rs::resolve_credentials`).
 
+> **Guests who are not on this network cannot use these URLs.** This stack
+> advertises a private address and has no TURN, so it only serves clients on the
+> same LAN. For remote phone users, see
+> `docs/on-prem-livekit-remote-guests.md` — either publish the server properly
+> (DNS + TLS + port forwards + TURN) or put the phones on a VPN and keep
+> everything private.
+
 Without recording (signalling + media only, ~no compositor overhead):
 
 ```bash
