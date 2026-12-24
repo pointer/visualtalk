@@ -109,6 +109,18 @@ export function MeetingsPanel(props) {
                     </div>
                   </div>
                   <div class="flex items-center space-x-2 shrink-0">
+                    <Show when={props.onShowQr}>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          props.onShowQr(m);
+                        }}
+                        class="px-3 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] border border-gray-700 text-xs font-semibold rounded-md transition text-gray-200"
+                        title={t("qr.show")}
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h3m3 0h-1m-5 3h6m-6-6h1m2 0h3" /></svg>
+                      </button>
+                    </Show>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();

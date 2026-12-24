@@ -5,7 +5,24 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
-## [3.4.2] - 2026-12-23
+## [Unreleased]
+
+### Added
+
+- **Invitations can be scanned as a QR code.** Meeting rows, the meeting detail
+  panel and the invitation email can now carry the invitation as a code, so a
+  guest can join without selecting a 450-character link by hand. The code is
+  rendered in Rust and the payload is the ordinary invitation link — no new
+  credential type and no new link format.
+- **Email invitations carry the code inline and as a file**, plus the plain-text
+  link, so a client that blocks images still delivers a working invitation. The
+  message says what to do with it ("on a phone, open the QR code and tap the
+  link"). SMS invitations are unchanged.
+- The code shown in the app is minted **separately and expires after one hour**,
+  because a QR code is a picture: it is easy to screenshot, keep and forward. The
+  copied link keeps its usual 24-hour (or meeting-based) expiry.
+
+
 
 ### Fixed
 

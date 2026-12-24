@@ -112,6 +112,16 @@
 /** @typedef {"email" | "sms"} InviteDeliveryMethod */
 
 /**
+ * A QR-ready invitation minted by `create_qr_invite` (ADR 0019).
+ * @typedef {Object} QrInvite
+ * @property {string} room
+ * @property {string} invite_link - Short-lived: the QR credential is pruned, so
+ *   a photographed code does not stay valid for the text link's 24 hours.
+ * @property {boolean} shared_link - Issuer mode: safe to show to a group.
+ * @property {number} expires_in_seconds
+ */
+
+/**
  * @typedef {Object} AttendeeInvite
  * @property {string|null} recipient
  * @property {InviteDeliveryMethod} delivery_method

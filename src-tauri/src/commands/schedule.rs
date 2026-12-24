@@ -174,6 +174,8 @@ pub async fn send_invitations(
     meeting_date: String,
     meeting_time: String,
     share_link_label: String,
+    // Localised "open the code on your phone" line; omitted when absent.
+    qr_hint: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<Vec<InviteResult>, String> {
     if invites.is_empty() {
@@ -193,6 +195,7 @@ pub async fn send_invitations(
         meeting_date,
         meeting_time,
         share_link_label,
+        qr_hint: qr_hint.unwrap_or_default(),
     };
 
     Ok(dispatch_invitations(&settings, &invites, &context).await)
@@ -332,6 +335,7 @@ mod tests {
             meeting_date: "2026-11-20".into(),
             meeting_time: "14:30".into(),
             share_link_label: "Share this Invite Link:".into(),
+            qr_hint: String::new(),
         }
     }
 

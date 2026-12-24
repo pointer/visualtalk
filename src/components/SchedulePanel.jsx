@@ -200,6 +200,7 @@ export default function SchedulePanel({ onClose }) {
                     meeting_date: invite.meeting_date,
                     meeting_time: invite.meeting_time,
                     share_link_label: t("schedule.shareLink"),
+                    qr_hint: t("schedule.qrHint"),
                 },
             });
             setSendState({
@@ -239,6 +240,7 @@ export default function SchedulePanel({ onClose }) {
                 meetingDate: invite.meeting_date,
                 meetingTime: invite.meeting_time,
                 shareLinkLabel: t("schedule.shareLink"),
+                qrHint: t("schedule.qrHint"),
             });
 
             setSendResults(results);

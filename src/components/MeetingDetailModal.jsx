@@ -1,5 +1,6 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { useI18n } from "../i18n/I18nProvider";
+import { InviteQrDialog } from "./InviteQrDialog";
 
 /**
  * Desktop/Pro drill-down for a scheduled meeting: every persisted field plus
@@ -18,6 +19,7 @@ import { useI18n } from "../i18n/I18nProvider";
 export function MeetingDetailModal(props) {
   const { t, locale } = useI18n();
   const m = () => props.meeting;
+  const [showQr, setShowQr] = createSignal(false);
 
   const fullWhen = () => {
     const d = new Date(m().start_time);
@@ -104,10 +106,15 @@ export function MeetingDetailModal(props) {
           <button onClick={() => props.onAddToCalendar(m())} class={action}>{t("meetings.addToCalendar")}</button>
           <button onClick={() => props.onCopyRoom(m())} class={action}>{t("meetings.copyRoomCode")}</button>
           <button onClick={() => props.onCopyInvite(m())} class={action}>{t("meetings.copyInvite")}</button>
+          <button onClick={() => setShowQr(true)} class={action}>{t("qr.show")}</button>
           <button onClick={() => props.onStart(m())} class="px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white transition">{t("common.start")}</button>
           <button onClick={() => props.onDelete(m())} class="px-3 py-1.5 text-xs font-semibold rounded-md text-red-400 border border-red-900/50 hover:bg-red-500/20 transition">{t("meetings.delete")}</button>
         </div>
       </div>
+
+      <Show when={showQr()}>
+        <InviteQrDialog room={m().room_id} onClose={() => setShowQr(false)} />
+      </Show>
     </div>
   );
 }

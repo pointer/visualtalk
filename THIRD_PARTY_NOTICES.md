@@ -1,7 +1,7 @@
 # VisualTalk — Third-Party Software Notices
 
 Product version: 3.4.2  
-Generated: 2026-12-23  
+Generated: 2026-12-24  
 Regenerate with: `pnpm notices` (runs `scripts/generate-notices.py`)
 
 VisualTalk incorporates the third-party software listed below. This document satisfies the attribution and notice requirements of those licenses (MIT, Apache-2.0 §4, BSD, ISC, Zlib, Unicode-3.0, MPL-2.0 §3, CDLA-Permissive-2.0 and others). The full text of each license is reproduced in section 5.
@@ -10,7 +10,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 
 ## 1. Summary
 
-- Shipped (statically linked or bundled) components: **793**
+- Shipped (statically linked or bundled) components: **799**
 - Build-time-only components (not distributed): **85**
 - No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause component is linked into any distributed binary.
 - Weak copyleft present: MPL-2.0 (file-scoped, see section 6) and CDLA-Permissive-2.0 (root CA certificate data).
@@ -21,10 +21,10 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 
 | License expression | Components |
 | --- | --- |
-| `MIT OR Apache-2.0` | 362 |
-| `MIT` | 190 |
+| `MIT OR Apache-2.0` | 363 |
+| `MIT` | 191 |
 | `Apache-2.0 OR MIT` | 68 |
-| `MIT/Apache-2.0` | 29 |
+| `MIT/Apache-2.0` | 32 |
 | `Apache-2.0` | 25 |
 | `Unicode-3.0` | 24 |
 | `Zlib OR Apache-2.0 OR MIT` | 19 |
@@ -55,6 +55,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `(Apache-2.0 OR MIT) AND BSD-3-Clause` | 1 |
 | `Apache-2.0 / MIT` | 1 |
 | `Apache-2.0 AND ISC` | 1 |
+| `(MIT OR Apache-2.0) AND ISC` | 1 |
 | `Apache-2.0 OR BSL-1.0` | 1 |
 | `Apache-2.0 WITH LLVM-exception` | 1 |
 | `CC0-1.0` | 1 |
@@ -76,8 +77,11 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | crates.io | `livekit-api` | 0.9.0 | Apache-2.0 |
 | crates.io | `livekit-protocol` | 0.8.1 | Apache-2.0 |
 | crates.io | `openssl` | 0.10.81 | Apache-2.0 |
+| crates.io | `png` | 0.18.1 | MIT OR Apache-2.0 |
+| crates.io | `qrcode` | 0.15.0 | MIT OR Apache-2.0 |
 | crates.io | `rand` | 0.10.3 | MIT OR Apache-2.0 |
 | crates.io | `reqwest` | 0.13.5 | MIT OR Apache-2.0 |
+| crates.io | `rqrr` | 0.11.0 | (MIT OR Apache-2.0) AND ISC |
 | crates.io | `serde` | 1.0.229 | MIT OR Apache-2.0 |
 | crates.io | `serde_json` | 1.0.151 | MIT OR Apache-2.0 |
 | crates.io | `sha2` | 0.11.0 | MIT OR Apache-2.0 |
@@ -104,7 +108,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 
 ## 3. All shipped components
 
-### crates.io (767)
+### crates.io (773)
 
 | Component | Version | License | Copyright |
 | --- | --- | --- | --- |
@@ -307,6 +311,9 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `futures-sink` | 0.3.34 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `futures-task` | 0.3.34 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `futures-util` | 0.3.34 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
+| `g2gen` | 1.2.2 | MIT/Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by the |
+| `g2p` | 1.2.2 | MIT/Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by the |
+| `g2poly` | 1.2.2 | MIT/Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by the |
 | `gdk` | 0.18.2 | MIT | The above copyright notice and this permission notice shall be included in all |
 | `gdk-pixbuf` | 0.18.5 | MIT | The above copyright notice and this permission notice shall be included in all |
 | `gdk-pixbuf-sys` | 0.18.0 | MIT | The above copyright notice and this permission notice shall be included in all |
@@ -441,6 +448,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `lock_api` | 0.4.14 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `log` | 0.4.34 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `loom` | 0.7.3 | MIT | Copyright (c) 2019 Carl Lerche |
+| `lru` | 0.18.5 | MIT | Copyright (c) 2016 Jerome Froelich |
 | `lru-slab` | 0.1.3 | MIT OR Apache-2.0 OR Zlib | "Licensor" shall mean the copyright owner or entity authorized by |
 | `markup5ever` | 0.39.0 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `matchers` | 0.2.0 | MIT | Copyright (c) 2019 Eliza Weisman |
@@ -551,6 +559,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `prost-build` | 0.14.4 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `prost-derive` | 0.14.4 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `prost-types` | 0.14.4 | Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
+| `qrcode` | 0.15.0 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `quick-xml` | 0.42.0 | MIT | Copyright (c) 2016 Johann Tuffe |
 | `quinn` | 0.11.12 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `quinn-proto` | 0.11.19 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
@@ -587,6 +596,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | `ring` | 0.17.14 | Apache-2.0 AND ISC | "Licensor" shall mean the copyright owner or entity authorized by |
 | `roaring` | 0.11.5 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
 | `ron` | 0.12.3 | MIT OR Apache-2.0 | "Licensor" shall mean the copyright owner or entity authorized by |
+| `rqrr` | 0.11.0 | (MIT OR Apache-2.0) AND ISC | "Licensor" shall mean the copyright owner or entity authorized by |
 | `rust-ini` | 0.21.3 | MIT | Copyright (c) 2014 Y. T. CHUNG |
 | `rustc-hash` | 1.1.0 | Apache-2.0/MIT | "Licensor" shall mean the copyright owner or entity authorized by |
 | `rustc-hash` | 2.1.3 | Apache-2.0 OR MIT | "Licensor" shall mean the copyright owner or entity authorized by |

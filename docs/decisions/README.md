@@ -53,3 +53,4 @@ decision to change its meaning; add a new one that supersedes it.
 - [0016](0016-local-logging.md) — Local logging with a user-controlled file switch, off by default (accepted; not implemented)
 - [0017](0017-integration-surface.md) — Integration surface: deep links now, no embedded REST API until a named consumer exists
 - [0018](0018-background-blur-segmentation.md) — Background blur runs a MediaPipe selfie segmenter, Pro-only and lazily loaded (person stays sharp, ~14 MB WASM in Pro bundles only)
+- [0019](0019-qr-invite-handoff.md) — QR handoff for invitations: rendered in Rust, inline + attached in the invitation email, on-screen codes minted with a one-hour TTL; the payload stays the ordinary invite link

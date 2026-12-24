@@ -2,7 +2,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use keyring::v1::{Entry, Error as KeyringError};
-use lettre::message::{Mailbox, Message};
+use lettre::message::{header, Attachment, Mailbox, Message, MultiPart, SinglePart};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Tokio1Executor};
 use reqwest::Client;
@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use super::invitees::{is_valid_email, normalize_recipient_values, InviteDeliveryMethod};
-use super::invites::AttendeeInvite;
+use super::invites::{is_invite_link, AttendeeInvite};
 use crate::settings::{MessagingConfig, SmtpSecurity};
 use crate::state::AppState;
 
@@ -19,6 +19,16 @@ const SMTP_PASSWORD_KEY: &str = "smtp-password";
 const TWILIO_AUTH_TOKEN_KEY: &str = "twilio-auth-token";
 const TWILIO_API_BASE: &str = "https://api.twilio.com/2010-04-01/Accounts";
 const MAX_MESSAGE_LENGTH: usize = 1_500;
+
+/// `Content-ID` the HTML part points at (`cid:…`). It only has to be unique
+/// inside one message, so a constant is enough — and it keeps the HTML part and
+/// the inline part from drifting apart.
+const QR_CONTENT_ID: &str = "visualtalk-invite-qr";
+
+/// File name of the QR part. Used for the inline disposition *and* for the
+/// second, plain attachment copy: a tappable file is the shortest path a guest
+/// has to the code on a phone (ADR 0019).
+const QR_FILE_NAME: &str = "visualtalk-invite-qr.png";
 
 /// Pre-flight failures that repeat identically for every guest, so the bulk
 /// dispatcher stops after the first one instead of piling up copies
@@ -49,6 +59,10 @@ pub struct SendInviteRequest {
     pub meeting_date: String,
     pub meeting_time: String,
     pub share_link_label: String,
+    /// Localised one-liner telling the guest what to do with the QR code. Empty
+    /// — an older caller, or SMS — simply omits the line (ADR 0019).
+    #[serde(default)]
+    pub qr_hint: String,
 }
 
 #[tauri::command]
@@ -102,6 +116,9 @@ pub(super) struct InviteContext {
     pub meeting_date: String,
     pub meeting_time: String,
     pub share_link_label: String,
+    /// Localised "on your phone, open the code" line; appended to email bodies
+    /// only, and only when the code actually rendered (ADR 0019).
+    pub qr_hint: String,
 }
 
 #[tauri::command]
@@ -116,6 +133,7 @@ pub async fn send_meeting_invite(
         meeting_date: request.meeting_date,
         meeting_time: request.meeting_time,
         share_link_label: request.share_link_label,
+        qr_hint: request.qr_hint,
     };
     deliver_invite(&settings, &request.invite, &context).await
 }
@@ -135,6 +153,8 @@ pub(super) struct PreparedInvite {
     recipient: String,
     subject: String,
     body: String,
+    /// Rendered QR code, email only: the SMS body carries text and nothing else.
+    qr_png: Option<Vec<u8>>,
 }
 
 /// The per-invitation checks and the message body. No I/O, so this runs for
@@ -151,7 +171,7 @@ pub(super) fn prepare_invite(
         .filter(|recipient| !recipient.is_empty())
         .ok_or("Add a recipient before sending this invitation.")?;
     let link = invite.invite_link.trim();
-    if !link.starts_with("visualtalk://join?") || link.len() > 8_192 {
+    if !is_invite_link(link) {
         return Err("The invitation link is invalid.".to_string());
     }
     let subject = context.meeting_title.trim();
@@ -165,11 +185,25 @@ pub(super) fn prepare_invite(
         return Err("The invitation title or meeting details are invalid.".to_string());
     }
 
+    // A QR code for the same link, so a guest reading the mail on a phone can
+    // get to the meeting without selecting a 400-character token (ADR 0019).
+    // A render failure degrades to a plain invitation: the link below still
+    // works, and blocking the send would be worse than a missing picture.
+    let qr_png = match invite.delivery_method {
+        InviteDeliveryMethod::Email => crate::qr::render_png(link).ok(),
+        InviteDeliveryMethod::Sms => None,
+    };
+    let hint = match (&qr_png, context.qr_hint.trim()) {
+        (Some(_), hint) if !hint.is_empty() => format!("{hint}\n\n"),
+        _ => String::new(),
+    };
+
     let body = format!(
-        "{}\n\n{} {}\n\nRoom: {}\nDate: {} at {}\n",
+        "{}\n\n{} {}\n\n{}Room: {}\nDate: {} at {}\n",
         subject,
         context.share_link_label.trim(),
         link,
+        hint,
         context.meeting_room.trim(),
         context.meeting_date.trim(),
         context.meeting_time.trim()
@@ -185,6 +219,7 @@ pub(super) fn prepare_invite(
         recipient: recipient.to_string(),
         subject: subject.to_string(),
         body,
+        qr_png,
     })
 }
 
@@ -200,6 +235,7 @@ pub(super) async fn deliver_prepared(
                 &prepared.recipient,
                 &prepared.subject,
                 &prepared.body,
+                prepared.qr_png.as_deref(),
             )
             .await
         }
@@ -281,6 +317,7 @@ async fn send_email(
     recipient: &str,
     subject: &str,
     body: &str,
+    qr_png: Option<&[u8]>,
 ) -> Result<(), String> {
     if settings.smtp_host.is_empty()
         || settings.smtp_username.is_empty()
@@ -310,12 +347,7 @@ async fn send_email(
     let to = recipient
         .parse::<Mailbox>()
         .map_err(|error| format!("Invalid invitation recipient: {error}"))?;
-    let email = Message::builder()
-        .from(from)
-        .to(to)
-        .subject(subject.trim())
-        .body(body.to_string())
-        .map_err(|error| format!("Could not build the invitation email: {error}"))?;
+    let email = build_email_message(from, to, subject, body, qr_png)?;
     let credentials = Credentials::new(settings.smtp_username.clone(), password);
 
     let builder = match settings.smtp_security {
@@ -340,6 +372,97 @@ async fn send_email(
         }
     })?;
     Ok(())
+}
+
+/// Builds the invitation message, with the QR code woven in when there is one
+/// (ADR 0019).
+///
+/// Structure, deliberately the one mail clients handle best:
+///
+/// ```text
+/// multipart/mixed            ← the tappable file copy of the code
+/// ├── multipart/related      ← what the body renders
+/// │   ├── multipart/alternative
+/// │   │   ├── text/plain     ← the link, for clients that block images
+/// │   │   └── text/html      ← same words + <img src="cid:…">
+/// │   └── image/png (inline, Content-ID: visualtalk-invite-qr)
+/// └── image/png (attachment: visualtalk-invite-qr.png)
+/// ```
+///
+/// The plain-text twin is not decoration: a guest on a phone whose client strips
+/// images still gets a working invitation, and the attachment is the shortest
+/// gesture path for the same-phone QR flow.
+fn build_email_message(
+    from: Mailbox,
+    to: Mailbox,
+    subject: &str,
+    body: &str,
+    qr_png: Option<&[u8]>,
+) -> Result<Message, String> {
+    let builder = Message::builder().from(from).to(to).subject(subject.trim());
+    let build_error =
+        |error: lettre::error::Error| format!("Could not build the invitation email: {error}");
+
+    let Some(png) = qr_png else {
+        return builder.body(body.to_string()).map_err(build_error);
+    };
+    let png_type = header::ContentType::parse("image/png")
+        .map_err(|error| format!("Could not declare the QR image type: {error}"))?;
+
+    let related = MultiPart::related()
+        .multipart(
+            MultiPart::alternative()
+                .singlepart(SinglePart::plain(body.to_string()))
+                .singlepart(SinglePart::html(html_body(body))),
+        )
+        .singlepart(
+            Attachment::new_inline_with_name(QR_CONTENT_ID.to_string(), QR_FILE_NAME.to_string())
+                .body(png.to_vec(), png_type.clone()),
+        );
+
+    let mixed = MultiPart::mixed()
+        .multipart(related)
+        .singlepart(Attachment::new(QR_FILE_NAME.to_string()).body(png.to_vec(), png_type));
+
+    builder.multipart(mixed).map_err(build_error)
+}
+
+/// The HTML twin of the plain-text body, plus the code.
+///
+/// Every line is escaped: the body carries user-supplied meeting titles, and a
+/// title is never a markup vector.
+fn html_body(body: &str) -> String {
+    let mut html = String::from(
+        "<div style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;\
+font-size:15px;line-height:1.55;color:#1c1c1e\">",
+    );
+    for (index, line) in body.lines().enumerate() {
+        if index > 0 {
+            html.push_str("<br>");
+        }
+        html.push_str(&escape_html(line));
+    }
+    html.push_str(&format!(
+        "<br><br><img src=\"cid:{QR_CONTENT_ID}\" alt=\"VisualTalk invitation QR code\" \
+width=\"320\" style=\"width:320px;max-width:100%;height:auto;image-rendering:pixelated\">"
+    ));
+    html.push_str("</div>");
+    html
+}
+
+fn escape_html(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for character in value.chars() {
+        match character {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '"' => escaped.push_str("&quot;"),
+            '\'' => escaped.push_str("&#39;"),
+            other => escaped.push(other),
+        }
+    }
+    escaped
 }
 
 /// Google prints app passwords grouped in fours — `abcd efgh ijkl mnop` — while
@@ -725,5 +848,72 @@ mod tests {
             "SMS provider rejected the message (400 Bad Request): {\"code\": 21211}"
         ));
         assert!(!stops_the_batch("connection refused (os error 61)"));
+    }
+
+    /// Long links are split by the mail transport's transfer encoding, so the
+    /// fixtures stay short: the assertion is about the MIME tree, not the token.
+    const SHORT_LINK: &str = "visualtalk://join?room=r&url=x&token=abc";
+
+    fn mailboxes() -> (Mailbox, Mailbox) {
+        (
+            "\"Host\" <host@example.com>".parse().expect("from"),
+            "guest@example.com".parse().expect("to"),
+        )
+    }
+
+    /// The invitation email must carry the code three ways at once (ADR 0019):
+    /// inline for rendering, as a tappable file for a phone, and as a plain-text
+    /// link for clients that block images entirely.
+    #[test]
+    fn an_email_invitation_carries_the_qr_three_ways() {
+        let (from, to) = mailboxes();
+        let body = format!("Weekly sync\n\nShare this link: {SHORT_LINK}\n\nRoom: demo\n");
+        let png = crate::qr::render_png(SHORT_LINK).expect("a QR image");
+        let message =
+            build_email_message(from, to, "Weekly sync", &body, Some(&png)).expect("a message");
+        let raw = String::from_utf8_lossy(&message.formatted()).to_string();
+
+        assert!(raw.contains("multipart/mixed"), "attachment container");
+        assert!(raw.contains("multipart/related"), "inline container");
+        assert!(raw.contains("multipart/alternative"), "text + html twin");
+        assert!(
+            raw.contains(&format!("Content-ID: <{QR_CONTENT_ID}>")),
+            "the HTML part's cid must be resolvable"
+        );
+        assert!(
+            raw.contains(&format!("cid:{QR_CONTENT_ID}")),
+            "html reference"
+        );
+        assert!(raw.contains("image/png"));
+        assert!(
+            raw.contains(&format!("filename=\"{QR_FILE_NAME}\"")),
+            "the tappable attachment copy"
+        );
+        assert!(raw.contains("text/plain"), "clients that block images");
+        assert!(raw.contains(SHORT_LINK), "the plain-text link survives");
+    }
+
+    /// No QR (SMS, or a renderer failure) leaves exactly the message this app
+    /// sent before: one unwrapped body, no multipart, no image part.
+    #[test]
+    fn without_a_qr_the_invitation_is_a_plain_text_message() {
+        let (from, to) = mailboxes();
+        let message =
+            build_email_message(from, to, "Weekly sync", "Hello", None).expect("a message");
+        let raw = String::from_utf8_lossy(&message.formatted()).to_string();
+        assert!(!raw.contains("multipart"), "raw was:\n{raw}");
+        assert!(!raw.contains("image/png"));
+        assert!(!raw.contains("Content-ID"));
+        // lettre leaves a single-part body as the implicit text/plain body.
+        assert!(raw.trim_end().ends_with("Hello"), "raw was:\n{raw}");
+    }
+
+    /// A meeting title is user input: it must never reach the HTML part raw.
+    #[test]
+    fn the_html_twin_escapes_the_meeting_title() {
+        let html = html_body("<b>Standup</b> & \"sync\"");
+        assert!(html.contains("&lt;b&gt;Standup&lt;/b&gt; &amp; &quot;sync&quot;"));
+        assert!(!html.contains("<b>Standup</b>"));
+        assert!(html.contains(&format!("cid:{QR_CONTENT_ID}")));
     }
 }

@@ -69,6 +69,13 @@ aes-gcm = { version = "0.11.1", features = ["zeroize"], optional = true }
 # Wiping for the E2EE key caches and derived-key buffers this crate owns.
 zeroize = { version = "1", optional = true }
 icalendar = "0.17"
+# QR codes for invitation handoff (ADR 0019): `qrcode` builds the matrix, `png`
+# writes the bytes. `png` adds no package — 0.18.1 is already in the graph via
+# tauri-codegen's `ico`. Both are pure Rust (MIT OR Apache-2.0), no C, no crypto.
+# `default-features = false` drops qrcode's `image`/`svg`/`eps` renderers: this
+# module only needs the module matrix.
+qrcode = { version = "0.15", default-features = false }
+png = "0.18"
 # `visualtalk://join?…` invite links open the app instead of forcing the guest to
 # copy-paste (ADR 0007). The scheme is declared in tauri.conf.json
 # (plugins.deep-link), Info.plist / Info-pro.plist (CFBundleURLTypes) and, for
@@ -94,6 +101,12 @@ sysinfo = "0.33"
 # to tauri-plugin-deep-link and focus the existing window instead of opening a
 # second copy of the app. macOS/iOS/Android deliver URLs natively.
 tauri-plugin-single-instance = { version = "2.5.5", features = ["deep-link"] }
+
+[dev-dependencies]
+# Round-trip test for the rendered QR image: the tests decode what we emit.
+# `default-features = false` keeps the heavy `image` crate out — the test feeds
+# greyscale pixels straight from `png`.
+rqrr = { version = "0.11", default-features = false }
 
 [features]
 default = []

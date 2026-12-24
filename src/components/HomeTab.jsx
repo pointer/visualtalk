@@ -8,6 +8,7 @@ import { NewMeetingMenu } from "./NewMeetingMenu";
 import { MeetingsPanel } from "./MeetingsPanel";
 import JoinMeetingModal from "./JoinMeeting";
 import SchedulePanel from "./SchedulePanel";
+import { InviteQrDialog } from "./InviteQrDialog";
 
 /**
  * Home feature: clock, profile header, meeting actions (new / join / schedule
@@ -31,6 +32,10 @@ export function HomeTab(props) {
   });
   const [showJoinModal, setShowJoinModal] = createSignal(false);
   const [showScheduleModal, setShowScheduleModal] = createSignal(false);
+  // The upcoming-meetings panel shows the same rows as the Meetings tab, so the
+  // QR handoff (ADR 0019) belongs here too — a guest in the room with you is the
+  // most common reason to show it.
+  const [qrMeeting, setQrMeeting] = createSignal(null);
 
   // A clicked invite link (ADR 0007) opens the Join dialog with the link
   // pre-filled. The dialog parses it and clears the pending value; the guest
@@ -219,8 +224,13 @@ export function HomeTab(props) {
         onStart={startMeeting}
         onDelete={deleteMeeting}
         onCopy={copyInvite}
+        onShowQr={setQrMeeting}
         onScheduleClick={() => setShowScheduleModal(true)}
       />
+
+      <Show when={qrMeeting()}>
+        <InviteQrDialog room={qrMeeting().room_id} onClose={() => setQrMeeting(null)} />
+      </Show>
 
       {/* Modals */}
       <Show when={showJoinModal()}>

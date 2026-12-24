@@ -303,6 +303,7 @@ Format: **symptom → cause → fix**. Everything here happened for real.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Guest phone cannot join the local stack | `LIVEKIT_NODE_IP` in `docker/.env` names a previous LAN address | update it, `livekit-local.py restart --recording`, re-point Settings → LiveKit, create a **fresh** meeting (invite links embed the URL they were minted with) |
+| Guest joins, then `could not establish pc connection` (signalling and the token were fine) | `up --host` on **Docker Desktop for macOS**: host networking proxies TCP only, so the media port is unreachable — `lsof -nP -iUDP:7882` shows nothing while `com.docker.backend` holds `*:7880` | start the stack **without** `--host` (bridge + published ports; keep `LIVEKIT_BIND_ADDR=0.0.0.0` and a real `LIVEKIT_NODE_IP`), then confirm `lsof -nP -iUDP:7882` lists `com.docker.backend`. Observed 2026-12-24: server sent 8 STUN requests to the phone, 0 responses |
 | Streaming test receives nothing | no RTMP sink / sink already had a publisher | `scripts/rtmp-sink.sh [out.flv]`, one publisher per run |
 | Stop leaves the toolbar stuck after the sink died | egress answers `failed_precondition: cannot be stopped` | already handled — both stop paths treat it as "already over" (`e333fb5`); keep that behaviour |
 | Recording and streaming show the same elapsed time | shared `activeEgressId` / `recordingMode` | separate ids and clocks per mode (fixed 2026-11-30, `useRecording.js`) |

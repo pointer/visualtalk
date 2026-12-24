@@ -25,6 +25,9 @@ mod session;
 mod settings;
 mod state;
 mod token;
+// Public so the `invite_qr` dev example (and any future tooling) can render the
+// exact image the app and the invitation email ship. No app code depends on it.
+pub mod qr;
 mod window;
 
 #[cfg(feature = "pro")]
@@ -179,6 +182,8 @@ pub fn run() {
             commands::invites::exchange_invite_for_token,
             commands::invites::create_meeting_invite,
             commands::invites::get_meeting_invite,
+            commands::invites::create_qr_invite,
+            commands::invites::invite_qr_png,
             commands::invitees::normalize_invitees,
             commands::messaging::get_messaging_settings,
             commands::messaging::update_messaging_settings,

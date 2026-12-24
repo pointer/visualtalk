@@ -4,6 +4,7 @@ import { useScheduledMeetings } from "../lib/useScheduledMeetings";
 import { MeetingsPanel } from "./MeetingsPanel";
 import SchedulePanel from "./SchedulePanel";
 import { MeetingDetailModal } from "./MeetingDetailModal";
+import { InviteQrDialog } from "./InviteQrDialog";
 import { MeetingContextMenu } from "./MeetingContextMenu";
 import { EditMeetingModal } from "./EditMeetingModal";
 import { IS_PRO_EDITION } from "../lib/edition";
@@ -34,6 +35,7 @@ export function MeetingsTab(props) {
   const [selectedMeeting, setSelectedMeeting] = createSignal(null);
   const [contextMenu, setContextMenu] = createSignal(null);
   const [editingMeeting, setEditingMeeting] = createSignal(null);
+  const [qrMeeting, setQrMeeting] = createSignal(null);
 
   // Drill-down, right-click menu and calendar export are a Pro *desktop* surface.
   // Mobile and Community stay on sort/search/reorder.
@@ -176,6 +178,7 @@ export function MeetingsTab(props) {
           onStart={startMeeting}
           onDelete={deleteMeeting}
           onCopy={copyInvite}
+          onShowQr={setQrMeeting}
           onScheduleClick={() => setShowScheduleModal(true)}
           onMove={moveMeeting}
           reorderEnabled={query().trim() === ""}
@@ -183,6 +186,10 @@ export function MeetingsTab(props) {
           onContext={PRO_DESKTOP ? openContext : undefined}
         />
       </div>
+
+      <Show when={qrMeeting()}>
+        <InviteQrDialog room={qrMeeting().room_id} onClose={() => setQrMeeting(null)} />
+      </Show>
 
       <Show when={showScheduleModal()}>
         <SchedulePanel onClose={() => setShowScheduleModal(false)} />

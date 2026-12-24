@@ -13,6 +13,25 @@ use url::Url;
 const GUEST_TOKEN_TTL_SECONDS: u64 = 24 * 60 * 60;
 const MAX_SCHEDULED_INVITE_TTL_SECONDS: u64 = 30 * 24 * 60 * 60;
 
+/// Lifetime of the credential behind a QR code (ADR 0019).
+///
+/// A QR is scanned within seconds of being shown, so it does not need the
+/// 24-hour default — and a code is a *picture*: easy to screenshot, keep and
+/// forward. The emailed text link keeps the full expiry; only the displayed
+/// code is pruned.
+const QR_INVITE_TTL_SECONDS: u64 = 60 * 60;
+
+/// True for a link this app will hand out, paste, render and email.
+///
+/// One rule shared by the mail transport (`commands::messaging`) and
+/// `invite_qr_png`, so a link the app renders as a QR can never be one the
+/// sender would reject, and vice versa. A bare `visualtalk://join?` is not an
+/// invitation — the query has to carry something.
+pub fn is_invite_link(link: &str) -> bool {
+    const PREFIX: &str = "visualtalk://join?";
+    link.starts_with(PREFIX) && link.len() > PREFIX.len() && link.len() <= 8_192
+}
+
 #[derive(Debug, Deserialize)]
 pub struct CreateMeetingInviteRequest {
     pub room: String,
@@ -135,30 +154,10 @@ pub async fn create_meeting_invite(
 #[tauri::command]
 pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<String, String> {
     let settings = load_livekit_settings(&app)?;
-    let issuer_url = settings.token_issuer_url.trim().to_string();
-    let invite = if issuer_url.is_empty() {
-        generate_attendee_invites(
-            &settings,
-            &room,
-            Vec::new(),
-            InviteDeliveryMethod::Email,
-            GUEST_TOKEN_TTL_SECONDS,
-        )?
-    } else {
-        generate_shared_invites(
-            &settings,
-            &issuer_url,
-            &room,
-            Vec::new(),
-            InviteDeliveryMethod::Email,
-            GUEST_TOKEN_TTL_SECONDS,
-        )?
-    }
-    .into_iter()
-    .next()
-    .ok_or("Could not create a guest invitation.")?;
+    let (invite_link, _shared_link) =
+        build_guest_invite(&settings, &room, GUEST_TOKEN_TTL_SECONDS)?;
 
-    let guidance = if issuer_url.is_empty() {
+    let guidance = if settings.token_issuer_url.trim().is_empty() {
         "This link is for one guest only and expires in 24 hours; use a separate link for each guest."
     } else {
         "Each guest who opens this link gets their own pass, so it is safe to share. It expires in 24 hours."
@@ -166,8 +165,90 @@ pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<String, 
 
     Ok(format!(
         "Join my VisualTalk meeting!\nRoom: {}\n{}\nLink: {}",
-        room, guidance, invite.invite_link
+        room, guidance, invite_link
     ))
+}
+
+/// A freshly minted guest invitation: the link, and whether it is shareable.
+///
+/// Shared by `get_meeting_invite` (the copyable message, 24-hour expiry) and
+/// `create_qr_invite` (the short-lived code behind a QR), so the two can never
+/// drift on which link shape this deployment issues.
+fn build_guest_invite(
+    settings: &LiveKitSettings,
+    room: &str,
+    token_ttl: u64,
+) -> Result<(String, bool), String> {
+    let issuer_url = settings.token_issuer_url.trim().to_string();
+    let shared_link = !issuer_url.is_empty();
+    let invite = if shared_link {
+        generate_shared_invites(
+            settings,
+            &issuer_url,
+            room,
+            Vec::new(),
+            InviteDeliveryMethod::Email,
+            token_ttl,
+        )?
+    } else {
+        generate_attendee_invites(
+            settings,
+            room,
+            Vec::new(),
+            InviteDeliveryMethod::Email,
+            token_ttl,
+        )?
+    }
+    .into_iter()
+    .next()
+    .ok_or("Could not create a guest invitation.")?;
+
+    Ok((invite.invite_link, shared_link))
+}
+
+/// A QR-ready invitation: the link plus how long its credential lives.
+#[derive(Debug, Serialize)]
+pub struct QrInvite {
+    pub room: String,
+    pub invite_link: String,
+    /// True when an issuer minted the link (ADR 0006), so one code is safe to
+    /// show to a group.
+    pub shared_link: bool,
+    pub expires_in_seconds: u64,
+}
+
+/// Mints a fresh, short-lived invite link for display as a QR code (ADR 0019).
+///
+/// Deliberately separate from `get_meeting_invite`: the code shown on screen is
+/// scanned immediately, so it does not need the 24-hour default, and a picture
+/// of a credential is easy to keep and forward.
+#[tauri::command]
+pub async fn create_qr_invite(app: AppHandle, room: String) -> Result<QrInvite, String> {
+    let room = room.trim().to_string();
+    if room.is_empty() || room.chars().count() > 128 || room.chars().any(char::is_control) {
+        return Err("Enter a room name between 1 and 128 characters.".to_string());
+    }
+    let settings = load_livekit_settings(&app)?;
+    let (invite_link, shared_link) = build_guest_invite(&settings, &room, QR_INVITE_TTL_SECONDS)?;
+    Ok(QrInvite {
+        room,
+        invite_link,
+        shared_link,
+        expires_in_seconds: QR_INVITE_TTL_SECONDS,
+    })
+}
+
+/// Renders an invite link as a QR image, returned as a `data:image/png` URI.
+///
+/// The link is a bearer credential, so it is validated with the same rule the
+/// mail transport applies before it reaches the renderer.
+#[tauri::command]
+pub fn invite_qr_png(invite_link: String) -> Result<String, String> {
+    let link = invite_link.trim();
+    if !is_invite_link(link) {
+        return Err("That is not a VisualTalk invitation link.".to_string());
+    }
+    crate::qr::data_uri(link)
 }
 
 #[tauri::command]
@@ -644,5 +725,59 @@ mod tests {
                 .to_string()
         )
         .is_err());
+    }
+
+    /// The QR credential is minted fresh and pruned (ADR 0019): the code on
+    /// screen is scanned immediately, so a picture of it must not stay valid for
+    /// the text link's 24 hours.
+    #[test]
+    fn a_qr_invite_expires_in_an_hour() {
+        let (link, shared) = build_guest_invite(&test_settings(), "room-qr", QR_INVITE_TTL_SECONDS)
+            .expect("a guest invite");
+        assert!(!shared, "direct mode has no shareable capability");
+
+        let token = parse_invite_link(link).unwrap().token.expect("a token");
+        let payload = token.split('.').nth(1).expect("payload segment");
+        let claims: serde_json::Value =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(payload).unwrap()).unwrap();
+        let remaining = claims["exp"].as_i64().unwrap() - Utc::now().timestamp();
+        assert!(
+            (3_500..=3_700).contains(&remaining),
+            "expected ~1h, got {remaining}s"
+        );
+    }
+
+    /// One rule for "this is a link we issued", shared with the mail transport.
+    #[test]
+    fn only_issued_invite_links_pass_validation() {
+        assert!(is_invite_link(
+            "visualtalk://join?room=r&url=wss%3A%2F%2Fx&token=a.b.c"
+        ));
+        assert!(!is_invite_link("https://visualtalk.app/j?room=r"));
+        assert!(!is_invite_link("visualtalk://join?"));
+        assert!(!is_invite_link("visualtalk://joink?room=r"));
+        // The 8 KiB ceiling the mail transport enforces.
+        assert!(!is_invite_link(&format!(
+            "visualtalk://join?{}",
+            "a".repeat(8_192)
+        )));
+    }
+
+    /// End to end through the command the UI calls: a real invite link becomes a
+    /// base64 PNG, and anything else is refused before it reaches the renderer.
+    #[test]
+    fn the_qr_command_renders_a_data_uri_and_rejects_other_urls() {
+        let invites = generate_attendee_invites(
+            &test_settings(),
+            "room-qr",
+            Vec::new(),
+            InviteDeliveryMethod::Email,
+            QR_INVITE_TTL_SECONDS,
+        )
+        .unwrap();
+
+        let uri = invite_qr_png(invites[0].invite_link.clone()).expect("a data URI");
+        assert!(uri.starts_with("data:image/png;base64,"));
+        assert!(invite_qr_png("https://evil.example/join".to_string()).is_err());
     }
 }
