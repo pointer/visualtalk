@@ -3,17 +3,25 @@
 Authoritative, per-channel copy for 3.4.2. Paste from here, never from a chat
 message or a stale section.
 
-**Status 2026-12-23 — SUBMITTED, NOT LIVE.** The owner completed both uploads
-the same day these artifacts were built:
+**Status 2026-12-24 — iOS 3.4.2 is APPROVED AND LIVE ON THE APP STORE.** The
+review finished the day after the upload and the storefront now sells 3.4.2:
 
-- **App Store**: the IPA was delivered with Transporter and **3.4.2 submitted for
-  review**. Verified from *outside* the Console on 2026-12-23: the storefront
-  lookup still returns **3.4.1** (`currentVersionReleaseDate
-  2026-12-22T21:30:08Z`, seller `AHMED KATEB GHEMARI`), so the update is in
-  Apple's queue, not on sale. The 3.4.1 precedent was submitted 2026-12-11 and
-  released 2026-12-12 — expect roughly a day, and verify by lookup, never by a
-  Console row.
-- **Play**: AAB `3040200` uploaded to **closed testing (Alpha)**, in Play review,
+- **App Store — approved 2026-12-23, live 2026-12-24.** The approval notice
+  (2026-12-23, 11:30 AM PST) reads *"Review of your submission has been
+  completed. It is now eligible for distribution."* — submission
+  **`7700aadb-6887-49ce-a1a5-5af649ecf5d7`**, accepted item *App Version 3.4.2
+  for iOS*. Verified from **outside** the Console on 2026-12-24:
+  `itunes.apple.com/lookup?bundleId=com.katebg.visualtalk` returns `version`
+  **3.4.2** with `currentVersionReleaseDate` **2026-12-24T05:38:20Z** in
+  **fr, de, us, gb, ca, es, it, be, ch** — 3.4.1 → 3.4.2 in two days, the same
+  one-day approval rhythm as 3.4.0. Read the version date from
+  `currentVersionReleaseDate`, never from `releaseDate`: the latter is *first
+  availability in that storefront* and now differs by region — **2026-11-23** in
+  us/gb/jp, **2026-12-11** in fr/de (the day the EU storefronts unlocked).
+  The public copy has been swapped in the repo (§7 step 1); **`pnpm cf:site` is
+  the one remaining step** — the live pages count, not the files.
+- **Play (unchanged since 2026-12-23)**: AAB `3040200` uploaded to **closed
+  testing (Alpha)**, in Play review,
   and the update is written up for rollout — so the code is **consumed for any
   future upload** (a rebuilt AAB needs a new versionCode; *promotion* to another
   track is not an upload and reuses this artifact). Production is still
@@ -26,18 +34,23 @@ the same day these artifacts were built:
   returns **HTTP 404**, as expected for an app with no production release. The
   **production-access application was filed at 21:42 the same day** and is in
   review ("usually 7 days or less, but may occasionally take longer"). Two
-  reviews are in flight: that application, and the 3.4.2 alpha release.
+  reviews were in flight on 2026-12-23; the iOS one is closed: **the 3.4.2
+  submission that block describes was approved on 2026-12-23 and released on
+  2026-12-24**, so read the two bullets at the top of this file, not this line.
 
-**Do not swap the public site copy until the release actually happens.**
-`site/how-to/` (prose **and** the JSON-LD step 1), `site/llms.txt` and the
-`docs/export-compliance-pro.md` §5 status blocks keep saying 3.4.1 until the
-storefront lookup returns 3.4.2 — §7 is the checklist for that moment, including
-the `pnpm cf:site` deploy that publishing requires.
+**The public site copy is swapped in the repo, not yet published.**
+`site/how-to/index.html` and `site/how-to/fr/index.html` (visible prose **and**
+the JSON-LD step 1) plus `site/llms.txt` §iOS now say 3.4.2 / 2026-12-24, and
+`docs/export-compliance-pro.md` §5 (EN + FR) carries the release block — but
+**`pnpm cf:site` has not run**, so the live pages still advertise 3.4.1. Run it,
+then verify by fetching the live pages: the deploy is a separate step from the
+edit, and a claim can exist twice on one page (the 2026-12-11 lesson).
 
-The Apple organisation migration is still waiting on purpose: the recorded
-sequence is submit → **release** → migrate, and 3.4.2 is only at step one
-(§6). Starting the window now would deactivate the membership while the only
-build that could fix a rejection is in review.
+The Apple organisation migration is now **unblocked**. The recorded sequence was
+submit → **release** → migrate, and 3.4.2 was released on 2026-12-24. Nothing is
+in review, no build is mid-upload and no profile renewal is due, so the §4c
+go-ahead message on case **103029271288** can be sent
+(`apple-org-migration.md` §2 Phase 3, §4c).
 
 ## 0. What is in this build, and why 3.4.2
 
@@ -127,7 +140,8 @@ En el teléfono, los botones de la reunión ya no quedan cortados por la barra d
 
 ## 3. Upload hand-off (owner — both stores need your login)
 
-**App Store — 3.4.2**
+**App Store — 3.4.2 (DONE: delivered + submitted 2026-12-23, approved same day,
+live 2026-12-24 — kept as the record)**
 
 1. Open **Transporter.app**, add
    `product-release/ios/VisualTalk-3.4.2-com.katebg.visualtalk.ipa`, Deliver.
@@ -225,10 +239,11 @@ belong in `feedback-log.csv`, not in either document.
   go on 2026-12-21: Team ID `DYH963CSCN` survives, the DSA declaration must be
   re-submitted **for the company** (the EU27 can go dark while it is reviewed;
   the 2026-11-23 → 2026-12-11 precedent was 18 days), and tax/agreements are
-  re-filed (W-8BEN → W-8BEN-E, DAC7, bank holder). **Do not start the window
-  while 3.4.2 is in review** — the membership is partially deactivated during
-  the migration, so a rejection that needs a new build would have nowhere to go.
-  Sequence: submit 3.4.2 → release → then migrate.
+  re-filed (W-8BEN → W-8BEN-E, DAC7, bank holder). ~~Do not start the window
+  while 3.4.2 is in review~~ — **the gate is satisfied: 3.4.2 was released on
+  2026-12-24.** Nothing is in review, no build is mid-upload, no profile renewal
+  is due, so the §4c go-ahead can be sent and the window scheduled in a quiet
+  week. Sequence completed: submit 3.4.2 → **release 2026-12-24** → migrate.
 - **Encryption** — `ITSAppUsesNonExemptEncryption=false` is an owner decision
   (2026-12-08) resting on the §3 analysis in `docs/export-compliance-pro.md`;
   the written counsel opinion and the SBDU/EU position are still owed and a
@@ -239,13 +254,19 @@ belong in `feedback-log.csv`, not in either document.
 Two separate triggers, and both touch the public site. Grep for the phrases
 rather than trusting these line numbers.
 
-1. **iOS 3.4.2 is released** — verify from **outside** the Console first: the
-   storefront lookup (`?bundleId=com.katebg.visualtalk&country=fr|de|us`) must
-   report `version` **3.4.2** and a `currentVersionReleaseDate` of that day. A
-   Console row saying "Ready for Distribution" is not proof. Then swap the
-   version line in `site/how-to/index.html` (JSON-LD step 1 **and** the visible
-   prose) and `site/how-to/fr/index.html` (both), plus `site/llms.txt` §iOS, and
-   run `pnpm cf:site` — publishing is a separate step.
+1. ~~**iOS 3.4.2 is released**~~ — **DONE 2026-12-24: the repo copy is swapped,
+   `pnpm cf:site` is all that is left.** Verified from **outside** the Console:
+   `version` **3.4.2**, `currentVersionReleaseDate` **2026-12-24T05:38:20Z**, in
+   nine storefronts (fr, de, us, gb, ca, es, it, be, ch). Swapped in
+   `site/how-to/index.html` (JSON-LD step 1 **and** the visible prose),
+   `site/how-to/fr/index.html` (both) and `site/llms.txt` §iOS; the status blocks
+   in `docs/export-compliance-pro.md` §5 (EN + FR) carry the release. **The
+   deploy has not run** — until `pnpm cf:site` does, the live pages still say
+   3.4.1.
+   ⚠️ Storefronts do not flip at the same instant. On 2026-12-24 `fr` answered
+   **3.4.2** while `de` and `us` still answered **3.4.1** in the same minute; a
+   re-check a few minutes later returned 3.4.2 everywhere. Never conclude "not
+   live yet" from one storefront — and never from a Console row at all.
 2. **Play production is approved and rolled out** — the site currently says
    "Android is in **closed testing** on Google Play and is not public yet" in
    `site/how-to/index.html` (JSON-LD step 1 and the visible prose around the

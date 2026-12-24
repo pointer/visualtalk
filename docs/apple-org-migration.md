@@ -101,8 +101,31 @@ point 2's *"domain name must be associated with your organization"* is satisfied
 by the site footer or requires the domain registration itself to name Miradata
 SASU. None of the three blocks starting; all three are in §4c.
 
+**Update 2026-12-24 — the "nothing pending" pre-condition is met: iOS 3.4.2 was
+released, so the migration can be scheduled.** The recorded sequence (submit →
+release → migrate) is complete. 3.4.2 was submitted 2026-12-23, approved the same
+day (submission `7700aadb-6887-49ce-a1a5-5af649ecf5d7`) and **live on
+2026-12-24** — `version` 3.4.2, `currentVersionReleaseDate`
+`2026-12-24T05:38:20Z`, verified by the storefront lookup in fr, de, us, gb, ca,
+es, it, be and ch. So:
+
+- **Phase 3 is the action.** Send §4c on case 103029271288. It asserts the six
+  pre-flight points, so make each one true first: **2FA** on the Apple Account
+  (owner check — never inferred), the site live with the company notice (already
+  deployed and verified), the **domain registrant** question answered or stated
+  openly (§4c question 3), *Sales and Trends* exported if wanted, nothing
+  pending (true as of today).
+- **The gate below is spent, not removed.** It exists so no build is stranded
+  while the membership is partially deactivated. Starting now is correct
+  *because* nothing is in flight — never start it with a version in review, a
+  mid-upload, or a profile renewal due.
+- **Public site copy is not a blocker here.** `site/how-to/` (EN + FR) and
+  `site/llms.txt` now advertise 3.4.2 in the repo, but `pnpm cf:site` has not
+  run. Apple checks the live site for the *company legal notice*, which has been
+  live since 2026-12-10; the version line is irrelevant to the migration.
+
 Status state: `docs/export-compliance-pro.md` §5 (2026-12-10, 2026-12-11,
-2026-12-17 and 2026-12-21 blocks). This file supersedes
+2026-12-17, 2026-12-21 and 2026-12-24 blocks). This file supersedes
 `docs/apple-dsa-resubmission.md` (deleted): its message assumed we were
 resubmitting as a person.
 
@@ -155,7 +178,7 @@ Apple's reply will quote the new number. Two answers were needed:
   2026-12-21: *"you have to submit the Digital Services Act again for the
   company"* (§4c).
 
-**Phase 3 — reply and say go (next action, 2026-12-21)**
+**Phase 3 — reply and say go (current action; the release gate cleared 2026-12-24)**
 Apple's 2026-12-17 questions (founder/co-founder, legal entity name in Roman
 characters, D-U-N-S) were **answered** by the §4b reply, and the 2026-12-21 mail
 supplied the pre-flight list plus the Team-ID, DSA and tax answers, closing with
@@ -163,6 +186,8 @@ supplied the pre-flight list plus the Team-ID, DSA and tax answers, closing with
 respond to this email."* So §4b is now history and **§4c is the message to send**:
 it confirms the pre-flight is done and asks when the window opens. Send it once
 the §1 boxes are green — at that point nothing on our side is waiting on us.
+**As of 2026-12-24 the release gate is satisfied** (iOS 3.4.2 live, nothing in
+review), so the only boxes left are owner checks: 2FA and the domain registrant.
 
 **Phase 4 — the migration window (Apple's pace, our scheduling)**
 Before saying go, confirm in this order: **2FA** on the Apple Account; the site
@@ -484,7 +509,9 @@ lesson), so record the new number here next to it rather than replacing it.
   a certificate/profile is due for renewal — Apple's 2026-12-21 mail puts the whole
   *Certificates, Identifiers & Profiles* portal offline for the duration and says
   the account "can't be accessed as long as organization enrollment will take to
-  complete". Start it in a quiet week, on purpose.
+  complete". Start it in a quiet week, on purpose. **Satisfied 2026-12-24** —
+  3.4.2 released, nothing in flight; the rule bites again only if a new
+  submission is started before the window opens.
 - Do not assume the **DSA trader declaration** or the **tax/agreement records**
   survive the migration. Apple states the opposite on 2026-12-21: the declaration
   must be **submitted again for the company** and the tax information re-entered

@@ -379,6 +379,35 @@ cf:site` still owed" item of the 2026-12-17 block, and it means Apple's website
 pre-condition is satisfied on the **site** side; only the domain-registrant
 question remains open (`apple-org-migration.md` §1).
 
+**Status 2026-12-24 — iOS 3.4.2 is live, and the migration's "nothing pending"
+pre-condition is now met.** Not a compliance change; recorded here because this
+section owns the *what is actually on sale* question, and because this is the
+fact that unblocks the organisation migration.
+
+| Field | Value |
+| --- | --- |
+| `version` | **3.4.2** in fr, de, us, gb, ca, es, it, be, ch |
+| `currentVersionReleaseDate` | **2026-12-24T05:38:20Z** (all nine) |
+| `releaseDate` | **per storefront**: 2026-12-11 in fr/de (the day the EU unlocked), 2026-11-23 in us/gb/jp. It is *first availability in that storefront*, not a version date and not a worldwide constant |
+| `sellerName` | **AHMED KATEB GHEMARI** — unchanged, which is exactly what `apple-org-migration.md` exists to fix |
+| ASC submission | `7700aadb-6887-49ce-a1a5-5af649ecf5d7`, approved 2026-12-23, released 2026-12-24 |
+
+1. **The migration gate is satisfied.** The recorded sequence was submit →
+   release → migrate; with 3.4.2 released there is no version in review, no build
+   mid-upload and no profile renewal due, so the §4c go-ahead may be sent. The
+   **DSA declaration must still be re-filed for the company** after the migration
+   (Apple, 2026-12-21), and the EU27 can go dark while it is reviewed — the
+   2026-11-23 → 2026-12-11 precedent was 18 days.
+2. **Export-control position unchanged.** 3.4.2 adds no cryptography (multi-line
+   chat composer, mobile safe-area layout, toolbar columns) and
+   `ITSAppUsesNonExemptEncryption=false` still rests on the 2026-12-08 owner
+   decision — **ANSSI attestation 34842510 stays valid**.
+3. **Public copy is updated in the repo, not yet published.**
+   `site/how-to/index.html` and `site/how-to/fr/index.html` (prose **and** JSON-LD
+   step 1) plus `site/llms.txt` §iOS now say 3.4.2 / 2026-12-24;
+   **`pnpm cf:site` is the owner's step**, and until it runs the live pages still
+   advertise 3.4.1.
+
 Accepted cost of doing this correctly rather than quickly: **the trader identity
 stays a person while the EU27 are already live** (since 2026-12-11), so nothing
 is lost by moving deliberately — the listing stays on sale through the migration.

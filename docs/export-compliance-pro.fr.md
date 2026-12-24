@@ -426,6 +426,38 @@ condition d'Apple sur le site de l'organisation est satisfaite du côté **site*
 seule reste ouverte la question du titulaire du domaine
 (`apple-org-migration.md` §1).
 
+**État au 2026-12-24 — iOS 3.4.2 est en ligne, et la condition préalable « rien
+en cours » de la migration est remplie.** Ce n'est pas un changement de
+conformité ; consigné ici parce que cette section porte la question *ce qui est
+réellement en vente*, et parce que c'est le fait qui débloque la migration vers
+l'organisation.
+
+| Champ | Valeur |
+| --- | --- |
+| `version` | **3.4.2** en fr, de, us, gb, ca, es, it, be, ch |
+| `currentVersionReleaseDate` | **2026-12-24T05:38:20Z** (les neuf) |
+| `releaseDate` | **variable selon la vitrine** : 2026-12-11 pour fr/de (le jour de l'ouverture UE), 2026-11-23 pour us/gb/jp. C'est la *première disponibilité dans cette vitrine*, ni une date de version ni une constante mondiale |
+| `sellerName` | **AHMED KATEB GHEMARI** — inchangé, ce qui est précisément ce que `apple-org-migration.md` doit corriger |
+| Soumission ASC | `7700aadb-6887-49ce-a1a5-5af649ecf5d7`, approuvée le 2026-12-23, publiée le 2026-12-24 |
+
+1. **La condition de la migration est remplie.** La séquence retenue était
+   soumettre → publier → migrer ; 3.4.2 étant publiée, aucune version n'est en
+   examen, aucun build n'est en cours de téléversement et aucun profil n'arrive à
+   échéance : le feu vert du §4c peut être envoyé. La **déclaration DSA doit
+   toujours être déposée à nouveau pour la société** après la migration (Apple,
+   2026-12-21), et les 27 États membres peuvent redevenir invisibles pendant son
+   examen — le précédent 2026-11-23 → 2026-12-11 a duré 18 jours.
+2. **Position de contrôle des exportations inchangée.** 3.4.2 n'ajoute aucune
+   cryptographie (composeur de chat multiligne, marges de sécurité mobile,
+   colonnes de la barre d'outils) et `ITSAppUsesNonExemptEncryption=false` relève
+   toujours de la décision du dirigeant du 2026-12-08 — **l'attestation ANSSI
+   34842510 reste valable**.
+3. **La copie publique est mise à jour dans le dépôt, pas encore publiée.**
+   `site/how-to/index.html` et `site/how-to/fr/index.html` (texte visible **et**
+   étape 1 du JSON-LD) ainsi que `site/llms.txt` §iOS indiquent désormais
+   3.4.2 / 2026-12-24 ; **`pnpm cf:site` reste l'étape du dirigeant**, et tant
+   qu'elle n'a pas tourné les pages en ligne annoncent encore 3.4.1.
+
 Coût accepté de faire les choses correctement plutôt que vite : **l'identité de
 commerçant reste une personne physique alors que les 27 États membres sont déjà
 en ligne** (depuis le 2026-12-11), donc rien n'est perdu à avancer sereinement —
