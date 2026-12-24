@@ -5,7 +5,7 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
-## [Unreleased]
+## [3.4.3] - 2026-12-24
 
 ### Added
 

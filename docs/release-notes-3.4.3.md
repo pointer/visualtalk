@@ -1,0 +1,192 @@
+# VisualTalk 3.4.3 — per-channel release notes
+
+Status: **BUILT and verified 2026-12-24, NOT UPLOADED.**
+
+## 0. Artifacts
+
+| Store | File | Size | SHA-256 |
+| --- | --- | --- | --- |
+| Play | `product-release/play/VisualTalk-3.4.3-3040300-universal-signed.aab` | 42,225,125 B | `ca383e5e50ed687c3861d9573dd61c35da1ffd25301f9f3b3ed29212578c44fe` |
+| App Store | `product-release/ios/VisualTalk-3.4.3-com.katebg.visualtalk.ipa` | 7,833,497 B | `9c125b7f3e82847849821eb58e52b3d00e057351691f5336c338caec63828d76` |
+
+Both are also copied to `~/Backups/`.
+
+Verification actually run:
+
+- **AAB** — `bundletool validate` OK; `bundletool dump manifest` →
+  `com.katebg.visualtalk`, **versionCode 3040300**, **versionName 3.4.3**,
+  minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86, x86_64;
+  `jarsigner -verify` → **"jar verified."**; `setup-pro.py --check` confirms the
+  **Community stub** is what got built (no Pro crypto in the free listing).
+- **IPA** — `CFBundleShortVersionString` **3.4.3**, `CFBundleVersion` **3.4.3**,
+  `com.katebg.visualtalk` (CE, not the Pro bundle), `get-task-allow=false`,
+  Team `DYH963CSCN`, `ITSAppUsesNonExemptEncryption=false`, MinimumOSVersion 15.0.
+- Version numbers verified in step before building: `package.json`,
+  `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `Cargo.lock`,
+  Android `versionCode` patch → 3040300, iOS `project.yml`/`Info.plist` → 3.4.3.
+
+Known nuisance hit during the Play build: the `tauri android build` wrapper never
+printed a completion line even though the bundle was fully written (the Gradle
+daemon stayed alive). The artifact was therefore validated independently rather
+than trusting the log — validate that way on every future build too.
+
+What is in this release: **one product change**, `2a70d13` *QR handoff for
+invitations (ADR 0019)*. Everything else since 3.4.2 was documentation
+(`git log --oneline v3.5.0-rc1..HEAD` shows `2a70d13` plus docs-only commits).
+That matters for the copy: there is nothing else to advertise, and nothing to
+apologise for.
+
+The feature, in one line: an invitation can arrive as a **QR code** — inline in
+the email and attached as `visualtalk-invite-qr.png` — so a guest on a phone can
+join without selecting a 400-character link by hand. Measured on 2026-12-24:
+iOS Mail offers "Open "visualtalk" link" straight from the long-press menu on
+the image, Android decodes it with Lens.
+
+---
+
+## 1. Google Play — "What's new" (limit 500 characters per language)
+
+**en-US** (279 characters):
+
+```
+Invitations can arrive as a QR code. Open the invitation on your phone and tap
+the link your phone offers, or scan the attached code with another device — no
+more selecting a long link by hand. Codes shown in the app expire after one
+hour; a copied link keeps its usual 24 hours.
+```
+
+**fr-FR** (306 characters):
+
+```
+Les invitations peuvent arriver sous forme de QR code. Ouvrez l'invitation sur
+votre téléphone et touchez le lien proposé, ou scannez le code joint avec un
+autre appareil — plus besoin de sélectionner un long lien. Les codes affichés
+dans l'app expirent après une heure ; un lien copié garde ses 24 heures.
+```
+
+---
+
+## 2. App Store — "What's New"
+
+**en** (475 characters):
+
+```
+Invitations can now arrive as a QR code.
+
+Open the invitation on your phone, long-press the code and tap the link your
+phone offers — or scan the attached code with another device. On iOS you can
+also save the image to Photos and tap the QR button there.
+
+Codes shown in VisualTalk expire one hour after they are created, so a saved or
+forwarded picture of a code stops working quickly. A copied invitation link
+keeps its usual 24 hours.
+
+Nothing else changed in this update.
+```
+
+**fr** (557 characters):
+
+```
+Les invitations peuvent désormais arriver sous forme de QR code.
+
+Ouvrez l'invitation sur votre téléphone, appuyez longuement sur le code et
+touchez le lien proposé — ou scannez le code joint avec un autre appareil. Sur
+iOS, vous pouvez aussi enregistrer l'image dans Photos et toucher le bouton QR.
+
+Les codes affichés dans VisualTalk expirent une heure après leur création : une
+photo ou une capture d'écran du code cesse donc vite de fonctionner. Un lien
+d'invitation copié garde ses 24 heures habituelles.
+
+Aucun autre changement dans cette mise à jour.
+```
+
+**es** (524 characters):
+
+```
+Las invitaciones ya pueden llegar como código QR.
+
+Abra la invitación en el teléfono, mantenga pulsado el código y toque el enlace
+que le ofrezca el sistema, o escanee el código adjunto con otro dispositivo. En
+iOS también puede guardar la imagen en Fotos y tocar el botón QR.
+
+Los códigos que muestra VisualTalk caducan una hora después de crearse, así que
+una foto o captura del código deja de funcionar pronto. Un enlace de invitación
+copiado conserva sus 24 horas habituales.
+
+No hay otros cambios en esta actualización.
+```
+
+---
+
+## 3. GitHub release body
+
+```
+Invitations can now arrive as a QR code.
+
+Every invitation email now carries the same invite link three ways: as an
+inline QR image, as a `visualtalk-invite-qr.png` attachment, and as the plain
+text link. A guest reading the invitation on a phone can long-press the image
+and join directly, instead of selecting a 400-character token by hand. On
+Android, Lens decodes the same image; on iOS, Mail offers the link straight from
+its long-press menu.
+
+- The code shown in the app is minted on demand and expires after **one hour**,
+  because a QR code is a picture: easy to screenshot, keep and forward.
+- A copied or emailed invitation link keeps its usual 24-hour (or
+  meeting-based) expiry.
+- SMS invitations are unchanged.
+- No new link format: the code encodes the ordinary invite link, so any guest
+  client can still join by pasting text.
+
+Technical: the image is rendered in Rust (`src-tauri/src/qr.rs`, `qrcode` +
+`png`, error correction M, rendered quiet zone) and reaches the webview as a
+data URI, so the frontend gains no QR dependency. No cryptographic change: the
+signing path, algorithms and key material are untouched.
+```
+
+---
+
+## 4. Upload steps
+
+**Google Play** (production access is still *in review* from 2026-12-23 — do not
+touch the production track):
+
+1. Play Console → **Testing → Closed testing (Alpha) → Create new release**.
+2. Upload `VisualTalk-3.4.3-3040300-universal-signed.aab`.
+3. Paste *What's new* for **en-US** (279 chars) and **fr-FR** (306 chars) from §1.
+4. Roll out to **100 %** of the closed track. `3040300` is then consumed; a
+   rebuild would need `3040400`.
+
+**App Store** (no ASC API key on this machine, so `altool` cannot be scripted):
+
+1. **Transporter** → open the IPA from §0 → **Deliver**.
+2. Wait for processing, then App Store Connect → the **3.4.3** version record →
+   attach the build → paste *What's New* for **en** (475 chars) from §2.
+   The listing is still EN-only, so the `fr` (557) and `es` (524) texts only
+   surface once the listing is localised — keep them in this file either way.
+3. Submit for review.
+
+## 5. Site copy triggers (after the release actually happens)
+
+The public site asserts store state in two places, and both are checked live:
+
+- **iOS release** → `site/how-to/index.html` and `site/how-to/fr/index.html`
+  (visible prose **and** JSON-LD step 1) plus `site/llms.txt` currently say
+  **3.4.2 / 2026-12-24**; update to 3.4.3 and its release date.
+- **Play production release** (not this one — closed testing only) → the
+  "Android is in closed testing on Google Play and is not public yet" claim in
+  those same pages and `llms.txt`.
+
+Both end with `pnpm cf:site`, and then fetching the **live** page — a claim lives
+twice on one page in this repo (visible prose + JSON-LD); grep the whole site.
+
+## 6. Sequencing gate — the Apple organisation migration
+
+Uploading 3.4.3 **re-arms** the rule recorded on 2026-12-17/21: do **not** start
+the individual→Miradata membership migration while a version is in review, because
+the membership is partially deactivated during the window and a rejection needing
+a new build would have nowhere to go. Sequence stays: submit → **release** →
+migrate in a quiet week. `docs/apple-org-migration.md` §4c is the go-ahead
+message; it also expects the EU27 to go dark again while the **company** DSA
+declaration is reviewed.
+
