@@ -56,6 +56,46 @@ if a support thread needs to quote it.
 **Do not swap the public copy yet.** `site/how-to/` (EN+FR, prose *and* JSON-LD
 step 1) and `site/llms.txt` advertise 3.4.2 / 2026-12-24; they change only after
 the App Store actually releases 3.4.3 (§5).
+
+## 0.2 GitHub release — the desktop channel (draft, 8 assets)
+
+Tag `v3.4.3` → `6a047e1`; the `Release` workflow is configured with
+`releaseDraft: true`, so **Draft is by design** and nothing is public until
+someone clicks Publish.
+
+| Asset | Note |
+| --- | --- |
+| `visualtalk_3.4.3_x64.dmg`, `..._x64.app.tar.gz` | CI (macOS Intel leg) |
+| `..._x64-setup.exe`, `..._x64_en-US.msi` | CI (Windows) |
+| `..._amd64.AppImage`, `..._amd64.deb`, `visualtalk-3.4.3-1.x86_64.rpm` | CI (Ubuntu) |
+| `visualtalk_3.4.3_aarch64.dmg` | **built locally, not by CI** — see below |
+
+**The arm64 macOS leg was cancelled while queued** in run `51604916989`: the job
+record shows `runner_id 0`, zero steps and 15 minutes of waiting, while the
+x86_64 leg on the same `macos-latest` label finished green. GitHub refuses to
+re-run a *cancelled* job (`gh run rerun --job` → "cannot be rerun"); only run-level
+`--failed` is accepted. So the dmg was rebuilt from the same tree
+(`git diff v3.4.3 HEAD` = `docs/` only), verified `adhoc` /
+`TeamIdentifier=not set` (the posture CI produces — nothing is notarized), and
+uploaded with `gh release upload`. SHA-256
+`22f0891bee6da84f40b90a331458ec187c53918bc7e0774993672a52a0532db7`.
+
+Two honest consequences: the run itself reads **failure** (the only non-green job
+is the reaped one — everything else, including license-audit, ios and android, is
+green), and the 9th asset of a normal release, `aarch64.app.tar.gz`, is **absent**.
+That file is an updater artifact: Tauri emits it only with
+`bundle.createUpdaterArtifacts` (a signing key alone is not enough), and this app
+ships no updater plugin (`plugins` = `deep-link`, `window`), so nothing consumes it.
+
+Publishing is a human step, then the downloads page follows the release:
+
+1. Review the draft, confirm the 8 assets, click **Publish** (this moves the
+   `Latest` badge off v3.4.1).
+2. `python3 scripts/build-downloads-page.py --tag v3.4.3` — it renders
+   `site/downloads/index.html` from the release's asset names and computes each
+   SHA-256 itself. The **"macOS (Apple Silicon)"** row matches `*.dmg` containing
+   `aarch64`, so this asset is load-bearing for that page.
+3. `pnpm cf:site`, then fetch the live page — not the file.
 That matters for the copy: there is nothing else to advertise, and nothing to
 apologise for.
 
