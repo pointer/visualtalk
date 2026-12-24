@@ -6,7 +6,9 @@ participants join from their phones, anywhere.
 Companion documents: `docker/README.md` (the local stack itself),
 `docs/field-trial-runbook.md` (guests *on site*, same Wi-Fi),
 `docs/handover/2026-12-24-qr-invite-physical-test.md` (the two-client device
-test), `docs/agent-playbook.md` §6.4 (trap catalogue).
+test), `docs/agent-playbook.md` §6.4 (trap catalogue), and the
+`livekit_preflight` dev tool in `src-tauri/examples` — §7 of this document as a
+single command.
 
 ---
 
@@ -190,6 +192,48 @@ no TURN to size, and the attack surface stays inside the VPN.
 
 ## 7. Verification checklist
 
+**Executable version.** Rows 1–5 are automated, so nobody has to remember the
+commands:
+
+```bash
+cd src-tauri
+cargo run --example livekit_preflight -- wss://livekit.example.com
+```
+
+It resolves the name, opens the TCP connection, performs a **real TLS handshake**
+(native-tls, no extra dependency), sends an actual **WebSocket upgrade** to
+`/rtc` — an HTTP 401 is the *passing* answer, because it proves the proxy
+forwarded the upgrade and the server wants a token — and probes ICE-TCP. A
+failure names the layer and the single next fix:
+
+```text
+  ✗ transport    127.0.0.1:9999 refused: Connection refused (os error 61) — port forward, firewall, or the proxy is not listening
+VERDICT: not reachable — fix "transport" first.
+NEXT:    TCP: port forward 443, open the firewall, start the proxy
+```
+
+Two real runs, for reference:
+
+```text
+# hosted server: everything answers
+  ✓ name         visual-talk-…livekit.cloud → 161.115.161.153:443
+  ✓ transport    …:443 accepted a connection
+  ✓ tls          a certificate was presented
+  ✓ websocket    /rtc answered: HTTP/1.1 401 Unauthorized
+  ▲ media (tcp)  …:7881 refused: connection timed out — fine if TURN is enabled, a gap if it is not
+VERDICT: signalling looks reachable from here.
+
+# the office stack, i.e. the failure this document exists for
+  ▲ reachability private address: only guests on this network can join, however green the rest is
+  ✓ name / ✓ transport / ▲ tls (ws:// cleartext) / ✓ websocket 401 / ✓ media (tcp) 7881
+VERDICT: signalling looks reachable from here.
+```
+
+The tool says explicitly what it **cannot** prove — UDP media and TURN — and
+points at the join test. Do not read a green run as "guests can join".
+
+The manual ladder, if you prefer to walk it yourself:
+
 Run these in order; each answers a specific layer of the N-T-P-T ladder.
 
 | # | From | Command / action | Pass means |
@@ -282,3 +326,56 @@ relay traffic separately if guests are on TURN.
 - **Do not change the server URL without re-minting** — links are locked to their
   location.
 - **Do not debug TURN before DNS and ports.**
+
+---
+
+## 11. Reference artifacts (public IP available)
+
+The company has a public IP, so **Path A** applies and no VPS is needed. These
+are the smallest correct shapes; §7's command verifies them.
+
+**Reverse proxy** — `/etc/caddy/Caddyfile`. Caddy obtains and renews the
+certificate itself (ports 80 and 443 free and forwarded):
+
+```caddy
+livekit.example.com {
+	# `/rtc` is LiveKit's WebSocket endpoint. Media never crosses the proxy.
+	reverse_proxy 127.0.0.1:7880 {
+		transport http {
+			read_timeout 1h
+			write_timeout 1h
+		}
+	}
+}
+```
+
+**LiveKit config delta** — apply on top of your deployment's `livekit.yaml`
+(the same keys this repo uses in `docker/livekit.yaml`):
+
+```yaml
+rtc:
+  tcp_port: 7881         # ICE-TCP fallback — must be forwarded
+  udp_port: 7882         # one muxed media port instead of a 10 000-port range
+  use_external_ip: true  # advertise the public address, discovered via STUN
+```
+
+Then **enable TURN** for carrier-grade NAT. The block lives under `rtc.turn` in
+current releases, but its keys have moved between versions: follow the TURN page
+of the LiveKit self-hosting docs **for the version you run** (this repo pins
+`v1.13.10` in `docker/.env`). The preflight tool cannot see TURN — the join test
+from a phone on cellular is what proves it.
+
+**Ports to forward**
+
+| Port | Proto | Purpose |
+| --- | --- | --- |
+| 443 | tcp | `wss://` signalling through the proxy |
+| 80 | tcp | ACME HTTP-01 challenge (certificate issue/renew) |
+| 7881 | tcp | ICE-TCP media fallback |
+| 7882 | udp | muxed media (or the UDP range you configured) |
+| 3478 / 5349 | udp/tcp | TURN, if enabled (plain and over TLS) |
+
+**Then** Settings → LiveKit: `wss://livekit.example.com` plus the API key/secret,
+**re-mint every invitation**, and re-run the preflight before telling anyone the
+meeting is ready.
+

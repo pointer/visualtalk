@@ -7474,6 +7474,7 @@ dependencies = [
  "lettre",
  "livekit-api",
  "livekit-protocol",
+ "native-tls",
  "openssl",
  "p256",
  "png 0.18.1",

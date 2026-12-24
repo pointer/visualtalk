@@ -76,6 +76,7 @@ VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Co
 | crates.io | `lettre` | 0.11.23 | MIT |
 | crates.io | `livekit-api` | 0.9.0 | Apache-2.0 |
 | crates.io | `livekit-protocol` | 0.8.1 | Apache-2.0 |
+| crates.io | `native-tls` | 0.2.18 | MIT OR Apache-2.0 |
 | crates.io | `openssl` | 0.10.81 | Apache-2.0 |
 | crates.io | `png` | 0.18.1 | MIT OR Apache-2.0 |
 | crates.io | `qrcode` | 0.15.0 | MIT OR Apache-2.0 |

@@ -28,6 +28,9 @@ mod token;
 // Public so the `invite_qr` dev example (and any future tooling) can render the
 // exact image the app and the invitation email ship. No app code depends on it.
 pub mod qr;
+// Re-exported for the `livekit_preflight` dev example: the same rule the app
+// uses to warn about LAN-only invitations drives its reachability advisory.
+pub use commands::invites::is_local_network_url;
 mod window;
 
 #[cfg(feature = "pro")]

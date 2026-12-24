@@ -107,6 +107,11 @@ tauri-plugin-single-instance = { version = "2.5.5", features = ["deep-link"] }
 # `default-features = false` keeps the heavy `image` crate out — the test feeds
 # greyscale pixels straight from `png`.
 rqrr = { version = "0.11", default-features = false }
+# Dev tooling only (`examples/livekit_preflight.rs`): a real TLS handshake against
+# a candidate public LiveKit endpoint. Already resolved through reqwest's
+# `hyper-tls`, so this adds no package — and it is native-tls, not rustls, so the
+# single-TLS-stack rule in [dependencies] still holds.
+native-tls = "0.2"
 
 [features]
 default = []
