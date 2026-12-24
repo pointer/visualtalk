@@ -1,6 +1,7 @@
 # VisualTalk 3.4.3 — per-channel release notes
 
-Status: **BUILT and verified 2026-12-24, NOT UPLOADED.**
+Status: **SUBMITTED to both stores on 2026-12-24 — not live.** Play: closed
+testing (Alpha) only. App Store: in review (the storefront still serves 3.4.2).
 
 ## 0. Artifacts
 
@@ -34,6 +35,27 @@ What is in this release: **one product change**, `2a70d13` *QR handoff for
 invitations (ADR 0019)*. Every other commit between `a6c6b42` (the 3.4.2 bump)
 and `HEAD` is documentation, so there is nothing else to advertise and nothing
 to apologise for.
+
+## 0.1 Submission state (2026-12-24)
+
+Owner-reported uploads, then checked **from outside** rather than from a Console
+row — the rule that caught the two stale-version mistakes on 2026-12-11 and
+2026-12-17:
+
+| Check | Reading at 2026-12-24 | Means |
+| --- | --- | --- |
+| `itunes.apple.com/lookup?bundleId=com.katebg.visualtalk` (fr, de, us) | `version` **3.4.2**, `currentVersionReleaseDate` **2026-12-24T05:38:20Z**, seller AHMED KATEB GHEMARI | 3.4.3 is **in review**; the IPA was accepted |
+| `play.google.com/store/apps/details?id=com.katebg.visualtalk` | **HTTP 404** | still no production release — the AAB went to **closed testing**, as intended |
+
+So `3040300` is **consumed** (a rebuilt AAB would need `3040400`), and a
+promotion from the closed track to production would reuse this artifact.
+
+Not captured: the App Store Connect submission ID for 3.4.3. Ask the owner for it
+if a support thread needs to quote it.
+
+**Do not swap the public copy yet.** `site/how-to/` (EN+FR, prose *and* JSON-LD
+step 1) and `site/llms.txt` advertise 3.4.2 / 2026-12-24; they change only after
+the App Store actually releases 3.4.3 (§5).
 That matters for the copy: there is nothing else to advertise, and nothing to
 apologise for.
 
