@@ -63,6 +63,22 @@
     <key>NSLocalNetworkUsageDescription</key>
     <string>VisualTalk connects to an AI service on your local network to power live captions and summaries.</string>
 
+    <!-- iOS only; inert on macOS. Without this, ATS refuses every cleartext
+         `ws://` LiveKit URL that is not localhost — a LAN server and a
+         tailnet/VPN server alike — with an opaque "Load failed", which is what
+         the 2026-12-26 field test hit on an iPhone (ADR 0021). Self-hosting is
+         the product and self-hosted servers are usually bare private or CGNAT
+         addresses with no certificate: ATS exception domains cannot be IPs,
+         NSAllowsLocalNetworking does not cover 100.64/10, and a self-signed
+         wss:// fails ATS trust anyway. Compensating controls: server URLs are
+         user-entered or invited, issuer URLs keep their own cleartext rule, and
+         media is DTLS-SRTP regardless of the signalling scheme. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+
     <!-- EXPORT COMPLIANCE
          `ITSAppUsesNonExemptEncryption = NO` means "this app uses no encryption
          that is *non-exempt*" — i.e. either none at all, or only cryptography

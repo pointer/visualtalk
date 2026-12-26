@@ -94,8 +94,8 @@ merely moves from silence to a red banner.
 | Term | Meaning |
 | --- | --- |
 | **TLS / `wss://`** | Encrypted WebSocket. Mandatory for a public server. |
-| **ATS** (iOS) | App Transport Security: blocks cleartext to hostnames. |
-| **Cleartext** (Android) | `ws://` / `http://`. Blocked by default for `targetSdk ≥ 28`; VisualTalk ships no exception, so a public server must be `wss://`. |
+| **ATS** (iOS) | App Transport Security: blocks cleartext to any non-localhost host, IPs included. VisualTalk ships `NSAllowsArbitraryLoads` since [ADR 0021](decisions/0021-ios-cleartext-self-hosted-servers.md); iOS builds before it refuse `ws://` LAN and tailnet servers with an opaque "Load failed" — which is exactly what the 2026-12-26 field test hit. |
+| **Cleartext** (Android) | `ws://` / `http://`. Blocked by default for `targetSdk ≥ 28` and **no exception ships yet**, so release Android builds refuse private/tailnet `ws://` just like pre-0021 iOS. Named follow-up in [ADR 0021](decisions/0021-ios-cleartext-self-hosted-servers.md); until it lands, Path B from a Play-build phone needs `wss://`. |
 
 ---
 

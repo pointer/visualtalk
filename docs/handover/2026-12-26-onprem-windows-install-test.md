@@ -118,6 +118,14 @@ order:
   wss-only iOS), so it is parked here rather than decided in passing; note that
   ATS exception domains cannot be IP addresses, and self-signed `wss://` fails
   ATS trust too, so Path A needs a real CA certificate to be the iOS-clean route.
+  **Decided the same evening (owner): ship `NSAllowsArbitraryLoads`** in both
+  plists — [ADR 0021](../decisions/0021-ios-cleartext-self-hosted-servers.md).
+  Consequence to remember: the key only reaches a phone in a **new iOS build**
+  (development install or TestFlight) from a tree containing the ADR, so the
+  field-test iPhone stays broken until the app is rebuilt on the Mac. The ADR
+  also names the mirror-image gap on Android: release builds ship no cleartext
+  exception either, so a Play-build phone fails Path B the same way until a
+  `network_security_config.xml` lands.
 
 The installer was then validated **without mutating anything**: `plan`,
 `run --vpn none` (prints the Path A publish runbook), `onprem-path-b-vpn.py

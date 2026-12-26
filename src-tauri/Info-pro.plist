@@ -45,6 +45,16 @@
     <key>NSLocalNetworkUsageDescription</key>
     <string>VisualTalk Pro connects to an AI service on your local network to power live captions and summaries.</string>
 
+    <!-- iOS only; inert on macOS. Same key, same reasoning as Info.plist —
+         keep the two files in sync (ADR 0021): without it ATS refuses cleartext
+         `ws://` to any non-localhost server, i.e. every LAN and tailnet
+         self-hosted server, with an opaque "Load failed". -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+
     <!-- EXPORT COMPLIANCE — PRO DECLARES NO (exempt mass-market).
          ITSAppUsesNonExemptEncryption = <false/>  —  i.e. NO, in both this
          file and the archive Apple receives. NO means "no NON-EXEMPT
