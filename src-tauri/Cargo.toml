@@ -42,7 +42,7 @@ lettre = { version = "0.11", default-features = false, features = [
     "tokio1-native-tls",
 ] }
 keyring = { version = "4.2", default-features = false, features = ["cli", "v1"] }
-tokio = { version = "1", features = ["process", "io-util"] }
+tokio = { version = "1", features = ["process", "io-util", "sync"] }
 # Official LiveKit Rust SDK — spec-compliant AccessToken signing (replaces the
 # hand-rolled JWT in token.rs) and the server API client (replaces the manual
 # Twirp/reqwest calls in egress.rs).

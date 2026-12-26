@@ -22,7 +22,7 @@ pub fn get_meeting_session(
 }
 
 #[tauri::command]
-pub fn open_meeting_window(
+pub async fn open_meeting_window(
     app: AppHandle,
     room: String,
     token: Option<String>,
@@ -32,24 +32,45 @@ pub fn open_meeting_window(
     width: Option<f64>,
     height: Option<f64>,
 ) -> Result<String, String> {
-    // Pass the new arguments down to the spawn function
-    let result = window::spawn_meeting_window(
-        &app,
-        room.clone(),
-        token,
-        url,
-        identity,
-        display_name,
-        width,
-        height,
-    );
+    // WebView2 builds its controller through a COM completion that is only
+    // dispatched on the thread pumping the UI message loop. Tauri runs
+    // *synchronous* commands on a worker thread, so on Windows the meeting
+    // window opened blank: its webview sat at about:blank forever (reproduced
+    // 2026-12-26 on Windows 11 / WebView2 159 via the remote-debugging port)
+    // and the host process could later hang. WKWebView on macOS tolerates the
+    // off-main creation, which is why every other platform leg passed.
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let app_for_main = app.clone();
+    let room_for_event = room.clone();
+    app.run_on_main_thread(move || {
+        let result = window::spawn_meeting_window(
+            &app_for_main,
+            room,
+            token,
+            url,
+            identity,
+            display_name,
+            width,
+            height,
+        );
+        let _ = tx.send(result);
+    })
+    .map_err(|e| format!("Failed to schedule the meeting window on the main thread: {e}"))?;
 
     // [CONCERN: We emit MeetingStarted only if the window was created
     //  successfully.  If spawn fails, no event is emitted — correct
     //  behavior.  But the main window has no way to know the meeting
     //  window *failed* to open other than the invoke rejection.]
+    let result = rx
+        .await
+        .map_err(|_| "The meeting window creation was dropped before it finished".to_string())?;
     if result.is_ok() {
-        emit_event(&app, VtEvent::MeetingStarted { room });
+        emit_event(
+            &app,
+            VtEvent::MeetingStarted {
+                room: room_for_event,
+            },
+        );
     }
 
     result

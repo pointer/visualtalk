@@ -146,25 +146,36 @@ const FRAME_LABEL: &str = "presenting-frame";
 /// captured into the stream, so remote viewers see the frame too.
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn show_presenting_frame(app: &AppHandle, monitor: &Monitor, color: &str) {
-    if let Some(old) = app.get_webview_window(FRAME_LABEL) {
-        let _ = old.close();
-    }
-    let url = format!("index.html?mode=presenting-frame&color={}", color);
-    let Ok(frame) = WebviewWindowBuilder::new(app, FRAME_LABEL, WebviewUrl::App(url.into()))
-        .transparent(true)
-        .decorations(false)
-        .always_on_top(true)
-        .resizable(false)
-        .focusable(false)
-        .skip_taskbar(true)
-        .title("VisualTalk presenting frame")
-        .build()
-    else {
-        return;
-    };
-    let _ = frame.set_size(Size::Physical(*monitor.size()));
-    let _ = frame.set_position(Position::Physical(*monitor.position()));
-    let _ = frame.set_ignore_cursor_events(true);
+    // Same WebView2 constraint as the meeting window (see
+    // commands/meeting.rs::open_meeting_window): a webview created off the
+    // thread that pumps the UI message loop never finishes initialising on
+    // Windows and stays at about:blank. `enter_presenting` runs inside a
+    // command handler, i.e. on a worker thread, so hop to the main one.
+    let app = app.clone();
+    let size = *monitor.size();
+    let position = *monitor.position();
+    let color = color.to_string();
+    let _ = app.clone().run_on_main_thread(move || {
+        if let Some(old) = app.get_webview_window(FRAME_LABEL) {
+            let _ = old.close();
+        }
+        let url = format!("index.html?mode=presenting-frame&color={}", color);
+        let Ok(frame) = WebviewWindowBuilder::new(&app, FRAME_LABEL, WebviewUrl::App(url.into()))
+            .transparent(true)
+            .decorations(false)
+            .always_on_top(true)
+            .resizable(false)
+            .focusable(false)
+            .skip_taskbar(true)
+            .title("VisualTalk presenting frame")
+            .build()
+        else {
+            return;
+        };
+        let _ = frame.set_size(Size::Physical(size));
+        let _ = frame.set_position(Position::Physical(position));
+        let _ = frame.set_ignore_cursor_events(true);
+    });
 }
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
