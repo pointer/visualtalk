@@ -80,6 +80,41 @@ Done to get a daemon at all; revert if unwanted.
 
 No app code, no Rust, no lockfiles touched.
 
+## Later the same day: rebase to 3.4.3, QR, Gmail, the blank window, the installer
+
+The owner configured **Gmail SMTP** in Settings → Invitations instead of the
+mailpit sink, sent real invitations, and confirmed the **QR handoff works on a
+phone** — both after rebasing this branch onto `origin/main` (119 commits,
+v3.4.0–v3.4.3; our work replayed cleanly as `8a7c6dd`). Two more defects came
+out of that session and are committed on top:
+
+- `a808972` — the **blank, then hanging, meeting window on Windows** (finding 12).
+  Root-caused with WebView2 remote debugging (`--remote-debugging-port=9222` plus
+  a ~90-line stdlib CDP client, `C:\_dev\cdp-eval.py`, which can also click
+  buttons in a window whose own devtools cannot open): the meeting webview sat at
+  `about:blank` because `open_meeting_window` is a synchronous Tauri command and
+  therefore ran on a worker thread. Fixed by hopping to the main thread, for the
+  meeting window and for the screen-share presenting-frame overlay.
+- `020ad96` — the new upstream **`scripts/onprem-install.py` was unrunnable on
+  Windows** (finding 13): cp1252 console crash on its own markers, and a Docker
+  false-negative from Docker Desktop's extensionless `docker` shim.
+
+The installer was then validated **without mutating anything**: `plan`,
+`run --vpn none` (prints the Path A publish runbook), `onprem-path-b-vpn.py
+check` against the live loopback stack (correctly verdicts "not the Path B
+shape" and names the LAN address), `selftest` 11/11, and the
+`VT_ONPREM_PLATFORM=macos` preview. A real `run` is deliberately deferred:
+
+- its step 5/6 installs the desktop app **from the latest GitHub release
+  (3.4.3), which does not contain `a808972`** — running it today would reinstall
+  the blank-window bug on this PC;
+- the Tailscale branch needs the owner's browser sign-in;
+- Docker Desktop's engine **auto-pauses after 5 min idle** and woke in up to
+  106 s here, longer than the installer's 10 s daemon probe. `wait_for_docker`
+  retries for 180 s so a real run survives it, but expect the first probe after
+  idle to look like a failure. Disabling auto-pause in Docker Desktop's settings
+  removes the wart for day-to-day use.
+
 ## Still open
 
 1. **The issuer image ships the app's UI dependencies.** Building
@@ -95,11 +130,13 @@ No app code, no Rust, no lockfiles touched.
    so it was deliberately left out of this session. Not Windows-specific — it
    affects every platform, and it is worth doing for a bundle whose pitch is a
    minimal auditable footprint.
-2. **Human step:** trust the mail sink's certificate
-   (`certutil -user -addstore Root docker\mailpit\localhost.crt`) and send a real
-   invitation from the app on Windows. The test proved the SMTP/STARTTLS path by
-   validating the certificate from a CA file, which is not the same as the OS
-   trust store the app uses.
+2. **Mailpit-from-app remains unexercised; the real-provider path is proven.**
+   The certificate was added to the user Root store during this session
+   (`certutil -user -addstore Root docker\mailpit\localhost.crt` succeeded) and a
+   native SChannel SMTP send validated it, but the owner then configured **Gmail**
+   in Settings → Invitations and sent real invitations through that. So the
+   app→mailpit hop specifically (lettre + SChannel against the self-signed cert)
+   is still the one link never clicked end to end.
 3. **Not exercised on Windows:** the Chrome compositor path
    (`enable_template_sdk: false`), the app UI itself, and LAN/phone joining. The
    last one is blocked by the host-networking question below.
@@ -135,4 +172,14 @@ No app code, no Rust, no lockfiles touched.
   next run fast, or `docker rmi` them to reclaim the space. Docker Desktop itself
   was left running.
 - `product-release/visualtalk-server-3.3.44.zip` (git-ignored) — rebuilt with the
-  fixed packaging script; regenerate before any release.
+  fixed packaging script; regenerate before any release. Note it predates the
+  rebase: after a release cut, rebuild it from the current tree.
+- **Debug affordances still live on this box.** The running app session was
+  started with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--enable-logging
+  --log-file=C:\_dev\webview2-console.log --remote-debugging-port=9222`; the port
+  is loopback-only but it *is* a debugger attached to the app, so relaunch the
+  app from a plain terminal (without that variable) once debugging is done.
+  Helpers in `C:\_dev\`: `cdp-eval.py` (inspect/click any window over CDP),
+  `mint-token.py` (mints a participant token + `visualtalk://join` deep link),
+  `probe-docker.py`, `scan-cp1252.py`, plus the `vt-desktop*.log` and
+  `webview2-console.log` captures.

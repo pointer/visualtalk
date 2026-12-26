@@ -855,12 +855,14 @@ What passed:
   cleanly with Compose v5.8.1 (`network_mode: host` × 3, `!reset` accepted).
   `down` did **not** behave as documented at first — see finding 9 — and was
   re-verified after the fix: every container and the network removed.
-- **Still needs a human:** the one-time OS trust step for the mail sink's
-  certificate (`certutil -user -addstore Root docker\mailpit\localhost.crt`).
-  The test validated the chain by CA file instead of touching the trust store,
-  so **sending an invitation from the app itself on Windows is unverified**.
+- **Verified by the owner later the same day, after the rebase:** invitations
+  sent from the app through a real provider (Gmail SMTP), and the QR handoff
+  (ADR 0019) working on a phone. The mailpit sink remains the loopback-only path
+  for automated tests; if you switch back to it, the one-time OS trust step
+  (`certutil -user -addstore Root docker\mailpit\localhost.crt`) is still yours
+  to approve — the automated test validated the chain by CA file instead.
 - **Not verified on Windows:** the Chrome compositor path
-  (`enable_template_sdk: false`), the app UI, and LAN/phone joining.
+  (`enable_template_sdk: false`), and LAN/phone joining.
 
 What failed, and what changed because of it:
 
@@ -877,6 +879,8 @@ What failed, and what changed because of it:
 | 9 | `down` stopped only livekit + redis: egress, mailpit and token-issuer kept running (one of them holding the API secret), and the network then failed to be removed — "Resource is still in use". The `down` subcommand had no profile flags, unlike `restart` | **Fixed**: `down` now selects every profile and passes `--remove-orphans`. Verified: all five containers and the network gone, nothing left running |
 | 10 | The docs promised the wrapper "validates `.env` before starting" (empty credentials, a secret under 32 characters, `:`/`#` inside a credential, LAN-exposed while advertising `127.0.0.1`). **No such code existed.** And a short secret turns out not to be fatal: livekit-server 1.13.10 logged `secret is too short, should be at least 32 characters for security` with a stack trace, then started, passed its healthcheck and served media under `LIVEKIT_KEYS=vt-h7y136el: tooshort` | **Fixed**: `validate_env()` now runs in `up`, `restart` and `smoke`. All three documented rejections were verified, then the good path re-verified with a full `smoke --recording` |
 | 11 | The README claimed "`creds` and `status` … will create `docker/.env` … on a fresh clone". Neither called `ensure_env()`: `creds` died with "docker/.env missing - run 'up' first", and `status` failed even earlier because compose cannot interpolate `${LIVEKIT_API_KEY:?…}` without the file | **Fixed**: both call `ensure_env()`. Verified against a simulated fresh clone — `creds` generated a pair, created `docker/recordings/`, and `status` printed an empty table |
+| 12 | The meeting window opened **blank and later hung the host** (Windows event log: "Application Hang", `visualtalk.exe`): `open_meeting_window` is a *synchronous* Tauri command, so WebView2 built its controller on a worker thread and never finished — the page sat at `about:blank`, seen through WebView2 remote debugging. WKWebView on macOS tolerates it, so no other leg ever saw this | **Fixed** (`a808972`): creation hops to the main thread via `run_on_main_thread`, and the screen-share presenting-frame overlay gets the same hop. Verified live: the pre-join screen renders with a `video:live` 640×480 camera preview and the main window stays responsive |
+| 13 | The new upstream `scripts/onprem-install.py` crashed on Windows at step 1/6 (`UnicodeEncodeError` on `✓` in cp1252), `onprem-path-a-publish.py` mid-plan on `→`, and `docker_exe()` resolved Docker Desktop's extensionless bash shim so `CreateProcess` failed with WinError 193 — the installer then offered to install Docker over a running daemon | **Fixed** (`020ad96`): UTF-8 console guard in all three on-prem scripts; prefer `docker.exe` when the match has no suffix. `plan`, `run --vpn none` (Path A runbook), `onprem-path-b-vpn.py check` (correctly rejects loopback and names the LAN address) and `selftest` (11/11) all pass on Windows. A real `run` is deferred — see below |
 
 Two more things worth knowing, no action taken: egress is a **2.5 GB** image, so
 the first `up --recording` on a home connection is a long wait that the docs
