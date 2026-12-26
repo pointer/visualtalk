@@ -46,9 +46,75 @@ def log(msg): print(f"[livekit] {msg}")
 def warn(msg): print(f"[livekit] WARN: {msg}", file=sys.stderr)
 def die(msg): print(f"[livekit] ERROR: {msg}", file=sys.stderr); sys.exit(1)
 
+def install_hint(tool):
+    """How to get a missing external tool, per platform.
+
+    Every one of these was hit on the Windows leg of the on-prem install test:
+    a stock Windows install has no docker on PATH, no openssl, no lk, and
+    `python3` is a Store stub. Naming only brew/apt left Windows users with a
+    dead end.
+    """
+    if tool == "docker":
+        return ("Install Docker Desktop (macOS/Windows) or docker.io plus the "
+                "compose plugin (Linux), then open a NEW shell: on Windows the "
+                r"installer adds C:\Program Files\Docker\Docker\resources\bin to "
+                "the machine PATH, which shells opened before it never see.")
+    if tool == "lk":
+        return ("macOS: brew install livekit/tap/livekit-cli. Windows/Linux: "
+                "download lk_<version>_<os>_<arch>.zip from "
+                "https://github.com/livekit/livekit-cli/releases and put lk on PATH.")
+    if tool == "openssl":
+        return ("macOS: brew install openssl. Debian/Ubuntu: apt install openssl. "
+                "Windows: winget search openssl, or add the openssl.exe that ships "
+                r"with Git for Windows (C:\Program Files\Git\usr\bin) to PATH.")
+    return "Install it, then try again."
+
+def protect_private_file(path):
+    """Best-effort 0600 for a file holding a secret.
+
+    On Windows os.chmod only flips the read-only bit: the file keeps the ACLs it
+    inherited from its folder. Measured during the install test - a bundle
+    unzipped under C:\\_dev left docker\\.env (the API secret) readable by
+    BUILTIN\\Users and writable by NT AUTHORITY\\Authenticated Users, while the
+    same file under the user's profile was private. Say so instead of letting
+    the chmod imply a protection that did not happen.
+    """
+    os.chmod(path, 0o600)
+    if sys.platform == "win32":
+        rel = os.path.relpath(path, REPO_ROOT)
+        warn(f"{rel}: chmod 600 does not restrict access on Windows - the file keeps")
+        warn("the ACLs of the folder it was created in. Keep this bundle inside your")
+        warn("own user profile, or lock the file to your account with:")
+        warn(f'    icacls "{path}" /inheritance:r /grant:r "%USERNAME%:F"')
+
+def warn_host_mode(args):
+    """Host networking behaves very differently outside Linux.
+
+    Verified on Docker Desktop for Windows 4.103.0: with `network_mode: host`
+    every container reports healthy and the server answers inside the WSL2 VM,
+    but nothing is reachable from Windows (127.0.0.1 or any Windows interface) or
+    from the LAN - the namespace is the VM's. The wrapper would otherwise print
+    credentials for a server nobody can reach.
+    """
+    if not getattr(args, "host", False):
+        return
+    if sys.platform == "win32":
+        warn("--host puts the containers in the WSL2 VM's network namespace, not")
+        warn("Windows: the stack reports healthy while the server stays unreachable")
+        warn("from Windows and from phones on your Wi-Fi. Use bridge mode (drop")
+        warn("--host) unless Docker Desktop's host networking feature is enabled")
+        warn("and you have verified the port answers from Windows.")
+    elif sys.platform == "darwin":
+        warn("--host is a Linux feature: Docker Desktop runs containers in a VM, so")
+        warn("host networking does not expose ports to the Mac or to your LAN.")
+
 def run_cmd(cmd, check=True, capture_output=False, text=True):
     try:
         return subprocess.run(cmd, check=check, capture_output=capture_output, text=text)
+    except FileNotFoundError:
+        # Without this, a missing docker CLI surfaced as a bare Windows
+        # FileNotFoundError traceback from deep inside cmd_up.
+        die(f"'{cmd[0]}' was not found on PATH. {install_hint(cmd[0])}")
     except subprocess.CalledProcessError as e:
         if check: die(f"Command failed: {' '.join(cmd)}\n{e.stderr or ''}")
         return e
@@ -63,7 +129,7 @@ def ensure_env():
         content = content.replace("LIVEKIT_API_KEY=devkey", f"LIVEKIT_API_KEY={key}")
         content = content.replace("LIVEKIT_API_SECRET=devsecretdevsecretdevsecretdevsec", f"LIVEKIT_API_SECRET={secret}")
         with open(ENV_FILE, "w") as f: f.write(content)
-        os.chmod(ENV_FILE, 0o600)
+        protect_private_file(ENV_FILE)
 
 
 def ensure_mailpit_cert():
@@ -81,8 +147,8 @@ def ensure_mailpit_cert():
     if os.path.exists(MAILPIT_CERT) and os.path.exists(MAILPIT_KEY):
         return False
     if not shutil.which("openssl"):
-        die("openssl not found, but the mail sink needs a STARTTLS certificate "
-            "(macOS: brew install openssl; Debian/Ubuntu: apt install openssl)")
+        die("openssl not found, but the mail sink needs a STARTTLS certificate. "
+            + install_hint("openssl"))
     log("generating a self-signed STARTTLS certificate in docker/mailpit/ ...")
     # capture_output: openssl prints key-generation progress dots to stderr,
     # which would otherwise bury the message below. run_cmd still surfaces
@@ -92,7 +158,7 @@ def ensure_mailpit_cert():
              "-days", "825", "-subj", "/CN=localhost",
              "-addext", "subjectAltName=DNS:localhost,DNS:mailpit,IP:127.0.0.1"],
             capture_output=True)
-    os.chmod(MAILPIT_KEY, 0o600)
+    protect_private_file(MAILPIT_KEY)
     return True
 
 
@@ -157,8 +223,59 @@ def cmd_issuer_creds(args):
     log(f"Re-run this any time with: {SELF} creds --issuer")
 
 
+def validate_env(vals):
+    """Refuse to start with a docker/.env that the server would only grumble about.
+
+    The docs have always promised this check; it did not exist. It matters
+    because a short secret is not fatal: measured on Windows, an 8-character
+    LIVEKIT_API_SECRET made livekit-server 1.13.10 log "secret is too short,
+    should be at least 32 characters for security" with a stack trace - and then
+    start anyway, pass its healthcheck and serve media under that secret.
+
+    `:` or `#` inside a credential is worse than weak: LIVEKIT_KEYS is parsed as
+    YAML "key: secret", so the server ends up with a different pair than `creds`
+    prints and every token fails with "signature is invalid", which looks like a
+    stale container.
+    """
+    key = vals.get("LIVEKIT_API_KEY", "")
+    secret = vals.get("LIVEKIT_API_SECRET", "")
+    problems = []
+    if not key.strip():
+        problems.append("LIVEKIT_API_KEY is empty")
+    if not secret.strip():
+        problems.append("LIVEKIT_API_SECRET is empty")
+    elif len(secret) < 32:
+        problems.append(
+            f"LIVEKIT_API_SECRET is {len(secret)} characters, and livekit-server wants at "
+            "least 32. It only logs an error and starts anyway, so nothing else stops you")
+    for name, value in (("LIVEKIT_API_KEY", key), ("LIVEKIT_API_SECRET", secret)):
+        for ch in (":", "#"):
+            if ch in value:
+                problems.append(
+                    f"{name} contains {ch!r}. Credentials are parsed as YAML \"key: secret\", "
+                    "so the server would use a different pair than `creds` prints")
+    bind = vals.get("LIVEKIT_BIND_ADDR", "127.0.0.1").strip()
+    node_ip = vals.get("LIVEKIT_NODE_IP", "127.0.0.1").strip()
+    if bind not in ("127.0.0.1", "localhost", ""):
+        if node_ip in ("127.0.0.1", "localhost"):
+            problems.append(
+                f"LIVEKIT_BIND_ADDR={bind} exposes the server to the network while "
+                f"LIVEKIT_NODE_IP={node_ip} tells every client to send media to its OWN "
+                "loopback. Set LIVEKIT_NODE_IP to this machine's LAN address")
+        elif not node_ip:
+            warn("LIVEKIT_BIND_ADDR is not loopback and LIVEKIT_NODE_IP is empty, so the "
+                 "server auto-detects an interface - on a machine with VPN/Docker/bridge "
+                 "adapters that is often the wrong one. Set it explicitly.")
+    if problems:
+        die("docker/.env is not usable:\n  - " + "\n  - ".join(problems) +
+            "\nFix those values, or delete docker/.env and re-run to generate a fresh "
+            f"random pair. {SELF} creds prints what the app needs.")
+
+
 def cmd_up(args):
+    warn_host_mode(args)
     ensure_env()
+    validate_env(read_env())
     if getattr(args, "messaging", False):
         # Must exist before compose mounts it read-only into the sink.
         ensure_mailpit_cert()
@@ -183,7 +300,16 @@ def cmd_up(args):
 
 
 def cmd_down(args):
-    run_cmd(build_compose_cmd(args, ["down"]))
+    # Teardown takes the WHOLE stack with it, whatever it was started with.
+    # Compose only stops services whose profile is selected, so a plain `down`
+    # used to leave egress, mailpit and token-issuer running - observed on the
+    # Windows install test: three containers still up, the API secret still in
+    # one of them, and the network then refused to be removed ("Resource is
+    # still in use"). Selecting every profile is safe: a service that was never
+    # started simply has no container to remove.
+    for profile in ("recording", "messaging", "issuer"):
+        setattr(args, profile, True)
+    run_cmd(build_compose_cmd(args, ["down", "--remove-orphans"]))
 
 
 def wait_healthy(name, limit=120):
@@ -199,7 +325,9 @@ def wait_healthy(name, limit=120):
 
 
 def cmd_restart(args):
+    warn_host_mode(args)
     ensure_env()
+    validate_env(read_env())
     if getattr(args, "messaging", False):
         ensure_mailpit_cert()
     log("recreating containers (picks up docker/*.yaml and docker/.env edits)")
@@ -212,6 +340,11 @@ def cmd_restart(args):
 
 
 def cmd_status(args):
+    # ensure_env: the README promises `status` and `creds` work on a fresh clone,
+    # and compose cannot even interpolate docker-compose.yml without the key pair
+    # (${LIVEKIT_API_KEY:?missing ...}), so `ps` used to fail before printing
+    # anything. Creating the file is idempotent.
+    ensure_env()
     run_cmd(build_compose_cmd(args, ["ps"]))
 
 
@@ -255,6 +388,10 @@ def load_env():
 
 
 def cmd_creds(args):
+    # Same reason as cmd_status: on a fresh clone there is nothing to read yet,
+    # and the documented behaviour is that asking for the credentials creates
+    # them rather than telling you to run `up` first.
+    ensure_env()
     vals = read_env()
     port = vals.get("LIVEKIT_PORT", "7880")
     node_ip = vals.get("LIVEKIT_NODE_IP", "127.0.0.1")
@@ -275,15 +412,29 @@ def cmd_creds(args):
         cmd_issuer_creds(args)
 
 
+def _docker_capture(args):
+    """subprocess.run(['docker'] + args, capture_output=True, text=True).
+
+    One place for the direct (non-compose) docker calls, so a missing CLI is a
+    readable message instead of a FileNotFoundError from inside a failure path.
+    """
+    try:
+        return subprocess.run(["docker"] + args, capture_output=True, text=True)
+    except FileNotFoundError:
+        die(f"'docker' was not found on PATH. {install_hint('docker')}")
+
+
 def _lk(lk_args):
     """Run the `lk` CLI; returns (returncode, combined output)."""
-    res = subprocess.run(["lk"] + lk_args, capture_output=True, text=True)
+    try:
+        res = subprocess.run(["lk"] + lk_args, capture_output=True, text=True)
+    except FileNotFoundError:
+        die(f"the 'lk' CLI was not found on PATH. {install_hint('lk')}")
     return res.returncode, (res.stdout or "") + (res.stderr or "")
 
 
 def _running_containers():
-    res = subprocess.run(["docker", "ps", "--format", "{{.Names}}"],
-                         capture_output=True, text=True)
+    res = _docker_capture(["ps", "--format", "{{.Names}}"])
     return res.stdout.split()
 
 
@@ -304,8 +455,9 @@ def cmd_smoke(args):
     """
     ensure_env()
     vals = read_env()
+    validate_env(vals)
     if shutil.which("lk") is None:
-        die("the 'lk' CLI is required for the smoke test (brew install livekit/tap/livekit-cli)")
+        die("the 'lk' CLI is required for the smoke test. " + install_hint("lk"))
     if SERVER_CONTAINER not in _running_containers():
         die(f"the server is not running - start it with: {SELF} up --recording")
 
@@ -335,12 +487,21 @@ def cmd_smoke(args):
     pub = None
     try:
         log(f"1/3 publishing a demo participant into '{room}' via {ws}")
-        pub = subprocess.Popen(
-            ["lk", "room", "join", "--url", ws, "--api-key", key, "--api-secret", secret,
-             "--identity", "smoke-pub", "--room", room, "--publish-demo"],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        time.sleep(10)
-        if pub.poll() is not None:
+        # Two attempts. The FIRST join after `up` can exceed the client's 5 s
+        # connect timeout while the server warms up: reproduced on Windows, where
+        # lk gave up ("could not establish signal connection"), the server logged
+        # "request canceled", and lk's own retry then met the ghost of the first
+        # attempt ("a participant with the same identity is already in the room")
+        # - which surfaced as an unexplained publisher failure. The same join
+        # takes ~0.4 s warm, so clearing the room and retrying once is enough.
+        for attempt in (1, 2):
+            pub = subprocess.Popen(
+                ["lk", "room", "join", "--url", ws, "--api-key", key, "--api-secret", secret,
+                 "--identity", "smoke-pub", "--room", room, "--publish-demo"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            time.sleep(10)
+            if pub.poll() is None:
+                break
             raw = (pub.communicate()[0] or "").strip()
             # Recognised failure: name the cause instead of dumping lk's Go stack
             # trace. The usual reason is a container that predates the current
@@ -350,6 +511,14 @@ def cmd_smoke(args):
                     "most likely started before docker/.env last changed, so it still "
                     "holds the old key pair - fix with: "
                     f"{SELF} restart --recording")
+            if attempt == 1 and "could not establish signal connection" in raw:
+                warn("the publisher's first join timed out - this happens once after a")
+                warn("fresh `up`, while the server warms up. Deleting the room (which")
+                warn("still holds that attempt's participant) and retrying.")
+                _lk(["room", "delete", room, "--url", http,
+                     "--api-key", key, "--api-secret", secret])
+                time.sleep(3)
+                continue
             for line in raw.splitlines()[-12:]:
                 print(f"    {line}")
             die("the demo publisher exited early - see its output above")
@@ -431,8 +600,7 @@ def _smoke_record(room, http, key, secret, vals):
     for line in out.splitlines():
         if egress_id in line:
             print(f"    {line}")
-    res = subprocess.run(["docker", "logs", "--tail", "80", EGRESS_CONTAINER],
-                         capture_output=True, text=True)
+    res = _docker_capture(["logs", "--tail", "80", EGRESS_CONTAINER])
     for line in [l for l in (res.stdout + res.stderr).splitlines()
                  if re.search(r"error|abort|failed", l, re.I)][-6:]:
         print(f"    {line}")
@@ -465,7 +633,10 @@ def main():
     smoke_p.add_argument("-r", "--recording", action="store_true",
                          help="fail instead of skipping when egress is not running")
     smoke_p.add_argument("--host", action="store_true")
-    subparsers.add_parser("down")
+    down_p = subparsers.add_parser("down")
+    # `down` always tears down every profile (see cmd_down); --host is here
+    # because it changes which compose files describe the stack.
+    down_p.add_argument("--host", action="store_true")
     subparsers.add_parser("status")
     logs_p = subparsers.add_parser("logs")
     logs_p.add_argument("-f", "--follow", action="store_true")

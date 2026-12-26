@@ -80,12 +80,28 @@ python3 scripts/livekit-local.py up
 - Docker Engine with the **Compose v2 plugin** (`docker compose version`),
   running. The wrapper rejects standalone `docker-compose` v1.
   `compose.host.yml` additionally needs Compose ≥ 2.24.4 for its `!reset` tags
-  (verified here with v5.0.2).
-- `openssl` (first run only, to generate the key pair).
-- Optional: the **`lk` CLI** (`brew install livekit/tap/livekit-cli`) — used by
-  `smoke` and by the recording table in `status`. Both degrade gracefully
-  without it.
+  (verified here with v5.0.2, and on Windows with Docker Desktop 4.103.0 /
+  Compose v5.8.1). A current Docker Desktop is the easy way to get there: the
+  4.19.0 (2023) build that was still installed on the Windows test machine
+  shipped Compose v2.17.3 **and** could no longer boot its VM at all under WSL
+  2.6.3 — its `wsl-bootstrap` looks for `/c/Program Files/...`, and that mount
+  does not exist in the distro any more.
+- Python 3. On Windows that is `python` (or `py -3`), **not** `python3`: the
+  `python3` name is a Microsoft Store stub that prints "Python was not found"
+  instead of running anything. Every command in this file is written as
+  `python3 ...`; substitute `python ...` on Windows.
+- `openssl` (first run only, and only for `--messaging`: it generates the mail
+  sink's STARTTLS certificate). Not preinstalled on Windows — `winget search
+  openssl`, or use the `openssl.exe` that ships with Git for Windows
+  (`C:\Program Files\Git\usr\bin`).
+- Optional: the **`lk` CLI** — used by `smoke` and by the recording table in
+  `status`. Both degrade gracefully without it. macOS:
+  `brew install livekit/tap/livekit-cli`. Windows/Linux: download
+  `lk_<version>_windows_amd64.zip` from the
+  [livekit-cli releases](https://github.com/livekit/livekit-cli/releases) and
+  put `lk` on `PATH` (verified with v3.0.2).
 - Optional: `ffprobe` (ffmpeg) — `smoke` uses it to describe the recording.
+  Without it the recording is still verified to exist and be non-empty.
 
 ---
 
@@ -149,7 +165,7 @@ run them from `docker/`, and remember compose needs `LIVEKIT_API_KEY` /
 | Start + guest token issuer | `up --issuer` | `docker compose --profile issuer up -d` |
 | Guest token issuer URL | `creds --issuer` | see [Guest token issuer](#guest-token-issuer-shareable-invite-links-opt-in) |
 | Invitation email settings | `creds --messaging` | see [Invitations](#invitations-mailpit-smtp-sink-opt-in) |
-| Stop & remove | `down` | `docker compose --profile recording down --remove-orphans` |
+| Stop & remove | `down` | `docker compose --profile recording --profile messaging --profile issuer down --remove-orphans` |
 | Apply config/`.env` edits | `restart --recording` | `docker compose --profile recording up -d --force-recreate` |
 | Rebuild the server image | `docker compose build livekit`, then `restart --recording` | same |
 | Container states + recordings | `status` | `docker compose ps` |
@@ -166,9 +182,11 @@ Notes:
   rebuild first, then restart (compose only recreates a container when the image
   ID actually changed, which is also how a stale image keeps running after an
   edit).
-- `down` never touches `docker/recordings/`; `creds` and `status` start nothing,
-  and both will create `docker/.env` (with a random key pair) and
-  `docker/recordings/` on a fresh clone.
+- `down` stops and removes **every** service, whichever profiles it was started
+  with (compose only touches services whose profile is selected, so the wrapper
+  selects all three), and it never touches `docker/recordings/`; `creds` and
+  `status` start nothing, and both will create `docker/.env` (with a random key
+  pair) and `docker/recordings/` on a fresh clone.
 - The wrapper validates `.env` before starting: empty credentials, a secret
   shorter than 32 characters, `:`/`#` inside a credential (they are parsed as
   YAML `key: secret`), and the "exposed to the LAN but advertising 127.0.0.1"
@@ -562,6 +580,19 @@ Nothing is "published" in this mode — the processes bind the host's own
 interfaces — so open `7880/tcp`, `7881/tcp` and the UDP range in your firewall,
 and remember the server is then reachable from your whole LAN.
 
+**On Windows this fails silently unless that feature is on**, which is worth
+spelling out because nothing reports an error. Measured on Docker Desktop
+4.103.0 with host networking left disabled: `up --host` recreated every
+container, all of them reported healthy, the server answered
+`wget -qO- http://127.0.0.1:7880/` → `OK` *from inside its own container*, and
+`docker ps` showed no published ports — while `127.0.0.1:7880` and every Windows
+interface refused connections, because `network_mode: host` means the WSL2 VM's
+network namespace, not Windows. The wrapper now prints that warning when you
+pass `--host` on Windows/macOS. If you need phones to join from a Windows
+machine, enable host networking in Docker Desktop's settings first and confirm
+the port answers from Windows; otherwise stay in bridge mode with
+`LIVEKIT_BIND_ADDR=0.0.0.0`.
+
 ### Why `rtc.use_mdns: true` matters
 
 This is the root cause of the "recording fails / file is empty" class of bug, so
@@ -651,12 +682,18 @@ and `ENTRYPOINT ["/usr/local/bin/livekit-server"]` with
 | Egress is healthy but never receives jobs | Egress and the server are using different redis instances | `egress.yaml: redis.address` and the server's `REDIS_HOST` must match (`redis:6379` in bridge mode) |
 | Server exits: `must provide api key` / `invalid keys` | `LIVEKIT_KEYS` empty — `.env` missing or credentials blank | `up` regenerates a `.env` with a random pair; `creds` shows what is expected |
 | `token signature is invalid` / `401 Unauthorized` from `lk`, the app or `smoke`, even right after a recreate | A `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` **exported in your shell** — compose interpolation prefers the environment over `docker/.env`, so the server starts with different credentials than `creds` prints. Looks exactly like a stale container, and recreating does not help. | `unset LIVEKIT_API_KEY LIVEKIT_API_SECRET` (or fix the export in your shell rc), then `restart --recording`. Going through this wrapper is immune: it loads `docker/.env` into its own environment before calling compose, so the file wins |
-| `secret must be at least 32 characters` | Placeholder or short secret | Generate a real one (the wrapper does this for you) |
+| `secret must be at least 32 characters` in the server log — but the server keeps running | A placeholder or short secret. livekit-server **logs** this and starts anyway (verified: healthy and serving with an 8-character secret), so do not wait for a failure | `up`, `restart` and `smoke` now refuse to start with such a `.env`. Delete `docker/.env` and re-run to generate a proper random pair |
 | `Port 7880 is already in use` | Another process, or a second copy of this stack | Change `LIVEKIT_PORT` **and** the URL in the app, or stop the other process |
 | Config edits have no effect | The container was not recreated — `up` skips unchanged containers | Use `restart`; after editing `Dockerfile`, run `docker compose build livekit` first |
 | Missing CA bundle / outbound TLS fails (webhooks, TURN over TLS) | Alpine's minimal runtime ships no `/etc/ssl/certs/ca-certificates.crt` | Rebuild the image; the Dockerfile installs `ca-certificates` for exactly this reason |
 | `!reset` unknown tag / `docker compose: not found` | Compose v1, or v2 older than 2.24.4 | Upgrade to Compose v2 ≥ 2.24.4 (only needed for `compose.host.yml`) |
 | Recording stalls with "max cpu utilization reached" | Egress CPU admission refused the job | Finish the running recording first, or lower `room_composite_cpu_cost` / raise `max_cpu_utilization` in `egress.yaml` |
+| `python3` prints "Python was not found" (Windows) | `python3` is the Microsoft Store app-execution alias, not an interpreter | Use `python scripts\livekit-local.py …` (or `py -3`), or disable the alias in Settings ▸ Apps ▸ Advanced app settings ▸ App execution aliases |
+| `'docker' was not found on PATH` (Windows) | Docker Desktop is not installed, or this shell was opened before the installer added its `bin` directory to the machine `PATH` | Open a **new** shell; if that does not help, add `C:\Program Files\Docker\Docker\resources\bin` to `PATH`. The wrapper now says this instead of raising `FileNotFoundError` |
+| Docker Desktop: "Docker Desktop is unable to start", `getting list of WSL2 integrated distros: context deadline exceeded` | Docker Desktop waits on your **default WSL distro** when "integrate with default WSL distro" is on, and that distro is slow or broken. On the test machine `wsl -d Ubuntu-22.04 -- echo ok` took 43 s and reported "Failed to start the systemd user session" | Either fix the distro, or turn off Settings ▸ Resources ▸ WSL Integration ▸ "Enable integration with my default WSL distro" (`EnableIntegrationWithDefaultWslDistro: false` in `%APPDATA%\Docker\settings-store.json`). The stack does not need it — it only exposes the `docker` CLI *inside* your distros |
+| `smoke` fails at 1/3 with `could not establish signal connection` — the first time only | The first join after `up` can exceed lk's 5 s connect timeout while the server warms up; lk's own retry then meets the ghost participant ("a participant with the same identity is already in the room"). Warm joins take ~0.4 s | Re-run `smoke`. The wrapper now deletes the room and retries once on this specific error |
+| Containers are healthy in `--host` mode but nothing connects (Windows/macOS) | `network_mode: host` is the VM's namespace, not the host's, unless Docker Desktop's host networking feature is enabled | See [Host networking](#host-networking); use bridge mode |
+| Permission denied writing `/recordings` (Windows) | It does not happen: Docker Desktop mounts Windows directories `drwxrwxrwx`, so egress (uid 1001) can write without any `chown` | Nothing to do — the `chown 1001` fix is Linux-only |
 
 ### Debugging
 
@@ -688,6 +725,16 @@ credentials in **Settings ▸ LiveKit** with `creds`. For ICE detail set
   `chmod 600`. The `devkey` /
   `devsecret…` values in `.env.example` are placeholders — replace them before
   binding to anything other than loopback.
+- **`chmod 600` does nothing on Windows.** `os.chmod` there only toggles the
+  read-only bit, so `docker/.env` (the API secret) and `docker/mailpit/localhost.key`
+  keep the ACLs they inherited from their folder. Measured during the Windows
+  install test: with the bundle unzipped under `C:\_dev`, `icacls docker\.env`
+  reported `BUILTIN\Users:(I)(RX)` and `NT AUTHORITY\Authenticated Users:(I)(M)`
+  — every local user could read the secret — while the same file under
+  `C:\Users\<you>` inherited only `SYSTEM`, `Administrators` and that user. So:
+  keep the bundle inside your own profile, or lock the file down with
+  `icacls docker\.env /inheritance:r /grant:r "%USERNAME%:F"`. The wrapper prints
+  exactly that command when it creates either file on Windows.
 - **The mail sink is an open relay on purpose.** `mailpit` (opt-in, `messaging`
   profile) accepts mail from anything that can reach its SMTP port and displays
   every message in its web UI — invitation links are bearer credentials, so both
@@ -750,15 +797,93 @@ What was verified against a running stack:
   then disproving it. A tampered capability was rejected `401`, an empty display
   name `400`, a capability for another room minted a token scoped to *that* room,
   and 40 rapid requests gave 26 accepted + 14 `429` under the 30/min limit.
-- **Not verified — the `messaging` profile.** `axllent/mailpit:v1.33.1` was
-  confirmed to exist and to publish `linux/amd64` + `linux/arm64`, the service
-  resolves under `docker compose --profile messaging config` (image, env, the
-  read-only `/certs` bind mount, loopback-only ports), and the STARTTLS
-  certificate generation was run for real (correct SAN, private key `chmod 600`,
-  idempotent on a second call). **No container was started and no invitation
-  email was sent through it** — the Docker daemon was not running in that
-  session. The first `up --messaging` therefore needs a human check, including
-  the one-time certificate trust step.
+- **The `messaging` profile is verified now — on Windows.** It had never been
+  started anywhere before: the macOS session confirmed the image exists and is
+  multi-arch, that the service resolves under
+  `docker compose --profile messaging config`, and that certificate generation
+  works, but **no container was started and no mail was sent** because the Docker
+  daemon was not running. See the Windows leg below for what has since been
+  proven end to end, and for the one step that still needs a human.
+
+### Windows leg (2026-12-26)
+
+Windows 11 (10.0.26200), Docker Desktop **4.103.0** (Engine 29.10.2, Compose
+**v5.8.1**), WSL 2.6.3.0 / kernel 6.6.87.2, Python 3.12.0 (`python`, not
+`python3`), `lk` 3.0.2 from the GitHub release zip, `openssl` from msys2, no
+`ffprobe`. Tested from the **release artifact**, not the repository:
+`python scripts/package-server-stack.py` → `visualtalk-server-3.3.44.zip`
+(14 entries), unzipped into a clean directory and driven only by its own README.
+
+What passed:
+
+- `up` on a clean slate: `docker/.env` created with a fresh random pair
+  (`vt-…` / 32 chars), `docker/recordings/` created, the server image built from
+  the bundled `Dockerfile` (90 MB), redis pulled, both containers **healthy** in
+  ~11 min cold (network-bound). `creds` and `status` correct.
+- Server: `livekit-server --version` → `1.13.10`; `HTTP GET /` on
+  `127.0.0.1:7880` → `200 OK`; `7880`/`7881` reachable from Windows; logs show
+  `using explicit node IP for NAT1To1Ips {V4: 127.0.0.1}` and
+  `rtc.portUDP {Start:7882}`.
+- `up --recording` + `smoke --recording`: participant `ACTIVE` with 1 track
+  (signalling **and** media over the muxed UDP port through Docker Desktop's
+  gvisor networking), egress `egress_active` → `egress_complete` with no error,
+  and an MP4 written to the Windows bind mount. Parsed the file's boxes (no
+  ffprobe on Windows): `avc1` **1280x720** + `mp4a`, brands `mp42/mp41/isom/iso2`,
+  **24.23 s**, 8.50 MiB; a second run gave 6.0 MiB. Same shape as the macOS leg.
+
+- `/recordings` bind mount: appears inside egress as `drwxrwxrwx` and uid 1001
+  writes to it — **no `chown 1001` needed on Windows** (that fix is Linux-only).
+- `up --issuer`: image built from the bundle's own `package.json` /
+  `pnpm-lock.yaml` / `pnpm-workspace.yaml`, container healthy, `GET /health` →
+  `{"status":"ok"}`. One shared capability redeemed twice → two distinct
+  `guest-<uuid>` identities; both HS256 tokens verified against the stack's own
+  API secret with `video.room` = the invited room, `roomJoin`, `canPublish`,
+  `canSubscribe` and `canPublishData` all true, and TTL capped at the
+  capability's remaining 3599 s (not the 24 h maximum). Tampered capability →
+  `401`, blank display name → `400`, a capability for another room → a token
+  scoped to *that* room. A redeemed token then opened a real signalling
+  WebSocket: `101 Switching Protocols` in 387 ms and a binary JoinResponse of
+  640 bytes.
+- `up --messaging` (**first time this profile has ever run, on any platform**):
+  certificate generated by msys2's `openssl` — `CN=localhost`, SAN
+  `DNS:localhost, DNS:mailpit, IP:127.0.0.1`, 825 days; mailpit healthy on
+  `127.0.0.1:1025`/`8025`; a Python `smtplib` client negotiated **required
+  STARTTLS** (TLS 1.3, `TLS_AES_128_GCM_SHA256`) validating that certificate by
+  CA file, authenticated as `dev:dev`, sent an invitation-shaped mail, and
+  mailpit's API returned it with the `visualtalk://join` link intact in the body.
+- `restart --recording` behaves as documented and `compose.host.yml` resolves
+  cleanly with Compose v5.8.1 (`network_mode: host` × 3, `!reset` accepted).
+  `down` did **not** behave as documented at first — see finding 9 — and was
+  re-verified after the fix: every container and the network removed.
+- **Still needs a human:** the one-time OS trust step for the mail sink's
+  certificate (`certutil -user -addstore Root docker\mailpit\localhost.crt`).
+  The test validated the chain by CA file instead of touching the trust store,
+  so **sending an invitation from the app itself on Windows is unverified**.
+- **Not verified on Windows:** the Chrome compositor path
+  (`enable_template_sdk: false`), the app UI, and LAN/phone joining.
+
+What failed, and what changed because of it:
+
+| # | Finding | Status |
+| --- | --- | --- |
+| 1 | `scripts/package-server-stack.py` died with `UnicodeEncodeError: 'charmap' codec can't encode '\u2713'` on a cp1252 console — *after* writing the zip, so the checksum line was lost and packaging exited 1 | **Fixed**: stdout/stderr reconfigure to UTF-8 with `errors="replace"` |
+| 2 | With `docker` absent from `PATH` the wrapper raised a bare `FileNotFoundError` traceback out of `subprocess.run` | **Fixed**: one clear message naming the tool and how to install it, for `docker`, `lk` and `openssl` |
+| 3 | The first `smoke` after `up` failed: lk's join exceeded its 5 s connect timeout, the server logged `request canceled`, and lk's retry hit `a participant with the same identity is already in the room` | **Fixed**: `smoke` deletes the room and retries once on that exact error |
+| 4 | `--host` leaves a healthy-looking but unreachable stack (the VM's network namespace) | **Fixed**: `up`/`restart` warn on Windows and macOS; see [Host networking](#host-networking) |
+| 5 | `chmod 600` on `docker/.env` and the mailpit key is a no-op on Windows; measured `BUILTIN\Users:(I)(RX)` plus `Authenticated Users:(I)(M)` for a bundle unzipped under `C:\_dev` | **Mitigated**: the wrapper prints the exact `icacls` command and explains the inheritance; see [Security](#security). Deliberately not "fixed" in code — rewriting a user's ACLs silently is worse than warning |
+| 6 | Every documented command is `python3 …`, which does not exist on stock Windows | **Fixed in docs** (Requirements above, and the bundle README) |
+| 7 | Environment blocker, not ours: Docker Desktop 4.19.0 (2023) could not boot its VM under WSL 2.6.3 (`wsl-bootstrap` looks for `/c/…`, which no longer exists in the distro). Upgrading to 4.103.0 fixed that; Docker Desktop then still refused to start until `EnableIntegrationWithDefaultWslDistro` was set `false`, because the broken default distro took 43 s to answer | Documented in [Troubleshooting](#troubleshooting) |
+| 8 | Observation, **not** Windows-specific: building the optional issuer also installs the *root* project's dependencies — `/app/node_modules` ends up 86.4 MB / 30 packages including `solid-js`, `livekit-client`, `rxjs` and `@tauri-apps/*`, none of which the issuer uses. `--filter=!visualtalk` changes nothing (measured: byte-identical result). `pnpm --filter=@visualtalk/guest-token-issuer deploy --prod <dir>` yields **8.5 MB / 6 packages** with `server.js` importing fine | **Open follow-up**: needs a Dockerfile restructure (deploy layout plus a new `CMD`), so it was not smuggled into an install test |
+| 9 | `down` stopped only livekit + redis: egress, mailpit and token-issuer kept running (one of them holding the API secret), and the network then failed to be removed — "Resource is still in use". The `down` subcommand had no profile flags, unlike `restart` | **Fixed**: `down` now selects every profile and passes `--remove-orphans`. Verified: all five containers and the network gone, nothing left running |
+| 10 | The docs promised the wrapper "validates `.env` before starting" (empty credentials, a secret under 32 characters, `:`/`#` inside a credential, LAN-exposed while advertising `127.0.0.1`). **No such code existed.** And a short secret turns out not to be fatal: livekit-server 1.13.10 logged `secret is too short, should be at least 32 characters for security` with a stack trace, then started, passed its healthcheck and served media under `LIVEKIT_KEYS=vt-h7y136el: tooshort` | **Fixed**: `validate_env()` now runs in `up`, `restart` and `smoke`. All three documented rejections were verified, then the good path re-verified with a full `smoke --recording` |
+| 11 | The README claimed "`creds` and `status` … will create `docker/.env` … on a fresh clone". Neither called `ensure_env()`: `creds` died with "docker/.env missing - run 'up' first", and `status` failed even earlier because compose cannot interpolate `${LIVEKIT_API_KEY:?…}` without the file | **Fixed**: both call `ensure_env()`. Verified against a simulated fresh clone — `creds` generated a pair, created `docker/recordings/`, and `status` printed an empty table |
+
+Two more things worth knowing, no action taken: egress is a **2.5 GB** image, so
+the first `up --recording` on a home connection is a long wait that the docs
+should set expectations for; and under WSL2 the server logs
+`UDP receive buffer is too small for a production set-up (current 425984,
+suggested 5000000)` — harmless for a loopback stack, relevant if anyone ever
+sizes a production Windows host.
 
 ---
 
@@ -781,7 +906,7 @@ receives packets; the same toolbar button stops the stream.
 ## Cleanup
 
 ```bash
-python3 scripts/livekit-local.py down                       # stop and remove containers
+python3 scripts/livekit-local.py down                    # stop and remove every container, all profiles
 cd docker && docker compose --profile recording down -v   # ...and the redis volume
 rm -rf docker/recordings/*                            # recordings are never removed for you
 docker rmi visualtalk/livekit-server:v1.13.10-local   # the built server image

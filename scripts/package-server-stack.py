@@ -29,6 +29,15 @@ import sys
 import zipfile
 from pathlib import Path
 
+# Windows consoles default to a legacy code page (cp1252 on the run that found
+# this), which cannot encode the check/cross markers printed below. The archive
+# has already been written by then, so the UnicodeEncodeError only lost the
+# checksum line - and made packaging fail on Windows with a traceback. Force
+# UTF-8, and replace rather than raise if a console still cannot show a marker.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Repo-relative paths that go into the bundle, verbatim.

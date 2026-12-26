@@ -7,13 +7,26 @@ bring-your-own-server; this bundle is that server, ready to run.
 ## Requirements
 
 - Docker with the **Compose v2 plugin** (`docker compose version`). Docker
-  Desktop on macOS/Windows, docker.io + compose plugin on Linux.
-- `openssl` (first run only — generates the API key pair).
+  Desktop on macOS/Windows, docker.io + compose plugin on Linux. Use a current
+  Docker Desktop: LAN mode needs Compose ≥ 2.24.4, and a 2023-era release may
+  not start at all on a current Windows.
+- Python 3. **On Windows type `python` wherever these instructions say
+  `python3`** — `python3` there is a Microsoft Store shortcut, not Python, and
+  it answers "Python was not found". Open a new terminal after installing
+  Docker so that `docker` is on your `PATH`.
 - Optional: the `lk` CLI and `ffprobe`, used by the `smoke` end-to-end check.
+  `lk` on Windows/Linux: download `lk_<version>_windows_amd64.zip` from the
+  [livekit-cli releases](https://github.com/livekit/livekit-cli/releases) and put
+  `lk.exe` somewhere on your `PATH`.
+- Optional: `openssl` — only for the invitation mail sink (`up --messaging`),
+  which needs a self-signed certificate. Not preinstalled on Windows:
+  `winget search openssl`, or use the one that ships with Git for Windows.
 
 Nothing here phones home. Container **images** are not included: redis and the
 LiveKit egress image are pulled from Docker Hub, and the LiveKit server image is
 **built from source** by the included `Dockerfile` (pinned tag, auditable build).
+The recorder image is about **2.5 GB**, so the first `up --recording` is the slow
+part of the install — drop `--recording` if you do not need server-side recording.
 
 ## Quick start
 
@@ -24,12 +37,18 @@ python3 scripts/livekit-local.py creds            # what to paste into the app
 ```
 
 Then in VisualTalk: **Settings → LiveKit**, paste the URL, API key and API
-secret. The stack writes its own `docker/.env` (mode 600, random key pair) on
-first run and never commits or transmits it.
+secret. The stack writes its own `docker/.env` with a random key pair on first
+run and never commits or transmits it. On macOS and Linux that file is readable
+only by you; **on Windows its protection comes from the folder it sits in**, so
+keep the bundle inside your own user folder, or lock the file to your account
+with `icacls docker\.env /inheritance:r /grant:r "%USERNAME%:F"`.
 
 Without recording (signalling + media only): `python3 scripts/livekit-local.py up`.
 Phones/tablets on your Wi-Fi: `--host`, then set `LIVEKIT_NODE_IP` in
-`docker/.env` to this machine's LAN IP first.
+`docker/.env` to this machine's LAN IP first. On Windows `--host` also needs
+Docker Desktop's host networking feature turned on (Settings ▸ Resources ▸
+Network); without it every container looks healthy and nothing can connect, so
+use `LIVEKIT_BIND_ADDR=0.0.0.0` in `docker/.env` instead.
 
 Prove it end to end: `python3 scripts/livekit-local.py smoke --recording`.
 
@@ -80,6 +99,11 @@ never paste it into chats, screenshots or emails.
 
 **If it misbehaves (plain-words fixes):**
 
+- On Windows, `python3 scripts\livekit-local.py …` says "Python was not found" →
+  use `python` instead of `python3`.
+- `'docker' was not found on PATH` → Docker Desktop is not running, or this
+  terminal was opened before you installed it. Start Docker Desktop, then open a
+  new terminal.
 - The phone spins on "Connecting…" forever → you pasted the "this computer"
   address; a phone needs the Wi-Fi address from the table above.
 - "Unauthorized" or an auth error → the key or secret was retyped by hand and
