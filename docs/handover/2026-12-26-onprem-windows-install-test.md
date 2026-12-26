@@ -99,6 +99,26 @@ out of that session and are committed on top:
   Windows** (finding 13): cp1252 console crash on its own markers, and a Docker
   false-negative from Docker Desktop's extensionless `docker` shim.
 
+The owner then ran the wizard for real (`run --yes --no-app`, Tailscale Path B,
+`100.72.180.126`) and took an iPhone onto the tailnet. Two blockers surfaced, in
+order:
+
+- **Windows Firewall** dropped the phone's inbound signalling: the only
+  `com.docker.backend` inbound rules ship disabled and Public-only, while the
+  Tailscale adapter sits on the Private profile. Added two enabled inbound
+  allow rules scoped to `100.64.0.0/10` (TCP 7880+7881, UDP 7882). The wizard
+  warns about this but cannot do it unattended.
+- **iOS App Transport Security**, which no firewall rule can fix: neither
+  `Info.plist` nor `Info-pro.plist` sets any `NSAppTransportSecurity` key, so the
+  iPhone app refuses cleartext `ws://` to any non-localhost host — LAN and
+  tailnet alike — with the generic "Load failed". `docs/on-prem-livekit-remote-guests.md`
+  §6 presents `ws://` inside the VPN as the Path B shape, which is true for
+  Android and desktop and false for iOS. This is a security-posture decision
+  (blanket `NSAllowsArbitraryLoads`, `NSAllowsLocalNetworking` for LAN only, or
+  wss-only iOS), so it is parked here rather than decided in passing; note that
+  ATS exception domains cannot be IP addresses, and self-signed `wss://` fails
+  ATS trust too, so Path A needs a real CA certificate to be the iOS-clean route.
+
 The installer was then validated **without mutating anything**: `plan`,
 `run --vpn none` (prints the Path A publish runbook), `onprem-path-b-vpn.py
 check` against the live loopback stack (correctly verdicts "not the Path B
