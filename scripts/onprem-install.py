@@ -66,6 +66,15 @@ import time
 import urllib.error
 import urllib.request
 
+# Windows consoles default to a legacy code page (cp1252), which cannot encode
+# the ✓/▲/✗ markers below: on the first Windows run of this script the very
+# first say(PASS, ...) raised UnicodeEncodeError before a single check ran -
+# on the platform the installer exists for. Force UTF-8, and replace rather
+# than raise if a console still cannot show a marker.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 SELF = "python3 scripts/onprem-install.py"
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "scripts"
@@ -532,6 +541,16 @@ def docker_exe() -> str | None:
     """
     found = shutil.which("docker")
     if found:
+        # Docker Desktop ships a bash shim named `docker` (no extension) next to
+        # docker.exe, and shutil.which can return the shim; CreateProcess then
+        # fails with WinError 193 ("%1 is not a valid Win32 application"), which
+        # made this installer report Docker as missing on a Windows machine
+        # where the daemon was running. Prefer the .exe when the match has no
+        # suffix.
+        if os.name == "nt" and not pathlib.Path(found).suffix:
+            with_exe = pathlib.Path(found).with_suffix(".exe")
+            if with_exe.is_file():
+                return str(with_exe)
         return found
     for candidate in DOCKER_CANDIDATES:
         if pathlib.Path(candidate).is_file():

@@ -54,6 +54,14 @@ PLACEHOLDER_HOST = "livekit.example.com"
 DEVKEY = "devkey"
 DEVSECRET = "devsecretdevsecretdevsecretdevsec"
 
+# Windows consoles default to a legacy code page (cp1252), which cannot encode
+# the arrows and markers this script prints: on Windows the first run died with
+# UnicodeEncodeError mid-plan. Force UTF-8, replacing rather than raising if a
+# console still cannot show a character. Same guard as onprem-install.py.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 PASS, WARN, FAIL = "pass", "warn", "fail"
 GLYPH = {PASS: "✓", WARN: "▲", FAIL: "✗"}
 

@@ -50,6 +50,14 @@ EXAMPLE_HOST = "172.16.0.14"  # the placeholder the runbook uses (RFC 1918)
 # RFC 1918, but it is a VPN overlay address all the same: the Path B shape.
 TAILSCALE_SUBNET = ipaddress.ip_network("100.64.0.0/10")
 
+# Windows consoles default to a legacy code page (cp1252), which cannot encode
+# the arrows and markers this script prints. Force UTF-8, replacing rather than
+# raising if a console still cannot show a character. Same guard as
+# onprem-install.py.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 PASS, WARN, FAIL = "pass", "warn", "fail"
 GLYPH = {PASS: "✓", WARN: "▲", FAIL: "✗"}
 
