@@ -120,6 +120,13 @@ What follows, including what we give up:
 - **Until P4 this is best-effort**, explicitly: no SLA, no unattended upgrade
   guarantee, no vendor-of-record promise. That changes only with a decision, not
   by drift.
+- **Field-verified 2026-12-26 — the real-network spike this ADR waited for.**
+  An iPhone on 5G cellular joined a meeting hosted by the Windows on-prem stack
+  through a Tailscale tunnel: `participant active`, `connectionType: udp`,
+  selected server candidate `udp4 host 100.72.180.126:7882`, connect 267 ms
+  (`docs/on-prem-livekit-remote-guests.md` §7). Path B is no longer a plan; the
+  two prerequisites it exposed are the tailnet-scoped firewall allow rules and
+  [ADR 0021](0021-ios-cleartext-self-hosted-servers.md) on the phone's build.
 - We deliberately do **not** gain: SFU independence (ADR 0010), a browser client,
   or an offer to host anyone's meetings. The differentiator is the deployment
   path, not the media engine.

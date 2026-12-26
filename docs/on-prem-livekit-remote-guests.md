@@ -282,6 +282,43 @@ The last row is the one people skip, and it is the one that produces the
 
 ---
 
+### Field-verified 2026-12-26 (Path B, iOS on cellular)
+
+The checklist above was executed for real against the Windows on-prem stack
+(`docker/` on a Windows 11 host, Docker Desktop 4.103.0), with the guest on an
+**iPhone (iOS 18.7) on 5G cellular**, Tailscale on. The organizer's Mac joined
+the tailnet only to serve the iOS *development* webview (`TAURI_DEV_HOST`, see
+the playbook row); the media path never touched it. The server log shows this
+document's proof line for the phone:
+
+```
+starting RTC session   room=room-6176 participant=guest-7be40102…
+participant active     connectionType=udp  connectTime=267ms
+                       clientInfo: os=iOS 18.7, deviceModel=iPhone,
+                                   browser=Mobile Safari UI/WKWebView
+                       selected local  candidate: udp4 host 100.72.180.126:7882
+                       selected remote candidate: udp prflx 172.18.0.1:45980
+```
+
+Three things had to be true before the phone could arrive, and all three are
+easy to miss:
+
+1. **Windows Firewall.** Docker Desktop's own inbound rules ship disabled and
+   Public-only, so tailnet traffic was dropped at the host even though the
+   stack listened on `0.0.0.0`. Two allow rules scoped to `100.64.0.0/10`
+   (TCP 7880+7881, UDP 7882) fixed it; the wizard warns but cannot do it
+   unattended.
+2. **iOS cleartext.** The iPhone refused `ws://` outright ("Load failed") until
+   the build carried [ADR 0021](decisions/0021-ios-cleartext-self-hosted-servers.md)'s
+   `NSAllowsArbitraryLoads`. Store builds uploaded before that commit cannot
+   join a cleartext server at all.
+3. **The invite's embedded URL.** Links minted before the server URL changed
+   still carry the old address (`ws://localhost:7880` reached the phone itself).
+   Re-mint after every `LIVEKIT_NODE_IP` change.
+
+Same-Wi-Fi (LAN) joining remains unverified; this run proves the remote shape,
+which is the one this document exists for.
+
 ## 8. Failure catalogue
 
 | Symptom | Door | Cause | Fix |

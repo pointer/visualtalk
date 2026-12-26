@@ -127,6 +127,19 @@ order:
   exception either, so a Play-build phone fails Path B the same way until a
   `network_security_config.xml` lands.
 
+**20:48 — it worked.** With Tailscale installed on the Mac (so the iOS dev
+webview had a routable `TAURI_DEV_HOST`) and the iPhone on 5G with the VPN on,
+room-6176 carried two-way video between the Windows desktop app and the phone.
+The server log records the proof line: `participant active`,
+`connectionType: udp`, `clientInfo os=iOS 18.7 / iPhone / WKWebView`, selected
+server candidate `udp4 host 100.72.180.126:7882`, connect 267 ms. That is ADR
+0020's real-network spike and the last unproven row of the on-prem matrix;
+recorded in `docs/on-prem-livekit-remote-guests.md` §7 and in ADR 0020 itself.
+Still open afterwards: release-Android cleartext parity (the ADR 0021
+follow-up), same-Wi-Fi LAN joining, the Chrome compositor path on Windows, and
+a store/TestFlight iOS upload that carries 0021 — the phone in this test ran a
+development build from the Mac.
+
 The installer was then validated **without mutating anything**: `plan`,
 `run --vpn none` (prints the Path A publish runbook), `onprem-path-b-vpn.py
 check` against the live loopback stack (correctly verdicts "not the Path B

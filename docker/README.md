@@ -862,7 +862,12 @@ What passed:
   (`certutil -user -addstore Root docker\mailpit\localhost.crt`) is still yours
   to approve — the automated test validated the chain by CA file instead.
 - **Not verified on Windows:** the Chrome compositor path
-  (`enable_template_sdk: false`), and LAN/phone joining.
+  (`enable_template_sdk: false`) and same-Wi-Fi LAN joining. **Phone joining
+  over a tailnet is verified** — an iPhone on cellular joined this stack on
+  2026-12-26; see [On-prem LiveKit with remote mobile
+  guests](on-prem-livekit-remote-guests.md) §7 for the log line and its three
+  prerequisites (tailnet-scoped firewall rule, ADR 0021 in the phone's build,
+  invites re-minted after the URL change).
 
 What failed, and what changed because of it:
 
