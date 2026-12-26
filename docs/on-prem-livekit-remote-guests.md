@@ -143,6 +143,14 @@ For the relay: **"STUN asks, TURN carries."**
 Both are legitimate. Pick **B** when the audience is staff and a VPN already
 exists; pick **A** when you cannot require a VPN from the guest.
 
+**One command does the whole choice** — `python3 scripts/onprem-install.py plan`
+prints what would happen on this PC and `… run` does it: an operational VPN
+tunnel → Path B; none → it offers Tailscale (default) or WireGuard, installs
+Docker if missing, writes `docker/.env` for the private path
+(`LIVEKIT_BIND_ADDR=0.0.0.0`, `LIVEKIT_NODE_IP=<VPN address>`), starts and
+verifies the stack, installs the VisualTalk desktop app, and prints the phone
+handout (the steps no script can run for a guest).
+
 ---
 
 ## 5. Path A — publish the server (runbook)
@@ -173,6 +181,12 @@ Order matters; every step is verifiable on its own.
    is permanently dead.
 8. **Verify from cellular**, not from the office (§7).
 
+*Executable:* `python3 scripts/onprem-path-a-publish.py plan` prints these steps
+with the check that proves each, `… artifacts --host livekit.example.com` writes
+the §11 files, and `… check wss://livekit.example.com` walks the §7 ladder with
+the Path A guards (`wss://` required, a private address is a failure, certificate
+expiry reported).
+
 > Never expose this repository's `docker/` stack as-is: it uses `devkey`, has no
 > TURN, no TLS, and `auto_create` rooms. It is a development loop.
 
@@ -189,6 +203,12 @@ Order matters; every step is verifiable on its own.
    shows a session and `connectionType: udp`.
 5. Give support one sentence: *"Turn on the company VPN before tapping the
    invitation."*
+
+*Executable:* `python3 scripts/onprem-path-b-vpn.py plan` prints these steps plus
+the two `docker/.env` knobs the repo stack needs before a phone can arrive
+(`LIVEKIT_BIND_ADDR=0.0.0.0`, `LIVEKIT_NODE_IP=<LAN address>` — both loopback by
+default), and `… check ws://172.16.0.x:7880` proves the private endpoint answers
+from this machine and flags a loopback bind or advertised address.
 
 Worth stating in a policy note: nothing is published, no certificate to renew,
 no TURN to size, and the attack surface stays inside the VPN.
@@ -236,6 +256,12 @@ VERDICT: signalling looks reachable from here.
 
 The tool says explicitly what it **cannot** prove — UDP media and TURN — and
 points at the join test. Do not read a green run as "guests can join".
+
+Path-specific twins in Python, when you want the same ladder without `cargo`:
+`python3 scripts/onprem-path-a-publish.py check wss://livekit.example.com`
+(public name — adds certificate expiry and refuses a private address) and
+`python3 scripts/onprem-path-b-vpn.py check ws://172.16.0.x:7880` (private
+address — reads the stack's `LIVEKIT_NODE_IP` / `LIVEKIT_BIND_ADDR`).
 
 The manual ladder, if you prefer to walk it yourself:
 
