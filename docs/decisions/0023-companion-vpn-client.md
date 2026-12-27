@@ -99,7 +99,7 @@ what replaces them with real numbers.
 | 3 | iOS | `NEPacketTunnelProvider` target inside the generated project (`tauri ios init` + `scripts/fix-ios-project.py` + xcodegen, so the extension target must survive regeneration); `com.apple.developer.networking.networkextension` entitlement request; keychain; on-demand rules; App Review **5.4** | 10–15 d | entitlement approval + review | **high** |
 | 4 | Android | `VpnService` foreground service + consent dialog, per-app split tunnel, always-on; Kotlin in the generated project (`fix-android-project.py` precedent); Play **VPN policy** + *Data safety* VPN declaration; a **new app** on a personal account → the 12-tester / 14-day closed test again (open question: per app or per account, given the denied production access) | 8–12 d | ≥14 d calendar | **high** |
 | 5 | macOS | two different products: App Store (Network Extension + entitlement) or direct (notarized dmg + `utun` + privileged helper). Recommend **direct/notarized** — the buyer is B2B | 8–12 d | notarization | medium |
-| 6 | Windows | Wintun driver (**GPL-2.0** — a second license question for counsel) + elevated service + MSIX (`docs/microsoft-store-submission.md` exists) | 8–12 d | driver signing | medium |
+| 6 | Windows | Wintun driver (**source GPL-2.0; the prebuilt `wintun.dll` is permissively licensed** — see prior art; the Rust `wintun` crate is MIT) + elevated service + MSIX (`docs/microsoft-store-submission.md` exists) | 8–12 d | driver signing | medium |
 | 7 | Compliance | a **second** French crypto declaration: Curve25519 / ChaCha20-Poly1305 / BLAKE2s are not in ANSSI dossier 34842510; fresh export-control packet; a fresh `ITSAppUsesNonExemptEncryption` call — the 2026-12-08 decision does not transfer | 3–5 d + | weeks of ANSSI/counsel | medium (schedule: high) |
 | 8 | Store / distribution | new bundle ids, listings, screenshots, privacy labels, age rating, two review cycles (+ optional Microsoft Store) | 4–6 d + | waiting | low/medium |
 | 9 | Docs, support, field tests | runbook, handout rewrite, the "guest needs our app" story, cellular + Wi-Fi join per tunnel, revocation test | 4–6 d | two-device time | low |
@@ -208,6 +208,48 @@ Recorded so the next session does not repeat the reading.
   France … no French approval is required or claimed". A shipping VPN chose
   territory-limiting over filing.
 
+### What a new project can borrow (licence-checked inventory, 2026-12-27)
+
+Both repositories are **MIT** (nostr-vpn © 2026 Sirius Business Ltd; ANet); MIT
+permits reuse with attribution. Third-party pieces they bundle are called out
+per row. These are starting points, not audited code — read before copying.
+
+**Code worth lifting**
+
+| What | Where | Licence | Why it matters |
+| --- | --- | --- | --- |
+| iOS NetworkExtension skeleton | nostr-vpn `ios/PacketTunnel/{PacketTunnelProvider.swift, PacketFlowBridge.swift, PacketFlowBridgeLifecycle.swift}` + `ios/NostrVpnIos.entitlements` (`packet-tunnel-provider`) | MIT | the one platform with a real gate; a working template |
+| Android `VpnService` | nostr-vpn `android/app/src/main/java/org/nostrvpn/app/vpn/NostrVpnService.kt` (+ notifications, boot receiver) | MIT | foreground service + consent + always-on |
+| Windows TUN | nostr-vpn `crates/nostr-vpn-wintun` (DLL discovery + sha256) on the `wintun` 0.5.1 crate | crate MIT; **Wintun source is GPL-2.0, the prebuilt `wintun.dll` from wintun.net is permissively licensed** | removes the licence worry in workstream 6 if we ship the prebuilt DLL |
+| Windows per-app split tunnel | ANet `anet-appfilter` + `anet-filter-core` (flow map, policy, process names, radix/trie CIDR match) on **WinDivert 2.2** | crates MIT; **WinDivert is LGPL-3.0 / GPL-2.0 dual** | per-app without Wintun and without default routes |
+| Encrypted config delivery | ANet `anet-client-core/src/server_config.rs` (`ANET_ENC1` bundle + ETag) and `anet-client-gui/src/secure_store.rs` (OS-protected device key, plain-file fallback) | MIT | the "server hands the client its config" half of enrolment |
+| Node health probes | ANet `anet-common/src/probe_nodes.rs`, `anet-client-core/src/connectivity_monitor.rs` | MIT | RTT/loss probing and server selection |
+| Verified updates | nostr-vpn `hashtree-updater` + `scripts/verify-release-publication-bundle.mjs`, `crates/nostr-vpn-core/src/updater.rs` (hash-verified manifest, receipts, staged publication) | repo MIT; **the crate carries no licence metadata on crates.io — verify** | the model to copy (sign + hash), minus their unverified fallback |
+| Test-lab tooling | nostr-vpn `scripts/native-lab.py` + `docs/verification-tiers.md`, `docs/mobile-test-kit.md` | MIT | reserving VMs/devices; fast tier vs device tier |
+| Store policy as code | nostr-vpn `scripts/appstore_availability.py`, `appstore_draft_metadata.py`, `testflight_export_compliance.py` + their tests | MIT | territory and encryption claims enforced by tests, not checklists |
+
+**Design ideas worth copying (no code needed)**
+
+- Shared Rust core + thin native shells over **UniFFI** (Apple), **JNI** (Android),
+  **JSON C ABI** (Windows); one `UiState`/action model for all five shells.
+- Enrolment as **signed request → admin-approved signed roster → removal as
+  revocation**, roster versioning with a **downgrade ratchet**.
+- **Default-deny ACLs** with a bounded stateful flow table; DNS **fail-closed**
+  (network DNS, split DNS, DoH with literal bootstrap IPs).
+- **Deterministic tunnel addresses** derived from
+  `SHA256(network_id + "\n" + pubkey)` — no address server.
+- **macOS as a DMG plus a root service** (no Network Extension) while **iOS uses
+  Packet Tunnel** — the split distribution we recommend.
+- **Android as APK + Zapstore** instead of Play (skips the 12-tester/14-day gate).
+- **Userspace SOCKS5/HTTP CONNECT proxy** as an unprivileged mode.
+- **Territory exclusion as a scripted policy** (their France choice) rather than a
+  filing.
+- **Signed updates only, no unverified fallback** — the rule both projects broke.
+
+**Not borrowed** (already listed above): Cashu/Lightning rails, the FIPS fork, the
+IMAP/WebRTC/CDN covert transports, ANet's updater and TLS downgrade, Nostr as a
+control plane.
+
 ### What the two reads mean for this ADR
 
 - **The App Store gate is passable** — a VPN app with `packet-tunnel-provider` is
@@ -241,8 +283,11 @@ Recorded so the next session does not repeat the reading.
 3. **Tunnel core** — `boringtun` (BSD-3, Rust, one codebase) vs the GPL
    `wireguard-apple` / `wireguard-android`. *Recommend boringtun; verify it is
    maintained before committing.*
-4. **Windows driver** — Wintun is GPL-2.0. *Needs counsel; a named dependency
-   decision.*
+4. **Windows driver** — Wintun **source** is GPL-2.0, but the **prebuilt `wintun.dll`
+   from wintun.net is distributed under a permissive licence**, and the Rust
+   `wintun` crate is MIT (per the 2026-12-27 prior-art read) — so the licence
+   question is much smaller than first assumed. *Confirm the redistribution terms
+   of the exact DLL, then treat it as a dependency decision, not a counsel one.*
 5. **macOS route** — notarized direct vs App Store. *Recommend direct.*
 6. **Split vs full tunnel** — *Recommend split (`10.44.0.0/24` only), exactly as today;
    a full tunnel makes us the guest's ISP.*
