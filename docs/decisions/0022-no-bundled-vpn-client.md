@@ -4,6 +4,14 @@
 - Status: accepted
 - Relates to: [0020](0020-on-prem-appliance.md) (its non-goal list), [0021](0021-ios-cleartext-self-hosted-servers.md), [0012](0012-media-e2ee-architecture.md)
 
+> **Clarified 2026-12-27 (later the same day).** The proposal behind this ADR was
+> clarified to be a **standalone companion client** (its own executable, like
+> Tailscale's), not a tunnel inside the VisualTalk executable. That variant is
+> evaluated separately in [0023](0023-companion-vpn-client.md) — **proposed and
+> deferred to the 2027 Pro build phase**. Decisions 1 and 3 below stay in force until
+> 0023 is accepted; the reasoning here remains the baseline the companion client has
+> to beat.
+
 ## Context
 
 Question put to the project on 2026-12-27: *"we need a VPN for more privacy, and it
