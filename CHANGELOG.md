@@ -5,7 +5,7 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
-## [Unreleased]
+## [3.4.4] - 2026-12-27
 
 ### Added
 
@@ -17,6 +17,17 @@ Pro; unmarked items ship in every edition.
   same Wi-Fi. The check lives in Rust (`is_local_network_url`) and travels with
   the invite objects, so the verdict is computed once and the UI never
   re-implements the address rules.
+
+### Fixed
+
+- **iPhone and iPad can reach a self-hosted server on a private address.** iOS
+  refused cleartext `ws://` to any host other than localhost, so a meeting hosted
+  on the office LAN or over a tailnet never connected on iPhone or iPad. Both
+  plists now allow it (ADR 0021); the guest-token issuer's own cleartext rule and
+  the DTLS-SRTP media encryption are unchanged.
+- **A meeting window no longer opens blank, or hangs, on Windows.** The runtime
+  webviews — the meeting window and the screen-share presenting frame — are now
+  created on the main thread.
 
 ## [3.4.3] - 2026-12-24
 
