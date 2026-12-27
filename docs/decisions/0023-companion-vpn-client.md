@@ -96,31 +96,60 @@ what replaces them with real numbers.
 | --- | --- | --- | --- | --- | --- |
 | 1 | Appliance enrolment + peer lifecycle (needed for the client **and** for the cheap QR kit) | `10.44.0.2` and a single `[Peer]` are hardcoded; per-guest key allocation, invite-token-authenticated add, removal on expiry, `wg syncconf` | 4–6 d | none | low |
 | 2 | Tunnel core | one Rust core shared across platforms; **license decision**: `boringtun` (BSD-3, Rust) vs `wireguard-go` (MIT) vs `wireguard-apple` / `wireguard-android` (**GPL-2.0 — viral for a proprietary app**); verify maintenance of the chosen one | 6–10 d | dependency decision | medium |
-| 3 | iOS | `NEPacketTunnelProvider` target inside the generated project (`tauri ios init` + `scripts/fix-ios-project.py` + xcodegen, so the extension target must survive regeneration); `com.apple.developer.networking.networkextension` entitlement request; keychain; on-demand rules; App Review **5.4** | 10–15 d | entitlement approval + review | **high** |
-| 4 | Android | `VpnService` foreground service + consent dialog, per-app split tunnel, always-on; Kotlin in the generated project (`fix-android-project.py` precedent); Play **VPN policy** + *Data safety* VPN declaration; a **new app** on a personal account → the 12-tester / 14-day closed test again (open question: per app or per account, given the denied production access) | 8–12 d | ≥14 d calendar | **high** |
-| 5 | macOS | two different products: App Store (Network Extension + entitlement) or direct (notarized dmg + `utun` + privileged helper). Recommend **direct/notarized** — the buyer is B2B | 8–12 d | notarization | medium |
-| 6 | Windows | Wintun driver (**source GPL-2.0; the prebuilt `wintun.dll` is permissively licensed** — see prior art; the Rust `wintun` crate is MIT) + elevated service + MSIX (`docs/microsoft-store-submission.md` exists) | 8–12 d | driver signing | medium |
+| 3 | iOS | `NEPacketTunnelProvider` target inside the generated project (`tauri ios init` + `scripts/fix-ios-project.py` + xcodegen, so the extension target must survive regeneration); `com.apple.developer.networking.networkextension` entitlement request; keychain; on-demand rules; App Review **5.4** | 9–13 d | entitlement approval + review | **high** |
+| 4 | Android | `VpnService` foreground service + consent dialog, per-app split tunnel, always-on; Kotlin in the generated project (`fix-android-project.py` precedent); Play **VPN policy** + *Data safety* VPN declaration; a **new app** on a personal account → the 12-tester / 14-day closed test again (open question: per app or per account, given the denied production access) | 7–11 d | ≥14 d calendar (APK-only route: none) | **high** |
+| 5 | macOS | two different products: App Store (Network Extension + entitlement) or direct (notarized dmg + `utun` + privileged helper). Recommend **direct/notarized** — the buyer is B2B | 7–11 d | notarization | medium |
+| 6 | Windows | Wintun driver (**source GPL-2.0; the prebuilt `wintun.dll` is permissively licensed** — see prior art; the Rust `wintun` crate is MIT) + elevated service + MSIX (`docs/microsoft-store-submission.md` exists) | 7–11 d | driver signing | medium |
 | 7 | Compliance | a **second** French crypto declaration: Curve25519 / ChaCha20-Poly1305 / BLAKE2s are not in ANSSI dossier 34842510; fresh export-control packet; a fresh `ITSAppUsesNonExemptEncryption` call — the 2026-12-08 decision does not transfer | 3–5 d + | weeks of ANSSI/counsel | medium (schedule: high) |
 | 8 | Store / distribution | new bundle ids, listings, screenshots, privacy labels, age rating, two review cycles (+ optional Microsoft Store) | 4–6 d + | waiting | low/medium |
 | 9 | Docs, support, field tests | runbook, handout rewrite, the "guest needs our app" story, cellular + Wi-Fi join per tunnel, revocation test | 4–6 d | two-device time | low |
+| 10 | Tauri plumbing (new, 2026-12-27) | NE target surviving `scripts/fix-ios-project.py` / xcodegen; Android `VpnService` as a Kotlin plugin in the generated project; JS↔Rust tunnel bridge; capabilities/permissions; desktop privileged-helper IPC (launchd / Windows service) | 4–6 d | none | medium |
 
-**Total ≈ 55–80 person-days (2.5–4 person-months)** before external latency — and then
-a **permanent four-platform maintenance tax**: OS releases, store-policy churn,
-provisioning profiles, driver updates. That tax is the strongest argument in the table
-and should be stated as such when this is decided.
+**Total ≈ 55–85 person-days (2.75–4.25 person-months)** before external latency — the
+Tauri revision below moved this from 55–80 — and then a **permanent four-platform
+maintenance tax**: OS releases, store-policy churn, provisioning profiles, driver
+updates. That tax is the strongest argument in the table and should be stated as such
+when this is decided.
 
 Reused, not rebuilt: `packages/guest-token-issuer` (authenticated token service),
 ADR 0007 deep links, `qr::render_png` / `data_uri` for a QR fallback, `keyring` 4.2 on
 desktop, the existing Play / notarization / MSIX procedures, and `livekit_preflight`
 (which gains a tunnel row).
 
+### Tauri revision (2026-12-27)
+
+**Decision recorded here:** the companion client's shell is **Tauri v2** — one web UI
+shared by macOS, Windows, iOS and Android. The tunnel stays native on every platform
+(extension or privileged helper), so **"Tauri is ~5% of the work" in "What the
+clarification changes" still stands** and rows 1–2 and 7 are untouched.
+
+What the prior art changes about the estimate — both of those projects wrote **five**
+native shells (SwiftUI on macOS and iOS, WPF, GTK4, Compose); Tauri collapses that to
+one, which is the saving, and pays for a new plumbing line:
+
+| Row | Was | Now | Why |
+| --- | --- | --- | --- |
+| 3 iOS | 10–15 d | 9–13 d | `PacketTunnelProvider` skeleton + `packet-tunnel-provider` entitlement (MIT) exist; the App Store gate is proven passable (id 6785410348). Still ours: the NE target must survive `scripts/fix-ios-project.py` / xcodegen regeneration |
+| 4 Android | 8–12 d | 7–11 d | `VpnService` skeleton exists (MIT). The ≥14-day Play gate on the calendar applies **only if we keep Play** — the prior art ships APK only and has no gate |
+| 5 macOS | 8–12 d | 7–11 d | DMG + root-service pattern documented by a shipping product (no Network Extension) |
+| 6 Windows | 8–12 d | 7–11 d | `wintun` crate + `nostr-vpn-wintun` DLL discovery/sha256; prebuilt DLL licence permissive; WinDivert per-app reference from ANet |
+| **10 Tauri plumbing (new)** | — | 4–6 d | NE target through `fix-ios-project.py` / xcodegen; Android `VpnService` as a Kotlin plugin in the generated project; JS↔Rust tunnel bridge; capabilities/permissions; desktop privileged-helper IPC (launchd / Windows service) — **medium risk**: Tauri v2 mobile *plus* a native app extension has little public precedent (the prior art avoided it with native shells), and this repo already carries the Tauri scuffs (`fix-ios-project.py`, `fix-android-project.py`, the Windows blank-window fix) |
+
+**Revised total ≈ 55–85 person-days (2.75–4.25 person-months)** — no material change:
+the five native UIs the prior art had to write collapse into one web UI, which offsets
+the new Tauri line; the per-platform rows shrink by a day or two each because the
+reference code and the gates are now known. Calendar: Android's 14-day gate disappears
+with an APK-only route; iOS keeps entitlement latency but no longer carries discovery
+risk. Risk profile: iOS and Windows de-risked, **new risk is Tauri mobile plumbing**.
+
+
 ## Phasing and kill criteria
 
 | Phase | Scope | Exit / kill |
 | --- | --- | --- |
-| **P0 — spike (3–5 d)** | desktop client (whichever OS is fastest) against the appliance over WireGuard, split-tunnel only, one guest joins on cellular | **continue or kill.** No store, no entitlement, no filing |
+| **P0 — spike (3–5 d)** | desktop **Tauri** client (whichever OS is fastest) against the appliance over WireGuard, split-tunnel only, one guest joins on cellular | **continue or kill.** No store, no entitlement, no filing |
 | P1 | appliance enrolment API + iOS dev build inside a Network Extension target (TestFlight) | a guest enrols from an invite link in ≤3 taps |
-| P2 | Android `VpnService` + Play closed test | 12 testers, 14 days |
+| P2 | Android `VpnService` + closed test — the Play route needs 12 testers for 14 days; an APK-only release (prior art's path) has no gate | either gate cleared, or the APK published |
 | P3 | store submissions, ANSSI dossier, docs, field tests | shipped |
 
 **Kill criteria:**
@@ -266,7 +295,8 @@ control plane.
   That choice belongs with the ADR that accepts the work, not here.
 - **Cost sanity**: 10 months and ~200k lines bought a *full* product — mesh, DNS,
   ACLs, exits, money, five shells. A one-tunnel + invite-enrolment client is a
-  fraction of that, so the 55–80 person-day range above stands.
+  fraction of that, so the person-day range above (55–85 after the Tauri revision)
+  stands.
 - **Update rule for us**: both prior-art projects ship an unverified update path.
   Whatever we build must sign its updates and must not keep an unverified fallback.
 - **Do not take**: the Cashu/Lightning rails, the FIPS fork (use
