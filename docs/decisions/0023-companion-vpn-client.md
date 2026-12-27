@@ -134,6 +134,103 @@ desktop, the existing Play / notarization / MSIX procedures, and `livekit_prefli
 **What a client would not fix:** CGNAT reachability, and networks that block UDP
 (Tailscale's answer there is a DERP relay on 443 — a *service*, not a client).
 
+## Prior art — two reconnaissance reads (2026-12-27)
+
+Two external projects were read on 2026-12-27 as groundwork for this ADR. Both are
+MIT-licensed Rust VPNs; neither is a dependency, and neither changes the decision.
+Recorded so the next session does not repeat the reading.
+
+### ANet — `github.com/ZeroTworu/anet` (censorship-circumvention VPN, Russia)
+
+- MIT; 913 commits (2025-08-29 → 2026-12-27); ~95k lines of Rust in 12 crates; 244
+  test fns. Custom protocol **ASTP** (X25519 + ML-KEM-768 hybrid,
+  ChaCha20-Poly1305, Ed25519) with BoringSSL browser mimicry (Chrome 159 /
+  Firefox 162 profiles) and **eight transports** — UDP, QUIC, WSS, AHTTP through
+  public CDNs, SSH (OpenSSH 10.6p2 mimicry), VNC/RFB, IMAP through `mail.ru` /
+  `yandex` drafts, WebRTC through Jitsi/JVB and Kontur.Talk.
+- Its GUI is **egui/eframe 0.33**, not Tauri. Its Windows **per-app split tunnel uses
+  WinDivert 2.2 (WFP) + L3 NAT** instead of Wintun and installs no default routes
+  (`anet-appfilter`, `contrib/docs/anet_appfilter.ru.md`) — a concrete alternative to
+  the Wintun assumption in workstream 6 above. Android is JNI plus a separate
+  `anet-android` repo with `VpnService`.
+- Server side: `anet-auth` (users, groups, node pools, tariffs, session limits,
+  encrypted `client.toml` distribution with ETag), `anet-server` with an eBPF shaper
+  (`aya`), and a Vue admin panel.
+- **Security findings (why it is not a code source):** the self-updater replaces the
+  running exe from a GitHub release zip with **no signature or hash check**
+  (`anet-client-core/src/updater.rs:208-269`; `release.yaml` has no signing step);
+  config fetch retries with **`verify_peer = false`** after any TLS error
+  (`updater.rs:72-99`), and that config is the trust anchor (server list plus
+  `update_url`); and the transports ride on third-party infrastructure
+  (mail.ru / Yandex IMAP, Jitsi, public CDNs, Cloudflare WARP) — ToS-violating and
+  legally loaded.
+- Verdict: **reference for WinDivert per-app tunnelling only.**
+
+### nostr-vpn — `github.com/mmalmi/nostr-vpn` (canonical: `git.iris.to`)
+
+- MIT © 2026 Sirius Business Ltd (Martti Malmi / iris.to). 4,197 commits in 10 months
+  (2026-03-03 → 2026-12-26), v4.1.29, ~200k lines of Rust (`core` 64k, `app-core`
+  36k, `cli` 100k incl. tests) plus Swift/Kotlin/C# shells, 1,756 test fns,
+  `unsafe_code = "forbid"` workspace-wide and clippy pedantic.
+- A **Tailscale-style mesh**: the Nostr key is the device identity; a signed
+  `nvpn://join-request/…` is approved by an admin who **signs a roster** (delivered
+  over FIPS-TCP with receipts and a durable outbox). Roster v2 tags carry `address`,
+  `dns-node`, `dns-override`, `split-dns`, `route`, `policy`, `group`, `grant`; a
+  `min_roster_version = 2` **ratchet** blocks v1 downgrades that would silently strip
+  policy; **removing a device from the roster is the revocation**. Default-deny ACLs
+  fail closed; the tunnel IPv4 is `10.44.x.y` derived from
+  `SHA256(network_id + "\n" + pubkey)`.
+- Data plane is their own **FIPS fork** (`nvpn-fips-core =0.4.136`) — not WireGuard;
+  the first commit used `boringtun`, which was later replaced. Transports: UDP, LAN
+  discovery, static endpoints, Nostr-assisted discovery, WebSocket, WebRTC, plus
+  transit through FIPS neighbours when direct UDP is blocked.
+- **The platform split this ADR drew, realised:** macOS SwiftUI + UniFFI, tunnel
+  owned by a root background service (**no** Network Extension), shipped as a DMG;
+  Windows WPF/.NET 8 + C ABI + Windows service + **Wintun** + Inno Setup; Linux
+  GTK4/libadwaita; Android Kotlin/Compose + JNI + **`VpnService`**, shipped as
+  **APK + Zapstore, no Play listing**; iOS SwiftUI + **NetworkExtension Packet
+  Tunnel** (`com.apple.developer.networking.networkextension: packet-tunnel-provider`)
+  and **live on the App Store (id 6785410348)**.
+- **Quality signals:** verification tiers (`docs/verification-tiers.md`) with a
+  managed native lab, a mobile device test kit, soak/perf gates; release receipts,
+  sha256 checks and staged immutable publication; the default update path is a
+  **hash-verified** content-addressed manifest; `SECURITY.md` with private
+  reporting; unusually honest limits in `docs/protocol.md`.
+- **Concerns:** Bitcoin/Cashu ecash paid exits, Lightning payouts and peer credit are
+  a large financial/regulatory surface; the FIPS fork is unaudited; the **legacy
+  GitHub update fallback is unverified** (`updater/legacy.rs:32-52` shells out to
+  `curl -fL`), reachable when the secure source fails; Nostr relays expose
+  membership/timing metadata; and one author plus a "Dev" identity for 3,752 of the
+  4,197 commits means high velocity with a bus factor of one.
+- **The France precedent:** `scripts/appstore_availability.py` enforces **FRA
+  disabled, CHN enabled**, and `appstore_draft_metadata.py` records that both iOS
+  bundles declare `ITSAppUsesNonExemptEncryption=false` with "distribution excludes
+  France … no French approval is required or claimed". A shipping VPN chose
+  territory-limiting over filing.
+
+### What the two reads mean for this ADR
+
+- **The App Store gate is passable** — a VPN app with `packet-tunnel-provider` is
+  live. The "high risk" line in workstream 3 is demonstrated, not theoretical.
+- **Workstreams 3–6 describe what a shipping product actually built**, and macOS
+  direct + a privileged service (our recommendation) is the route it chose.
+- **Android does not have to go through Play**: APK + Zapstore is a real release
+  path, which matters given this account's Play production-access history.
+- **"Invitation = enrolment" exists** — join-request → admin-signed roster → removal
+  as revocation. The first two candidates in "The differentiator" above are
+  precedented and buildable.
+- **Two credible answers to the French crypto question**: file ANSSI (as VisualTalk
+  Pro already did, dossier 34842510) or exclude France (nostr-vpn's scripted policy).
+  That choice belongs with the ADR that accepts the work, not here.
+- **Cost sanity**: 10 months and ~200k lines bought a *full* product — mesh, DNS,
+  ACLs, exits, money, five shells. A one-tunnel + invite-enrolment client is a
+  fraction of that, so the 55–80 person-day range above stands.
+- **Update rule for us**: both prior-art projects ship an unverified update path.
+  Whatever we build must sign its updates and must not keep an unverified fallback.
+- **Do not take**: the Cashu/Lightning rails, the FIPS fork (use
+  boringtun/WireGuard), the IMAP/WebRTC/CDN covert transports, or Nostr as a control
+  plane.
+
 ## Open questions (with a recommendation each)
 
 1. **MVP platforms** — mobile-only first, since the 2026-12-26 field test was an iPhone
@@ -154,8 +251,10 @@ desktop, the existing Play / notarization / MSIX procedures, and `livekit_prefli
 
 ## When this is picked up
 
-1. Re-read ADR 0022 and this entry; confirm which of the four differentiators is being
-   bought, and write it into the ADR that accepts the work.
+1. Re-read ADR 0022 and this entry — including the **prior-art** section, which
+   records two shipping implementations (what they got right, what they got wrong) —
+   confirm which of the four differentiators is being bought, and write it into the
+   ADR that accepts the work.
 2. **Test the cheap alternative first.** Workstream 1 alone (per-guest `[Peer]`
    add/revoke + a QR of `wg-client.conf`, reusing `qr::render_png`) gives a guest
    one-scan enrolment with no client at all. If that field-tests at ≤3 gestures, the
