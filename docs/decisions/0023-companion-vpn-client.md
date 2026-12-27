@@ -103,13 +103,13 @@ what replaces them with real numbers.
 | 7 | Compliance | a **second** French crypto declaration: Curve25519 / ChaCha20-Poly1305 / BLAKE2s are not in ANSSI dossier 34842510; fresh export-control packet; a fresh `ITSAppUsesNonExemptEncryption` call — the 2026-12-08 decision does not transfer | 3–5 d + | weeks of ANSSI/counsel | medium (schedule: high) |
 | 8 | Store / distribution | new bundle ids, listings, screenshots, privacy labels, age rating, two review cycles (+ optional Microsoft Store) | 4–6 d + | waiting | low/medium |
 | 9 | Docs, support, field tests | runbook, handout rewrite, the "guest needs our app" story, cellular + Wi-Fi join per tunnel, revocation test | 4–6 d | two-device time | low |
-| 10 | Tauri plumbing (new, 2026-12-27) | NE target surviving `scripts/fix-ios-project.py` / xcodegen; Android `VpnService` as a Kotlin plugin in the generated project; JS↔Rust tunnel bridge; capabilities/permissions; desktop privileged-helper IPC (launchd / Windows service) | 4–6 d | none | medium |
+| 10 | Tauri plumbing (new, 2026-12-27) | NE target surviving `scripts/fix-ios-project.py` / xcodegen; Android `VpnService` as a Kotlin plugin in the generated project; JS↔Rust tunnel bridge; capabilities/permissions; desktop privileged-helper IPC (launchd / Windows service) | 3–5 d | none | low/medium |
 
-**Total ≈ 55–85 person-days (2.75–4.25 person-months)** before external latency — the
-Tauri revision below moved this from 55–80 — and then a **permanent four-platform
-maintenance tax**: OS releases, store-policy churn, provisioning profiles, driver
-updates. That tax is the strongest argument in the table and should be stated as such
-when this is decided.
+**Total ≈ 54–84 person-days (2.7–4.2 person-months)** before external latency — the
+Tauri revision and its precedent note below walked this from 55–80 to 54–84 — and then
+a **permanent four-platform maintenance tax**: OS releases, store-policy churn,
+provisioning profiles, driver updates. That tax is the strongest argument in the table
+and should be stated as such when this is decided.
 
 Reused, not rebuilt: `packages/guest-token-issuer` (authenticated token service),
 ADR 0007 deep links, `qr::render_png` / `data_uri` for a QR fallback, `keyring` 4.2 on
@@ -133,14 +133,34 @@ one, which is the saving, and pays for a new plumbing line:
 | 4 Android | 8–12 d | 7–11 d | `VpnService` skeleton exists (MIT). The ≥14-day Play gate on the calendar applies **only if we keep Play** — the prior art ships APK only and has no gate |
 | 5 macOS | 8–12 d | 7–11 d | DMG + root-service pattern documented by a shipping product (no Network Extension) |
 | 6 Windows | 8–12 d | 7–11 d | `wintun` crate + `nostr-vpn-wintun` DLL discovery/sha256; prebuilt DLL licence permissive; WinDivert per-app reference from ANet |
-| **10 Tauri plumbing (new)** | — | 4–6 d | NE target through `fix-ios-project.py` / xcodegen; Android `VpnService` as a Kotlin plugin in the generated project; JS↔Rust tunnel bridge; capabilities/permissions; desktop privileged-helper IPC (launchd / Windows service) — **medium risk**: Tauri v2 mobile *plus* a native app extension has little public precedent (the prior art avoided it with native shells), and this repo already carries the Tauri scuffs (`fix-ios-project.py`, `fix-android-project.py`, the Windows blank-window fix) |
+| **10 Tauri plumbing (new)** | — | 4–6 d → **3–5 d** | NE target through `fix-ios-project.py` / xcodegen; Android `VpnService` as a Kotlin plugin in the generated project; JS↔Rust tunnel bridge; capabilities/permissions; desktop privileged-helper IPC (launchd / Windows service). Risk **medium → low/medium**: the 2026-12-27 code search found precedent for every piece (see "Tauri precedent" below); what stays ours is this repo's own integration scuffs (`fix-ios-project.py`, `fix-android-project.py`, the Windows blank-window fix) |
 
-**Revised total ≈ 55–85 person-days (2.75–4.25 person-months)** — no material change:
+**Revised total ≈ 54–84 person-days (2.7–4.2 person-months)** — no material change:
 the five native UIs the prior art had to write collapse into one web UI, which offsets
 the new Tauri line; the per-platform rows shrink by a day or two each because the
 reference code and the gates are now known. Calendar: Android's 14-day gate disappears
 with an APK-only route; iOS keeps entitlement latency but no longer carries discovery
-risk. Risk profile: iOS and Windows de-risked, **new risk is Tauri mobile plumbing**.
+risk. Risk profile: iOS and Windows de-risked; row 10 drops to low/medium once the
+precedent below is counted — the residual risk is this repo's Tauri integration, not a
+missing example.
+
+#### Tauri precedent (code search, 2026-12-27)
+
+A GitHub code search (`tauri_plugin_vpn`, `tauri_plugin_vpnservice`,
+`NEPacketTunnelProvider`) found the pieces the first pass assumed did not exist:
+
+| Repo | ★ | Licence | What it proves | Reuse |
+| --- | --- | --- | --- | --- |
+| `cheburashkalev/TAURI-VPN-PLUGIN` | 3 | **Apache-2.0** | Tauri 2 VPN plugin: `src/macos_vpn.rs` drives `NETunnelProviderManager` from pure Rust via `objc2_network_extension`; `ios-tunnel/Sources/KostraVpnTunnel/PacketTunnelProvider.swift` is a real `NEPacketTunnelProvider`; Android Gradle module | **liftable** (attribution) |
+| `EasyTier/EasyTier` | 16k | LGPL-3.0 | ships `tauri-plugin-vpnservice` (`android/`, `ios/`, `guest-js/`, `permissions/`, Tauri plugin v2) in-tree | read for design only |
+| `okhsunrog/floppa-vpn` | 12 | GPL-3.0 | Tauri 2 client + in-repo `tauri-plugin-vpn` whose Kotlin side is the Android `VpnService` (`app.vpn().get_installed_apps()`, device id/name) | read for design only |
+| `firezone/firezone` | — | Apache-2.0 | confirmed Tauri desktop (webkit2gtk / libsoup / appindicator deps) + a privileged **Tunnel service** over a group-readable socket (`firezone-client`), `ipc-protocol/`, `admx-macro/`, `intune/` | read; check per-file licence |
+
+Consequences for row 10: iOS and Android plumbing have working templates, macOS has a
+second option (Network Extension driven from Rust, no Swift) beside our utun + root
+helper, and the desktop privileged-service / socket shape is settled. None of the three
+mobile plugins is published on crates.io — they are in-tree — so the plumbing is copied
+or re-written, not `cargo add`-ed.
 
 
 ## Phasing and kill criteria
@@ -256,6 +276,9 @@ per row. These are starting points, not audited code — read before copying.
 | Verified updates | nostr-vpn `hashtree-updater` + `scripts/verify-release-publication-bundle.mjs`, `crates/nostr-vpn-core/src/updater.rs` (hash-verified manifest, receipts, staged publication) | repo MIT; **the crate carries no licence metadata on crates.io — verify** | the model to copy (sign + hash), minus their unverified fallback |
 | Test-lab tooling | nostr-vpn `scripts/native-lab.py` + `docs/verification-tiers.md`, `docs/mobile-test-kit.md` | MIT | reserving VMs/devices; fast tier vs device tier |
 | Store policy as code | nostr-vpn `scripts/appstore_availability.py`, `appstore_draft_metadata.py`, `testflight_export_compliance.py` + their tests | MIT | territory and encryption claims enforced by tests, not checklists |
+| Tauri 2 tunnel plumbing (iOS NE + macOS NE + Android skeleton) | `cheburashkalev/TAURI-VPN-PLUGIN` (`src/macos_vpn.rs`, `ios-tunnel/Sources/KostraVpnTunnel/PacketTunnelProvider.swift`, `android/`) | **Apache-2.0** | the only **liftable** Tauri ↔ native-tunnel precedent: `objc2_network_extension` `NETunnelProviderManager` + a real `NEPacketTunnelProvider` |
+| Android `VpnService` inside a Tauri plugin | EasyTier `tauri-plugin-vpnservice`; floppa `tauri-plugin-vpn` | LGPL-3.0 / GPL-3.0 — **read only** | the plugin-crate + `android/` Kotlin + `permissions/` + `guest-js/` shape; neither is on crates.io |
+| Desktop privileged tunnel service over a group socket | `firezone/firezone` `rust/gui-client` (+ `ipc-protocol/`, `admx-macro/`, `intune/`) | Apache-2.0 (check per file) | the Tauri-desktop ↔ root-service boundary, its IPC protocol and its enterprise packaging |
 
 **Design ideas worth copying (no code needed)**
 
@@ -271,6 +294,9 @@ per row. These are starting points, not audited code — read before copying.
   Packet Tunnel** — the split distribution we recommend.
 - **Android as APK + Zapstore** instead of Play (skips the 12-tester/14-day gate).
 - **Userspace SOCKS5/HTTP CONNECT proxy** as an unprivileged mode.
+- **Tauri 2 plugin with `android/` + `ios/` folders** as the mobile tunnel boundary
+  (EasyTier, floppa, TAURI-VPN-PLUGIN); on macOS, `NETunnelProviderManager` from Rust
+  via `objc2_network_extension` is a second option beside utun + a root helper.
 - **Territory exclusion as a scripted policy** (their France choice) rather than a
   filing.
 - **Signed updates only, no unverified fallback** — the rule both projects broke.
@@ -295,7 +321,7 @@ control plane.
   That choice belongs with the ADR that accepts the work, not here.
 - **Cost sanity**: 10 months and ~200k lines bought a *full* product — mesh, DNS,
   ACLs, exits, money, five shells. A one-tunnel + invite-enrolment client is a
-  fraction of that, so the person-day range above (55–85 after the Tauri revision)
+  fraction of that, so the person-day range above (54–84 after the Tauri revision)
   stands.
 - **Update rule for us**: both prior-art projects ship an unverified update path.
   Whatever we build must sign its updates and must not keep an unverified fallback.
