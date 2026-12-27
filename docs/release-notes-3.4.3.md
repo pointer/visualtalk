@@ -1,7 +1,10 @@
 # VisualTalk 3.4.3 — per-channel release notes
 
-Status: **SUBMITTED to both stores on 2026-12-24 — not live.** Play: closed
-testing (Alpha) only. App Store: in review (the storefront still serves 3.4.2).
+Status: **LIVE on the App Store** — released **2026-12-24T22:19:21Z** (storefront
+lookup 2026-12-27: `version 3.4.3`, seller AHMED KATEB GHEMARI; the 2026-12-24
+header below recorded it as "in review" — the approval arrived that evening).
+Play: closed testing (Alpha) only — the public listing is still HTTP 404 and
+production is gated on the 2026-12-23 access application, still in review.
 
 ## 0. Artifacts
 
@@ -53,9 +56,9 @@ promotion from the closed track to production would reuse this artifact.
 Not captured: the App Store Connect submission ID for 3.4.3. Ask the owner for it
 if a support thread needs to quote it.
 
-**Do not swap the public copy yet.** `site/how-to/` (EN+FR, prose *and* JSON-LD
-step 1) and `site/llms.txt` advertise 3.4.2 / 2026-12-24; they change only after
-the App Store actually releases 3.4.3 (§5).
+**Do not swap the public copy yet.** — *superseded 2026-12-27: 3.4.3 was released
+on 2026-12-24T22:19:21Z, so `site/how-to/` (EN+FR, prose **and** JSON-LD step 1)
+and `site/llms.txt` were moved from 3.4.2 to **3.4.3 / 2026-12-24** that day (§5).*
 
 ## 0.2 GitHub release — the desktop channel (draft, 8 assets)
 
