@@ -834,6 +834,37 @@ mod tests {
         );
     }
 
+    /// Live round trip for [`probe`]: it needs a running LiveKit server, so it
+    /// is ignored by default and skips nothing silently — run it explicitly:
+    ///
+    ///   LIVEKIT_URL=ws://127.0.0.1:7880 LIVEKIT_API_KEY=… LIVEKIT_API_SECRET=…
+    ///   cargo test --lib probe_against_a_live_server -- --ignored
+    #[test]
+    #[ignore = "needs a live LiveKit server (LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET)"]
+    fn probe_against_a_live_server() {
+        let url = std::env::var("LIVEKIT_URL").expect("LIVEKIT_URL");
+        let key = std::env::var("LIVEKIT_API_KEY").expect("LIVEKIT_API_KEY");
+        let secret = std::env::var("LIVEKIT_API_SECRET").expect("LIVEKIT_API_SECRET");
+
+        tauri::async_runtime::block_on(probe(&url, &key, &secret))
+            .expect("the local server should answer with the configured credentials");
+
+        // A wrong secret must be refused, not silently accepted.
+        let refused = tauri::async_runtime::block_on(probe(
+            &url,
+            &key,
+            "wrong-secret-wrong-secret-wrong-secret",
+        ))
+        .expect_err("a wrong secret must fail");
+        assert!(refused.contains("did not answer"), "{refused}");
+
+        // A wrong port too — the "typo in the URL" case.
+        let unreachable =
+            tauri::async_runtime::block_on(probe("ws://127.0.0.1:19880", &key, &secret))
+                .expect_err("an unreachable port must fail");
+        assert!(unreachable.contains("did not answer"), "{unreachable}");
+    }
+
     #[test]
     fn blank_submission_keeps_the_stored_api_secret() {
         assert_eq!(
