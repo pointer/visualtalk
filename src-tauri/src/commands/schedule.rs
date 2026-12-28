@@ -49,6 +49,11 @@ pub fn schedule_meeting(
     start_time: String,
     duration_minutes: u32,
     invite_link: String,
+    // Which configured server this meeting runs on, as returned by
+    // `create_meeting_invite`. Optional so an older caller (or a test) still
+    // creates a meeting bound to the default server.
+    server_id: Option<String>,
+    server_name: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<ScheduledMeeting, String> {
     // Two `?`: the outer is the lock, the inner is the meetings.json write
@@ -60,6 +65,8 @@ pub fn schedule_meeting(
             invite_link,
             start_time,
             duration_minutes,
+            server_id.unwrap_or_default(),
+            server_name.unwrap_or_default(),
             &state.config_dir,
         )
     })??;
@@ -134,11 +141,11 @@ pub fn export_meetings_csv(state: State<'_, AppState>) -> Result<String, String>
         .map_err(|e| format!("Cannot create config dir: {e}"))?;
 
     let mut csv = String::from(
-        "id,title,room_id,start_time,duration_minutes,created_at,invite_link,position\n",
+        "id,title,room_id,start_time,duration_minutes,created_at,invite_link,position,server_id,server_name\n",
     );
     for m in &meetings {
         csv.push_str(&format!(
-            "{},{},{},{},{},{},{},{}\n",
+            "{},{},{},{},{},{},{},{},{},{}\n",
             escape_csv(&m.id),
             escape_csv(&m.title),
             escape_csv(&m.room_id),
@@ -147,6 +154,8 @@ pub fn export_meetings_csv(state: State<'_, AppState>) -> Result<String, String>
             escape_csv(&m.created_at),
             escape_csv(&m.invite_link),
             m.position,
+            escape_csv(&m.server_id),
+            escape_csv(&m.server_name),
         ));
     }
 

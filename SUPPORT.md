@@ -37,8 +37,8 @@ intimidating, here is the plain-words version:
   invent them — you copy them.
 - The bundle prints all three values ready to copy: run
   `python3 scripts/livekit-local.py creds` inside the bundle folder, then paste
-  them in VisualTalk under **Settings → LiveKit** and press
-  **Save Configuration**.
+  them in VisualTalk under **Settings → Servers** (press **Add Server**,
+  then **Save**).
 
 The bundle's README carries the full step-by-step in plain words ("Connecting
 the app to this server — in plain words"), including the fixes for the two
@@ -73,7 +73,7 @@ the most recent one stays in. Send that guest their own link and they can rejoin
 
 If you would rather send a single link that anyone can use, run the optional
 **guest token issuer** that ships with the self-hosted server bundle and put its
-address in **Settings → LiveKit → Guest token issuer URL**. Invitations then
+address in **Settings → Servers → Guest token issuer URL**. Invitations then
 carry a capability instead of a pass: every guest who opens the link is given
 their own pass and their own identity as they join, so nobody is dropped and the
 link is safe to post in a group chat. The bundle README explains how to start it
@@ -112,7 +112,7 @@ If a link reaches the wrong person, that one link cannot be withdrawn. Your
 options are to schedule a new meeting (fresh room code, fresh links) or to
 change the API key and secret on your LiveKit server, which invalidates
 **every** token for that project — including your own, so you must then paste
-the new pair into **Settings → LiveKit**. Blocking a participant hides them on
+the new pair into **Settings → Servers**. Blocking a participant hides them on
 your devices; it does not cancel a link they already hold.
 
 ## Acceptable use and content reporting
@@ -134,7 +134,7 @@ is visible:
   files and video on your device; the list is remembered for future meetings and
   you can unblock at any time.
 - **Host controls (organizer only):** the organizer — whoever's
-  **Settings → LiveKit** API key and secret this meeting runs on — can open
+  **Settings → Servers** API key and secret this meeting runs on — can open
   **People** in the meeting toolbar to see the room, mute one participant or
   **Mute all**, answer a raised hand, and remove somebody from the meeting.
   Removal disconnects them *and* revokes the token they joined with, so that

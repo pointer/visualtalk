@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { useI18n } from "../i18n/I18nProvider";
-import { SUPPORTS_SCREEN_SHARE } from "../lib/platform";
+import { IS_MOBILE, SUPPORTS_SCREEN_SHARE } from "../lib/platform";
 import { IS_PRO_EDITION } from "../lib/edition";
 
 /**
@@ -25,6 +25,17 @@ const GRID_COLS = {
 // mute, camera, raise hand, chat, people, leave
 const ALWAYS_VISIBLE = 6;
 
+// Keyboard hints carried by the buttons' tooltips (they used to be listed in
+// Settings → About): Mute, Camera, Share, Leave. macOS uses Cmd, other desktop
+// platforms Ctrl. Touch devices have no keyboard, so they get no hint.
+const SHORTCUT_MODIFIER = IS_MOBILE
+  ? null
+  : /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
+    ? "Cmd"
+    : "Ctrl";
+const withShortcut = (label, key) =>
+  SHORTCUT_MODIFIER ? `${label} (${SHORTCUT_MODIFIER}+${key})` : label;
+
 export function MeetingToolbar(props) {
   const { t } = useI18n();
   const buttonCount = () =>
@@ -43,7 +54,7 @@ export function MeetingToolbar(props) {
       {/* 1. Mute */}
       <button
         onClick={props.onToggleMute}
-        title={props.isMuted() ? t("toolbar.unmute") : t("toolbar.mute")}
+        title={withShortcut(props.isMuted() ? t("toolbar.unmute") : t("toolbar.mute"), "M")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -72,7 +83,7 @@ export function MeetingToolbar(props) {
       {/* 2. Camera */}
       <button
         onClick={props.onToggleCamera}
-        title={props.isCameraOff() ? t("toolbar.startVideo") : t("toolbar.stopVideo")}
+        title={withShortcut(props.isCameraOff() ? t("toolbar.startVideo") : t("toolbar.stopVideo"), "V")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -101,7 +112,7 @@ export function MeetingToolbar(props) {
       <Show when={SUPPORTS_SCREEN_SHARE}>
         <button
           onClick={props.onToggleScreenShare}
-          title={props.isSharingScreen() ? t("toolbar.stopShare") : t("toolbar.share")}
+          title={withShortcut(props.isSharingScreen() ? t("toolbar.stopShare") : t("toolbar.share"), "S")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
         >
           <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
@@ -280,7 +291,7 @@ export function MeetingToolbar(props) {
       {/* 9. Leave */}
       <button
         onClick={props.onLeave}
-        title={t("toolbar.leave")}
+        title={withShortcut(t("toolbar.leave"), "E")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-red-600 hover:bg-red-700 text-white flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95">

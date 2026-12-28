@@ -165,10 +165,12 @@ visualtalk/
 
 ### LiveKit Server Configuration
 VisualTalk is bring-your-own-server: it ships **no** default LiveKit server and
-**no** embedded credentials. Configure your own server in the app under
-**Settings → LiveKit** (URL, API key, API secret). The values are stored locally
-in the Tauri store (`livekit.json` in the app config directory) and are the
-single source of truth for token minting — environment variables are not used.
+**no** embedded credentials. Configure your own server(s) in the app under
+**Settings → Servers** (URL, API key, API secret; several servers are
+supported, one marked as the default and one chosen per scheduled meeting). The
+values are stored locally in the Tauri store (`livekit.json` in the app config
+directory, `server_book` key) and are the single source of truth for token
+minting — environment variables are not used.
 
 > The optional `.env` file (loaded via `dotenvy`) is only consulted for
 > non-credential development helpers such as `AI_API_KEY`.

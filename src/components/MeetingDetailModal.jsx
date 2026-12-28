@@ -89,6 +89,12 @@ export function MeetingDetailModal(props) {
             <span class="text-gray-400 shrink-0">{t("meetings.duration")}</span>
             <span class="text-white">{m().duration_minutes} min</span>
           </div>
+          <Show when={m().server_name}>
+            <div class="flex justify-between gap-4">
+              <span class="text-gray-400 shrink-0">{t("meetings.server")}</span>
+              <span class="text-white text-right">{m().server_name}</span>
+            </div>
+          </Show>
           <Show when={m().invite_link}>
             <div class="flex justify-between gap-4">
               <span class="text-gray-400 shrink-0">{t("meetings.inviteLink")}</span>
@@ -113,7 +119,11 @@ export function MeetingDetailModal(props) {
       </div>
 
       <Show when={showQr()}>
-        <InviteQrDialog room={m().room_id} onClose={() => setShowQr(false)} />
+        <InviteQrDialog
+          room={m().room_id}
+          serverId={m().server_id}
+          onClose={() => setShowQr(false)}
+        />
       </Show>
     </div>
   );

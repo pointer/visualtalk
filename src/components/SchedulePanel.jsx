@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from 'solid-js';
+import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { invoke } from '@tauri-apps/api/core';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { useI18n } from '../i18n/I18nProvider';
@@ -26,6 +26,11 @@ export default function SchedulePanel({ onClose }) {
     // Contacts ticked in the saved-contacts picker; merged into
     // `normalize_invitees` alongside the free-text attendees at schedule time.
     const [pickedContacts, setPickedContacts] = createSignal([]);
+    // Configured servers (Settings → Servers), and which one this
+    // meeting runs on. The invite links bake that server's URL, so the choice
+    // is fixed once the invitations exist.
+    const [servers, setServers] = createSignal([]);
+    const [serverId, setServerId] = createSignal("");
 
     // Fetch the user's profile email so we can set it as ORGANIZER in the .ics
     onMount(async () => {
@@ -35,6 +40,25 @@ export default function SchedulePanel({ onClose }) {
         } catch (err) {
             console.warn("Could not load user profile for organizer email:", err);
         }
+        try {
+            const book = await invoke("list_servers");
+            const list = book?.servers ?? [];
+            setServers(list);
+            setServerId(book?.default_server_id || list[0]?.id || "");
+        } catch (err) {
+            console.warn("Could not load meeting servers:", err);
+        }
+    });
+
+    const selectedServer = () => servers().find((s) => s.id === serverId()) || null;
+
+    // Escape closes the dialog, like every other modal in the app.
+    onMount(() => {
+        const onKey = (event) => {
+            if (event.key === 'Escape') onClose?.();
+        };
+        document.addEventListener('keydown', onKey);
+        onCleanup(() => document.removeEventListener('keydown', onKey));
     });
 
     const now = new Date();
@@ -94,7 +118,8 @@ export default function SchedulePanel({ onClose }) {
                 })),
                 deliveryMethod,
             });
-            // Rust signs a distinct LiveKit token for each guest.
+            // Rust signs a distinct LiveKit token for each guest, on the server
+            // chosen above.
             const result = await invoke('create_meeting_invite', {
                 meeting: {
                     room: scheduleData().meeting_room.trim(),
@@ -103,17 +128,22 @@ export default function SchedulePanel({ onClose }) {
                     delivery_method: deliveryMethod,
                     start_time: startDate.toISOString(),
                     duration_minutes: durationMinutes,
+                    server_id: serverId() || null,
                 }
             });
 
             // Persist into the scheduled-meetings store so the meeting shows up
             // in the Home and Meetings tabs (they sync via "meeting-scheduled").
+            // The server rides along so starting, copying or showing the QR of
+            // this meeting later resolves back to the same deployment.
             await invoke('schedule_meeting', {
                 title: result.title,
                 roomId: result.room,
                 startTime: startDate.toISOString(),
                 durationMinutes,
                 inviteLink: result.invite_link,
+                serverId: result.server_id || null,
+                serverName: result.server_name || null,
             });
 
             // Store the result together with the date/time for display purposes
@@ -317,6 +347,50 @@ export default function SchedulePanel({ onClose }) {
                             value={scheduleData().meeting_room}
                             onInput={(value) => updateScheduleField("meeting_room", value)}
                         />
+
+                        <div class="md:col-span-2 bg-[#1a1a1a] rounded-lg p-4">
+                            <label
+                                for="meeting-server"
+                                class="block text-sm font-medium text-gray-300 mb-2"
+                            >
+                                ⏚ {t("schedule.server")}
+                            </label>
+                            <Show
+                                when={servers().length > 0}
+                                fallback={<p class="text-gray-500">{t("schedule.serverMissing")}</p>}
+                            >
+                                {/* With one configured server there is nothing to
+                                    choose — show it as a plain line; the picker
+                                    appears once a second server exists. */}
+                                <Show
+                                    when={servers().length > 1}
+                                    fallback={
+                                        <p class="text-sm text-white">{selectedServer()?.name}</p>
+                                    }
+                                >
+                                    <select
+                                        id="meeting-server"
+                                        value={serverId()}
+                                        onChange={(e) => setServerId(e.currentTarget.value)}
+                                        class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                                    >
+                                        <For each={servers()}>
+                                            {(server) => <option value={server.id}>{server.name}</option>}
+                                        </For>
+                                    </select>
+                                </Show>
+                                <Show when={selectedServer()}>
+                                    <p class="mt-2 break-all font-mono text-xs text-gray-500">
+                                        {selectedServer().url}
+                                    </p>
+                                </Show>
+                                <Show when={selectedServer()?.local_network_only}>
+                                    <p class="mt-1 text-xs text-amber-300">
+                                        {t("schedule.serverLocalOnly")}
+                                    </p>
+                                </Show>
+                            </Show>
+                        </div>
 
                         <div class="md:col-span-2">
                             <SavedContacts

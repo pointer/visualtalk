@@ -10,13 +10,13 @@ import { AiSection } from "./settings/AiSection";
 import { RecordingsSection } from "./settings/RecordingsSection";
 import { MessagingSection } from "./settings/MessagingSection";
 import { ContactsSection } from "./settings/ContactsSection";
+import { ServersSection } from "./settings/ServersSection";
 import E2eeProbePanel from "./E2eeProbePanel";
 import { PROBE_ENABLED } from "../lib/e2eeProbe";
 
 export function SettingsPanel(props) {
   const { t, locale, changeLocale, availableLocales } = useI18n();
-  const [activeSection, setActiveSection] = createSignal("audio-video");
-  const [loading, setLoading] = createSignal(true);
+  const [activeSection, setActiveSection] = createSignal("profile");
   const [showLicenseModal, setShowLicenseModal] = createSignal(false);
 
   // Audio/Video Settings
@@ -28,21 +28,6 @@ export function SettingsPanel(props) {
   const [selectedMic, setSelectedMic] = createSignal("");
   const [selectedCamera, setSelectedCamera] = createSignal("");
   const [selectedSpeaker, setSelectedSpeaker] = createSignal("");
-
-  // From Settings.jsx file
-  const [url, setUrl] = createSignal('');
-  const [apiKey, setApiKey] = createSignal('');
-  const [apiSecret, setApiSecret] = createSignal('');
-  // Rust never returns the stored secret, only whether one exists, so this
-  // field stays blank and saving with it blank keeps the stored value.
-  const [apiSecretConfigured, setApiSecretConfigured] = createSignal(false);
-  const [identity, setIdentity] = createSignal('');
-  // Optional external guest-token issuer (ADR 0006). Empty = sign one link per
-  // guest in-app; set = one shareable capability link.
-  const [tokenIssuerUrl, setTokenIssuerUrl] = createSignal('');
-  const [status, setStatus] = createSignal('');
-  // const [loading, setLoading] = createSignal(false);
-  /////
 
   // Meeting Settings
   const [profile, setProfile] = createSignal({
@@ -160,17 +145,6 @@ export function SettingsPanel(props) {
   // Load all settings on mount
   onMount(async () => {
     try {
-      setLoading(true);
-
-      const settings = await invoke('load_settings');
-      if (settings) {
-        setUrl(settings.url);
-        setApiKey(settings.api_key);
-        setApiSecretConfigured(settings.api_secret_configured === true);
-        setIdentity(settings.identity);
-        setTokenIssuerUrl(settings.token_issuer_url || '');
-      }
-
       // Load devices via the browser API + sync into Rust.
       await loadDevicesFromBrowser();
 
@@ -194,8 +168,6 @@ export function SettingsPanel(props) {
 
     } catch (err) {
       console.error("Failed to load settings:", err);
-    } finally {
-      setLoading(false);
     }
   });
 
@@ -296,52 +268,22 @@ export function SettingsPanel(props) {
     }
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setStatus('');
-
-    try {
-      await invoke('save_settings', {
-        settings: {
-          url: url(),
-          api_key: apiKey(),
-          api_secret: apiSecret(),
-          identity: identity(),
-          token_issuer_url: tokenIssuerUrl().trim(),
-        },
-      });
-      // Rust kept the stored secret when this field was blank; either way the
-      // form should not go on holding one.
-      setApiSecret('');
-      setApiSecretConfigured(true);
-      setStatus(`✅ ${t("settings.savedSecurely")}`);
-
-      // Clear status message after 3 seconds
-      setTimeout(() => setStatus(''), 3000);
-    } catch (err) {
-      setStatus(`❌ Error: ${err}`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div class="w-full h-full bg-[#111111] text-white overflow-hidden flex flex-col md:flex-row">
       {/* Sidebar Navigation: vertical sidebar on desktop, horizontal tab strip on mobile */}
-      <aside class="shrink-0 w-full md:w-56 border-b md:border-b-0 md:border-r border-gray-800/40 bg-[#1a1a1a] md:overflow-y-auto">
-        <div class="p-2 md:p-4">
+      <aside class="shrink-0 w-full md:w-56 md:h-full border-b md:border-b-0 md:border-r border-gray-800/40 bg-[#1a1a1a] md:overflow-y-auto">
+        <div class="p-2 md:p-4 md:flex md:h-full md:flex-col">
           <h2 class="hidden md:block text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Settings
+            {t("sidebar.settings")}
           </h2>
 
           <nav class="flex md:flex-col gap-1 overflow-x-auto no-scrollbar">
             {[
-              { id: "audio-video", label: "Audio & Video", icon: "🎤" },
-              { id: "meeting", label: "Meeting", icon: "📹" },
-              { id: "profile", label: "Profile", icon: "👤" },
+              { id: "profile", label: t("settings.profile"), icon: "👤" },
+              { id: "audio-video", label: t("settings.audioVideo"), icon: "🎤" },
+              { id: "meeting", label: t("settings.meeting"), icon: "📹" },
               { id: "contacts", label: t("settings.contacts.tab"), icon: "📒" },
-              { id: "livekit", label: "LiveKit", icon: "⏚" },
+              { id: "servers", label: t("settings.servers.tab"), icon: "⏚" },
               { id: "messaging", label: t("settings.messaging.tab"), icon: "✉️" },
               // Recording and the AI assistant are Pro features (ADR 0008):
               // their screens would be empty in a Community build.
@@ -351,7 +293,7 @@ export function SettingsPanel(props) {
                     { id: "ai", label: "AI Assistant", icon: "✨" },
                   ]
                 : []),
-              { id: "about", label: "About", icon: "ℹ️" },
+              { id: "about", label: t("settings.about"), icon: "ℹ️" },
               // Dev-only feasibility probe (Phase 0 of the media-E2EE
               // evaluation); dead-code-eliminated from production builds.
               ...(PROBE_ENABLED
@@ -371,6 +313,14 @@ export function SettingsPanel(props) {
               </button>
             ))}
           </nav>
+
+          {/* Version at the foot of the settings menu (desktop sidebar; the
+              horizontal mobile strip has no bottom). */}
+          <Show when={appVersion()}>
+            <p class="hidden md:block mt-auto pt-4 px-1 text-[11px] text-gray-500">
+              {appVersion()}
+            </p>
+          </Show>
         </div>
       </aside>
 
@@ -388,7 +338,7 @@ export function SettingsPanel(props) {
           <Show when={activeSection() === "audio-video"}>
             <div class="space-y-6">
               <div>
-                <h3 class="text-lg font-semibold mb-3 md:mb-4">Audio & Video</h3>
+                <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.audioVideo")}</h3>
 
                 <Show when={deviceError()}>
                   <div class="mb-4 bg-red-950/60 border border-red-800/60 text-red-200 text-xs rounded-lg px-3 py-2.5 flex items-start justify-between gap-2">
@@ -407,7 +357,7 @@ export function SettingsPanel(props) {
                   <label class="block text-sm font-medium text-gray-300 mb-2">
                     📋 Microphone
                   </label>
-                  <Show when={audioInputs().length > 0} fallback={<p class="text-gray-500">No microphones found</p>}>
+                  <Show when={audioInputs().length > 0} fallback={<p class="text-gray-500">{t("settings.noMicrophones")}</p>}>
                     <select
                       value={selectedMic()}
                       onChange={(e) => setSelectedMic(e.target.value)}
@@ -425,7 +375,7 @@ export function SettingsPanel(props) {
                   <label class="block text-sm font-medium text-gray-300 mb-2">
                     📷 Camera
                   </label>
-                  <Show when={videoInputs().length > 0} fallback={<p class="text-gray-500">No cameras found</p>}>
+                  <Show when={videoInputs().length > 0} fallback={<p class="text-gray-500">{t("settings.noCameras")}</p>}>
                     <select
                       value={selectedCamera()}
                       onChange={(e) => setSelectedCamera(e.target.value)}
@@ -443,7 +393,7 @@ export function SettingsPanel(props) {
                   <label class="block text-sm font-medium text-gray-300 mb-2">
                     🔊 Speaker
                   </label>
-                  <Show when={audioOutputs().length > 0} fallback={<p class="text-gray-500">No speakers found</p>}>
+                  <Show when={audioOutputs().length > 0} fallback={<p class="text-gray-500">{t("settings.noSpeakers")}</p>}>
                     <select
                       value={selectedSpeaker()}
                       onChange={(e) => setSelectedSpeaker(e.target.value)}
@@ -470,7 +420,7 @@ export function SettingsPanel(props) {
           <Show when={activeSection() === "meeting"}>
             <div class="space-y-6">
               <div>
-                <h3 class="text-lg font-semibold mb-3 md:mb-4">Meeting Preferences</h3>
+                <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.meetingPreferences")}</h3>
 
                 <div class="space-y-3">
                   {/* Start with Video */}
@@ -558,7 +508,7 @@ export function SettingsPanel(props) {
                   onClick={updateSettings}
                   class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition"
                 >
-                  Save Meeting Preferences
+                  {t("settings.saveMeetingPreferences")}
                 </button>
               </div>
             </div>
@@ -699,106 +649,20 @@ export function SettingsPanel(props) {
                   onClick={updateProfile}
                   class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition"
                 >
-                  Save Profile
+                  {t("settings.saveProfile")}
                 </button>
               </div>
             </div>
           </Show>
 
-          {/* Livekit Settings */}
+          {/* Contacts */}
           <Show when={activeSection() === "contacts"}>
             <ContactsSection />
           </Show>
 
-          <Show when={activeSection() === "livekit"}>
-            <div class="w-full max-w-md bg-[#1c1c1c] rounded-2xl p-4 sm:p-6 shadow-xl border border-[#2a2a2a]">
-              <h2 class="text-2xl font-bold mb-6 text-center">{t("settings.livekitSettings")}</h2>
-
-              <form onSubmit={handleSave} class="flex flex-col gap-4">
-                {/* Identity / Display Name */}
-                <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.yourIdentity")}</label>
-                  <input
-                    type="text"
-                    value={identity()}
-                    onInput={(e) => setIdentity(e.currentTarget.value)}
-                    class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
-                    placeholder="e.g. John Doe"
-                    required
-                  />
-                </div>
-
-                {/* LiveKit URL */}
-                <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.livekitUrl")}</label>
-                  <input
-                    type="url"
-                    value={url()}
-                    onInput={(e) => setUrl(e.currentTarget.value)}
-                    class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
-                    placeholder="wss://your-project.livekit.cloud"
-                    required
-                  />
-                </div>
-
-                {/* API Key */}
-                <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.apiKey")}</label>
-                  <input
-                    type="text"
-                    value={apiKey()}
-                    onInput={(e) => setApiKey(e.currentTarget.value)}
-                    class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
-                    placeholder="API..."
-                    required
-                  />
-                </div>
-
-                {/* API Secret */}
-                <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.apiSecret")}</label>
-                  <input
-                    type="password" // Masked for security
-                    value={apiSecret()}
-                    onInput={(e) => setApiSecret(e.currentTarget.value)}
-                    class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
-                    placeholder={apiSecretConfigured() ? t("settings.apiSecretStoredPlaceholder") : "••••••••••••"}
-                    required={!apiSecretConfigured()}
-                  />
-                  <Show when={apiSecretConfigured()}>
-                    <p class="text-xs text-gray-500">{t("settings.apiSecretStoredHint")}</p>
-                  </Show>
-                </div>
-
-                {/* Guest token issuer (optional, ADR 0006) */}
-                <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.tokenIssuerUrl")}</label>
-                  <input
-                    type="url"
-                    value={tokenIssuerUrl()}
-                    onInput={(e) => setTokenIssuerUrl(e.currentTarget.value)}
-                    class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
-                    placeholder="https://meetings.example.com/v1/token"
-                  />
-                  <p class="text-xs text-gray-500">{t("settings.tokenIssuerHint")}</p>
-                </div>
-
-                {/* Status Message */}
-                <Show when={status()}>
-                  <div class={`text-sm text-center mt-2 ${status().includes('Error') ? 'text-red-400' : 'text-green-400'}`}>
-                    {status()}
-                  </div>
-                </Show>
-
-                {/* Save Button */}
-                <button
-                  type="submit"
-                  disabled={loading()}
-                  class="mt-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all active:scale-95"
-                >
-                  {loading() ? t("settings.saving") : t("settings.saveConfig")}
-                </button>
-              </form>
+          <Show when={activeSection() === "servers"}>
+            <div class="flex flex-col gap-4">
+              <ServersSection />
 
               {/* Demo mode. Only rendered in builds compiled with
                   VISUALTALK_DEMO_*, so a normal install never shows a switch
@@ -806,7 +670,7 @@ export function SettingsPanel(props) {
                   with no server configured — see src-tauri/src/demo.rs for why
                   those credentials must be rotated after review. */}
               <Show when={demoAvailable()}>
-                <div class="mt-4 pt-4 border-t border-[#2a2a2a]">
+                <div class="w-full max-w-2xl rounded-2xl border border-[#2a2a2a] bg-[#1c1c1c] p-4">
                   <label class="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
@@ -856,39 +720,12 @@ export function SettingsPanel(props) {
           <Show when={activeSection() === "about"}>
             <div class="space-y-6">
               <div>
-                <h3 class="text-lg font-semibold mb-3 md:mb-4">About VisualTalk</h3>
+                <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.aboutTitle")}</h3>
 
                 <div class="bg-[#1a1a1a] rounded-lg p-6 space-y-4">
                   <div>
-                    <p class="text-sm text-gray-400">Application Version</p>
+                    <p class="text-sm text-gray-400">{t("settings.appVersion")}</p>
                     <p class="text-lg font-medium">{appVersion() || "—"}</p>
-                  </div>
-
-                  <div>
-                    <p class="text-sm text-gray-400">Platform</p>
-                    <p class="text-lg font-medium">Tauri + SolidJS</p>
-                  </div>
-
-                  <div class="pt-4 border-t border-gray-700">
-                    <p class="text-sm text-gray-400 mb-4">{t("settings.keyboardShortcuts")}</p>
-                    <div class="space-y-2 text-sm">
-                      <div class="flex justify-between">
-                        <span class="text-gray-300">{t("settings.shortcutMute")}</span>
-                        <span class="text-gray-500 font-mono">Cmd+M</span>
-                      </div>
-                      <div class="flex justify-between">
-                        <span class="text-gray-300">{t("settings.shortcutVideo")}</span>
-                        <span class="text-gray-500 font-mono">Cmd+V</span>
-                      </div>
-                      <div class="flex justify-between">
-                        <span class="text-gray-300">{t("settings.shortcutShare")}</span>
-                        <span class="text-gray-500 font-mono">Cmd+S</span>
-                      </div>
-                      <div class="flex justify-between">
-                        <span class="text-gray-300">{t("settings.shortcutEnd")}</span>
-                        <span class="text-gray-500 font-mono">Cmd+E</span>
-                      </div>
-                    </div>
                   </div>
 
                   {/* Language Selector */}
@@ -977,7 +814,7 @@ export function SettingsPanel(props) {
                     </button>
                   </div>
                   <div class="p-6 overflow-y-auto max-h-[calc(80vh-4rem)]">
-                    <LicenseScreen version="3.3.42" />
+                    <LicenseScreen version={appVersion() || undefined} />
                   </div>
                 </div>
               </div>

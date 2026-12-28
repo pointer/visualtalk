@@ -47,8 +47,9 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @typedef {import("../models").FilmstripDimensions} FilmstripDimensions
  * @typedef {import("../models").BackgroundSettings} BackgroundSettings
  * @typedef {import("../models").FileInfo} FileInfo
- * @typedef {import("../models").LiveKitSettings} LiveKitSettings
- * @typedef {import("../models").LiveKitSettingsView} LiveKitSettingsView
+ * @typedef {import("../models").ServerView} ServerView
+ * @typedef {import("../models").ServerBookView} ServerBookView
+ * @typedef {import("../models").ServerInput} ServerInput
  * @typedef {import("../models").MeetingRole} MeetingRole
  * @typedef {import("../models").RoomParticipant} RoomParticipant
  * @typedef {import("../models").MuteResult} MuteResult
@@ -148,8 +149,11 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @property {BackgroundSettings} get_background
  * @property {BackgroundSettings} set_background
  * @property {FileInfo} get_file_info
- * @property {LiveKitSettingsView|null} load_settings
- * @property {void} save_settings
+ * @property {ServerBookView} list_servers
+ * @property {ServerBookView} save_server
+ * @property {ServerBookView} delete_server
+ * @property {ServerBookView} set_default_server
+ * @property {ServerBookView} set_server_identity
  * @property {MeetingRole} get_meeting_role
  * @property {RoomParticipant[]} list_room_participants
  * @property {MuteResult} mute_all_participants

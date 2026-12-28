@@ -7,13 +7,12 @@
 //! unit-testable in isolation (DIP). The free function `create_session` wires
 //! the real sources so the existing `#[tauri::command]` layer is unchanged.
 
-use crate::commands::{LiveKitSettings, SETTINGS_KEY, STORE_FILE};
 use crate::demo::DemoCredentials;
+use crate::servers::{self, NO_SERVER_CONFIGURED};
 use crate::settings::AppData;
 use crate::token;
 use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
-use tauri_plugin_store::StoreExt;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MeetingSession {
@@ -25,15 +24,6 @@ pub struct MeetingSession {
     pub start_with_video: bool,
     pub mute_on_join: bool,
 }
-
-/// Shown when no LiveKit server has been configured.
-///
-/// VisualTalk is bring-your-own-server: it ships **no** default server and **no**
-/// embedded credentials, and never routes meetings through infrastructure
-/// operated by the licensor.
-const NO_SERVER_CONFIGURED: &str = "No LiveKit server configured. Open Settings → LiveKit and \
-enter your own server URL, API key and API secret. VisualTalk provides no built-in server: \
-your audio, video and chat travel only to the server you choose.";
 
 /// A resolved, ready-to-use LiveKit credential set.
 #[derive(Debug, Clone)]
@@ -54,46 +44,37 @@ pub trait CredentialSource {
     fn credentials(&self) -> Result<LiveKitCredentials, String>;
 }
 
-/// The user's own LiveKit server, persisted in the Tauri store.
+/// The user's own meeting server, persisted in the server book.
 ///
-/// Single source of truth: the user's own server, saved from
-/// Settings → LiveKit (Tauri store, `STORE_FILE`). Environment variables are
-/// deliberately **not** consulted — a second credential path only creates a
-/// way for secrets to leak into dev machines, CI logs and shipped bundles.
+/// Single source of truth: the server chosen for this session (the scheduled
+/// meeting's server, or the default one when none was named), read from
+/// `servers.rs`. Environment variables are deliberately **not** consulted — a
+/// second credential path only creates a way for secrets to leak into dev
+/// machines, CI logs and shipped bundles.
 ///
-/// Fails closed when the store is not fully populated. This is a deliberate
+/// Fails closed when no usable server is configured. This is a deliberate
 /// security property: a signing secret compiled into a shipped binary is
 /// recoverable by anyone with `strings`, so no secret may ever be embedded here.
 struct UserCredentialSource {
     app: AppHandle,
+    /// The server this session is for; `None` = the default server.
+    server_id: Option<String>,
 }
 
 impl UserCredentialSource {
-    fn new(app: AppHandle) -> Self {
-        Self { app }
+    fn new(app: AppHandle, server_id: Option<String>) -> Self {
+        Self { app, server_id }
     }
 }
 
 impl CredentialSource for UserCredentialSource {
     fn credentials(&self) -> Result<LiveKitCredentials, String> {
-        let store = self.app.store(STORE_FILE).map_err(|e| e.to_string())?;
-        let value = match store.get(SETTINGS_KEY) {
-            Some(value) => value,
-            None => return Err(NO_SERVER_CONFIGURED.to_string()),
-        };
-        let settings: LiveKitSettings = serde_json::from_value(value).map_err(|e| e.to_string())?;
-
-        if settings.url.trim().is_empty()
-            || settings.api_key.trim().is_empty()
-            || settings.api_secret.trim().is_empty()
-        {
-            return Err(NO_SERVER_CONFIGURED.to_string());
-        }
-
+        let book = servers::load(&self.app)?;
+        let profile = book.resolve(self.server_id.as_deref())?;
         Ok(LiveKitCredentials {
-            url: settings.url.trim().to_string(),
-            api_key: settings.api_key.trim().to_string(),
-            api_secret: settings.api_secret.trim().to_string(),
+            url: profile.url.trim().to_string(),
+            api_key: profile.api_key.trim().to_string(),
+            api_secret: profile.api_secret.trim().to_string(),
         })
     }
 }
@@ -181,11 +162,12 @@ impl SessionService {
         }
     }
 
-    /// Wire the production sources: the user's stored server plus the
-    /// (possibly absent) review-build demo project.
-    pub fn livekit(app: AppHandle) -> Self {
+    /// Wire the production sources: the user's stored servers (the chosen one
+    /// when `server_id` is `Some`, the default otherwise) plus the (possibly
+    /// absent) review-build demo project.
+    pub fn livekit(app: AppHandle, server_id: Option<String>) -> Self {
         Self::new(
-            Box::new(UserCredentialSource::new(app)),
+            Box::new(UserCredentialSource::new(app, server_id)),
             Some(Box::new(DemoCredentialSource::new())),
             Box::new(LiveKitTokenSigner),
         )
@@ -241,7 +223,7 @@ impl SessionService {
     ///
     /// 1. **Demo mode, if switched on and the build carries credentials.** Lets a
     ///    review build be exercised deliberately.
-    /// 2. **The user's own server** (Settings → LiveKit). Checked before any
+    /// 2. **The user's own server** (Settings → Servers). Checked before any
     ///    fallback so a configured deployment is never silently routed elsewhere.
     /// 3. **The demo project, only when nothing of the user's own is configured.**
     ///    Without this an App Review reviewer who never finds the toggle would
@@ -277,10 +259,11 @@ impl SessionService {
 /// wires the production sources and delegates to [`SessionService::create`].
 pub fn create_session(
     room_name: String,
+    server_id: Option<String>,
     app_data: &AppData,
     app: &AppHandle,
 ) -> Result<MeetingSession, String> {
-    SessionService::livekit(app.clone()).create(room_name, app_data)
+    SessionService::livekit(app.clone(), server_id).create(room_name, app_data)
 }
 
 #[cfg(test)]

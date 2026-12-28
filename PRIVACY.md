@@ -46,8 +46,8 @@ communication data that server processes — see Section 3.
 
 3. BRING-YOUR-OWN-SERVER ARCHITECTURE
 
-  a) You configure your own LiveKit server in Settings → LiveKit by
-     entering a server URL, an API key and an API secret.
+  a) You configure your own LiveKit server(s) in Settings → Servers
+     by entering a server URL, an API key and an API secret.
   b) The Software ships with no default server and no embedded
      credentials. If you have not configured a server, meetings cannot
      start. The app will not silently fall back to any server operated
@@ -112,7 +112,7 @@ Those providers process the data under their own terms and privacy
 policies; Miradata receives none of it. You are responsible for having a
 lawful basis to contact invitees and for any provider charges.
 
-If you configure the optional guest token issuer (Settings → LiveKit →
+If you configure the optional guest token issuer (Settings → Servers →
 Guest token issuer URL), your invitation links carry a signed capability
 instead of a participant pass, and each guest's app contacts that issuer
 directly when they join, sending the capability and the display name they

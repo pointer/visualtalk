@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onMount, Show } from 'solid-js';
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { invoke } from '@tauri-apps/api/core';
 import { useI18n } from '../i18n/I18nProvider';
 import { FloatingField } from './FloatingField';
@@ -46,21 +46,26 @@ export function SavedContacts(props) {
     const [exported, setExported] = createSignal("");
     const [error, setError] = createSignal("");
     const [draft, setDraft] = createSignal({ name: "", email: "", phone: "" });
-    const [editingId, setEditingId] = createSignal("");
-    const [editDraft, setEditDraft] = createSignal({ name: "", email: "", phone: "" });
+    // The add/edit form lives in a dialog: null | { mode: "add" | "edit", id? }.
+    // Its errors are shown inside it, since the page-level error line sits
+    // behind the overlay, and `busy` keeps a double click from sending twice.
+    const [dialog, setDialog] = createSignal(null);
+    const [dialogError, setDialogError] = createSignal("");
+    const [busy, setBusy] = createSignal(false);
     const [report, setReport] = createSignal(null);
-    // null = "auto": fold long lists, expand short ones. A manual toggle
-    // sticks until the panel is closed again.
+    // null = "auto": manage mode opens expanded (you came here to see the
+    // list); pick mode folds long lists so the schedule form stays short. A
+    // manual toggle sticks until the panel is closed again.
     const [folded, setFolded] = createSignal(null);
     const isFolded = () => {
         const choice = folded();
-        return choice === null ? rows().length > 8 : choice;
+        if (choice !== null) return choice;
+        return manage() ? false : rows().length > 8;
     };
 
-    // One-off invitees typed or picked during this session: ticked like saved
-    // contacts but badged "not saved" until promoted with the star button.
+    // One-off invitees picked during this session: ticked like saved contacts
+    // but badged "not saved" until promoted with the star button.
     const [adhoc, setAdhoc] = createSignal([]);
-    const [quick, setQuick] = createSignal("");
     let adhocSeq = 0;
 
     const rows = () => [
@@ -76,6 +81,16 @@ export function SavedContacts(props) {
         }
     };
     onMount(load);
+
+    // Escape closes the add/edit dialog (the delete confirmation is a `Modal`,
+    // which handles Escape itself).
+    onMount(() => {
+        const onKey = (event) => {
+            if (event.key === "Escape" && dialog()) closeDialog();
+        };
+        document.addEventListener("keydown", onKey);
+        onCleanup(() => document.removeEventListener("keydown", onKey));
+    });
 
     const manage = () => props.mode === "manage";
     const addressFor = (contact) =>
@@ -136,37 +151,60 @@ export function SavedContacts(props) {
         if (selectAllBox) selectAllBox.indeterminate = someVisibleSelected() && !allVisibleSelected();
     });
 
-    const submitAdd = async () => {
-        setError("");
-        try {
-            apply(await invoke("add_contact", {
-                name: draft().name,
-                email: draft().email,
-                phone: draft().phone,
-            }));
-            setDraft({ name: "", email: "", phone: "" });
-        } catch (err) {
-            setError(errorMessage(err));
-        }
+    const openAdd = () => {
+        setDraft({ name: "", email: "", phone: "" });
+        setDialogError("");
+        setDialog({ mode: "add" });
     };
 
     const startEdit = (contact) => {
-        setEditingId(contact.id);
-        setEditDraft({ name: contact.name, email: contact.email, phone: contact.phone });
+        setDraft({ name: contact.name, email: contact.email, phone: contact.phone });
+        setDialogError("");
+        setDialog({ mode: "edit", id: contact.id });
     };
 
-    const submitEdit = async () => {
-        setError("");
+    const closeDialog = () => {
+        setDialog(null);
+        setDialogError("");
+    };
+
+    const submitDialog = async () => {
+        const current = dialog();
+        if (!current || busy()) return;
+        setDialogError("");
+        setBusy(true);
         try {
-            apply(await invoke("update_contact", {
-                id: editingId(),
-                name: editDraft().name,
-                email: editDraft().email,
-                phone: editDraft().phone,
-            }));
-            setEditingId("");
+            if (current.mode === "edit") {
+                apply(await invoke("update_contact", {
+                    id: current.id,
+                    name: draft().name,
+                    email: draft().email,
+                    phone: draft().phone,
+                }));
+                closeDialog();
+                return;
+            }
+            const before = new Set(contacts().map((contact) => contact.id));
+            const list = await invoke("add_contact", {
+                name: draft().name,
+                email: draft().email,
+                phone: draft().phone,
+            });
+            apply(list);
+            // In pick mode the new contact is ticked straight away: it was added
+            // to be invited, and it would otherwise sit unticked in a long list.
+            const added = list.find((contact) => !before.has(contact.id));
+            if (!manage() && added) {
+                const next = [...checked(), added.id];
+                setChecked(next);
+                reportSelection(next);
+            }
+            setDraft({ name: "", email: "", phone: "" });
+            closeDialog();
         } catch (err) {
-            setError(errorMessage(err));
+            setDialogError(errorMessage(err));
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -285,26 +323,6 @@ export function SavedContacts(props) {
         reportSelection(nextChecked);
     };
 
-    // One-off guests: type or paste addresses (comma / semicolon / newline
-    // separated); `normalize_invitees` splits and validates them exactly as
-    // the old free-text box did, but nothing is stored unless starred.
-    const submitQuickAdd = async () => {
-        const raw = quick().trim();
-        if (!raw) return;
-        setError("");
-        try {
-            const addresses = await invoke("normalize_invitees", {
-                rawRecipients: raw,
-                contacts: [],
-                deliveryMethod: props.deliveryMethod,
-            });
-            absorbAddresses(addresses);
-            setQuick("");
-        } catch (err) {
-            setError(errorMessage(err));
-        }
-    };
-
     const supportsContactPicker = () =>
         typeof navigator !== "undefined" &&
         typeof navigator.contacts?.select === "function" &&
@@ -364,44 +382,11 @@ export function SavedContacts(props) {
     };
 
     const field = (key) => (value) => setDraft({ ...draft(), [key]: value });
-    const editField = (key) => (value) => setEditDraft({ ...editDraft(), [key]: value });
 
     return (
         <div class="space-y-3">
             <Show when={!manage()}>
                 <p class="text-xs text-gray-500">{t("contacts.pickHint")}</p>
-                <form
-                    class="flex items-center gap-2"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        submitQuickAdd();
-                    }}
-                >
-                    <input
-                        type="text"
-                        value={quick()}
-                        onInput={(event) => setQuick(event.currentTarget.value)}
-                        placeholder={t("contacts.quickAdd")}
-                        autocomplete={props.deliveryMethod === "sms" ? "tel" : "email"}
-                        inputmode={props.deliveryMethod === "sms" ? "tel" : "email"}
-                        class="min-w-0 flex-1 rounded-md border border-[#404040] bg-[#191919] px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                    />
-                    <button
-                        type="submit"
-                        class="shrink-0 rounded-md border border-[#404040] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#292929]"
-                    >
-                        {t("contacts.add")}
-                    </button>
-                    <Show when={supportsContactPicker()}>
-                        <button
-                            type="button"
-                            onClick={handleChooseContacts}
-                            class="shrink-0 rounded-md border border-[#404040] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#292929]"
-                        >
-                            {t("schedule.chooseContacts")}
-                        </button>
-                    </Show>
-                </form>
             </Show>
 
             <Show
@@ -463,6 +448,7 @@ export function SavedContacts(props) {
                                     class="h-4 w-4 shrink-0 accent-blue-600 disabled:opacity-40"
                                     checked={isSelected(contact.id)}
                                     disabled={!canSelect(contact)}
+                                    title={canSelect(contact) ? undefined : missingLabel()}
                                     onChange={() => toggle(contact.id)}
                                     aria-label={t("contacts.selectRow", {
                                         name:
@@ -533,52 +519,96 @@ export function SavedContacts(props) {
                 </Show>
             </Show>
 
-            <Show when={manage() && editingId()}>
-                <div
-                    class="grid grid-cols-1 gap-3 rounded-md border border-[#2a2a2a] bg-[#191919] p-3 sm:grid-cols-3"
-                    onKeyDown={(event) => {
-                        if (event.key === "Escape") setEditingId("");
-                    }}
-                >
-                    <FloatingField id="contact-edit-name" label={t("contacts.name")} value={editDraft().name} onInput={editField("name")} />
-                    <FloatingField id="contact-edit-email" label={t("contacts.email")} type="email" value={editDraft().email} onInput={editField("email")} />
-                    <FloatingField id="contact-edit-phone" label={t("contacts.phone")} type="tel" value={editDraft().phone} onInput={editField("phone")} />
-                    <div class="flex gap-2 sm:col-span-3">
-                        <button
-                            type="button"
-                            onClick={submitEdit}
-                            class="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-500"
-                        >
-                            {t("contacts.save")}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setEditingId("")}
-                            class="rounded-md px-3 py-1.5 text-sm font-medium text-gray-300 transition hover:bg-[#2a2a2a] hover:text-white"
-                        >
-                            {t("common.cancel")}
-                        </button>
-                    </div>
-                </div>
-            </Show>
-
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <FloatingField id="contact-add-name" label={t("contacts.name")} value={draft().name} onInput={field("name")} />
-                <FloatingField id="contact-add-email" label={t("contacts.email")} type="email" value={draft().email} onInput={field("email")} />
-                <FloatingField id="contact-add-phone" label={t("contacts.phone")} type="tel" value={draft().phone} onInput={field("phone")} />
-            </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <button
                     type="button"
-                    onClick={submitAdd}
+                    onClick={openAdd}
                     class="rounded-md border border-[#404040] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#292929]"
                 >
                     {t("contacts.add")}
                 </button>
+                <Show when={!manage() && supportsContactPicker()}>
+                    <button
+                        type="button"
+                        onClick={handleChooseContacts}
+                        class="rounded-md border border-[#404040] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#292929]"
+                    >
+                        {t("schedule.chooseContacts")}
+                    </button>
+                </Show>
                 <Show when={error()}>
                     <p role="alert" class="text-xs text-amber-300">{error()}</p>
                 </Show>
             </div>
+
+            {/* Add / edit dialog — the contact list stays visible behind it. */}
+            <Show when={dialog()}>
+                <div
+                    class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                    onClick={closeDialog}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="contact-dialog-title"
+                        class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-gray-800 bg-[#1c1c1c] shadow-2xl"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div class="flex shrink-0 items-center justify-between border-b border-gray-800 px-6 py-4">
+                            <h3 id="contact-dialog-title" class="text-lg font-semibold text-white">
+                                {dialog().mode === "edit" ? t("contacts.editTitle") : t("contacts.add")}
+                            </h3>
+                            <button
+                                type="button"
+                                aria-label={t("common.close")}
+                                onClick={closeDialog}
+                                class="shrink-0 text-gray-400 transition hover:text-white"
+                            >
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <form
+                            class="flex min-h-0 flex-1 flex-col"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                submitDialog();
+                            }}
+                        >
+                            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+                                <FloatingField id="contact-dialog-name" label={t("contacts.name")} value={draft().name} onInput={field("name")} autofocus />
+                                <FloatingField id="contact-dialog-email" label={t("contacts.email")} type="email" value={draft().email} onInput={field("email")} />
+                                <FloatingField id="contact-dialog-phone" label={t("contacts.phone")} type="tel" value={draft().phone} onInput={field("phone")} />
+                                <Show when={dialogError()}>
+                                    <p role="alert" class="text-xs text-amber-300">{dialogError()}</p>
+                                </Show>
+                            </div>
+                            <div class="flex shrink-0 items-center justify-end gap-2 border-t border-gray-800 bg-[#181818] px-6 py-4">
+                                <button
+                                    type="button"
+                                    onClick={closeDialog}
+                                    class="px-4 py-2 text-sm font-medium text-gray-400 transition hover:text-white"
+                                >
+                                    {t("common.cancel")}
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={busy()}
+                                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
+                                >
+                                    {busy()
+                                        ? t("settings.saving")
+                                        : dialog().mode === "edit"
+                                            ? t("contacts.save")
+                                            : t("contacts.add")}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </Show>
 
             <Show when={manage()}>
                 <div class="flex flex-wrap items-center gap-3 border-t border-[#2a2a2a] pt-3">

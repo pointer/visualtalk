@@ -37,6 +37,30 @@ def parse_args() -> tuple[argparse.Namespace, list[str]]:
     return args, passthrough
 
 
+def read_livekit_credentials(config_path: Path) -> dict:
+    """The credentials to bake into a review build, read from the local store.
+
+    `server_book` is the current shape (Settings → Meeting servers, ADR 0024):
+    the default server's credentials are used. The pre-multi-server
+    `livekit_config` record is still accepted so a migrated or older install
+    works either way.
+    """
+    stored = json.loads(config_path.read_text(encoding="utf-8"))
+    book = stored.get("server_book")
+    if isinstance(book, dict):
+        servers = [s for s in (book.get("servers") or []) if isinstance(s, dict)]
+        default_id = book.get("default_server_id") or ""
+        chosen = next((s for s in servers if s.get("id") == default_id), None)
+        if chosen is None and servers:
+            chosen = servers[0]
+        if chosen is not None:
+            return chosen
+    legacy = stored.get("livekit_config")
+    if isinstance(legacy, dict):
+        return legacy
+    raise KeyError("server_book" if not isinstance(legacy, dict) else "credentials")
+
+
 def resolve_credentials(config_path: Path, env: dict[str, str]) -> dict[str, str]:
     if all(env.get(name) for name, _ in REVIEW_ENV_KEYS):
         return {name: env[name] for name, _ in REVIEW_ENV_KEYS}
@@ -45,13 +69,13 @@ def resolve_credentials(config_path: Path, env: dict[str, str]) -> dict[str, str
         raise RuntimeError(
             "error: no demo credentials.\n"
             "  Set VISUALTALK_DEMO_LIVEKIT_URL / _API_KEY / _API_SECRET,\n"
-            "  or configure a server in Settings → LiveKit (expected at:\n"
+            "  or configure a server in Settings → Meeting servers (expected at:\n"
             f"  {config_path})."
         )
 
     print(f"Reading demo credentials from {config_path}")
     try:
-        config = json.loads(config_path.read_text(encoding="utf-8"))["livekit_config"]
+        config = read_livekit_credentials(config_path)
     except (OSError, json.JSONDecodeError, KeyError, TypeError) as error:
         raise RuntimeError(f"error: could not read LiveKit credentials from {config_path}: {error}") from error
 

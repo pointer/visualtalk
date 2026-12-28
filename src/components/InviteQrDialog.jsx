@@ -17,6 +17,7 @@ import { useI18n } from "../i18n/I18nProvider";
  *
  * Props:
  *   room     — room code the invitation is minted for
+ *   serverId — configured server the meeting runs on (empty/absent = default)
  *   onClose  — () => void
  */
 export function InviteQrDialog(props) {
@@ -31,12 +32,12 @@ export function InviteQrDialog(props) {
     cancelled = true;
   });
 
-  const load = async (room) => {
+  const load = async (room, serverId) => {
     setLoading(true);
     setError("");
     setQr(null);
     try {
-      const invite = await invoke("create_qr_invite", { room });
+      const invite = await invoke("create_qr_invite", { room, serverId: serverId || null });
       const png = await invoke("invite_qr_png", { inviteLink: invite.invite_link });
       if (!cancelled) setQr({ ...invite, png });
     } catch (err) {
@@ -46,10 +47,12 @@ export function InviteQrDialog(props) {
     }
   };
 
-  // Only `props.room` is tracked; the awaits happen inside `load`.
+  // Only `props.room` / `props.serverId` are tracked; the awaits happen inside
+  // `load`.
   createEffect(() => {
     const room = props.room;
-    if (room) load(room);
+    const serverId = props.serverId;
+    if (room) load(room, serverId);
   });
 
   const copyLink = async () => {

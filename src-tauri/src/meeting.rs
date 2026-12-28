@@ -17,6 +17,15 @@ pub struct ScheduledMeeting {
     pub created_at: String,
     #[serde(default)]
     pub position: i64,
+    /// The configured server this meeting was scheduled on (Settings → Meeting
+    /// servers). Empty for meetings scheduled before servers could be chosen;
+    /// those resolve through the default server / the invite link as before.
+    #[serde(default)]
+    pub server_id: String,
+    /// The server's name at scheduling time. A snapshot, so the list can label
+    /// the meeting even if the server is later renamed or removed.
+    #[serde(default)]
+    pub server_name: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -63,6 +72,8 @@ impl MeetingStore {
         invite_link: String,
         start_time: String,
         duration_minutes: u32,
+        server_id: String,
+        server_name: String,
         config_dir: &PathBuf,
     ) -> Result<ScheduledMeeting, String> {
         let id = format!("sched-{}", Utc::now().timestamp_millis());
@@ -75,6 +86,8 @@ impl MeetingStore {
             duration_minutes,
             created_at: Utc::now().to_rfc3339(),
             position: 0,
+            server_id,
+            server_name,
         };
         self.scheduled.push(meeting);
         self.apply_chronological_order();
@@ -190,6 +203,8 @@ mod tests {
             duration_minutes: 30,
             created_at: String::new(),
             position,
+            server_id: String::new(),
+            server_name: String::new(),
         }
     }
 

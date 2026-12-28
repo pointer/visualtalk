@@ -66,10 +66,14 @@ export function useScheduledMeetings(options = {}) {
   });
 
   // Ask Rust for the Host token / LiveKit URL, then hand a clean join object
-  // to the window spawner.
+  // to the window spawner. The meeting's own server (empty on meetings created
+  // before servers could be chosen) resolves as the default server.
   const startMeeting = async (meeting) => {
     try {
-      const hostData = await invoke("get_host_meeting_data", { room: meeting.room_id });
+      const hostData = await invoke("get_host_meeting_data", {
+        room: meeting.room_id,
+        serverId: meeting.server_id || null,
+      });
       options.onJoinMeeting?.({
         room: meeting.room_id,
         token: hostData.token,
@@ -94,7 +98,10 @@ export function useScheduledMeetings(options = {}) {
 
   const copyInvite = async (meeting) => {
     try {
-      const invite = await invoke("get_meeting_invite", { room: meeting.room_id });
+      const invite = await invoke("get_meeting_invite", {
+        room: meeting.room_id,
+        serverId: meeting.server_id || null,
+      });
       await navigator.clipboard.writeText(invite.message);
       // A server on a private address produces a link nobody outside this
       // network can open, so say it at the moment it is handed out instead of

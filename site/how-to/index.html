@@ -29,7 +29,7 @@
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your system from the Downloads page. iOS is on the App Store (free, iPhone and iPad, iOS 15 or later); release 3.4.3 lets invitations arrive as a QR code (codes shown in the app expire after one hour; a copied link keeps its 24 hours), 3.4.2 lets the chat box write across several lines and fixes the meeting buttons being cut off by the system bar on phones, 3.4.1 fixed chat between devices and added address-book tools (filter, select all, delete, CSV export), and organizer tools arrived in 3.4.0. Android is in closed testing on Google Play. Everything works on desktop today." },
     { "@type": "HowToStep", "position": 2, "name": "Pick a server", "text": "Create a free LiveKit Cloud project (server URL, API key, API secret) or run the free self-hosted Docker bundle on your own computer and read its credentials with python3 scripts/livekit-local.py creds." },
-    { "@type": "HowToStep", "position": 3, "name": "Tell the app", "text": "In VisualTalk open Settings, then LiveKit, paste the server URL, API key and API secret, and press Save Configuration." },
+    { "@type": "HowToStep", "position": 3, "name": "Tell the app", "text": "In VisualTalk open Settings, then Servers, press Add Server, paste the server URL, API key and API secret, and press Save." },
     { "@type": "HowToStep", "position": 4, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
     { "@type": "HowToStep", "position": 5, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
     { "@type": "HowToStep", "position": 6, "name": "Fix common problems", "text": "Phones need the server's Wi-Fi address, not localhost; auth errors mean a retyped key or secret; a server that worked yesterday may be asleep; declined camera or microphone permissions must be re-allowed in system settings." }
@@ -131,12 +131,13 @@ files.) Which address to use depends on where the app runs:</p>
   </tbody>
 </table>
 <h2>3. Tell the app (one-time)</h2>
-<p>In VisualTalk, open <strong>Settings &rarr; LiveKit</strong> (the gear icon at
-the bottom left). Paste the three values into <em>LiveKit Server URL</em>,
-<em>API Key</em> and <em>API Secret</em>, then press <strong>Save
-Configuration</strong>. The app can now dial your server. No account, no cloud
-sign-up, nothing leaves your home. Treat the API secret like a password: never
-paste it into chats, screenshots or emails.</p>
+<p>In VisualTalk, open <strong>Settings &rarr; Servers</strong> (the gear
+icon at the bottom left), press <strong>Add Server</strong>, and paste the three
+values into <em>Server URL</em>, <em>API Key</em> and <em>API Secret</em>, then
+press <strong>Save</strong>. That server becomes your default; you can add more
+later and pick one whenever you schedule a meeting. The app can now dial your
+server. No account, no cloud sign-up, nothing leaves your home. Treat the API
+secret like a password: never paste it into chats, screenshots or emails.</p>
 <figure class="watch">
 <video controls preload="none" playsinline poster="/how-to/videos/setup.jpg">
   <source src="/how-to/videos/setup.mp4" type="video/mp4">

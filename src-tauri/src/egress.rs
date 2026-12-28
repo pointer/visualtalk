@@ -9,7 +9,7 @@
 //! The Tauri command signatures and the JSON shape returned to the frontend
 //! (`EgressInfo`, status strings like `"EGRESS_ACTIVE"`) are unchanged.
 
-use crate::commands::{LiveKitSettings, SETTINGS_KEY, STORE_FILE};
+use crate::servers::{self, NO_SERVER_CONFIGURED};
 use livekit_api::services::egress::{EgressClient, EgressListFilter, EgressListOptions};
 #[cfg(feature = "pro")]
 use livekit_api::services::egress::{EgressOutput, RoomCompositeOptions};
@@ -25,7 +25,6 @@ use livekit_protocol::{EgressInfo as ProtoEgressInfo, EgressStatus};
 use livekit_protocol::StreamOutput;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
-use tauri_plugin_store::StoreExt;
 
 use crate::events::{self, VtEvent};
 use crate::state::AppState;
@@ -90,6 +89,10 @@ pub struct StartEgressRequest {
     pub file_config: Option<FileOutputConfig>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stream_config: Option<StreamOutputConfig>,
+    /// The LiveKit URL this meeting is connected to, so the request resolves to
+    /// that configured server rather than to whichever one is the default.
+    #[serde(default)]
+    pub meeting_url: Option<String>,
     pub custom_base_url: Option<String>,
     pub custom_api_key: Option<String>,
     pub custom_api_secret: Option<String>,
@@ -115,32 +118,70 @@ pub(crate) fn api_url_from_ws(ws_url: &str) -> String {
         .to_string()
 }
 
+/// Resolve the server an egress request talks to: (api_key, api_secret, url).
+///
+/// Precedence, first match wins:
+///   1. a fully-specified override (`custom_key` + `custom_secret`) — callers
+///      that already know the server, unchanged from the single-server days;
+///   2. the configured server matching `custom_url`, else the one matching the
+///      meeting's own URL. A meeting on a non-default profile must never be
+///      recorded or streamed through a different deployment, so a named URL
+///      that matches nothing is an error rather than a silent fallback;
+///   3. the default server.
+///
+/// Environment variables are deliberately not consulted.
 pub(crate) fn resolve_credentials(
     app: &AppHandle,
+    meeting_url: Option<&str>,
     custom_url: &Option<String>,
     custom_key: &Option<String>,
     custom_secret: &Option<String>,
 ) -> Result<(String, String, String), String> {
-    // Fallback source is the user's saved server (Settings → LiveKit) — the
-    // single source of truth. Environment variables are deliberately not used.
-    let stored = app
-        .store(STORE_FILE)
-        .ok()
-        .and_then(|store| store.get(SETTINGS_KEY))
-        .and_then(|value| serde_json::from_value::<LiveKitSettings>(value).ok());
-    let (stored_url, stored_key, stored_secret) = match stored {
-        Some(cfg) => (cfg.url, cfg.api_key, cfg.api_secret),
-        None => (String::new(), String::new(), String::new()),
-    };
+    let book = servers::load(app)?;
 
-    let api_key = custom_key.clone().unwrap_or(stored_key);
-    let api_secret = custom_secret.clone().unwrap_or(stored_secret);
-    let livekit_url = custom_url.clone().unwrap_or(stored_url);
-
-    if api_key.is_empty() || api_secret.is_empty() || livekit_url.is_empty() {
-        return Err("LiveKit API credentials not configured. Go to Settings first.".to_string());
+    if let (Some(key), Some(secret)) = (
+        custom_key.as_deref().filter(|k| !k.trim().is_empty()),
+        custom_secret.as_deref().filter(|s| !s.trim().is_empty()),
+    ) {
+        let url = custom_url
+            .clone()
+            .filter(|u| !u.trim().is_empty())
+            .or_else(|| book.default_profile().map(|p| p.url.clone()))
+            .unwrap_or_default();
+        if url.is_empty() {
+            return Err(NO_SERVER_CONFIGURED.to_string());
+        }
+        return Ok((key.trim().to_string(), secret.trim().to_string(), url));
     }
-    Ok((api_key, api_secret, livekit_url))
+
+    let named_url = custom_url.as_deref().filter(|u| !u.trim().is_empty());
+    let meeting = meeting_url.filter(|u| !u.trim().is_empty());
+    let profile = named_url
+        .and_then(|url| book.resolve_for_url(url))
+        .or_else(|| meeting.and_then(|url| book.resolve_for_url(url)))
+        // Only when the caller named no server at all does the default stand in.
+        .or_else(|| {
+            if meeting.is_none() {
+                book.default_profile().filter(|p| p.is_usable())
+            } else {
+                None
+            }
+        });
+
+    let Some(profile) = profile else {
+        return Err(if meeting.is_some() {
+            "No configured meeting server matches this meeting. Add its API credentials under \
+             Settings → Servers."
+                .to_string()
+        } else {
+            NO_SERVER_CONFIGURED.to_string()
+        });
+    };
+    Ok((
+        profile.api_key.clone(),
+        profile.api_secret.clone(),
+        profile.url.clone(),
+    ))
 }
 
 /// Start room composite egress (records the entire room)
@@ -180,6 +221,7 @@ async fn start_room_egress_pro(
     };
     let (api_key, api_secret, livekit_url) = resolve_credentials(
         &app,
+        request.meeting_url.as_deref(),
         &request.custom_base_url,
         &request.custom_api_key,
         &request.custom_api_secret,
@@ -260,12 +302,18 @@ pub async fn stop_egress(
     app: AppHandle,
     egress_id: String,
     mode: String,
+    meeting_url: Option<String>,
     custom_base_url: Option<String>,
     custom_api_key: Option<String>,
     custom_api_secret: Option<String>,
 ) -> Result<EgressInfo, String> {
-    let (api_key, api_secret, livekit_url) =
-        resolve_credentials(&app, &custom_base_url, &custom_api_key, &custom_api_secret)?;
+    let (api_key, api_secret, livekit_url) = resolve_credentials(
+        &app,
+        meeting_url.as_deref(),
+        &custom_base_url,
+        &custom_api_key,
+        &custom_api_secret,
+    )?;
 
     let client = EgressClient::with_api_key(&api_url_from_ws(&livekit_url), &api_key, &api_secret);
 
@@ -287,12 +335,18 @@ pub async fn stop_egress(
 pub async fn list_egress(
     app: AppHandle,
     room_name: Option<String>,
+    meeting_url: Option<String>,
     custom_base_url: Option<String>,
     custom_api_key: Option<String>,
     custom_api_secret: Option<String>,
 ) -> Result<Vec<EgressInfo>, String> {
-    let (api_key, api_secret, livekit_url) =
-        resolve_credentials(&app, &custom_base_url, &custom_api_key, &custom_api_secret)?;
+    let (api_key, api_secret, livekit_url) = resolve_credentials(
+        &app,
+        meeting_url.as_deref(),
+        &custom_base_url,
+        &custom_api_key,
+        &custom_api_secret,
+    )?;
 
     let client = EgressClient::with_api_key(&api_url_from_ws(&livekit_url), &api_key, &api_secret);
 

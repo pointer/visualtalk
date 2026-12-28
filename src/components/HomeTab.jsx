@@ -237,7 +237,11 @@ export function HomeTab(props) {
       />
 
       <Show when={qrMeeting()}>
-        <InviteQrDialog room={qrMeeting().room_id} onClose={() => setQrMeeting(null)} />
+        <InviteQrDialog
+          room={qrMeeting().room_id}
+          serverId={qrMeeting().server_id}
+          onClose={() => setQrMeeting(null)}
+        />
       </Show>
 
       {/* Modals */}

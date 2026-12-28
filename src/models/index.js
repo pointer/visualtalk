@@ -96,6 +96,9 @@
  * @property {number} duration_minutes
  * @property {string} created_at
  * @property {number} position - Manual list order (0 = first).
+ * @property {string} server_id - Configured server the meeting runs on; empty on
+ *   meetings created before servers could be chosen (resolves as the default).
+ * @property {string} server_name - The server's name when it was scheduled.
  */
 
 /**
@@ -107,6 +110,8 @@
  * @property {"email" | "sms"} [delivery_method]
  * @property {string} [start_time] - RFC 3339 start, used to set token expiry.
  * @property {number} [duration_minutes]
+ * @property {string|null} [server_id] - Configured server to mint the links on;
+ *   null/absent means the default server.
  */
 
 /** @typedef {"email" | "sms"} InviteDeliveryMethod */
@@ -146,6 +151,8 @@
  * @property {boolean} local_network_only - True when the configured LiveKit
  *   server is only reachable from this network (loopback or private address):
  *   the links then work for nobody outside it, and the UI warns.
+ * @property {string} server_id - Configured server that minted these links.
+ * @property {string} server_name - That server's name, stored on the meeting.
  */
 
 /**
@@ -398,26 +405,38 @@
  */
 
 /**
- * The user's own LiveKit server, kept in `livekit.json` via the Tauri store
- * plugin — deliberately NOT `settings.json`, which `AppData` rewrites wholesale
- * (see `commands.rs`). This is the shape `save_settings` accepts; submit an
- * empty `api_secret` to keep the stored one.
- * @typedef {Object} LiveKitSettings
+ * One configured meeting server (livekit.json → `server_book`). The API secret
+ * is deliberately absent from the view: Rust reports only whether one is
+ * stored, so the secret never crosses back into the webview (ADR 0004).
+ * @typedef {Object} ServerView
+ * @property {string} id
+ * @property {string} name
  * @property {string} url
  * @property {string} api_key
- * @property {string} api_secret
- * @property {string} identity
+ * @property {boolean} api_secret_configured
+ * @property {string} token_issuer_url - Optional external issuer (ADR 0006).
+ * @property {boolean} is_default
+ * @property {boolean} local_network_only - Only reachable from this network.
  */
 
 /**
- * What `load_settings` resolves to — `null` when unconfigured. The API secret
- * is deliberately absent: Rust reports only whether one is stored, so the
- * secret never crosses back into the webview (ADR 0004).
- * @typedef {Object} LiveKitSettingsView
+ * What `list_servers` (and every server mutation) resolves to.
+ * @typedef {Object} ServerBookView
+ * @property {string} identity - Signed into host tokens ("Your identity").
+ * @property {string} default_server_id
+ * @property {ServerView[]} servers
+ */
+
+/**
+ * What `save_server` accepts. `id: null` adds a server; a blank `api_secret`
+ * keeps the stored one.
+ * @typedef {Object} ServerInput
+ * @property {string|null} [id]
+ * @property {string} name
  * @property {string} url
  * @property {string} api_key
- * @property {string} identity
- * @property {boolean} api_secret_configured
+ * @property {string} api_secret
+ * @property {string} token_issuer_url
  */
 
 /**

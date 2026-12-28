@@ -1,8 +1,15 @@
-import { createSignal, Show } from "solid-js";
+import { onCleanup, onMount } from "solid-js";
 import { useI18n } from "../i18n/I18nProvider";
 
 export function Modal(props) {
   const { t } = useI18n();
+
+  // Escape is the standard way out of a modal everywhere in the app.
+  const onKey = (event) => {
+    if (event.key === "Escape") props.onClose?.();
+  };
+  onMount(() => document.addEventListener("keydown", onKey));
+  onCleanup(() => document.removeEventListener("keydown", onKey));
 
   return (
     <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">

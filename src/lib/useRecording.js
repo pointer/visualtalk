@@ -4,8 +4,14 @@ import { invoke } from "@tauri-apps/api/core";
 /**
  * Composable for meeting recording — supports both LiveKit Egress
  * (server-side) and local MediaRecorder (browser-based).
+ *
+ * @param {Object} [options]
+ * @param {string} [options.serverUrl] - LiveKit URL this meeting is connected
+ *   to, so server-side egress resolves the configured server that actually runs
+ *   the room instead of whichever one is the default.
  */
-export function useRecording() {
+export function useRecording(options = {}) {
+  const serverUrl = options.serverUrl || null;
   // ── State ──────────────────────────────────────────────────────
   const [isRecording, setIsRecording] = createSignal(false);
   const [isStreaming, setIsStreaming] = createSignal(false);
@@ -277,6 +283,7 @@ export function useRecording() {
         request: {
           room_name: roomName, output_type: "file",
           file_config: options.fileConfig || null, stream_config: null,
+          meeting_url: options.serverUrl || serverUrl,
           custom_base_url: options.baseUrl || null,
           custom_api_key: options.apiKey || null,
           custom_api_secret: options.apiSecret || null,
@@ -300,6 +307,7 @@ export function useRecording() {
       const info = await invoke("stop_egress", {
         egressId: eid,
         mode: "recording",
+        meetingUrl: options.serverUrl || serverUrl,
         customBaseUrl: options.baseUrl || null,
         customApiKey: options.apiKey || null,
         customApiSecret: options.apiSecret || null,
@@ -328,6 +336,7 @@ export function useRecording() {
         request: {
           room_name: roomName, output_type: "stream", file_config: null,
           stream_config: { urls: rtmpUrls, preset: options.preset || "FULL_HD_1080" },
+          meeting_url: options.serverUrl || serverUrl,
           custom_base_url: options.baseUrl || null,
           custom_api_key: options.apiKey || null,
           custom_api_secret: options.apiSecret || null,
@@ -356,6 +365,7 @@ export function useRecording() {
       await invoke("stop_egress", {
         egressId: eid,
         mode: "stream",
+        meetingUrl: options.serverUrl || serverUrl,
         customBaseUrl: options.baseUrl || null,
         customApiKey: options.apiKey || null,
         customApiSecret: options.apiSecret || null,

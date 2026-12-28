@@ -21,6 +21,7 @@ mod meeting;
 mod participant;
 mod persistence;
 mod recording;
+mod servers;
 mod session;
 mod settings;
 mod state;
@@ -39,10 +40,10 @@ use state::{AppState, MediaState};
 
 // ── Command layout ───────────────────────────────────────────────────────────
 //
-// Every `#[tauri::command]` lives in a domain module, not here: the invite /
-// LiveKit-store commands are in `commands.rs` itself and the rest are grouped
+// Every `#[tauri::command]` lives in a domain module, not here: the calendar
+// and host-token commands are in `commands.rs` itself and the rest are grouped
 // under `commands/` (meeting, invites, invitees, messaging, profile, schedule,
-// safety, participants, devices, layout, system), alongside the
+// safety, participants, devices, layout, servers, system), alongside the
 // non-command modules that already held the domain logic they wrap (`ai`, `chat`,
 // `recording`, `egress`, `e2ee`, `backgrounds`, `hostcontrols`).
 //
@@ -67,22 +68,25 @@ use state::{AppState, MediaState};
 fn migrate_livekit_store(app: &AppHandle) {
     const LEGACY_FILE: &str = "settings.json";
 
-    let Ok(store) = app.store(commands::STORE_FILE) else {
+    let Ok(store) = app.store(servers::STORE_FILE) else {
         return;
     };
-    // Already migrated, or configured fresh — nothing to do.
-    if store.get(commands::SETTINGS_KEY).is_some() {
+    // Already migrated, or configured fresh — nothing to do. The server book
+    // key counts as "fresh": `servers::load` converts the legacy record itself.
+    if store.get(servers::LEGACY_SETTINGS_KEY).is_some()
+        || store.get(servers::SERVER_BOOK_KEY).is_some()
+    {
         return;
     }
 
     let Ok(legacy) = app.store(LEGACY_FILE) else {
         return;
     };
-    let Some(value) = legacy.get(commands::SETTINGS_KEY) else {
+    let Some(value) = legacy.get(servers::LEGACY_SETTINGS_KEY) else {
         return;
     };
 
-    store.set(commands::SETTINGS_KEY, value.clone());
+    store.set(servers::LEGACY_SETTINGS_KEY, value.clone());
     let _ = store.save();
 }
 
@@ -254,9 +258,12 @@ pub fn run() {
             #[cfg(feature = "pro")]
             backgrounds::set_background,
             commands::get_host_meeting_data,
-            //Settings
-            commands::load_settings,
-            commands::save_settings,
+            // Meeting servers (Settings → Servers)
+            commands::servers::list_servers,
+            commands::servers::save_server,
+            commands::servers::delete_server,
+            commands::servers::set_default_server,
+            commands::servers::set_server_identity,
             // Chat & File Transfer
             chat::pick_file,
             chat::read_file_chunk,

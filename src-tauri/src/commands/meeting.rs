@@ -10,15 +10,20 @@ use crate::session::{create_session, MeetingSession};
 use crate::state::AppState;
 use crate::window;
 
+/// Resolve the session credentials for `room` on the chosen meeting server.
+///
+/// `server_id: None` (or absent) means the default server — the case for every
+/// instant meeting and for a guest joining by room code.
 #[tauri::command]
 pub fn get_meeting_session(
     room: String,
+    server_id: Option<String>,
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<MeetingSession, String> {
     let data = state.read_data(|data| data.clone())?;
 
-    create_session(room, &data, &app)
+    create_session(room, server_id, &data, &app)
 }
 
 #[tauri::command]

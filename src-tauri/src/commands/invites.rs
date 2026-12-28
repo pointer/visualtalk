@@ -3,10 +3,9 @@ use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use tauri::AppHandle;
-use tauri_plugin_store::StoreExt;
 
 use super::invitees::{normalize_recipient_values, InviteDeliveryMethod};
-use crate::commands::{LiveKitSettings, SETTINGS_KEY, STORE_FILE};
+use crate::servers::{self, ServerProfile};
 use crate::token;
 use url::Url;
 
@@ -73,6 +72,11 @@ pub struct CreateMeetingInviteRequest {
     pub start_time: Option<String>,
     #[serde(default)]
     pub duration_minutes: Option<u32>,
+    /// The configured server the meeting runs on; `None` = the default one.
+    /// The invite link bakes that server's URL and a token it signed, so the
+    /// choice is fixed for as long as the links are in people's inboxes.
+    #[serde(default)]
+    pub server_id: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -103,6 +107,13 @@ pub struct MeetingInvite {
     /// connect" on 2026-12-24.
     #[serde(default)]
     pub local_network_only: bool,
+    /// Which configured server minted this invitation, and its name — stored on
+    /// the scheduled meeting so starting it, copying its invite or showing its
+    /// QR code all resolve back to the same server.
+    #[serde(default)]
+    pub server_id: String,
+    #[serde(default)]
+    pub server_name: String,
 }
 
 /// The copyable invitation message, plus whether it can travel at all.
@@ -143,7 +154,7 @@ pub async fn create_meeting_invite(
     app: AppHandle,
     meeting: CreateMeetingInviteRequest,
 ) -> Result<MeetingInvite, String> {
-    let settings = load_livekit_settings(&app)?;
+    let settings = load_server_profile(&app, meeting.server_id.as_deref())?;
     let room = if meeting.room.trim().is_empty() {
         format!("room-{}", rand::random::<u16>() % 10_000)
     } else {
@@ -193,12 +204,18 @@ pub async fn create_meeting_invite(
         attendee_invites,
         shared_link,
         local_network_only: is_local_network_url(&settings.url),
+        server_id: settings.id.clone(),
+        server_name: settings.name.clone(),
     })
 }
 
 #[tauri::command]
-pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<MeetingInviteText, String> {
-    let settings = load_livekit_settings(&app)?;
+pub async fn get_meeting_invite(
+    app: AppHandle,
+    room: String,
+    server_id: Option<String>,
+) -> Result<MeetingInviteText, String> {
+    let settings = load_server_profile(&app, server_id.as_deref())?;
     let (invite_link, _shared_link) =
         build_guest_invite(&settings, &room, GUEST_TOKEN_TTL_SECONDS)?;
 
@@ -223,7 +240,7 @@ pub async fn get_meeting_invite(app: AppHandle, room: String) -> Result<MeetingI
 /// `create_qr_invite` (the short-lived code behind a QR), so the two can never
 /// drift on which link shape this deployment issues.
 fn build_guest_invite(
-    settings: &LiveKitSettings,
+    settings: &ServerProfile,
     room: &str,
     token_ttl: u64,
 ) -> Result<(String, bool), String> {
@@ -275,12 +292,16 @@ pub struct QrInvite {
 /// scanned immediately, so it does not need the 24-hour default, and a picture
 /// of a credential is easy to keep and forward.
 #[tauri::command]
-pub async fn create_qr_invite(app: AppHandle, room: String) -> Result<QrInvite, String> {
+pub async fn create_qr_invite(
+    app: AppHandle,
+    room: String,
+    server_id: Option<String>,
+) -> Result<QrInvite, String> {
     let room = room.trim().to_string();
     if room.is_empty() || room.chars().count() > 128 || room.chars().any(char::is_control) {
         return Err("Enter a room name between 1 and 128 characters.".to_string());
     }
-    let settings = load_livekit_settings(&app)?;
+    let settings = load_server_profile(&app, server_id.as_deref())?;
     let (invite_link, shared_link) = build_guest_invite(&settings, &room, QR_INVITE_TTL_SECONDS)?;
     Ok(QrInvite {
         room,
@@ -385,16 +406,18 @@ fn identity_from_token(token: &str) -> Result<String, String> {
         .ok_or_else(|| "Invite token is missing its participant identity.".to_string())
 }
 
-fn load_livekit_settings(app: &AppHandle) -> Result<LiveKitSettings, String> {
-    let store = app.store(STORE_FILE).map_err(|e| e.to_string())?;
-    let value = store
-        .get(SETTINGS_KEY)
-        .ok_or("LiveKit settings not found. Please configure API keys in Settings first.")?;
-    serde_json::from_value(value).map_err(|e| e.to_string())
+/// The server an invitation is minted for: the one asked for, else the default.
+///
+/// One resolution path shared by every invitation surface (schedule, copy link,
+/// QR code), so a meeting's invite can never be signed by a different server
+/// than the one it was scheduled on.
+fn load_server_profile(app: &AppHandle, server_id: Option<&str>) -> Result<ServerProfile, String> {
+    let book = servers::load(app)?;
+    book.resolve(server_id).cloned()
 }
 
 fn generate_attendee_invites(
-    settings: &LiveKitSettings,
+    settings: &ServerProfile,
     room: &str,
     attendees: Vec<String>,
     delivery_method: InviteDeliveryMethod,
@@ -448,7 +471,7 @@ fn generate_attendee_invites(
 /// process — the capability is an HMAC over `{iss, purpose, room, exp}` that only
 /// a holder of that secret can produce or verify.
 fn generate_shared_invites(
-    settings: &LiveKitSettings,
+    settings: &ServerProfile,
     issuer_url: &str,
     room: &str,
     attendees: Vec<String>,
@@ -506,7 +529,7 @@ pub fn validate_token_issuer_url(endpoint: &str) -> Result<(), String> {
     let trimmed = endpoint.trim();
     if trimmed.is_empty() {
         return Err(
-            "Configure the guest token issuer in Settings → LiveKit before creating shared invites."
+            "Configure the guest token issuer in Settings → Servers before creating shared invites."
                 .to_string(),
         );
     }
@@ -638,12 +661,13 @@ fn scheduled_invite_ttl(start_time: Option<&str>, duration_minutes: u32) -> Resu
 mod tests {
     use super::*;
 
-    fn test_settings() -> LiveKitSettings {
-        LiveKitSettings {
+    fn test_settings() -> ServerProfile {
+        ServerProfile {
+            id: "srv-test".to_string(),
+            name: "Test server".to_string(),
             url: "wss://example.livekit.cloud".to_string(),
             api_key: "test-key".to_string(),
             api_secret: "test-secret-long-enough-for-hs256".to_string(),
-            identity: "organizer".to_string(),
             token_issuer_url: String::new(),
         }
     }
@@ -711,7 +735,7 @@ mod tests {
     /// shares an identity and LiveKit disconnects all but the last of them.
     #[test]
     fn issuer_backed_invites_share_one_capability_link() {
-        let settings = LiveKitSettings {
+        let settings = ServerProfile {
             token_issuer_url: "http://127.0.0.1:7883/v1/token".to_string(),
             ..test_settings()
         };

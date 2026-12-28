@@ -207,6 +207,8 @@ mod tests {
             duration_minutes: 30,
             created_at: "2026-10-04T09:00:00Z".to_string(),
             position: 0,
+            server_id: "srv-test".to_string(),
+            server_name: "Test server".to_string(),
         };
 
         let event = VtEvent::MeetingScheduled { meeting };
@@ -331,6 +333,8 @@ mod tests {
             duration_minutes: 0,
             created_at: "".to_string(),
             position: 0,
+            server_id: "".to_string(),
+            server_name: "".to_string(),
         };
 
         let participant = Participant {

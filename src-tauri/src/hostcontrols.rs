@@ -23,6 +23,7 @@
 //! moderation tooling like report & block, not a paid feature.
 
 use crate::egress;
+use crate::servers;
 use livekit_api::services::room::{RemoveParticipantOptions, RoomClient};
 use livekit_api::services::{ServerError, ServiceError};
 use livekit_protocol::{ParticipantInfo, TrackInfo, TrackSource, TrackType};
@@ -31,7 +32,7 @@ use tauri::AppHandle;
 
 /// Refusal text for a caller who does not administer this meeting's server.
 const NOT_ORGANIZER: &str = "Only the meeting organizer can do that. Host controls need the \
-     LiveKit API key and secret for the server this meeting runs on (Settings \u{2192} LiveKit), \
+     LiveKit API key and secret for the server this meeting runs on (Settings \u{2192} Servers), \
      and a guest who joined with an invite link does not have them.";
 
 // ── Wire shapes ──────────────────────────────────────────────────────────────
@@ -100,65 +101,32 @@ impl MuteResult {
 }
 
 // ── Role resolution ──────────────────────────────────────────────────────────
+//
+// With several servers configured, "am I the organizer of this meeting?" is
+// "do I hold credentials for *a configured server whose URL matches the room*".
+// `servers::ServerBook::resolve_for_url` owns that match (and the URL
+// normalisation it needs); a room on a server we have no credentials for
+// answers nothing — never a different deployment.
 
-/// Canonical form of a LiveKit endpoint, for comparison only.
-///
-/// Scheme, host and port are what identify a deployment; a trailing slash, the
-/// host's letter case and a spelled-out default port are not. Returns `None`
-/// when the string is not a usable URL, so callers can fall back to an exact
-/// comparison instead of silently treating garbage as "the same server".
-pub(crate) fn normalize_server(raw: &str) -> Option<String> {
-    let trimmed = raw.trim().trim_end_matches('/');
-    if trimmed.is_empty() {
-        return None;
+/// The credentials for the server this meeting runs on, when we have them.
+fn credentials_for_room(
+    app: &AppHandle,
+    room_url: &str,
+) -> Result<(String, String, String), String> {
+    let book = servers::load(app)?;
+    match book.resolve_for_url(room_url) {
+        Some(profile) => Ok((
+            profile.api_key.clone(),
+            profile.api_secret.clone(),
+            profile.url.clone(),
+        )),
+        None => Err(NOT_ORGANIZER.to_string()),
     }
-    let parsed = url::Url::parse(trimmed).ok()?;
-    let scheme = parsed.scheme().to_ascii_lowercase();
-    let host = parsed.host_str()?.to_ascii_lowercase();
-    // `url` already drops a spelled-out default port (`port()` returns None),
-    // which is what makes `wss://x:443` compare equal to `wss://x`.
-    let port = parsed.port().map(|p| format!(":{}", p)).unwrap_or_default();
-    let path = parsed.path().trim_end_matches('/');
-    Some(format!("{}://{}{}{}", scheme, host, port, path))
-}
-
-/// True when two endpoint strings name the same LiveKit deployment.
-///
-/// Falls back to a case-insensitive exact comparison when either side is not
-/// parseable, so an unusual-but-consistent URL still matches itself.
-pub(crate) fn same_server(a: &str, b: &str) -> bool {
-    match (normalize_server(a), normalize_server(b)) {
-        (Some(left), Some(right)) => left == right,
-        _ => !a.trim().is_empty() && a.trim().eq_ignore_ascii_case(b.trim()),
-    }
-}
-
-/// The role decision, kept free of Tauri so it is unit-testable (the same DIP
-/// shape `session.rs` uses for credential precedence).
-///
-/// `room_url` may be empty when the caller never learned the meeting's server;
-/// the stored one is then the only candidate, so it stands in for it.
-pub(crate) fn organizer_role(has_credentials: bool, stored_url: &str, room_url: &str) -> bool {
-    if !has_credentials {
-        return false;
-    }
-    room_url.trim().is_empty() || same_server(stored_url, room_url)
-}
-
-/// The user's saved server, or an error explaining that none is usable.
-fn credentials(app: &AppHandle) -> Result<(String, String, String), String> {
-    // egress.rs owns credential resolution today (store file, no env fallback).
-    // Reusing it keeps one source of truth; the `None` overrides mean "whatever
-    // the user saved", which is the only thing host controls may use.
-    egress::resolve_credentials(app, &None, &None, &None)
 }
 
 /// Non-throwing organizer check, for the UI's "show the buttons or not" decision.
 fn is_organizer(app: &AppHandle, room_url: &str) -> bool {
-    match credentials(app) {
-        Ok((_, _, stored_url)) => organizer_role(true, &stored_url, room_url),
-        Err(_) => false,
-    }
+    credentials_for_room(app, room_url).is_ok()
 }
 
 /// A `RoomClient` authorised for this meeting's server.
@@ -166,11 +134,8 @@ fn is_organizer(app: &AppHandle, room_url: &str) -> bool {
 /// The URL guard is what stops a guest who has their *own* server configured
 /// from administering someone else's meeting by accident.
 async fn admin_client(app: &AppHandle, room_url: &str) -> Result<RoomClient, String> {
-    let (api_key, api_secret, stored_url) = credentials(app)?;
-    if !organizer_role(true, &stored_url, room_url) {
-        return Err(NOT_ORGANIZER.to_string());
-    }
-    let host = egress::api_url_from_ws(&stored_url);
+    let (api_key, api_secret, server_url) = credentials_for_room(app, room_url)?;
+    let host = egress::api_url_from_ws(&server_url);
     Ok(RoomClient::with_api_key(&host, &api_key, &api_secret))
 }
 
@@ -443,68 +408,8 @@ pub async fn remove_participant_from_room(
 mod tests {
     use super::*;
 
-    #[test]
-    fn normalize_server_ignores_case_slash_and_default_port() {
-        assert_eq!(
-            normalize_server("wss://LiveKit.Example.COM/").as_deref(),
-            Some("wss://livekit.example.com")
-        );
-        assert_eq!(
-            normalize_server("wss://livekit.example.com:443").as_deref(),
-            normalize_server("wss://livekit.example.com").as_deref()
-        );
-        assert_eq!(
-            normalize_server("ws://127.0.0.1:7880/").as_deref(),
-            Some("ws://127.0.0.1:7880")
-        );
-        assert_eq!(normalize_server("   "), None);
-        assert_eq!(normalize_server("not a url"), None);
-    }
-
-    #[test]
-    fn same_server_keeps_scheme_and_port_significant() {
-        assert!(same_server("wss://lk.example", "wss://lk.example/"));
-        assert!(same_server("wss://lk.example", "WSS://LK.EXAMPLE"));
-        assert!(same_server("ws://127.0.0.1:7880", "ws://127.0.0.1:7880"));
-        // A different transport or a different deployment is a different server,
-        // even when the host matches.
-        assert!(!same_server("ws://lk.example", "wss://lk.example"));
-        assert!(!same_server("wss://lk.example", "wss://other.example"));
-        assert!(!same_server("ws://127.0.0.1:7880", "ws://127.0.0.1:7881"));
-        // Unparseable but identical still matches itself; empty never does.
-        assert!(same_server("weird url", "WEIRD URL"));
-        assert!(!same_server("", ""));
-    }
-
-    #[test]
-    fn organizer_needs_credentials_and_a_matching_server() {
-        // No credentials: a guest, whatever the URL.
-        assert!(!organizer_role(false, "", "wss://lk.example"));
-        assert!(!organizer_role(
-            false,
-            "wss://lk.example",
-            "wss://lk.example"
-        ));
-
-        // Credentials for this very server: the organizer.
-        assert!(organizer_role(
-            true,
-            "wss://lk.example",
-            "wss://lk.example/"
-        ));
-        assert!(organizer_role(true, "wss://lk.example", "wss://LK.EXAMPLE"));
-
-        // Credentials for a *different* server: not the organizer of this one.
-        // This is the guest-with-their-own-LiveKit case the guard exists for.
-        assert!(!organizer_role(
-            true,
-            "wss://mine.example",
-            "wss://theirs.example"
-        ));
-
-        // No URL to compare against: the stored server is the only candidate.
-        assert!(organizer_role(true, "wss://lk.example", ""));
-    }
+    // The server-matching rules these controls depend on (`same_server`, the
+    // book's `resolve_for_url`) are covered in `servers.rs`.
 
     fn track(sid: &str, kind: TrackType, source: TrackSource, muted: bool) -> TrackInfo {
         TrackInfo {

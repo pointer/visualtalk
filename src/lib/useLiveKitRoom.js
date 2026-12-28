@@ -467,7 +467,7 @@ export function useLiveKitRoom() {
 
     // Resolve LiveKit server URL + token:
     //   1) get_meeting_session — Rust mints the token from the server saved in
-    //      Settings → LiveKit (the single source of truth)
+    //      Settings → Servers (the single source of truth)
     //   2) token/url passed down from the main window via query params
     //      (host flow / invite deep links)
     let LIVEKIT_URL = providedUrl || null;
@@ -485,7 +485,7 @@ export function useLiveKitRoom() {
       }
     }
     if (!LIVEKIT_URL) {
-      const msg = "No LiveKit server URL configured (set it in Settings → LiveKit).";
+      const msg = "No meeting server URL configured (set it in Settings → Servers).";
       setConnectionError(msg);
       throw new Error(msg);
     }

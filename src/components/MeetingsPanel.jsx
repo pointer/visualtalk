@@ -105,7 +105,10 @@ export function MeetingsPanel(props) {
                     </Show>
                     <div class="flex flex-col min-w-0">
                       <span class="text-sm font-medium text-white truncate">{m.title}</span>
-                      <span class="text-xs text-gray-400">{formatMeetingWhen(m) ? `${formatMeetingWhen(m)} • ` : ""}Room: #{m.room_id} • {m.duration_minutes} mins</span>
+                      <span class="text-xs text-gray-400">
+                        {formatMeetingWhen(m) ? `${formatMeetingWhen(m)} • ` : ""}Room: #{m.room_id} • {m.duration_minutes} mins
+                        <Show when={m.server_name}>{` • ${m.server_name}`}</Show>
+                      </span>
                     </div>
                   </div>
                   <div class="flex items-center space-x-2 shrink-0">

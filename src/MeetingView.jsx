@@ -21,7 +21,7 @@ import { Modal } from "./components/Modal";
 import { VideoGrid } from "./components/VideoGrid";
 import { ChatPanel } from "./components/ChatPanel";
 import { useI18n } from "./i18n/I18nProvider";
-import { IS_MOBILE } from "./lib/platform";
+import { IS_MOBILE, SUPPORTS_SCREEN_SHARE } from "./lib/platform";
 import { IS_PRO_EDITION } from "./lib/edition";
 import { useTauriEvents } from "./lib/useTauriEvents";
 
@@ -63,7 +63,9 @@ export function MeetingView(props) {
   const media = useMediaDevices();
   const room = useLiveKitRoom();
   const bg = useBackgroundEffects();
-  const rec = useRecording();
+  // `url` is this meeting's LiveKit server; server-side egress resolves its
+  // credentials by it, so a room on a non-default server records on that one.
+  const rec = useRecording({ serverUrl: url });
 
   // Cross-window contract: the Rust core pushes recording/streaming status to
   // every window of this instance (VtEvent::RecordingStatusChanged). The
@@ -260,6 +262,49 @@ export function MeetingView(props) {
   };
 
   const toggleChat = () => setChatOpen(!chatOpen());
+
+  // Keyboard shortcuts advertised in the toolbar tooltips: Cmd/Ctrl+M (mute),
+  // Cmd/Ctrl+V (camera), Cmd/Ctrl+S (share) and Cmd/Ctrl+E (leave). Only inside
+  // a live meeting, and never while typing (chat composer, inputs).
+  onMount(() => {
+    const onKey = (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      if (preJoin() || showLeaveDialog()) return;
+      const target = event.target;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      switch (event.key.toLowerCase()) {
+        case "m":
+          event.preventDefault();
+          room.toggleMute();
+          break;
+        case "v":
+          event.preventDefault();
+          room.toggleCamera();
+          break;
+        case "s":
+          if (!SUPPORTS_SCREEN_SHARE) return;
+          event.preventDefault();
+          room.toggleScreenShare();
+          break;
+        case "e":
+          event.preventDefault();
+          handleCloseClick();
+          break;
+        default:
+          break;
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    onCleanup(() => document.removeEventListener("keydown", onKey));
+  });
 
   // ---- People panel + host controls ----
   const togglePeople = () => {

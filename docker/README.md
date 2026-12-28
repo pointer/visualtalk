@@ -43,7 +43,7 @@ python3 scripts/livekit-local.py smoke --recording  # optional: prove it end to 
 On the first run the script creates `docker/.env` from `docker/.env.example`
 with a **fresh random API key pair** (mode `600`), creates `docker/recordings/`,
 builds the services, and waits for the healthchecks. Use the printed values in
-**VisualTalk ▸ Settings ▸ LiveKit**:
+**VisualTalk ▸ Settings ▸ Servers** (press **Add Server**):
 
 | Field | Default value |
 | --- | --- |
@@ -424,7 +424,7 @@ docker compose -f docker/docker-compose.yml --profile issuer stop token-issuer
 docker compose -f docker/docker-compose.yml --profile issuer rm -f token-issuer
 ```
 
-Paste the printed URL into **VisualTalk ▸ Settings ▸ LiveKit ▸ Guest token
+Paste the printed URL into **VisualTalk ▸ Settings ▸ Servers ▸ Guest token
 issuer URL**. Leave that field empty to keep the default per-guest links: the app
 chooses the invite format from that one field, and both link shapes stay
 readable by `parse_invite_link`.
@@ -498,7 +498,7 @@ the command to trust it. Nothing is ever added to your trust store automatically
 Skip that step and every send fails with a certificate error, which is the app
 behaving correctly rather than a bug.
 
-### What to paste into Settings → Invitations
+### What to paste into Settings → Invitation delivery
 
 | Field | Value |
 | --- | --- |
@@ -707,7 +707,7 @@ lk egress list --url http://127.0.0.1:7880 --api-key <key> --api-secret <secret>
 
 `lk room join --publish-demo` is the fastest way to separate a signalling problem
 from a media problem: if that works but the app does not, compare the URL and
-credentials in **Settings ▸ LiveKit** with `creds`. For ICE detail set
+credentials in **Settings ▸ Servers** with `creds`. For ICE detail set
 `LIVEKIT_LOG_LEVEL=debug` *and* `logging.level: debug` in `egress.yaml` (adding
 `pion_level: debug` shows individual candidates).
 

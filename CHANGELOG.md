@@ -7,7 +7,33 @@ Pro; unmarked items ship in every edition.
 
 ## [Unreleased]
 
+### Added
+
+- **Several meeting servers, and a picker when you schedule.** You can configure
+  more than one LiveKit server under **Settings → Servers** — the local
+  Docker stack, LiveKit Cloud, an on-prem one — each with its own URL, API key,
+  secret and optional guest-token issuer, pick the default from a dropdown, and
+  edit or delete the selected one. Scheduling
+  a meeting asks which server to use; the choice is saved with the meeting, so
+  starting it, copying its invite and showing its QR code all go to that same
+  server. The meetings list and detail view show the server's name. An existing
+  single-server configuration is migrated on first launch and keeps working
+  unchanged.
+
+- **Settings and dialogs behave like a native app.** Escape closes every dialog
+  (Servers, Add/Edit contact, Schedule and the confirmation modals); the contact
+  add **and** edit forms are modal windows that keep the contact list visible,
+  and a contact added while scheduling is ticked straight away; deleting a server
+  asks in an in-app confirmation instead of a system alert; a newly added server
+  becomes the selected one; the Schedule dialog shows a server picker only when
+  more than one server is configured; the toolbar's Cmd/Ctrl+M, +V, +S and +E
+  shortcuts now actually work (ignored while typing); and the Settings tabs,
+  section titles and device fallbacks are translated for FR and ES.
+
 ### Changed
+
+- **Two Settings tabs have clearer names.** "LiveKit" is now **Servers**
+  and "Invitations" is now **Invitation delivery**.
 
 - **The bottom bars float and let the content show through.** The meeting action
   bar and the mobile tab bar are now rounded pills inset from the screen edges,
