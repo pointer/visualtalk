@@ -236,7 +236,7 @@ function VideoTile(props) {
       <Show when={needUnmute()}>
         <button
           onClick={unmute}
-          class="absolute bottom-2 right-2 z-10 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] text-slate-100 flex items-center gap-1.5 shadow border border-slate-700 cursor-pointer"
+          class="vt-tile-chip absolute right-2 z-10 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] text-slate-100 flex items-center gap-1.5 shadow border border-slate-700 cursor-pointer"
         >
           🔇 Muted by autoplay — tap for sound
         </button>
@@ -247,7 +247,7 @@ function VideoTile(props) {
           ⚠ {frameIssue()}
         </div>
       </Show>
-      <div class="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-md px-2.5 py-0.5 rounded-md text-[11px] text-slate-200 flex items-center gap-1.5 shadow">
+      <div class="vt-tile-chip absolute left-2 bg-slate-900/85 backdrop-blur-md px-2.5 py-0.5 rounded-md text-[11px] text-slate-200 flex items-center gap-1.5 shadow">
         {isScreen() && <span class="text-blue-400 text-xs">🖥</span>}
         <span>{props.participant.name}</span>
         {props.participant.isMuted && <span class="text-red-400">🔇</span>}
@@ -294,7 +294,7 @@ export function VideoGrid(props) {
   });
 
   return (
-    <div class="w-full h-full bg-[#0d0d0d] p-3 flex flex-col overflow-hidden relative">
+    <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] p-3 flex flex-col overflow-hidden relative">
       <Show
         when={featuredParticipant()}
         fallback={
@@ -425,9 +425,16 @@ export function VideoGrid(props) {
           {/* Participant Thumbnail Strip (Positioned based on user preference) */}
           <Show when={stripPosition() !== "hide" && thumbnailParticipants().length > 0}>
             <div
-              class={`${stripPosition() === "right" || stripPosition() === "left"
+              class={`vt-thumbstrip ${stripPosition() === "right" || stripPosition() === "left"
                   ? "w-56 shrink-0 flex flex-col gap-2.5 overflow-y-auto pr-0.5"
-                  : "h-28 shrink-0 flex flex-row gap-2.5 overflow-x-auto pb-0.5"
+                  : `h-28 shrink-0 flex flex-row gap-2.5 overflow-x-auto pb-0.5 ${
+                      // Only a BOTTOM strip sits in the floating bar's footprint —
+                      // it is held above it instead of half-hidden behind it.
+                      // ("top" shares this branch but is laid out column-reverse.)
+                      stripPosition() === "bottom"
+                        ? "mb-[calc(5rem+env(safe-area-inset-bottom))] sm:mb-[calc(6rem+env(safe-area-inset-bottom))]"
+                        : ""
+                    }`
                 }`}
             >
               <For each={thumbnailParticipants()}>

@@ -5,6 +5,22 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
+## [Unreleased]
+
+### Changed
+
+- **The bottom bars float and let the content show through.** The meeting action
+  bar and the mobile tab bar are now rounded pills inset from the screen edges,
+  with the content blurred behind them, instead of opaque full-width bands — the
+  look of the YouTube and WhatsApp mobile bars. In a call the bar **overlays the
+  video**, so the participants' video is what blurs through it; tile name chips
+  are lifted by the room the bar takes (`--vt-bar-lift`) and a bottom thumbnail
+  strip is held above it, so nothing readable ends up under the bar. The
+  in-meeting buttons lost their opaque chips for translucent ones, and the mobile
+  chips shrank from 44 to 40 px so the eight-button Pro organizer toolbar still
+  fits a 360-px-wide phone. The surface is `.vt-floating-bar` in `src/App.css`
+  (it ships `-webkit-backdrop-filter` for the iOS 15 WKWebView target).
+
 ## [3.4.4] - 2026-12-27
 
 ### Added

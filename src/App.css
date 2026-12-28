@@ -229,6 +229,52 @@ h1 {
   padding: 0 20px;
 }
 
+/* Floating translucent bottom bars — the YouTube / WhatsApp mobile pattern:
+   a pill inset from the screen edges, floating above the content, with the
+   content blurring through it (the meeting action bar and the dashboard tab
+   bar both use it).
+
+   `-webkit-backdrop-filter` is NOT optional here: the iOS deployment target is
+   15.0 and WKWebView only supports the unprefixed property from iOS 18 — drop
+   it and the bar renders as a flat opaque slab on iPhone.
+
+   Declared outside `@layer` on purpose, like the base resets above: the surface
+   is the bar's identity and is not meant to be overridden by a utility. It sets
+   no radius/padding, so the shape still comes from the component's utilities. */
+.vt-floating-bar {
+  background-color: rgba(24, 24, 24, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* The meeting stage: the video now runs BEHIND the floating bar (that is where
+   the blur comes from — a translucent bar over a flat dark band looks opaque),
+   so the tile name chips are lifted by the room the bar takes.
+   `--vt-bar-lift` is the bar's footprint above the screen bottom; it grows from
+   `sm` up because the chips and padding are larger there. VideoGrid's tile
+   chips read `--vt-tile-lift`; the thumbnail strip resets it to 0 so small
+   thumbnails keep their chip in the corner. */
+.vt-meeting-stage {
+  --vt-bar-lift: calc(4.5rem + env(safe-area-inset-bottom));
+  --vt-tile-lift: var(--vt-bar-lift);
+}
+@media (min-width: 640px) {
+  .vt-meeting-stage {
+    --vt-bar-lift: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+.vt-thumbstrip {
+  --vt-tile-lift: 0px;
+}
+
+/* Name / status chips inside a video tile: anchored to the tile's bottom
+   corner, lifted when the tile sits behind the floating bar. */
+.vt-tile-chip {
+  bottom: calc(0.5rem + var(--vt-tile-lift, 0px));
+}
+
 /* Hide the scrollbar of horizontally scrollable strips (e.g. the mobile
    settings section tab bar) while keeping them scrollable by touch/drag. */
 .no-scrollbar {

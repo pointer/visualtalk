@@ -33,11 +33,21 @@ particular phone.
 What it checks
 --------------
 * `meeting`   — 370x768 with system-bar insets: the footer is fully inside the
-  viewport, labels sit above the navigation bar, the 6 cells fill the width.
-* `dashboard` — same geometry: the fixed mobile tab bar does not overflow.
-* `desktop`   — 1280x700: the 7-button Community bar fills its row.
+  viewport, labels sit above the navigation bar, the 6 cells fill the bar, the
+  bar is a floating translucent pill (inset from the screen edges, above the
+  navigation bar, `backdrop-filter: blur()`, translucent background), AND the
+  stage runs behind it while the tile name chip is lifted clear of it.
+* `dashboard` — same geometry: the floating mobile tab pill does not overflow
+  and is inset/blurred the same way.
+* `desktop`   — 1280x700: the 7-button Community bar fills its pill.
 * `--before`  — renders the pre-fix rules and asserts they DO overflow, so the
   reproducer cannot rot into a passing no-op.
+
+The floating-pill assertions exist because the bars were made to look like the
+YouTube / WhatsApp mobile ones (2026-12-28): the surface moved from an opaque
+`bg-[#1c1c1c]` full-bleed band to `.vt-floating-bar` in `src/App.css`. Dropping
+either `-webkit-backdrop-filter` (needed by the iOS 15 WKWebView target) or the
+edge inset would silently undo that, and neither shows up in jsdom.
 
 The markup below mirrors `src/MeetingView.jsx`, `src/components/MeetingToolbar.jsx`,
 `src/MainWindow.jsx` and `src/App.css`. A drift guard re-reads those sources and
@@ -90,12 +100,24 @@ MOBILE_LABELS = ["Mute", "Stop Video", "Raise Hand", "Chat", "People", "Leave"]
 DESKTOP_LABELS = ["Mute", "Stop Video", "Share", "Raise Hand", "Chat", "People", "Leave"]
 
 # Mirrored from the components; see check_mirror().
+# Meeting footer: out of flow and transparent, so the bar floats OVER the video
+# (the stage runs behind it). The visible surface is TOOLBAR_CLASS.
 FOOTER_CLASS = (
+    "absolute inset-x-0 bottom-0 w-full px-3 "
+    "pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4 "
+    "sm:pb-[calc(1rem+env(safe-area-inset-bottom))] z-10"
+)
+TOOLBAR_CLASS = (
+    "vt-floating-bar max-w-lg mx-auto grid {cols} gap-x-0.5 justify-items-center "
+    "items-start rounded-[28px] px-1 py-2 leading-tight sm:px-3 sm:py-2.5"
+)
+# The pre-2026-12-28 opaque band, kept for the --before reproducer.
+LEGACY_FOOTER_CLASS = (
     "border-t border-[#2a2a2a] bg-[#1c1c1c] shrink-0 w-full px-1 pt-3 "
     "pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:pt-4 "
     "sm:pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl z-10"
 )
-TOOLBAR_CLASS = "max-w-lg mx-auto grid {cols} gap-x-0.5 justify-items-center items-start"
+LEGACY_TOOLBAR_CLASS = "max-w-lg mx-auto grid {cols} gap-x-0.5 justify-items-center items-start"
 
 MEASURE = """
 <script>
@@ -104,16 +126,50 @@ MEASURE = """
   const bottom = (el) => Math.round(el.getBoundingClientRect().bottom);
   const out = {};
   const footer = document.querySelector("footer");
-  if (footer) {
+  // The floating pill: the toolbar root in the meeting shell, the inner div of
+  // the tab-bar wrapper on the dashboard.
+  const pill = footer
+    ? footer.querySelector(":scope > div")
+    : document.querySelector(".tabbar > div");
+  if (pill) {
+    const pr = rect(pill);
+    const cs = getComputedStyle(pill);
+    out.pill_left_gap = Math.round(pr.left);
+    out.pill_right_gap = Math.round(vw - pr.right);
+    out.pill_bottom_gap = Math.round(vh - pr.bottom);
+    out.pill_radius = Math.min(999, Math.round(parseFloat(cs.borderTopLeftRadius)));
+    out.pill_blur = cs.backdropFilter || cs.webkitBackdropFilter || "none";
+    const bg = cs.backgroundColor || "";
+    const parts = bg
+      .slice(bg.indexOf("(") + 1, bg.lastIndexOf(")"))
+      .split(",")
+      .map((n) => parseFloat(n));
+    out.pill_bg_alpha = parts.length === 4 ? parts[3] : 1;
+  }
+  if (footer && pill) {
     const labels = [...document.querySelectorAll("footer .lbl")];
     const buttons = [...document.querySelectorAll("footer button")];
+    const pr = rect(pill);
+    const main = document.querySelector("main");
+    // The stage must run behind the bar, not stop above it: a translucent bar
+    // over a flat dark band reads as opaque, which is the bug being prevented.
+    if (main) out.stage_behind_pill = Math.round(rect(main).bottom) >= Math.round(pr.bottom);
+    // And the tile name chip must still be readable — i.e. above the bar.
+    const chip = document.querySelector(".tilechip");
+    if (chip) out.tile_label_clears_pill = Math.round(rect(chip).bottom) <= Math.round(pr.top);
+    out.pill_top = Math.round(pr.top);
+    out.tile_label_bottom = chip ? Math.round(rect(chip).bottom) : null;
     out.footer_overflow_px = Math.round(rect(footer).bottom - vh);
     out.labels_bottom_max = Math.max(...labels.map(bottom));
     out.labels_clipped = labels.some((el) => rect(el).bottom > vh);
     out.labels_truncated = labels.filter((el) => el.scrollWidth > el.clientWidth)
       .map((el) => el.textContent);
     out.toolbar_columns =
-      getComputedStyle(document.querySelector("footer > div")).gridTemplateColumns.split(" ").length;
+      getComputedStyle(pill).gridTemplateColumns.split(" ").length;
+    out.cells_inside_pill = buttons.every((el) => {
+      const b = rect(el);
+      return b.left >= pr.left - 1 && b.right <= pr.right + 1;
+    });
     out.cell_width = Math.round(rect(buttons[0]).width);
     out.first_cell_left = Math.round(rect(buttons[0]).left);
     out.right_gap_px = Math.round(vw - rect(buttons[buttons.length - 1]).right);
@@ -137,8 +193,9 @@ def toolbar_buttons(labels):
         cells.append(
             '<button class="flex flex-col items-center w-full !bg-transparent group '
             'border-none outline-none shadow-none p-0 select-none">'
-            '<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] '
-            'bg-[#2a2a2a] text-gray-200 flex items-center justify-center mb-1 shadow-md"></div>'
+            '<div class="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] '
+            'bg-white/10 text-gray-100 group-hover:bg-white/20 flex items-center '
+            'justify-center mb-1 shadow-md"></div>'
             f'<span class="lbl text-[9px] sm:text-[10px] font-medium tracking-wide truncate '
             f'w-full text-center text-gray-400">{label}</span>'
             "</button>"
@@ -146,8 +203,21 @@ def toolbar_buttons(labels):
     return "\n        ".join(cells)
 
 
-def meeting_page(name, css_url, *, grid_class, labels, footer_style, shell_style, extra_css):
+def meeting_page(
+    name,
+    css_url,
+    *,
+    grid_class,
+    labels,
+    footer_style,
+    shell_style,
+    extra_css,
+    footer_class=None,
+    toolbar_class=None,
+):
     """The in-meeting shell: header, two tiles, footer toolbar."""
+    footer_class = footer_class or FOOTER_CLASS
+    toolbar_class = toolbar_class or TOOLBAR_CLASS
     return f"""<!doctype html>
 <html lang="en" data-case="{name}">
 <head><meta charset="utf-8">
@@ -159,22 +229,24 @@ def meeting_page(name, css_url, *, grid_class, labels, footer_style, shell_style
 </style></head>
 <body>
   <div id="root">
-    <div class="flex flex-col {shell_style} w-full bg-[#1a1a1a] text-white select-none overflow-hidden">
+    <div class="flex flex-col {shell_style} w-full bg-[#1a1a1a] text-white select-none overflow-hidden relative">
       <header class="px-3 sm:px-4 py-2 sm:py-4 border-b border-[#2a2a2a] flex justify-between items-center bg-[#1a1a1a]/80 shrink-0">
         <h1 class="text-base sm:text-lg font-semibold tracking-wide">VisualTalk Meeting</h1>
         <div class="text-xs sm:text-sm text-gray-400">#room-3302</div>
         <span class="text-sm text-gray-400">Joined as: Joe</span>
       </header>
       <main class="flex-1 overflow-hidden">
-        <div class="w-full h-full bg-[#0d0d0d] p-3 flex flex-col overflow-hidden relative">
+        <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] p-3 flex flex-col overflow-hidden relative">
           <div class="grid gap-3 w-full h-full grid-cols-1">
             <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video w-full h-full"></div>
-            <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video w-full h-full"></div>
+            <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video w-full h-full">
+              <div class="tilechip vt-tile-chip absolute left-2 bg-slate-900/85 px-2.5 py-0.5 rounded-md text-[11px] text-slate-200">Joe</div>
+            </div>
           </div>
         </div>
       </main>
-      <footer class="{FOOTER_CLASS}">
-        <div class="{TOOLBAR_CLASS.format(cols=grid_class)}">
+      <footer class="{footer_class}">
+        <div class="{toolbar_class.format(cols=grid_class)}">
         {toolbar_buttons(labels)}
         </div>
       </footer>
@@ -187,11 +259,12 @@ def meeting_page(name, css_url, *, grid_class, labels, footer_style, shell_style
 
 
 def dashboard_page(name, css_url, extra_css):
-    """MainWindow's mobile shell: scrollable main + fixed bottom tab bar."""
+    """MainWindow's mobile shell: scrollable main + floating bottom tab pill."""
     tab = (
-        '<button class="flex flex-col items-center p-2 rounded-lg text-gray-400">'
+        '<button class="flex flex-1 flex-col items-center justify-center gap-0.5 '
+        'px-3 py-1.5 rounded-full text-gray-400">'
         '<svg class="w-5 h-5"></svg>'
-        '<span class="tlabel text-[8px] font-medium">{}</span></button>'
+        '<span class="tlabel text-[10px] font-medium leading-none">{}</span></button>'
     )
     tabs = "".join(tab.format(l) for l in ("Home", "Meetings", "Settings"))
     return f"""<!doctype html>
@@ -201,9 +274,9 @@ def dashboard_page(name, css_url, extra_css):
 <link rel="stylesheet" href="{css_url}">
 <style>
 {extra_css}
-  /* the app's pb-[env(...)] / pb-[calc(4rem+env(...))] written out */
-  .tabbar {{ padding-bottom: {INSET_BOTTOM}px; }}
-  .scroll {{ padding-bottom: calc(4rem + {INSET_BOTTOM}px); }}
+  /* the app's pb-[calc(0.75rem+env(...))] / pb-[calc(6rem+env(...))] written out */
+  .tabbar {{ padding-bottom: calc(0.75rem + {INSET_BOTTOM}px); }}
+  .scroll {{ padding-bottom: calc(6rem + {INSET_BOTTOM}px); }}
 </style></head>
 <body>
   <div id="root">
@@ -211,8 +284,10 @@ def dashboard_page(name, css_url, extra_css):
       <main class="scroll flex-1 flex flex-col overflow-y-auto bg-[#111111]">
         <div style="height:2000px" class="shrink-0">tall content</div>
       </main>
-      <div class="tabbar md:hidden fixed bottom-0 left-0 right-0 bg-[#1c1c1c] border-t border-gray-800/40 flex justify-around items-center py-2 z-50">
+      <div class="tabbar md:hidden fixed inset-x-0 bottom-0 z-50 px-4 pointer-events-none">
+        <div class="vt-floating-bar pointer-events-auto mx-auto max-w-sm flex justify-around items-center gap-1 rounded-full p-1.5">
         {tabs}
+        </div>
       </div>
     </div>
   </div>
@@ -278,7 +353,13 @@ def build_cases(css_url, include_before):
     """Every case, with the invariants it has to satisfy."""
     # The bundle already puts padding-top: env(...) on #root; a literal 64px
     # stands in for it, because desktop Chrome always reports env() as 0.
-    after_insets = f"  #root {{ padding-top: {INSET_TOP}px; }}\n"
+    after_insets = (
+        f"  #root {{ padding-top: {INSET_TOP}px; }}\n"
+        # env() is 0 in desktop Chrome, so the system-bar inset is written out
+        # for the things that read it: the bar's own padding, and the tile-chip
+        # lift (`--vt-bar-lift`, App.css) that keeps names clear of the bar.
+        f"  .vt-meeting-stage {{ --vt-bar-lift: calc(4.5rem + {INSET_BOTTOM}px); }}\n"
+    )
     # The pre-fix rules: insets as body padding, 100vh child, pb-[4rem].
     before_insets = (
         f"  html, body {{ height: 100vh; box-sizing: border-box;"
@@ -308,8 +389,20 @@ def build_cases(css_url, include_before):
                 ("labels_clipped", "is", False, "labels not cut by the viewport"),
                 ("labels_bottom_max", "le", phone_h - INSET_BOTTOM, "labels above the nav bar"),
                 ("toolbar_columns", "eq", 6, "one column per rendered button"),
-                ("first_cell_left", "le", 8, "first cell at the left edge"),
-                ("right_gap_px", "le", 8, "last cell at the right edge"),
+                ("cells_inside_pill", "is", True, "every cell inside the floating bar"),
+                # The floating translucent pill (2026-12-28): inset from the
+                # screen edges, lifted clear of the navigation bar, blurred and
+                # translucent rather than an opaque full-bleed band.
+                ("pill_left_gap", "ge", 8, "bar inset from the left edge"),
+                ("pill_right_gap", "ge", 8, "bar inset from the right edge"),
+                ("pill_bottom_gap", "ge", INSET_BOTTOM + 8, "bar floats above the nav bar"),
+                ("pill_radius", "ge", 20, "bar is a rounded pill"),
+                ("pill_blur", "contains", "blur", "bar blurs what is behind it"),
+                ("pill_bg_alpha", "lt", 1, "bar background is translucent"),
+                # The stage runs BEHIND the bar (that is what the blur blurs),
+                # and the bottom row's name chip is lifted clear of it.
+                ("stage_behind_pill", "is", True, "video runs behind the floating bar"),
+                ("tile_label_clears_pill", "is", True, "tile name chip above the bar"),
             ],
         },
         {
@@ -321,6 +414,12 @@ def build_cases(css_url, include_before):
             "expect": [
                 ("tabbar_overflow_px", "eq", 0, "tab bar inside the viewport"),
                 ("tabbar_label_bottom", "le", phone_h - INSET_BOTTOM, "tab labels above the nav bar"),
+                ("pill_left_gap", "ge", 8, "tab pill inset from the left edge"),
+                ("pill_right_gap", "ge", 8, "tab pill inset from the right edge"),
+                ("pill_bottom_gap", "ge", INSET_BOTTOM + 8, "tab pill floats above the nav bar"),
+                ("pill_radius", "ge", 20, "tab pill is rounded"),
+                ("pill_blur", "contains", "blur", "tab pill blurs what is behind it"),
+                ("pill_bg_alpha", "lt", 1, "tab pill background is translucent"),
             ],
         },
         {
@@ -340,6 +439,10 @@ def build_cases(css_url, include_before):
                 ("footer_overflow_px", "eq", 0, "footer inside the viewport"),
                 ("toolbar_columns", "eq", 7, "7 Community desktop buttons"),
                 ("labels_clipped", "is", False, "labels not cut by the viewport"),
+                ("pill_left_gap", "ge", 8, "desktop bar floats inside the window"),
+                ("pill_blur", "contains", "blur", "desktop bar blurs what is behind it"),
+                ("stage_behind_pill", "is", True, "video runs behind the desktop bar"),
+                ("tile_label_clears_pill", "is", True, "desktop tile name chip above the bar"),
             ],
         },
     ]
@@ -356,6 +459,8 @@ def build_cases(css_url, include_before):
                 footer_style=before_footer,
                 shell_style="pre-shell",
                 extra_css=before_insets,
+                footer_class=LEGACY_FOOTER_CLASS,
+                toolbar_class=LEGACY_TOOLBAR_CLASS,
             ),
             # The reproducer must keep reproducing, or it proves nothing.
             "expect": [
@@ -371,20 +476,56 @@ def verdict(value, kind, target):
         return value == target
     if kind == "le":
         return value <= target
+    if kind == "ge":
+        return value >= target
+    if kind == "lt":
+        return value < target
     if kind == "gt":
         return value > target
     if kind == "is":
         return value is target
+    if kind == "contains":
+        return isinstance(value, str) and target in value
     raise ValueError(f"unknown expectation kind {kind}")
 
 
 def check_mirror():
     """Fail when the app's classes moved and this harness would test a fossil."""
     sources = {
-        "src/App.css": [r"#root\s*\{[^}]*padding-top:\s*env\(safe-area-inset-top\)"],
-        "src/MeetingView.jsx": [r'h-full', r"pb-\[calc\(0\.5rem\+env\(safe-area-inset-bottom\)\)\]"],
-        "src/MainWindow.jsx": [r'class="flex h-full'],
-        "src/components/MeetingToolbar.jsx": [r"GRID_COLS", r"grid-cols-6", r"grid-cols-9"],
+        "src/App.css": [
+            r"#root\s*\{[^}]*padding-top:\s*env\(safe-area-inset-top\)",
+            # the floating-bar surface, incl. the -webkit- prefix iOS 15 needs
+            r"\.vt-floating-bar\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(",
+            r"\.vt-floating-bar\s*\{[^}]*backdrop-filter:\s*blur\(",
+            r"\.vt-floating-bar\s*\{[^}]*background-color:\s*rgba\(",
+            # the stage lift the tile name chips read
+            r"\.vt-meeting-stage\s*\{[^}]*--vt-bar-lift:",
+            r"\.vt-tile-chip\s*\{[^}]*var\(--vt-tile-lift",
+        ],
+        "src/components/VideoGrid.jsx": [
+            r"vt-meeting-stage",
+            r"vt-tile-chip",
+            r"vt-thumbstrip",
+        ],
+        "src/MeetingView.jsx": [
+            r'h-full',
+            r"pb-\[calc\(0\.5rem\+env\(safe-area-inset-bottom\)\)\]",
+            # the bar floats over the stage instead of sitting below it
+            r"absolute inset-x-0 bottom-0 w-full px-3",
+        ],
+        "src/MainWindow.jsx": [
+            r'class="flex h-full',
+            r'class="tabbar md:hidden fixed inset-x-0 bottom-0',
+            r"vt-floating-bar",
+        ],
+        "src/components/MeetingToolbar.jsx": [
+            r"GRID_COLS",
+            r"grid-cols-6",
+            r"grid-cols-9",
+            r"vt-floating-bar",
+            r"rounded-\[28px\]",
+            r"w-10 h-10 sm:w-12 sm:h-12",
+        ],
     }
     problems = []
     for rel, patterns in sources.items():
@@ -488,7 +629,7 @@ def main():
             for metric, kind, target, label in case["expect"]:
                 value = got.get(metric)
                 ok = value is not None and verdict(value, kind, target)
-                symbol = {"eq": "==", "le": "<=", "gt": ">", "is": "is"}[kind]
+                symbol = {"eq": "==", "le": "<=", "ge": ">=", "lt": "<", "gt": ">", "is": "is", "contains": "has"}[kind]
                 rows.append((case["name"], label, value, f"{symbol} {target}", ok))
                 if not ok:
                     failures += 1

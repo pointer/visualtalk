@@ -34,7 +34,11 @@ export function MeetingToolbar(props) {
     (IS_PRO_EDITION && props.canStream?.() ? 1 : 0);
   const gridCols = () => GRID_COLS[buttonCount()] || GRID_COLS[9];
   return (
-    <div class={`max-w-lg mx-auto grid ${gridCols()} gap-x-0.5 justify-items-center items-start`}>
+    /* The bar IS the pill: `.vt-floating-bar` (App.css) paints the translucent,
+       blurred surface, and the utilities here give it its inset, rounded shape.
+       The opaque `bg-[#1c1c1c]` band it used to sit on is gone, so on a phone
+       it reads like the bottom bar of YouTube / WhatsApp. */
+    <div class={`vt-floating-bar max-w-lg mx-auto grid ${gridCols()} gap-x-0.5 justify-items-center items-start rounded-[28px] px-1 py-2 leading-tight sm:px-3 sm:py-2.5`}>
 
       {/* 1. Mute */}
       <button
@@ -42,10 +46,10 @@ export function MeetingToolbar(props) {
         title={props.isMuted() ? t("toolbar.unmute") : t("toolbar.mute")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
-        <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+        <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
           props.isMuted()
             ? "bg-red-500 text-white"
-            : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+            : "bg-white/10 text-gray-100 group-hover:bg-white/20"
         }`}>
           {props.isMuted() ? (
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,10 +75,10 @@ export function MeetingToolbar(props) {
         title={props.isCameraOff() ? t("toolbar.startVideo") : t("toolbar.stopVideo")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
-        <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+        <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
           props.isCameraOff()
             ? "bg-red-500 text-white"
-            : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+            : "bg-white/10 text-gray-100 group-hover:bg-white/20"
         }`}>
           {props.isCameraOff() ? (
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,10 +104,10 @@ export function MeetingToolbar(props) {
           title={props.isSharingScreen() ? t("toolbar.stopShare") : t("toolbar.share")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
         >
-          <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+          <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
             props.isSharingScreen()
               ? "bg-green-600 text-white"
-              : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+              : "bg-white/10 text-gray-100 group-hover:bg-white/20"
           }`}>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -123,10 +127,10 @@ export function MeetingToolbar(props) {
         title={props.isHandRaised() ? t("toolbar.lowerHand") : t("toolbar.raiseHand")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
-        <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+        <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
           props.isHandRaised()
             ? "bg-yellow-500 text-white"
-            : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+            : "bg-white/10 text-gray-100 group-hover:bg-white/20"
         }`}>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
@@ -145,10 +149,10 @@ export function MeetingToolbar(props) {
         title={t("toolbar.chat")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
       >
-        <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+        <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
           props.chatOpen()
             ? "bg-blue-600 text-white"
-            : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+            : "bg-white/10 text-gray-100 group-hover:bg-white/20"
         }`}>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -176,10 +180,10 @@ export function MeetingToolbar(props) {
         title={t("toolbar.people")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
       >
-        <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+        <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
           props.peopleOpen()
             ? "bg-blue-600 text-white"
-            : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+            : "bg-white/10 text-gray-100 group-hover:bg-white/20"
         }`}>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3" />
@@ -214,10 +218,10 @@ export function MeetingToolbar(props) {
           title={t("toolbar.record")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
         >
-          <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+          <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
             props.isRecording()
               ? "bg-red-600 text-white animate-pulse"
-              : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+              : "bg-white/10 text-gray-100 group-hover:bg-white/20"
           }`}>
             {props.isRecording() ? (
               /* Stop icon (square) */
@@ -252,10 +256,10 @@ export function MeetingToolbar(props) {
           title={t("toolbar.stream")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
         >
-          <div class={`w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+          <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
             props.isStreaming()
               ? "bg-red-600 text-white animate-pulse"
-              : "bg-[#2a2a2a] text-gray-200 group-hover:bg-[#3a3a3a]"
+              : "bg-white/10 text-gray-100 group-hover:bg-white/20"
           }`}>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.9 8.9a4.5 4.5 0 000 6.2M5.6 5.6a9 9 0 000 12.8M15.1 8.9a4.5 4.5 0 010 6.2M18.4 5.6a9 9 0 010 12.8M12 12h.01" />
@@ -279,7 +283,7 @@ export function MeetingToolbar(props) {
         title={t("toolbar.leave")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-[16px] sm:rounded-[18px] bg-red-600 hover:bg-red-700 text-white flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-red-600 hover:bg-red-700 text-white flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
