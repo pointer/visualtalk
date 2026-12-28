@@ -245,10 +245,11 @@ in this file they are referenced as §5.1 … §5.12.
     `pnpm android:*`.
 11. **No secrets in the frontend or config.** API keys and JWT signing live in Rust behind
     `#[tauri::command]`.
-12. **`ITSAppUsesNonExemptEncryption` differs per edition on purpose.** CE `<false/>`; Pro
-    currently `<false/>` under an explicit owner decision (2026-12-08) whose comment block
-    explains the revert path. Do not "sync" the two files, and do not flip the key during an
-    unrelated task — read `docs/export-compliance-pro.md` §6 first.
+12. **`ITSAppUsesNonExemptEncryption` is declared per edition on purpose — the values are
+    the same, the reasons are not.** Both files read `<false/>`: CE because its binary has
+    no custom crypto, Pro under an explicit owner decision (2026-12-08) whose comment block
+    explains the revert path. Do not "sync" the two files, and do not flip the key during
+    an unrelated task — read `docs/export-compliance-pro.md` §6 first.
 
 ## 6. Failure catalogue
 
@@ -372,7 +373,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Play production access **denied** — "More testing required" | the closed test had no engaged testers and no feedback-driven update; the gate is not a stopwatch | ship a feedback-driven closed-test update, keep ≥ the console minimum engaged for ≥14 more days, keep a dated feedback→change list, then re-apply (`play-store-submission` §7, 2026-12-09 entry) |
 | Testers opted in but the app still looks "untested" | opt-ins were counted, installs and opens were not; the published minimum is **12 continuous** testers, not 20 | run `docs/play-tester-feedback-kit.md` (form + group + `feedback-log.csv`), ship the update mid-window, and log `feedback_at` per tester |
 | Version numbers disagree between desktop and Play | Android versionCode can never be reused | `tauri.conf.json` is the source; bump both channels together next opportunity |
-| Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only | read `docs/export-compliance-pro.md` §6/§7 before touching the key |
+| Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only — note both plists now read `<false/>` for **different** reasons (CE: no custom crypto; Pro: the 2026-12-08 exempt mass-market owner decision), so identical values are not a bug to fix | read `docs/export-compliance-pro.md` §6/§7 before touching the key; do not "sync" the two files (§5.12) |
 | Compliance → Digital Services Act reads **Rejected** and the EU stays dark | trader contact could not be verified: the account is an individual at a home address, while the proof uploaded was the company's Kbis at its registered office | owner chose **path B** on 2026-12-10 — organisation enrolment for Miradata SASU (D-U-N-S + Kbis in hand), unhurried; sequence, prerequisites and the note to Apple in `docs/apple-org-migration.md` |
 | Console says **Rejected** / rows read "Trader Status Not Provided", but is the app actually on sale? | the Console state and per-app rows are **not** the storefront's truth, and they lag (2026-12-10 `Rejected` → EU live on 2026-12-11 with no Console re-read) | verify from **outside**: `curl 'https://itunes.apple.com/lookup?bundleId=com.katebg.visualtalk&country=fr'` (also `de`, `us`) — `resultCount: 1` **is** the proof the storefront lists it, and it also returns the live `version`, `releaseDate` and `sellerName`. Never conclude availability from a Console row alone. For the **version** date read `currentVersionReleaseDate`, not `releaseDate` — the latter never changes (it is the first release, 2026-11-23; 3.4.0 shipped 2026-12-12) |
 | Paid Apps Agreement "Processing" while the EU stays dark | a banking/payout hold, not the EU gate — free apps ride the Free Apps Agreement | wait out the 24 h and fix the DSA declaration instead of re-editing banking |

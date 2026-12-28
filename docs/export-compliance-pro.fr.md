@@ -569,6 +569,15 @@ Questionnaire ASC (App Encryption Declaration) avec NO :
 3. « Utilise-t-elle du chiffrement propriétaire ou non standard ? » →
    **Non.**
 
+**Quand le questionnaire apparaît.** Avec `<false/>` dans l'`Info.plist` de
+l'application compilée, App Store Connect considère le build comme déclarant
+l'absence de chiffrement non exempté et n'affiche pas le questionnaire de
+conformité à l'exportation à chaque soumission. Les trois réponses ci-dessus
+sont ce qu'affirme ce `NO`, et ce qu'il faut donner chaque fois qu'App Store
+Connect pose la question — par exemple pour une archive compilée avant le
+2026-12-08, dont la clé embarquée est encore `<true/>` (elle doit alors être
+déclarée YES, Q2 « Non »).
+
 **Chemin de retour — à utiliser si le conseil n'est pas d'accord.** Un
 élément reste dû : un avis écrit soit (a) que le produit n'est **pas soumis à
 l'EAR** (conclusion de compétence du §3 — issue attendue pour un logiciel
@@ -622,7 +631,9 @@ limité au chiffrement de l'OS / usage exempt).
 - [x] Statut de commerçant DSA approuvé pour le dossier (Compliance →
       Digital Services Act) avant soumission ; les 27 États UE restent
       bloqués tant que non (leçon du blocage iOS CE du 2026-11-23 ; voir
-      §5).
+      §5). **Satisfait en pratique le 2026-12-11** — l'application est
+      listée dans les boutiques FR/DE. L'état de la ligne Console elle-même
+      n'a pas encore été relevé (voir le bloc du 2026-12-11 au §5).
 - [x] Confirmation que les crates RustCrypto sont les seuls composants
       cryptographiques du binaire Pro (vérifié via `cargo tree`, cf. §2 ;
       `ring` présent uniquement comme TLS transitive).

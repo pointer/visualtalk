@@ -79,43 +79,51 @@
         <true/>
     </dict>
 
-    <!-- EXPORT COMPLIANCE
+    <!-- EXPORT COMPLIANCE — COMMUNITY EDITION (declares NO)
          `ITSAppUsesNonExemptEncryption = NO` means "this app uses no encryption
          that is *non-exempt*" — i.e. either none at all, or only cryptography
          that qualifies for an exemption / license exception. It does NOT claim
          the app uses no cryptography. Setting it here makes App Store Connect
          stop asking the export-compliance question on every submission.
 
-         VisualTalk's complete cryptographic inventory:
+         The CE binary's complete cryptographic surface:
 
            1. TLS on wss:// to the LiveKit server (rustls → aws-lc-rs/ring).
            2. DTLS-SRTP for media, implemented by the WebRTC/LiveKit stack.
-           3. AES-GCM end-to-end encryption of chat and file transfers (Pro).
-           4. HMAC-SHA256 over the locally-minted connection JWT (token.rs) —
+           3. HMAC-SHA256 over the locally-minted connection JWT (token.rs) —
               authentication/integrity only, no confidentiality.
+
+         The PRO EDITION adds the following. Both are compile-time gated behind
+         the `e2ee` / `pro` features, so neither is reachable in a CE binary:
+           4. AES-256-GCM end-to-end encryption of chat and file transfers.
            5. HTTPS to a user-configured AI endpoint.
 
-         All of it uses standard, publicly documented algorithms (TLS, SRTP,
-         AES, HMAC-SHA2) rather than any proprietary or custom cipher, and the
-         source is publicly available. That places it under the mass-market /
-         publicly-available provisions — the Note to Category 5 Part 2 and
-         License Exception ENC (15 CFR 740.17) — which is the exemption Apple's
-         "non-exempt" wording refers to. Hence NO.
+         Everything above uses standard, publicly documented algorithms (TLS,
+         SRTP, AES, HMAC-SHA2) rather than any proprietary or custom cipher, and
+         the CE source is publicly available. That places CE under the
+         mass-market / publicly-available provisions — the Note to Category 5
+         Part 2 and License Exception ENC (15 CFR 740.17) — which is the
+         exemption Apple's "non-exempt" wording refers to. Hence NO.
 
-         TWO CAVEATS BEFORE YOU SHIP:
+         CAVEATS (the full reasoning is tracked in
+         docs/export-compliance-pro.md):
 
-         a) This is a legal determination, not an engineering one. The reasoning
-            above is the standard position for a video-calling app and is the
-            one Apple's own guidance points at, but confirm it with counsel —
-            especially item 3, since E2EE of user content is confidentiality of
-            data rather than transport-only protection, which is the one place a
-            stricter reading could differ.
+         a) This is a legal determination, not an engineering one. Confirm with
+            counsel — especially the Pro edition's E2EE (item 4), where E2EE of
+            user content is confidentiality of data rather than transport-only
+            protection, the one place a stricter reading could differ. The Pro
+            record's own declaration and revert path are in
+            docs/export-compliance-pro.md §6 — do NOT "sync" this key between
+            Info.plist and Info-pro.plist.
 
-         b) If you rely on License Exception ENC, BIS requires an annual
-            self-classification report (due 1 February each year, to
-            crypt@bis.doc.gov and ENC Regs Self-classification Reporting). That
-            obligation attaches to the exporter — Miradata — not to Apple, and
-            filing it is easy to overlook. Confirm whether it applies to you.
+         b) If the product is held subject to the US EAR and relies on License
+            Exception ENC, BIS requires an annual mass-market self-classification
+            report (Supplement No. 8 to Part 742; CSV to
+            crypt-supp8@bis.doc.gov and enc@nsa.gov, due 1 February for the
+            preceding calendar year — retrospective, never a release gate). The
+            packet's §3 concludes the product is likely NOT subject to the EAR,
+            so the report may not attach at all; confirm with counsel before
+            filing.
 
          If counsel concludes the app does use non-exempt encryption, set this
          to <true/> and answer the questionnaire in App Store Connect instead. -->

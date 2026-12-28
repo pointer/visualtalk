@@ -509,6 +509,14 @@ ASC questionnaire (App Encryption Declaration) with NO:
    published algorithms only, per §2).
 3. "Does it use proprietary or non-standard encryption?" → **No**.
 
+**When the questionnaire appears.** With `<false/>` in the built app's
+`Info.plist`, App Store Connect treats the build as declaring no non-exempt
+encryption and does not present the per-submission export-compliance
+questionnaire. The three answers above are what that `NO` asserts, and what to
+give whenever App Store Connect does prompt — for example for an archive built
+before 2026-12-08, whose bundled key is still `<true/>` (that archive must be
+answered as YES, Q2 "No").
+
 **Revert path — use this if counsel dissents.** One artifact is still owed:
 a written opinion that either (a) the product is **not subject to the EAR**
 (the §3 jurisdiction conclusion — the expected outcome for French-origin
