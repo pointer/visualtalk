@@ -1,9 +1,11 @@
 # VisualTalk 3.4.4 — per-channel release notes
 
-Status: **BUILT + validated 2026-12-28 — NOT uploaded.**
-Play: 3.4.3 (`3040300`) is on closed testing (Alpha) only; the production-access
-application filed 2026-12-23 is **in review**. App Store: **3.4.3 live** since
-2026-12-24T22:19:21Z.
+Status: **SUBMITTED to both stores 2026-12-28 (owner-reported) — NOT live yet.**
+Play: 3.4.4 (`3040400`) on closed testing (Alpha) only — the public listing is
+still HTTP 404 and the production-access application (filed 2026-12-23) is
+**in review**. App Store: 3.4.4 **in review** — the storefront still serves
+**3.4.3** (`2026-12-24T22:19:21Z`). Desktop: `App v3.4.4` **published**
+2026-12-28T11:17:22Z and the downloads page is live.
 
 ## 0. Artifacts
 
@@ -92,6 +94,29 @@ is by design and nothing is public until **Publish** is clicked.
 Remaining human steps: **Publish** the draft →
 `python3 scripts/build-downloads-page.py --tag v3.4.4` → **`pnpm cf:site`** (which
 also ships the 3.4.3 site copy committed in `687a592`) → fetch the live pages.
+
+**Done 2026-12-28 (owner):** the draft was published (`App v3.4.4` is **Latest**,
+2026-12-28T11:17:22Z), the downloads page was regenerated (`a56e34a`, 9 assets,
+`SHA256SUMS.txt` lists them — `visualtalk_3.4.4_aarch64.dmg`
+`19a8ceb7…`) and `pnpm cf:site` ran: the live `/downloads/` shows 3.4.4, while
+`/how-to/` and `llms.txt` correctly still say 3.4.3 — that copy tracks the App
+Store.
+
+## 0.3 Post-upload readings (2026-12-28, from outside)
+
+| Check | Reading | Means |
+| --- | --- | --- |
+| `gh release list` | `App v3.4.4` — **Latest**, 2026-12-28T11:17:22Z, 9 assets | the desktop channel is live |
+| `https://visualtalk.app/downloads/` | 35 references to 3.4.4 | the site flip for downloads is live |
+| `https://visualtalk.app/how-to/`, `/llms.txt` | **3.4.3** | correct — those track the App Store, which still serves 3.4.3 |
+| `itunes.apple.com/lookup?bundleId=com.katebg.visualtalk&country=fr` | `version` 3.4.3, `currentVersionReleaseDate` 2026-12-24T22:19:21Z | 3.4.4 is **in review / not released** yet |
+| `play.google.com/store/apps/details?id=com.katebg.visualtalk` | **HTTP 404** | closed testing only, as intended |
+
+The Play alpha upload and the App Store submission are **owner-reported**: neither
+is visible from outside until the store changes (the App Store release will show
+as `version 3.4.4` in the lookup; Play stays 404 until a production release).
+When the App Store releases 3.4.4: swap `/how-to/` EN+FR (prose **and** JSON-LD
+step 1) and `/llms.txt` to 3.4.4, redeploy, and confirm with the lookup.
 
 ## 1. Google Play — "What's new" (limit 500 characters per language)
 
