@@ -1,20 +1,43 @@
 # VisualTalk 3.4.4 — per-channel release notes
 
-Status: **PREPARED 2026-12-27 — version bumped, not built, not uploaded.**
+Status: **BUILT + validated 2026-12-28 — NOT uploaded.**
 Play: 3.4.3 (`3040300`) is on closed testing (Alpha) only; the production-access
 application filed 2026-12-23 is **in review**. App Store: **3.4.3 live** since
 2026-12-24T22:19:21Z.
 
 ## 0. Artifacts
 
-Not built yet. Record size and SHA-256 here after the build (⚠️ the
-`tauri android build` wrapper does not report completion even when the bundle is
-written — validate with `bundletool` + `jarsigner` instead of trusting the log):
+Built and validated **2026-12-28**, **NOT uploaded**:
 
 | Store | File | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Play | `product-release/play/VisualTalk-3.4.4-3040400-universal-signed.aab` | TBD | TBD |
-| App Store | `product-release/ios/VisualTalk-3.4.4-com.katebg.visualtalk.ipa` | TBD | TBD |
+| Play | `product-release/play/VisualTalk-3.4.4-3040400-universal-signed.aab` | 42,235,753 B | `28529f342187853c7895900714dbed296876a4a182e7310d654209b9e5c524a8` |
+| App Store | `product-release/ios/VisualTalk-3.4.4-com.katebg.visualtalk.ipa` | 7,858,561 B | `05fc5b41b76acf0287f6e5d6bdae5df3d89984a02c0d404d79f2611a14c7bb3b` |
+
+Both copied to `~/Backups/` with the same hashes.
+
+Verification actually run (2026-12-28):
+
+- **AAB** — `bundletool validate` OK; `bundletool dump manifest` →
+  `com.katebg.visualtalk`, **versionCode 3040400**, **versionName 3.4.4**,
+  minSdk 26 / targetSdk 37; ABIs arm64-v8a, armeabi-v7a, x86 (the same set 3.4.3
+  shipped — x86_64 is not in the bundle); `jarsigner -verify` →
+  **"jar verified."** with the upload key `CN=VisualTalk Upload Key`
+  (`3F:83:5B:92…:EF`); `setup-pro.py --check` confirms the **Community stub**.
+- **IPA** — `CFBundleShortVersionString` / `CFBundleVersion` **3.4.4**,
+  `com.katebg.visualtalk` (CE, not the Pro bundle), `get-task-allow=false`,
+  `ITSAppUsesNonExemptEncryption=false`, MinimumOSVersion 15.0, Team
+  `DYH963CSCN`, `Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)`,
+  profile `iOS Team Store Provisioning Profile: com.katebg.visualtalk`.
+
+Build notes, 2026-12-28: `pnpm android:init` regenerated `gen/android` and pinned
+3040400 — and `keystore.properties` was missing again (restored from
+`~/Keys/visualtalk-play/`). The backgrounded `tauri android build` was
+**suspended waiting for tty input** (`suspended (tty input)`) even under `nohup`;
+by then the universal AAB was already written and `jarsigner` verified it — a
+future build should run in the foreground or with `</dev/null` (the iOS build with
+`</dev/null` finished cleanly). `tauri android build` still printed no completion
+line, as before.
 
 Already applied on 2026-12-27:
 
