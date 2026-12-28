@@ -69,6 +69,30 @@ Already applied on 2026-12-27:
 
 `3040300` is consumed; the next upload must carry **3040400**.
 
+## 0.2 GitHub release — the desktop channel (draft, 9 assets, 2026-12-28)
+
+Tag `v3.4.4` → `cdf2efc`, run **52268186507**. `releaseDraft: true`, so the draft
+is by design and nothing is public until **Publish** is clicked.
+
+- First attempt: `license-audit`, `android`, `desktop (ubuntu)` and
+  `desktop (windows)` green; **iOS and both macOS desktop legs were cancelled
+  before starting** — *"The job was not acquired by Runner of type hosted even
+  after multiple attempts"* / macOS capacity constraints. Infra, not a failure of
+  the tree.
+- `gh run rerun 52268186507 --failed` → all three acquired runners and
+  succeeded. **All 7 jobs green.**
+- Draft assets (9): `visualtalk_3.4.4_aarch64.dmg` 13,341,506 B,
+  `visualtalk_3.4.4_x64.dmg` 13,938,501 B, `visualtalk_3.4.4_aarch64.app.tar.gz`
+  13,300,113 B, `visualtalk_3.4.4_x64.app.tar.gz` 13,905,601 B,
+  `visualtalk_3.4.4_x64-setup.exe` 9,197,338 B, `visualtalk_3.4.4_x64_en-US.msi`
+  13,156,352 B, `visualtalk-3.4.4-1.x86_64.rpm` 16,818,895 B,
+  `visualtalk_3.4.4_amd64.deb` 16,813,718 B, `visualtalk_3.4.4_amd64.AppImage`
+  95,390,200 B.
+
+Remaining human steps: **Publish** the draft →
+`python3 scripts/build-downloads-page.py --tag v3.4.4` → **`pnpm cf:site`** (which
+also ships the 3.4.3 site copy committed in `687a592`) → fetch the live pages.
+
 ## 1. Google Play — "What's new" (limit 500 characters per language)
 
 **en-US** (273 characters):
