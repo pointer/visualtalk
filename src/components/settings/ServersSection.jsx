@@ -36,6 +36,12 @@ export function ServersSection() {
   // Server waiting for the delete confirmation (in-app modal, not a native
   // `confirm()`: those look out of place and differ per webview).
   const [pendingDelete, setPendingDelete] = createSignal(null);
+  // "Test connection" outcome inside the dialog: null | { ok, message }.
+  const [testing, setTesting] = createSignal(false);
+  const [testResult, setTestResult] = createSignal(null);
+  // Undo offer after a delete (the removed profile is kept in Rust).
+  const [undoAvailable, setUndoAvailable] = createSignal(false);
+  let undoTimer = null;
 
   const servers = () => book()?.servers ?? [];
   // The server the dropdown shows — the default one, or the first when the
@@ -69,14 +75,17 @@ export function ServersSection() {
   };
   onMount(() => document.addEventListener("keydown", onKeyDown));
   onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+  onCleanup(() => clearTimeout(undoTimer));
 
   const startAdd = () => {
     setDraftError("");
+    setTestResult(null);
     setDraft({ ...EMPTY_DRAFT });
   };
 
   const startEdit = (server) => {
     setDraftError("");
+    setTestResult(null);
     setDraft({
       id: server.id,
       name: server.name,
@@ -90,7 +99,57 @@ export function ServersSection() {
 
   const closeDraft = () => {
     setDraftError("");
+    setTestResult(null);
     setDraft(null);
+  };
+
+  // Ask Rust to try the credentials typed in the dialog against the server,
+  // without saving them: catches a wrong URL, key or secret here rather than in
+  // a failed meeting later. A blank secret on an existing server uses the
+  // stored one.
+  const testServer = async () => {
+    const d = draft();
+    if (!d || testing()) return;
+    setTesting(true);
+    setTestResult(null);
+    try {
+      await invoke("test_server", {
+        server: {
+          id: d.id,
+          name: d.name,
+          url: d.url,
+          api_key: d.api_key,
+          api_secret: d.api_secret,
+          token_issuer_url: d.token_issuer_url,
+        },
+      });
+      setTestResult({ ok: true, message: t("settings.servers.testOk") });
+    } catch (err) {
+      setTestResult({ ok: false, message: errorMessage(err) });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const scheduleUndo = () => {
+    clearTimeout(undoTimer);
+    setUndoAvailable(true);
+    undoTimer = setTimeout(() => setUndoAvailable(false), 8000);
+  };
+
+  const undoDelete = async () => {
+    if (busy()) return;
+    clearTimeout(undoTimer);
+    setUndoAvailable(false);
+    setBusy(true);
+    try {
+      applyBook(await invoke("restore_server"));
+      flash(t("settings.servers.restored"));
+    } catch (err) {
+      setStatus(`❌ ${errorMessage(err)}`);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const updateDraft = (field, value) => setDraft({ ...draft(), [field]: value });
@@ -145,6 +204,7 @@ export function ServersSection() {
       applyBook(await invoke("delete_server", { serverId: server.id }));
       if (draft()?.id === server.id) closeDraft();
       flash(t("settings.servers.deleted"));
+      scheduleUndo();
     } catch (err) {
       setStatus(`❌ ${errorMessage(err)}`);
     } finally {
@@ -341,6 +401,15 @@ export function ServersSection() {
                   <p class="text-xs text-gray-500">{t("settings.tokenIssuerHint")}</p>
                 </div>
 
+                <Show when={testResult()}>
+                  <p
+                    role="status"
+                    class={`text-xs ${testResult().ok ? "text-emerald-400" : "text-red-400"}`}
+                  >
+                    {testResult().message}
+                  </p>
+                </Show>
+
                 <Show when={draftError()}>
                   <p role="alert" class="text-xs text-red-400">
                     {draftError()}
@@ -348,21 +417,31 @@ export function ServersSection() {
                 </Show>
               </div>
 
-              <div class="flex shrink-0 items-center justify-end gap-2 border-t border-gray-800 bg-[#181818] px-6 py-4">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-t border-gray-800 bg-[#181818] px-6 py-4">
                 <button
                   type="button"
-                  onClick={closeDraft}
-                  class="px-4 py-2 text-sm font-medium text-gray-400 transition hover:text-white"
+                  onClick={testServer}
+                  disabled={busy() || testing()}
+                  class="rounded-md border border-[#404040] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#292929] disabled:opacity-50"
                 >
-                  {t("common.cancel")}
+                  {testing() ? t("settings.servers.testing") : t("settings.servers.test")}
                 </button>
-                <button
-                  type="submit"
-                  disabled={busy()}
-                  class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
-                >
-                  {busy() ? t("settings.saving") : t("settings.servers.save")}
-                </button>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={closeDraft}
+                    class="px-4 py-2 text-sm font-medium text-gray-400 transition hover:text-white"
+                  >
+                    {t("common.cancel")}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={busy()}
+                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
+                  >
+                    {busy() ? t("settings.saving") : t("settings.servers.save")}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -396,6 +475,19 @@ export function ServersSection() {
           class={`mt-4 text-center text-sm ${status().startsWith("❌") ? "text-red-400" : "text-emerald-400"}`}
         >
           {status()}
+        </div>
+      </Show>
+
+      <Show when={undoAvailable()}>
+        <div class="mt-2 flex justify-center">
+          <button
+            type="button"
+            onClick={undoDelete}
+            disabled={busy()}
+            class="rounded-md border border-[#404040] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#292929] disabled:opacity-50"
+          >
+            {t("settings.servers.undo")}
+          </button>
         </div>
       </Show>
 

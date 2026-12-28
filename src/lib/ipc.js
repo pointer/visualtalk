@@ -152,6 +152,8 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
  * @property {ServerBookView} list_servers
  * @property {ServerBookView} save_server
  * @property {ServerBookView} delete_server
+ * @property {ServerBookView} restore_server
+ * @property {void} test_server
  * @property {ServerBookView} set_default_server
  * @property {ServerBookView} set_server_identity
  * @property {MeetingRole} get_meeting_role

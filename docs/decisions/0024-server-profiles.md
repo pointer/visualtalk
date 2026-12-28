@@ -73,6 +73,11 @@ Two properties of the existing design constrain any change:
 - `resolve` refuses a profile missing URL, key or secret, so a half-filled row
   can never sign a token.
 - CSV export (`export_meetings_csv`, Pro) gains `server_id` and `server_name`.
+- `test_server` probes the credentials typed in the dialog (`list_rooms` over the
+  LiveKit HTTP API, using the stored secret when editing and left blank) without
+  saving them. `restore_server` undoes the last `delete_server` from a
+  process-local slot in `AppState`: the removed profile — API secret included —
+  stays in Rust and is never sent back to the webview.
 - Meetings created before this change carry `server_id: ""` and resolve as the
   default server — the old behaviour.
 - The `site/how-to` step 3 copy (EN + FR, JSON-LD and prose) and `llms.txt` are

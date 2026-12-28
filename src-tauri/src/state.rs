@@ -39,6 +39,10 @@ pub struct AppState {
     pub data: Mutex<AppData>,
     pub meetings: Mutex<MeetingStore>,
     pub e2ee_session: Mutex<Option<E2EESession>>,
+    /// The meeting server removed by the last delete, so the UI can offer an
+    /// Undo without the API secret crossing the IPC boundary (ADR 0024).
+    /// Process-local: a new delete replaces it, and nothing is written to disk.
+    pub last_removed_server: Mutex<Option<crate::servers::RemovedServer>>,
 }
 
 impl AppState {
@@ -51,6 +55,7 @@ impl AppState {
             data: Mutex::new(data),
             meetings: Mutex::new(meetings),
             e2ee_session: Mutex::new(None),
+            last_removed_server: Mutex::new(None),
         }
     }
     /// Mutate the persisted `AppData` without saving.

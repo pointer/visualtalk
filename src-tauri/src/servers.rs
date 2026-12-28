@@ -64,6 +64,17 @@ impl ServerProfile {
     }
 }
 
+/// A deleted server kept in memory so the UI can offer an Undo.
+///
+/// The profile (with its API secret) never leaves Rust — the Undo is a command
+/// that puts it back, not data the webview could re-submit (ADR 0024).
+#[derive(Debug, Clone)]
+pub struct RemovedServer {
+    pub profile: ServerProfile,
+    /// Whether it was the default server when it was removed.
+    pub was_default: bool,
+}
+
 /// The servers the user has configured, plus which one is the default.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ServerBook {
@@ -257,6 +268,29 @@ impl ServerBook {
         Ok(())
     }
 
+    /// Undo of a [`ServerBook::remove`]: put the profile back (and make it the
+    /// default again when it was one).
+    pub fn restore(&mut self, removed: RemovedServer) -> Result<(), String> {
+        if self.servers.iter().any(|s| s.id == removed.profile.id) {
+            return Err("That meeting server is already configured.".to_string());
+        }
+        let id = removed.profile.id.clone();
+        self.servers.push(removed.profile);
+        if removed.was_default || self.default_server_id.trim().is_empty() {
+            self.default_server_id = id;
+        }
+        Ok(())
+    }
+
+    /// The API secret to use for `server_id` when the caller submitted a blank
+    /// one — the edit dialog never shows the stored secret.
+    pub fn secret_for(&self, server_id: Option<&str>, submitted: &str) -> Result<String, String> {
+        let stored = server_id
+            .and_then(|id| self.servers.iter().find(|s| s.id == id))
+            .map(|s| s.api_secret.clone());
+        resolve_api_secret(stored.as_deref(), submitted)
+    }
+
     /// Make `server_id` the default, or explain that it does not exist.
     pub fn set_default(&mut self, server_id: &str) -> Result<(), String> {
         if !self.servers.iter().any(|s| s.id == server_id) {
@@ -396,6 +430,21 @@ pub(crate) fn save(app: &AppHandle, book: &ServerBook) -> Result<(), String> {
         serde_json::to_value(book).map_err(|e| e.to_string())?,
     );
     store.save().map_err(|e| e.to_string())
+}
+
+/// Check that a server answers with the given credentials.
+///
+/// One authenticated LiveKit HTTP API call (list rooms — cheap and harmless)
+/// proves that the URL (scheme included), the API key and the secret all work,
+/// so a typo is caught in the dialog instead of in a failed meeting.
+pub async fn probe(url: &str, api_key: &str, api_secret: &str) -> Result<(), String> {
+    let host = crate::egress::api_url_from_ws(url);
+    let client = livekit_api::services::room::RoomClient::with_api_key(&host, api_key, api_secret);
+    client
+        .list_rooms(Vec::new())
+        .await
+        .map(|_| ())
+        .map_err(|e| format!("The server did not answer as expected: {e}"))
 }
 
 // ── Server identity, for comparison only ─────────────────────────────────────
@@ -639,6 +688,54 @@ mod tests {
         assert!(book.servers.is_empty());
         assert_eq!(book.default_server_id, "");
         assert!(book.resolve(None).is_err());
+    }
+
+    #[test]
+    fn restore_puts_a_removed_server_back_as_it_was() {
+        let mut book = book();
+        let removed = RemovedServer {
+            profile: book.servers[0].clone(),
+            was_default: true,
+        };
+        book.remove("a").unwrap();
+        assert_eq!(book.default_server_id, "b");
+
+        book.restore(removed).unwrap();
+        let restored = book.servers.iter().find(|s| s.id == "a").unwrap();
+        assert_eq!(restored.api_secret, "secret-a-long-enough-for-hs256");
+        assert_eq!(book.default_server_id, "a", "it was the default again");
+
+        // Restoring twice is refused, not a duplicate row.
+        let again = RemovedServer {
+            profile: profile("a", "Cloud", "wss://example.livekit.cloud"),
+            was_default: false,
+        };
+        assert!(book.restore(again).is_err());
+        assert_eq!(book.servers.len(), 2);
+    }
+
+    #[test]
+    fn restoring_a_non_default_server_keeps_the_current_default() {
+        let mut book = book();
+        let removed = RemovedServer {
+            profile: book.servers[1].clone(),
+            was_default: false,
+        };
+        book.remove("b").unwrap();
+        book.restore(removed).unwrap();
+        assert_eq!(book.default_server_id, "a");
+        assert_eq!(book.servers.len(), 2);
+    }
+
+    #[test]
+    fn secret_for_keeps_the_stored_secret_when_none_is_submitted() {
+        let book = book();
+        assert_eq!(
+            book.secret_for(Some("a"), "").unwrap(),
+            "secret-a-long-enough-for-hs256"
+        );
+        assert_eq!(book.secret_for(Some("a"), " fresh ").unwrap(), "fresh");
+        assert!(book.secret_for(None, "").is_err(), "a new server needs one");
     }
 
     #[test]

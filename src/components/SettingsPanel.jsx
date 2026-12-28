@@ -410,7 +410,7 @@ export function SettingsPanel(props) {
                   onClick={saveDevicePreferences}
                   class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition"
                 >
-                  Save Device Preferences
+                  {t("settings.saveDevicePrefs")}
                 </button>
               </div>
             </div>
@@ -426,8 +426,8 @@ export function SettingsPanel(props) {
                   {/* Start with Video */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
-                      <p class="font-medium">Start with video</p>
-                      <p class="text-sm text-gray-400">Enable camera when joining meetings</p>
+                      <p class="font-medium">{t("settings.startWithVideoLabel")}</p>
+                      <p class="text-sm text-gray-400">{t("settings.startWithVideoHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("start_with_video")}
@@ -446,8 +446,8 @@ export function SettingsPanel(props) {
                   {/* Use PMI */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
-                      <p class="font-medium">Use Personal Meeting ID</p>
-                      <p class="text-sm text-gray-400">Always use your PMI for meetings</p>
+                      <p class="font-medium">{t("settings.usePmiLabel")}</p>
+                      <p class="text-sm text-gray-400">{t("settings.usePmiHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("use_pmi")}
@@ -466,8 +466,8 @@ export function SettingsPanel(props) {
                   {/* Mute on Join */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
-                      <p class="font-medium">Mute on join</p>
-                      <p class="text-sm text-gray-400">Start meetings with microphone muted</p>
+                      <p class="font-medium">{t("settings.muteOnJoin")}</p>
+                      <p class="text-sm text-gray-400">{t("settings.muteOnJoinHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("mute_on_join")}
@@ -486,8 +486,8 @@ export function SettingsPanel(props) {
                   {/* Always Show Preview */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
-                      <p class="font-medium">Show preview before joining</p>
-                      <p class="text-sm text-gray-400">Display camera preview before meeting starts</p>
+                      <p class="font-medium">{t("settings.showPreviewLabel")}</p>
+                      <p class="text-sm text-gray-400">{t("settings.showPreviewHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("always_show_preview")}
@@ -518,13 +518,13 @@ export function SettingsPanel(props) {
           <Show when={activeSection() === "profile"}>
             <div class="space-y-6">
               <div>
-                <h3 class="text-lg font-semibold mb-3 md:mb-4">Profile Settings</h3>
+                <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.profileSettings")}</h3>
 
                 <div class="space-y-4">
                   {/* Display Name */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4">
                     <label class="block text-sm font-medium text-gray-300 mb-2">
-                      Display Name
+                      {t("settings.displayName")}
                     </label>
                     <input
                       type="text"
@@ -533,14 +533,14 @@ export function SettingsPanel(props) {
                         setProfile({ ...profile(), display_name: e.target.value })
                       }
                       class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
-                      placeholder="Enter your display name"
+                      placeholder={t("settings.displayNamePlaceholder")}
                     />
                   </div>
 
                   {/* Email */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4">
                     <label class="block text-sm font-medium text-gray-300 mb-2">
-                      Email
+                      {t("settings.email")}
                     </label>
                     <input
                       type="email"
@@ -549,14 +549,14 @@ export function SettingsPanel(props) {
                         setProfile({ ...profile(), email: e.target.value })
                       }
                       class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
-                      placeholder="Enter your email"
+                      placeholder={t("settings.emailPlaceholder")}
                     />
                   </div>
 
                   {/* PMI */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4">
                     <label class="block text-sm font-medium text-gray-300 mb-2">
-                      Personal Meeting ID
+                      {t("settings.pmiLabel")}
                     </label>
                     <input
                       type="text"
@@ -565,14 +565,14 @@ export function SettingsPanel(props) {
                         setProfile({ ...profile(), pmi: e.target.value })
                       }
                       class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
-                      placeholder="Enter your PMI"
+                      placeholder={t("settings.pmiPlaceholder")}
                     />
                   </div>
 
                   {/* Identity */}
                   <div class="bg-[#1a1a1a] rounded-lg p-4">
                     <label class="block text-sm font-medium text-gray-300 mb-2">
-                      Username/Identity
+                      {t("settings.identityLabel")}
                     </label>
                     <input
                       type="text"
@@ -581,7 +581,7 @@ export function SettingsPanel(props) {
                         setProfile({ ...profile(), identity: e.target.value })
                       }
                       class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
-                      placeholder="Enter your username"
+                      placeholder={t("settings.identityPlaceholder")}
                     />
                   </div>
 

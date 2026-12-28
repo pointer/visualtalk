@@ -262,6 +262,8 @@ pub fn run() {
             commands::servers::list_servers,
             commands::servers::save_server,
             commands::servers::delete_server,
+            commands::servers::restore_server,
+            commands::servers::test_server,
             commands::servers::set_default_server,
             commands::servers::set_server_identity,
             // Chat & File Transfer

@@ -28,7 +28,16 @@ Pro; unmarked items ship in every edition.
   becomes the selected one; the Schedule dialog shows a server picker only when
   more than one server is configured; the toolbar's Cmd/Ctrl+M, +V, +S and +E
   shortcuts now actually work (ignored while typing); and the Settings tabs,
-  section titles and device fallbacks are translated for FR and ES.
+  section titles, field labels and device fallbacks are translated for FR and ES.
+
+- **Test a server before saving it, and undo a delete.** The server dialog has a
+  **Test connection** button: it asks the server (one authenticated LiveKit API
+  call) with the URL, key and secret typed in the dialog — the stored secret
+  when editing and left blank — and reports "Connection OK" or the error, so a
+  typo is caught before a meeting fails. Destructive actions now offer an
+  **Undo** for a few seconds: a deleted contact is re-added on request, and a
+  deleted server is restored with its secret and default status (Rust keeps the
+  removed profile in memory; the secret never crosses to the UI).
 
 ### Changed
 

@@ -52,6 +52,9 @@ export function SavedContacts(props) {
     const [dialog, setDialog] = createSignal(null);
     const [dialogError, setDialogError] = createSignal("");
     const [busy, setBusy] = createSignal(false);
+    // Undo offer after deleting one contact: null | { name, email, phone }.
+    const [undoContact, setUndoContact] = createSignal(null);
+    let undoTimer = null;
     const [report, setReport] = createSignal(null);
     // null = "auto": manage mode opens expanded (you came here to see the
     // list); pick mode folds long lists so the schedule form stays short. A
@@ -91,6 +94,7 @@ export function SavedContacts(props) {
         document.addEventListener("keydown", onKey);
         onCleanup(() => document.removeEventListener("keydown", onKey));
     });
+    onCleanup(() => clearTimeout(undoTimer));
 
     const manage = () => props.mode === "manage";
     const addressFor = (contact) =>
@@ -210,10 +214,38 @@ export function SavedContacts(props) {
 
     const remove = async (id) => {
         setError("");
+        const victim = rows().find((row) => row.id === id);
         try {
             apply(await invoke("remove_contact", { id }));
+            // Offer an Undo instead of a confirmation: the row is gone at once
+            // and can be re-added from the copy held here for a few seconds.
+            if (victim) {
+                clearTimeout(undoTimer);
+                setUndoContact({ name: victim.name, email: victim.email, phone: victim.phone });
+                undoTimer = setTimeout(() => setUndoContact(null), 8000);
+            }
         } catch (err) {
             setError(errorMessage(err));
+        }
+    };
+
+    const undoRemove = async () => {
+        const contact = undoContact();
+        if (!contact || busy()) return;
+        clearTimeout(undoTimer);
+        setUndoContact(null);
+        setError("");
+        setBusy(true);
+        try {
+            apply(await invoke("add_contact", {
+                name: contact.name,
+                email: contact.email,
+                phone: contact.phone,
+            }));
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -538,6 +570,19 @@ export function SavedContacts(props) {
                 </Show>
                 <Show when={error()}>
                     <p role="alert" class="text-xs text-amber-300">{error()}</p>
+                </Show>
+                <Show when={undoContact()}>
+                    <span class="flex items-center gap-2 text-xs text-gray-400">
+                        {t("contacts.deleted")}
+                        <button
+                            type="button"
+                            onClick={undoRemove}
+                            disabled={busy()}
+                            class="rounded-md border border-[#404040] px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#292929] disabled:opacity-50"
+                        >
+                            {t("contacts.undo")}
+                        </button>
+                    </span>
                 </Show>
             </div>
 
