@@ -49,9 +49,12 @@ Exit codes: 0 = ready (or a dry run finished), 1 = a step failed, 2 = usage.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
+import datetime
 import hashlib
 import importlib.util
+import io
 import ipaddress
 import json
 import os
@@ -86,6 +89,7 @@ WG_PORT = 51820
 WG_SERVER_ADDR = "10.44.0.1"
 WG_CLIENT_ADDR = "10.44.0.2"
 WG_SUBNET = "10.44.0.0/24"
+WG_NETWORK = ipaddress.ip_network(WG_SUBNET)
 TAILSCALE_SUBNET = "100.64.0.0/10"
 
 DOWNLOADS_PAGE = "https://visualtalk.app/downloads/"
@@ -276,11 +280,35 @@ def openvpn_running(runner: Runner) -> bool:
     return runner.probe(["pgrep", "-x", "openvpn"]).returncode == 0
 
 
-def detect_vpn(runner: Runner) -> tuple[Vpn | None, list[str]]:
-    """Return (best evidence, notes). Notes explain VPNs present but idle."""
-    notes: list[str] = []
-    interfaces = list_interfaces(runner)
+def wireguard_interfaces(runner: Runner) -> list[str]:
+    """Interfaces `wg show interfaces` reports ([] when wg is absent or idle)."""
+    wg = shutil.which("wg")
+    if not wg:
+        return []
+    res = runner.probe([wg, "show", "interfaces"])
+    return [name for name in res.out.split() if name] if res.returncode == 0 else []
 
+
+def wireguard_interface(runner: Runner) -> tuple[str, str | None] | None:
+    """The tunnel to use: the one carrying 10.44.0.0/24, else the first `wg` lists."""
+    candidates = [(name, interface_ipv4(runner, name)) for name in wireguard_interfaces(runner)]
+    if not candidates:
+        return None
+    for name, address in candidates:
+        if address and _in_wg_subnet(address):
+            return name, address
+    return candidates[0]
+
+
+def _in_wg_subnet(address: str) -> bool:
+    try:
+        return ipaddress.ip_address(address) in WG_NETWORK
+    except ValueError:
+        return False
+
+
+def _probe_tailscale(runner: Runner) -> tuple[Vpn | None, list[str]]:
+    notes: list[str] = []
     cli = tailscale_cli()
     if cli:
         res = runner.probe([cli, "status", "--json"], timeout=10)
@@ -295,33 +323,65 @@ def detect_vpn(runner: Runner) -> tuple[Vpn | None, list[str]]:
             return Vpn("tailscale", address, True,
                        f"Tailscale is connected ({address or 'no IPv4 address'})"), notes
         notes.append(f"Tailscale is installed but not connected (state: {state or 'unknown'})")
+    return None, notes
 
-    wg = shutil.which("wg")
-    if wg:
-        res = runner.probe([wg, "show", "interfaces"])
-        names = [name for name in res.out.split() if name]
-        if res.returncode == 0 and names:
-            iface = names[0]
-            address = interface_ipv4(runner, iface)
+
+def _probe_wireguard(runner: Runner) -> tuple[Vpn | None, list[str]]:
+    notes: list[str] = []
+    if shutil.which("wg"):
+        found = wireguard_interface(runner)
+        if found:
+            iface, address = found
             return Vpn("wireguard", address, True,
                        f"WireGuard tunnel {iface} is up" + (f" at {address}" if address else "")), notes
         notes.append("wireguard-tools present, but no WireGuard interface is up")
+    return None, notes
 
-    if openvpn_running(runner):
-        tunnels = [name for name in interfaces if name.startswith(("tun", "tap"))]
-        address = interface_ipv4(runner, tunnels[0]) if tunnels else None
-        detail = "OpenVPN is running"
-        if tunnels:
-            detail += f" ({tunnels[0]} = {address or 'no IPv4'})"
-        return Vpn("openvpn", address, True, detail), notes
 
-    if os_key() == "linux":
-        tunnels = [name for name in interfaces if name.startswith(("wg", "tun", "tap", "tailscale"))]
-        if tunnels:
-            address = interface_ipv4(runner, tunnels[0])
-            return Vpn("tunnel", address, True,
-                       f"tunnel interface {tunnels[0]}" + (f" at {address}" if address else "")), notes
+def _probe_openvpn(runner: Runner) -> tuple[Vpn | None, list[str]]:
+    if not openvpn_running(runner):
+        return None, []
+    tunnels = [name for name in list_interfaces(runner) if name.startswith(("tun", "tap"))]
+    address = interface_ipv4(runner, tunnels[0]) if tunnels else None
+    detail = "OpenVPN is running"
+    if tunnels:
+        detail += f" ({tunnels[0]} = {address or 'no IPv4'})"
+    return Vpn("openvpn", address, True, detail), []
 
+
+def _probe_linux_tunnel(runner: Runner) -> tuple[Vpn | None, list[str]]:
+    if os_key() != "linux":
+        return None, []
+    tunnels = [name for name in list_interfaces(runner)
+               if name.startswith(("wg", "tun", "tap", "tailscale"))]
+    if not tunnels:
+        return None, []
+    address = interface_ipv4(runner, tunnels[0])
+    return Vpn("tunnel", address, True,
+               f"tunnel interface {tunnels[0]}" + (f" at {address}" if address else "")), []
+
+
+VPN_PROBES = (_probe_tailscale, _probe_wireguard, _probe_openvpn, _probe_linux_tunnel)
+
+
+def detect_vpn(runner: Runner, prefer: str | None = None) -> tuple[Vpn | None, list[str]]:
+    """Return (best evidence, notes). Notes explain VPNs present but idle.
+
+    `prefer="wireguard"` probes WireGuard before Tailscale. The default order is
+    Tailscale-first because that is the wizard's default tunnel — but a customer
+    on `--vpn wireguard` must never silently land on a Tailscale tunnel that
+    happens to be running on the same PC.
+    """
+    probes = list(VPN_PROBES)
+    if prefer == "wireguard":
+        probes.remove(_probe_wireguard)
+        probes.insert(0, _probe_wireguard)
+    notes: list[str] = []
+    for probe in probes:
+        vpn, probe_notes = probe(runner)
+        notes.extend(probe_notes)
+        if vpn is not None:
+            return vpn, notes
     return None, notes
 
 
@@ -335,23 +395,14 @@ ListenPort = {port}
 PrivateKey = {server_private}
 
 [Peer]
-# the phone — add one [Peer] block per extra device (wg genkey / wg pubkey)
+# the phone — more guests: scripts/onprem-wireguard.py add --name guest-2
 PublicKey = {client_public}
 AllowedIPs = {client_addr}/32
 """
 
-WG_CLIENT_TEMPLATE = """\
-# VisualTalk Path B — WireGuard profile for a phone (import into the WireGuard app)
-[Interface]
-PrivateKey = {client_private}
-Address = {client_addr}/24
-
-[Peer]
-PublicKey = {server_public}
-Endpoint = {endpoint}:{port}
-AllowedIPs = {subnet}
-PersistentKeepalive = 25
-"""
+# The phone profile template lives in scripts/onprem-wireguard.py (the peer
+# store): one source of truth for the client conf, so the wizard and
+# `add --name guest-N` can never drift apart.
 
 
 def write_text(runner: Runner, path: pathlib.Path, text: str, mode: int | None = 0o600,
@@ -443,9 +494,41 @@ def wg_keypair(runner: Runner) -> tuple[str, str]:
     return private, public
 
 
+def load_wireguard_module():
+    """The peer store (scripts/onprem-wireguard.py) — one source of truth for the conf shapes."""
+    path = SCRIPTS / "onprem-wireguard.py"
+    spec = importlib.util.spec_from_file_location("vt_onprem_wireguard", path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    # Register before exec: dataclasses (and other introspection) look the module
+    # up in sys.modules, which importlib does not do for us.
+    sys.modules.setdefault("vt_onprem_wireguard", module)
+    spec.loader.exec_module(module)
+    return module
+
+
 def configure_wireguard(runner: Runner, endpoint: str | None,
                         out_dir: pathlib.Path) -> Vpn | None:
-    """Generate server + one phone profile and bring the tunnel up."""
+    """Generate server + first phone profile, record the peer store, bring the tunnel up.
+
+    Never regenerates keys over a live tunnel. Two phones sharing one profile
+    share a public key, and WireGuard keeps a single endpoint per key — so a
+    rewrite of wg0.conf both breaks the live tunnel and invalidates every
+    profile already handed out.
+    """
+    existing = wireguard_interface(runner)
+    if existing:
+        iface, address = existing
+        say(PASS, f"WireGuard tunnel {iface} is already up — reusing it (no keys regenerated)")
+        return Vpn("wireguard", address or WG_SERVER_ADDR, True,
+                   f"WireGuard tunnel {iface} is up" + (f" at {address}" if address else ""))
+
+    module = load_wireguard_module()
+    if module is None:
+        say(FAIL, f"could not load {SCRIPTS / 'onprem-wireguard.py'}")
+        return None
+
     key = os_key()
     server_private, server_public = wg_keypair(runner)
     client_private, client_public = wg_keypair(runner)
@@ -453,9 +536,10 @@ def configure_wireguard(runner: Runner, endpoint: str | None,
         server_addr=WG_SERVER_ADDR, port=WG_PORT, server_private=server_private,
         client_public=client_public, client_addr=WG_CLIENT_ADDR)
     endpoint_host = endpoint or public_ip(runner) or "<this-PC-public-IP>"
-    client_conf = WG_CLIENT_TEMPLATE.format(
-        client_private=client_private, client_addr=WG_CLIENT_ADDR,
-        server_public=server_public, endpoint=endpoint_host, port=WG_PORT, subnet=WG_SUBNET)
+    client_conf = module.render_client_conf(
+        name=module.FIRST_PEER_NAME, client_private=client_private,
+        client_addr=WG_CLIENT_ADDR, server_public=server_public,
+        endpoint=endpoint_host, port=WG_PORT)
 
     if key == "linux":
         conf_dir = pathlib.Path("/etc/wireguard")
@@ -464,22 +548,46 @@ def configure_wireguard(runner: Runner, endpoint: str | None,
         conf_dir = pathlib.Path(prefix) / "etc" / "wireguard"
     else:
         conf_dir = out_dir / "wireguard"
+    server_conf_path = conf_dir / "wg0.conf"
 
-    write_text(runner, conf_dir / "wg0.conf", server_conf, sudo=(key == "linux"))
+    write_text(runner, server_conf_path, server_conf, sudo=(key == "linux"))
     write_text(runner, out_dir / "wireguard" / "wg-client.conf", client_conf)
+
+    # The peer store is what makes a second guest possible. It carries public
+    # keys only; the server private key stays in wg0.conf, each guest's private
+    # key in its own profile.
+    store = module.Store(out=out_dir, endpoint=endpoint_host, port=WG_PORT,
+                         server_public_key=server_public, conf=str(server_conf_path))
+    store.peers.append({"name": module.FIRST_PEER_NAME, "address": WG_CLIENT_ADDR,
+                        "public_key": client_public,
+                        "created": datetime.date.today().isoformat()})
+    if runner.dry_run:
+        print(f"    would write: {module.store_path(out_dir)} (peer {module.FIRST_PEER_NAME})")
+    else:
+        module.save_store(store)
 
     if key in ("linux", "macos"):
         runner.mutate(["wg-quick", "up", "wg0"], sudo=True)
         if key == "linux":
             runner.mutate(["systemctl", "enable", "wg-quick@wg0"], sudo=True)
-    else:
-        say(WARN, "Windows: open the WireGuard app, Add tunnel, import "
-                  f"{out_dir / 'wireguard' / 'wg0.conf'}, then activate it.")
-    say(WARN, f"Router: forward {WG_PORT}/udp to this PC (WireGuard has no NAT traversal) "
-              f"so phones can reach {endpoint_host}:{WG_PORT}.")
-    say(PASS, f"WireGuard server address {WG_SERVER_ADDR}; phone profile: "
-              f"{out_dir / 'wireguard' / 'wg-client.conf'}")
-    return Vpn("wireguard", WG_SERVER_ADDR, True, f"WireGuard tunnel wg0 at {WG_SERVER_ADDR}")
+        if not runner.dry_run and wireguard_interface(runner) is None:
+            say(FAIL, "wg-quick up wg0 did not bring the interface up — see the output above")
+            return Vpn("wireguard", WG_SERVER_ADDR, False, "wg0 is not up")
+        say(WARN, f"Router: forward {WG_PORT}/udp to this PC (WireGuard has no NAT traversal) "
+                  f"so phones can reach {endpoint_host}:{WG_PORT}.")
+        say(PASS, f"WireGuard server address {WG_SERVER_ADDR}; phone profile: "
+                  f"{out_dir / 'wireguard' / 'wg-client.conf'}")
+        say(PASS, "extra guests: python3 scripts/onprem-wireguard.py add --name guest-2")
+        return Vpn("wireguard", WG_SERVER_ADDR, True, f"WireGuard tunnel wg0 at {WG_SERVER_ADDR}")
+
+    say(WARN, "Windows: open the WireGuard app, Add tunnel, import "
+              f"{server_conf_path}, then activate it. The wizard stops there on purpose: "
+              "docker/.env must not point at a tunnel that is not up yet.")
+    if runner.dry_run:
+        return Vpn("wireguard", WG_SERVER_ADDR, True, "WireGuard would be configured (dry run)")
+    return Vpn("wireguard", WG_SERVER_ADDR, False,
+               "WireGuard config written — activate the tunnel in the WireGuard app, then re-run")
+
 
 
 def ensure_vpn(runner: Runner, choice: str, endpoint: str | None,
@@ -511,8 +619,9 @@ def ensure_vpn(runner: Runner, choice: str, endpoint: str | None,
             say(WARN, "WireGuard tools are not installed — installing them now.")
             if not install_wireguard_tools(runner):
                 return None
-        existing, _ = detect_vpn(runner)
+        existing, _ = detect_vpn(runner, prefer="wireguard")
         if existing and existing.name == "wireguard" and existing.connected:
+            say(PASS, f"{existing.detail} — reusing it")
             return existing
         return configure_wireguard(runner, endpoint, out_dir)
 
@@ -869,45 +978,66 @@ def tailscale_address_warning(address: str | None) -> str | None:
 
 
 def phone_steps(vpn: Vpn | None, server_url: str, out_dir: pathlib.Path) -> list[str]:
+    """The handout a guest needs. Numbered once, so extra VPN steps cannot collide."""
     if vpn is None:
         return ["Path A: nothing to install on the phone — the server is public (wss://)."]
-    lines = ["Do this on the phone BEFORE tapping the invitation:"]
+    blocks: list[list[str]] = []
     if vpn.name == "tailscale":
-        lines += [
-            "  1. Install Tailscale:",
-            f"       iPhone/iPad : {TAILSCALE_IOS}",
-            f"       Android     : {TAILSCALE_ANDROID}",
-            "     Sign in with the same account as this PC, then switch the VPN ON.",
-        ]
+        blocks.append([
+            "Install Tailscale:",
+            f"     iPhone/iPad : {TAILSCALE_IOS}",
+            f"     Android     : {TAILSCALE_ANDROID}",
+            "   Sign in with the same account as this PC, then switch the VPN ON.",
+        ])
     elif vpn.name == "wireguard":
-        lines += [
-            "  1. Install the WireGuard app:",
-            f"       Android     : {WIREGUARD_ANDROID}",
-            f"       iPhone/iPad : 'WireGuard' on the App Store ({WIREGUARD_INSTALLS})",
-            f"  2. Import this profile: {out_dir / 'wireguard' / 'wg-client.conf'}",
-            "     (send the file to the phone, or show its QR for the app to scan), then switch it ON.",
-        ]
+        blocks.append([
+            "Install the WireGuard app:",
+            f"     Android     : {WIREGUARD_ANDROID}",
+            f"     iPhone/iPad : 'WireGuard' on the App Store ({WIREGUARD_INSTALLS})",
+        ])
+        blocks.append([
+            f"Import YOUR profile: {out_dir / 'wireguard' / 'wg-client.conf'}",
+            "     (send the file to the phone, or show its QR — "
+            "python3 scripts/onprem-wireguard.py qr --name phone — then switch it ON.)",
+            "     One profile = one device: a second guest needs "
+            "'onprem-wireguard.py add --name guest-2'.",
+        ])
     else:
-        lines += [f"  1. Switch the existing VPN tunnel ({vpn.name}) ON on the phone."]
-    lines += [
-        "  2. Install VisualTalk:",
-        f"       iPhone/iPad : {APP_STORE}",
-        f"       Android     : {PLAY_STORE}  (closed test: an organizer invite is needed)",
-        f"  3. With the VPN ON, tap the invitation link (server: {server_url}).",
-        "     Support sentence: \"Turn on the company VPN before tapping the invitation.\"",
-        "  4. Check on the server:  python3 scripts/livekit-local.py logs livekit",
-        "     look for: starting RTC session  ->  participant active, connectionType: udp",
-    ]
+        blocks.append([f"Switch the existing VPN tunnel ({vpn.name}) ON on the phone."])
+    blocks.append([
+        "Install VisualTalk:",
+        f"     iPhone/iPad : {APP_STORE}",
+        f"     Android     : {PLAY_STORE}  (closed test: an organizer invite is needed)",
+    ])
+    blocks.append([
+        f"With the VPN ON, tap the invitation link (server: {server_url}).",
+        "   Support sentence: \"Turn on the company VPN before tapping the invitation.\"",
+    ])
+    blocks.append([
+        "Check on the server:  python3 scripts/livekit-local.py logs livekit",
+        "   look for: starting RTC session  ->  participant active, connectionType: udp",
+    ])
+    lines = ["Do this on the phone BEFORE tapping the invitation:"]
+    for number, block in enumerate(blocks, start=1):
+        lines.append(f"  {number}. {block[0]}")
+        lines.extend(f"  {line}" for line in block[1:])
     return lines
 
 
 # ── the wizard ──────────────────────────────────────────────────────────────
 
 def resolve_path(runner: Runner, args, out_dir: pathlib.Path) -> tuple[str, Vpn | None]:
-    """Decide, and if the user agrees bring up the VPN. Returns ('B', vpn) or ('A', None)."""
+    """Decide, and if the user agrees bring up the VPN.
+
+    Returns ('B', vpn) when the tunnel is ready, ('A', None) to fall through to
+    Path A, or ('RETRY', None) when the operator has to finish the tunnel and
+    re-run — Windows: the WireGuard app owns activation, and docker/.env must
+    not be pointed at a tunnel that is not up yet.
+    """
     if args.vpn == "none":
         return "A", None
-    detected, notes = detect_vpn(runner)
+    prefer = args.vpn if args.vpn in ("tailscale", "wireguard") else None
+    detected, notes = detect_vpn(runner, prefer=prefer)
     for note in notes:
         say(WARN, note)
     if detected and detected.connected and args.vpn in ("auto", detected.name):
@@ -929,6 +1059,10 @@ def resolve_path(runner: Runner, args, out_dir: pathlib.Path) -> tuple[str, Vpn 
     if vpn is None:
         say(FAIL, f"could not bring up {choice}")
         return "A", None
+    if not vpn.connected:
+        say(WARN, vpn.detail)
+        say(WARN, "bring the tunnel up, then re-run this command — nothing else was changed")
+        return "RETRY", None
     say(PASS, f"{vpn.detail} — using Path B (scripts/onprem-path-b-vpn.py)")
     return "B", vpn
 
@@ -951,8 +1085,13 @@ def print_summary(vpn: Vpn | None, address: str, server_url: str,
         say(WARN, "the amber \"only guests on your local network\" notice is expected on a "
                   "private URL — the VPN is what makes that sentence true")
     if os_key() == "windows":
-        say(WARN, "Windows: if a phone cannot connect, let Windows Defender Firewall accept "
-                  "inbound 7880/tcp, 7881/tcp and 7882/udp (Docker Desktop / WSL relay)")
+        scope = "10.44.0.0/24" if (vpn and vpn.name == "wireguard") else "100.64.0.0/10"
+        say(WARN, "Windows: Docker Desktop's inbound rules ship disabled + Public-only, so a "
+                  "phone is dropped at the host. In an elevated PowerShell:")
+        for proto, ports in (("TCP", "7880,7881"), ("UDP", "7882")):
+            print(f"      New-NetFirewallRule -DisplayName \"VisualTalk {ports}/{proto}\" "
+                  f"-Direction Inbound -Action Allow -Protocol {proto} -LocalPort {ports} "
+                  f"-RemoteAddress {scope} -Profile Any")
     print()
     print("PHONE — send this to every guest (no script can run on their phone):")
     for line in phone_lines:
@@ -968,6 +1107,8 @@ def cmd_run(args) -> int:
 
     step("2/6 VPN")
     mode, vpn = resolve_path(runner, args, out_dir)
+    if mode == "RETRY":
+        return 1
     if mode == "A":
         say(WARN, "continuing without a VPN — that is the Path A (publish) shape:")
         run_path_script(runner, "onprem-path-a-publish.py", "plan")
@@ -1122,6 +1263,115 @@ def cmd_selftest(_args) -> int:
     check("vpn: Tailscale Running is detected with its IPv4",
           detected is not None and detected.name == "tailscale"
           and detected.address == "100.64.0.9")
+
+    numbers = [int(match.group(1)) for match in
+               (re.match(r"  (\d+)\. ", line) for line in wireguard_lines.splitlines()) if match]
+    check("handout: numbering is sequential (no two steps numbered 2)",
+          numbers == list(range(1, len(numbers) + 1)) and len(numbers) >= 4)
+
+    # ── the WireGuard-only path: preference, no key clobber, peer store ──────
+    class BothRunner:
+        """Tailscale Running AND a WireGuard interface on 10.44.0.1; records mutations."""
+
+        dry_run = False
+
+        def __init__(self):
+            self.mutated: list = []
+
+        def probe(self, argv, **_kwargs):
+            joined = " ".join(argv)
+            if argv[0].endswith("tailscale"):
+                return Result(0, json.dumps({"BackendState": "Running",
+                                             "TailscaleIPs": ["100.64.0.9"]}), "")
+            if argv[0].endswith("wg") and "show interfaces" in joined:
+                return Result(0, "wg0\n", "")
+            if argv[0] == "ifconfig" and argv[-1] == "wg0":
+                return Result(0, "\tinet 10.44.0.1 netmask 0xffffff00\n", "")
+            return Result(1, "", "")
+
+        def mutate(self, argv, **_kwargs):
+            self.mutated.append(argv)
+            return 0
+
+    class FreshRunner:
+        """No tunnel yet: wg answers genkey/pubkey, and the interface appears after `up`."""
+
+        dry_run = False
+
+        def __init__(self, prefix: str):
+            self.prefix = prefix
+            self.mutated: list = []
+
+        def probe(self, argv, **_kwargs):
+            joined = " ".join(argv)
+            if argv[0].endswith("wg") and "genkey" in argv:
+                return Result(0, "PRIVATEKEY\n", "")
+            if argv[0].endswith("wg") and "pubkey" in argv:
+                return Result(0, "PUBLICKEY\n", "")
+            if argv[0].endswith("wg") and "show interfaces" in joined:
+                return Result(0, "wg0\n" if self.mutated else "", "")
+            if argv[0] == "ifconfig" and argv[-1] == "wg0" and self.mutated:
+                return Result(0, "\tinet 10.44.0.1 netmask 0xffffff00\n", "")
+            if argv[0] == "brew" and "--prefix" in argv:
+                return Result(0, self.prefix + "\n", "")
+            return Result(1, "", "")
+
+        def mutate(self, argv, **_kwargs):
+            self.mutated.append(argv)
+            return 0
+
+    previous_platform = os.environ.get("VT_ONPREM_PLATFORM")
+    os.environ["VT_ONPREM_PLATFORM"] = "macos"
+    original_which = shutil.which
+    try:
+        shutil.which = lambda name, *_a, **_k: ("/usr/bin/wg" if name == "wg"
+                                                else original_which(name))
+        globals()["tailscale_cli"] = lambda: "/usr/bin/tailscale"
+        auto_vpn, _ = detect_vpn(BothRunner())
+        wg_vpn, _ = detect_vpn(BothRunner(), prefer="wireguard")
+        check("vpn: --vpn auto keeps Tailscale first",
+              auto_vpn is not None and auto_vpn.name == "tailscale")
+        check("vpn: --vpn wireguard resolves to the WireGuard tunnel, not Tailscale",
+              wg_vpn is not None and wg_vpn.name == "wireguard"
+              and wg_vpn.address == "10.44.0.1")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = BothRunner()
+            out_dir = pathlib.Path(tmp) / "out"
+            with contextlib.redirect_stdout(io.StringIO()):
+                reused = configure_wireguard(runner, "203.0.113.5", out_dir)
+            check("wireguard: an existing tunnel is reused — no key regeneration, no writes",
+                  reused is not None and reused.connected and reused.name == "wireguard"
+                  and reused.address == "10.44.0.1" and runner.mutated == []
+                  and not out_dir.exists())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = FreshRunner(tmp)
+            out_dir = pathlib.Path(tmp) / "out"
+            with contextlib.redirect_stdout(io.StringIO()):
+                first = configure_wireguard(runner, "203.0.113.5", out_dir)
+            module = load_wireguard_module()
+            store = module.load_store(out_dir)
+            server_conf = pathlib.Path(tmp) / "etc" / "wireguard" / "wg0.conf"
+            client_conf = out_dir / "wireguard" / "wg-client.conf"
+            check("wireguard: the first run records the peer store and writes both profiles",
+                  first is not None and first.connected
+                  and [peer["name"] for peer in store.peers] == ["phone"]
+                  and store.peers[0]["address"] == "10.44.0.2"
+                  and store.endpoint == "203.0.113.5"
+                  and server_conf.is_file()
+                  and "AllowedIPs = 10.44.0.2/32" in server_conf.read_text(encoding="utf-8")
+                  and client_conf.is_file()
+                  and "Endpoint = 203.0.113.5:51820" in client_conf.read_text(encoding="utf-8"))
+            check("wireguard: the store holds public keys only, never the private key",
+                  "PRIVATEKEY" not in module.store_path(out_dir).read_text(encoding="utf-8"))
+    finally:
+        shutil.which = original_which
+        globals()["tailscale_cli"] = original_cli
+        if previous_platform is None:
+            os.environ.pop("VT_ONPREM_PLATFORM", None)
+        else:
+            os.environ["VT_ONPREM_PLATFORM"] = previous_platform
 
     print()
     if failures:

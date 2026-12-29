@@ -213,6 +213,35 @@ from this machine and flags a loopback bind or advertised address.
 Worth stating in a policy note: nothing is published, no certificate to renew,
 no TURN to size, and the attack surface stays inside the VPN.
 
+### WireGuard only (multiple guests)
+
+A customer who declines Tailscale runs the same Path B on a self-owned WireGuard
+tunnel. The wizard writes the server config and the first profile; the peer store
+adds everyone else:
+
+```bash
+python3 scripts/onprem-install.py run --vpn wireguard --endpoint <public-ip-or-host>
+python3 scripts/onprem-wireguard.py list                    # the peers that exist
+python3 scripts/onprem-wireguard.py add --name guest-2      # next free /32 + its profile
+python3 scripts/onprem-wireguard.py qr --name guest-2       # the phone scans it (needs qrencode)
+python3 scripts/onprem-wireguard.py revoke --name guest-2   # wg syncconf — no meeting dropped
+```
+
+- **One profile = one device.** Two phones importing the same `wg-client.conf`
+  share a public key, and WireGuard keeps one endpoint per key — the tunnel flaps
+  between them. Add a peer per guest (`10.44.0.2`, `.3`, …) instead.
+- **`--vpn wireguard` never falls back to Tailscale.** That flag probes WireGuard
+  first, and an already-up `wg` tunnel is *reused*: keys are not regenerated, so
+  the profiles already handed out keep working.
+- **It needs a public endpoint.** Forward `51820/udp` to the PC (the wizard says
+  so); WireGuard has no NAT traversal, so a CGNAT office is Path A or a VPS relay.
+- **Windows:** the WireGuard app owns the tunnel. The wizard stops after writing
+  the config so `docker/.env` is not pointed at a tunnel that is not up — activate
+  it and re-run. After `add`/`revoke`, toggle the tunnel off and on.
+- **Firewall:** allow `7880/tcp`, `7881/tcp`, `7882/udp` from `10.44.0.0/24`; on
+  Windows the wizard prints the two `New-NetFirewallRule` lines.
+- **Never commit `onprem-artifacts/`:** the profiles hold private keys (gitignored).
+
 ---
 
 ## 7. Verification checklist
