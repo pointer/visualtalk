@@ -1,11 +1,28 @@
 # VisualTalk 3.5.0 — per-channel release notes
 
-Status: **PREPARED — NOT built and NOT uploaded** (bump 2026-12-30).
-The live stores are unchanged: App Store **3.4.4** (released
-`2026-12-28T23:19:25Z`), Play closed testing (Alpha) **3.4.4 / `3040400`** (the
-public Play listing is still HTTP 404), Play production-access application
-filed 2026-12-23 **in review**. The website (how-to, downloads, server-stack
-zip) was deployed 2026-12-30 and does NOT depend on this bump.
+Status: **SUBMITTED ON BOTH STORES 2026-12-30 — NOT LIVE YET** (built
+2026-12-30, owner delivered/uploaded the same day). Verified from outside,
+not from the Console:
+
+- **iOS**: the IPA was delivered via Transporter, attached to the 3.5.0
+  record and **submitted for review** (owner report, 2026-12-30). Storefront
+  lookup re-checked 2026-12-30 (`fr`, `de`, `us`) still returns **3.4.4**
+  (`currentVersionReleaseDate 2026-12-28T23:19:25Z`) → 3.5.0 is in Apple's
+  queue. Precedent: 3.4.4 delivered 2026-12-28 11:37 local, released
+  `2026-12-28T23:19:25Z` (same day); 3.4.2 took ~2 days.
+- **Play**: `VisualTalk-3.5.0-3050000-universal-signed.aab` uploaded to
+  **closed testing (Alpha)** and rolled out (owner report, 2026-12-30) →
+  `3050000` is **consumed** (a rebuilt AAB needs `3050100`). The public Play
+  listing is still **HTTP 404** (re-checked 2026-12-30) → nothing reached
+  production; the production-access application (filed 2026-12-23) is still
+  **in review**.
+- **Do not run the §5 copy triggers or `pnpm cf:site` yet** — they fire when
+  the storefront lookup flips to 3.5.0. Deploying the site now would also
+  publish a `visualtalk-server-3.5.0.zip` while the stores still serve 3.4.4
+  and the how-to links the 3.4.4 zip.
+- The website (how-to, downloads, server-stack zip) was last deployed
+  2026-12-30; today's `creds --copy` copy edits are in the working tree and
+  ride the same release deploy.
 
 ## 0. What is in 3.5.0
 
@@ -101,9 +118,10 @@ ANSSI attestation 34842510 and `ITSAppUsesNonExemptEncryption=false` stand.
   com.katebg.visualtalk", `get-task-allow=false`. Built with
   `pnpm ios:build:store`, exit 0. Copy in `~/Backups/` (same SHA-256).
 
-Nothing uploaded: the Play Console and Transporter steps below are owner actions.
-Two commits after the verification snapshot below (`eac4aaf` paste block,
-`ab1c53d` Test connection messages) raised the counts to `cargo test` 161
+Both artifacts were uploaded 2026-12-30 (owner report): the AAB to Play closed
+testing (Alpha, rolled out) and the IPA via Transporter (attached + submitted for
+review). Two commits after the verification snapshot below (`eac4aaf` paste
+block, `ab1c53d` Test connection messages) raised the counts to `cargo test` 161
 passed / 1 ignored, `pnpm test` 67/67, `pnpm i18n:check` 459 keys.
 
 ### Verification run (2026-12-30, pre-build)
@@ -228,7 +246,10 @@ ITSAppUsesNonExemptEncryption=false stands.
 
 ## 4. Upload steps
 
-**Build first** (nothing below exists yet):
+**Done 2026-12-30** (owner report — AAB uploaded to closed testing + rolled out;
+IPA delivered, attached and submitted). Kept below for the record / a rebuild.
+
+**Build first** (built 2026-12-30, see §Artifacts):
 
 - Android: `pnpm android:build:aab` (foreground, or with `</dev/null` — a
   backgrounded build was suspended waiting for tty on 2026-12-28). The manifest
