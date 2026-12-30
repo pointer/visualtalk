@@ -44,11 +44,11 @@ keep the bundle inside your own user folder, or lock the file to your account
 with `icacls docker\.env /inheritance:r /grant:r "%USERNAME%:F"`.
 
 Without recording (signalling + media only): `python3 scripts/livekit-local.py up`.
-Phones/tablets on your Wi-Fi: `--host`, then set `LIVEKIT_NODE_IP` in
-`docker/.env` to this machine's LAN IP first. On Windows `--host` also needs
-Docker Desktop's host networking feature turned on (Settings ▸ Resources ▸
-Network); without it every container looks healthy and nothing can connect, so
-use `LIVEKIT_BIND_ADDR=0.0.0.0` in `docker/.env` instead.
+
+Phones/tablets on your Wi-Fi: set `LIVEKIT_BIND_ADDR=0.0.0.0` and
+`LIVEKIT_NODE_IP=<this machine's LAN IP>` in `docker/.env`, then
+`python3 scripts/livekit-local.py restart`, and use `ws://<that IP>:7880` in the
+app.
 
 Prove it end to end: `python3 scripts/livekit-local.py smoke --recording`.
 
@@ -88,7 +88,7 @@ the lines starting `LIVEKIT_API_KEY=` and `LIVEKIT_API_SECRET=`.
 | --- | --- |
 | The same computer as the server | `ws://localhost:7880` (same as `ws://127.0.0.1:7880` — both mean "this computer") |
 | An Android emulator on the server computer | `ws://10.0.2.2:7880` |
-| A phone or tablet on your home Wi-Fi | `ws://<the server computer's Wi-Fi address>:7880`, e.g. `ws://192.168.1.20:7880`. Find it — Mac: System Settings → Wi-Fi → Details… → IP Address. Windows: Settings → Network & Internet → your connection → IPv4 address. The server must have been started with `--host` so phones can reach it. |
+| A phone or tablet on your home Wi-Fi | `ws://<the server computer's Wi-Fi address>:7880`, e.g. `ws://192.168.1.20:7880`. Find it — Mac: System Settings → Wi-Fi → Details… → IP Address. Windows: Settings → Network & Internet → your connection → IPv4 address. In `docker/.env` set `LIVEKIT_BIND_ADDR=0.0.0.0` and `LIVEKIT_NODE_IP=<that address>`, then `python3 scripts/livekit-local.py restart`. |
 
 **Step 3 — paste into the app.** In VisualTalk: **Settings → Servers**, fill
 the three boxes (address, API key, API secret), press **Save Configuration**.
