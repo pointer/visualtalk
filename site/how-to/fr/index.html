@@ -32,7 +32,7 @@
     { "@type": "HowToStep", "position": 3, "name": "Prévenir l'application", "text": "Dans VisualTalk, ouvrez Paramètres puis Serveurs, appuyez sur Ajouter un serveur, collez l'URL du serveur, la clé API et le secret API, puis appuyez sur Enregistrer." },
     { "@type": "HowToStep", "position": 4, "name": "Votre première réunion", "text": "Nouvelle réunion démarre immédiatement et Copier le lien partage une page avec le code de salle ; Rejoindre saisit un code ou un lien d'invitation ; Planifier programme une réunion. En réunion, Participants liste tout le monde : l'organisateur peut tout couper, donner la parole à une main levée ou exclure un invité, et Paramètres > Contacts tient un carnet d'adresses local." },
     { "@type": "HowToStep", "position": 5, "name": "Enregistrer une réunion (optionnel)", "text": "L'organisateur peut enregistrer ; avec le bundle Docker les enregistrements restent dans docker/recordings sur la machine serveur. L'application ne transcrit ni ne sous-titre : utilisez les fonctions d'accessibilité ou de traduction de votre système." },
-    { "@type": "HowToStep", "position": 6, "name": "Corriger les problèmes courants", "text": "Les téléphones ont besoin de l'adresse Wi-Fi du serveur, pas de localhost ; une erreur d'authentification signifie une clé ou un secret recopié à la main ; un serveur qui fonctionnait hier peut être en veille ; les permissions caméra ou micro refusées doivent être réautorisées dans les réglages système ; et un invité qui ne peut pas rejoindre depuis les données mobiles n'a pas le VPN sur l'ordinateur serveur ou sur son téléphone (étape 2, option C)." }
+    { "@type": "HowToStep", "position": 6, "name": "Corriger les problèmes courants", "text": "Les téléphones ont besoin de l'adresse Wi-Fi du serveur, pas de localhost ; une erreur d'authentification signifie une clé ou un secret recopié à la main ; un serveur qui fonctionnait hier peut être en veille ; les permissions caméra ou micro refusées doivent être réautorisées dans les réglages système ; et un invité qui ne peut pas rejoindre depuis les données mobiles n'a pas le VPN sur l'ordinateur serveur ou sur son téléphone (étape 2, option A, invités à distance)." }
   ]
 }
 </script>
@@ -69,7 +69,7 @@ configuration initiale tient en trois gestes : <strong>obtenir l'application,
 choisir un serveur, coller trois valeurs</strong>. Ensuite, tout se fait en
 boutons. Si des invités doivent rejoindre depuis un téléphone hors de votre
 Wi-Fi, il y a une étape de plus &mdash; un VPN sur l'ordinateur serveur et sur
-le téléphone (étape 2, option C).</p>
+le téléphone (étape 2, option A, invités à distance).</p>
 
 <h2>1. Obtenir l'application</h2>
 <p><strong>Ordinateur (macOS, Windows, Linux) :</strong> téléchargez
@@ -124,33 +124,21 @@ cette commande lit le carnet à voix haute :</p>
 <p>Elle affiche l'URL, la clé API et le secret API, prêts à copier. (Sans
 commande ? Ouvrez le dossier <code>docker</code> et ouvrez <code>.env</code>
 dans un éditeur de texte &mdash; sur Mac, appuyez sur Cmd+Maj+. dans le
-Finder une fois pour révéler les fichiers cachés.) L'adresse à utiliser
-dépend de l'endroit où tourne l'application :</p>
-<table>
-  <thead>
-  <tr><th scope="col">L'application tourne sur&hellip;</th><th scope="col">Collez cette adresse</th></tr>
-  </thead>
-  <tbody>
-  <tr><td>Le même ordinateur que le serveur</td><td><code>ws://localhost:7880</code></td></tr>
-  <tr><td>Un téléphone ou une tablette sur votre Wi-Fi domestique</td><td><code>ws://&lt;adresse Wi-Fi de l'ordinateur serveur&gt;:7880</code>, par ex. <code>ws://192.168.1.20:7880</code>. La trouver &mdash; Mac : Réglages Système &rarr; Wi-Fi &rarr; Détails&hellip; &rarr; Adresse IP ; Windows : Paramètres &rarr; Réseau et Internet &rarr; votre connexion &rarr; Adresse IPv4. Démarrez le serveur avec <code>--host</code> pour que les téléphones l'atteignent &mdash; sous Windows, les deux lignes <code>docker/.env</code> de l'option C, étape 2, font le même travail sans lui.</td></tr>
-  <tr><td>Un émulateur Android sur l'ordinateur serveur</td><td><code>ws://10.0.2.2:7880</code></td></tr>
-  </tbody>
-</table>
-<h3>Option B &mdash; LiveKit Cloud (offre gratuite, chez quelqu'un d'autre &mdash; l'essai rapide)</h3>
-<p>Pas d'ordinateur à laisser tourner ? Créez un compte gratuit sur
-<a href="https://cloud.livekit.io">cloud.livekit.io</a>, créez un projet,
-ouvrez le tableau de bord du projet. Il affiche trois valeurs : une
-<strong>URL</strong> (elle commence par <code>wss://</code>), une <strong>clé
-API</strong> et un <strong>secret API</strong>. Copiez-les trois quelque part.
-Vous avez fini cette étape &mdash; et avec Cloud, il n'y a pas d'étape VPN
-ci-dessous : le serveur est joignable de partout, donc tout invité muni de
-l'application peut rejoindre. Vos invités installent quand même VisualTalk (il
-n'y a pas de connexion depuis un navigateur), et les réunions ne restent pas
-sur votre propre machine.</p>
+Finder une fois pour révéler les fichiers cachés.)</p>
+<p><strong>Quelle adresse coller.</strong> Sur l'ordinateur qui fait tourner le
+serveur, <code>ws://localhost:7880</code>. Depuis un autre appareil de votre
+Wi-Fi domestique (un téléphone ou une tablette), l'adresse Wi-Fi de l'ordinateur
+serveur : <code>ws://&lt;cette adresse&gt;:7880</code>, par exemple
+<code>ws://192.168.1.20:7880</code> (Mac : Réglages Système &rarr; Wi-Fi &rarr;
+Détails&hellip; &rarr; Adresse IP ; Windows : Paramètres &rarr; Réseau et Internet
+&rarr; votre connexion &rarr; Adresse IPv4). Pour un téléphone sur ce Wi-Fi,
+démarrez le serveur avec <code>--host</code> pour qu'il soit joignable &mdash;
+sous Windows, utilisez plutôt les deux lignes <code>docker/.env</code> de la
+partie suivante.</p>
 
-<h3>Option C &mdash; uniquement avec l'option A : les invités à distance en données mobiles (l'étape VPN)</h3>
-<p><strong>Aucune des adresses de l'option A ne fonctionne depuis l'extérieur de
-chez vous.</strong> L'adresse Wi-Fi est une adresse <em>privée</em> : elle n'existe
+<h4>Les invités à distance : un téléphone en données mobiles (l'étape VPN)</h4>
+<p><strong>Aucune de ces deux adresses ne fonctionne depuis l'extérieur de chez
+vous.</strong> L'adresse Wi-Fi est une adresse <em>privée</em> : elle n'existe
 qu'à l'intérieur de votre réseau. Un invité en données mobiles &mdash; ou sur
 son propre Wi-Fi &mdash; ne peut pas l'atteindre, et l'application le dit : sur
 une adresse privée, copier ou planifier une invitation prévient que <em>seuls
@@ -161,7 +149,7 @@ quoi que ce soit : pour qu'un téléphone à distance puisse rejoindre,
 même réseau privé</strong>. Deux moyens gratuits d'y arriver &mdash;
 choisissez-en un.</p>
 
-<h4>Option C1 &mdash; Tailscale (aucun réglage de routeur ; le plus simple)</h4>
+<h5>Tailscale &mdash; aucun réglage de routeur, le plus simple</h5>
 <p>Tailscale met l'ordinateur serveur et le téléphone sur un réseau privé qui
 leur appartient. Rien n'est ouvert sur Internet.</p>
 <ol>
@@ -203,7 +191,7 @@ Tailscale lui montre aussi vos autres appareils &mdash; pour un invité
 récurrent, partagez plutôt le seul appareil serveur avec son propre compte
 (fonction <em>Share</em> de Tailscale).</p>
 
-<h4>Option C2 &mdash; WireGuard (aucun compte ; un profil par téléphone)</h4>
+<h5>WireGuard &mdash; aucun compte, un profil par téléphone</h5>
 <p>WireGuard, c'est un petit fichier texte par appareil. Il demande une
 redirection de port sur votre routeur.</p>
 <ol>
@@ -243,8 +231,8 @@ tunnel serveur et le premier profil téléphone ;
 l'invité suivant, <code>&hellip; qr --name guest-2</code> affiche le QR code que
 scanne leur application WireGuard, <code>&hellip; list</code> liste tout le monde
 et <code>&hellip; revoke --name guest-2</code> retire un invité. Ces scripts ne
-sont pas dans le zip de la page Téléchargements &mdash; avec le zip, suivez C1
-ou C2 à la main.</p>
+sont pas dans le zip de la page Téléchargements &mdash; avec le zip, suivez les
+étapes Tailscale ou WireGuard à la main.</p>
 
 <h4>Avant de promettre à des invités à distance</h4>
 <ul>
@@ -264,6 +252,18 @@ ou C2 à la main.</p>
   les serveurs. Le manuel du projet le décrit :
   <a href="https://github.com/pointer/visualtalk/blob/main/docs/on-prem-livekit-remote-guests.md">docs/on-prem-livekit-remote-guests.md</a>.</li>
 </ul>
+
+<h3>Option B &mdash; LiveKit Cloud (offre gratuite, chez quelqu'un d'autre &mdash; l'essai rapide)</h3>
+<p>Pas d'ordinateur à laisser tourner ? Créez un compte gratuit sur
+<a href="https://cloud.livekit.io">cloud.livekit.io</a>, créez un projet,
+ouvrez le tableau de bord du projet. Il affiche trois valeurs : une
+<strong>URL</strong> (elle commence par <code>wss://</code>), une <strong>clé
+API</strong> et un <strong>secret API</strong>. Copiez-les trois quelque part.
+Vous avez fini cette étape &mdash; et avec Cloud, il n'y a pas d'étape VPN du
+tout : le serveur est joignable de partout, donc tout invité muni de
+l'application peut rejoindre. Vos invités installent quand même VisualTalk (il
+n'y a pas de connexion depuis un navigateur), et les réunions ne restent pas
+sur votre propre machine.</p>
 
 <h2>3. Prévenir l'application (une fois)</h2>
 <p>Dans VisualTalk, ouvrez <strong>Paramètres &rarr; Serveurs</strong>
@@ -321,7 +321,7 @@ traduction de votre système.</p>
 <ul>
   <li>Un téléphone tourne en rond sur &laquo; Connexion&hellip; &raquo; &rarr;
   vous avez collé l'adresse &laquo; cet ordinateur &raquo;. Un téléphone a
-  besoin de l'adresse Wi-Fi du tableau de l'étape 2.</li>
+  besoin de l'adresse Wi-Fi de l'ordinateur serveur (étape 2, option A).</li>
   <li>&laquo; Unauthorized &raquo; ou une erreur d'authentification &rarr; la
   clé ou le secret a été retapé à la main avec une coquille. Copiez-collez
   plutôt ; aucune des deux valeurs ne contient d'espace.</li>
@@ -334,7 +334,8 @@ traduction de votre système.</p>
   serveur est privée, donc joignable seulement à l'intérieur de votre réseau.
   Installez Tailscale (ou WireGuard) sur l'ordinateur serveur <em>et</em> sur le
   téléphone de l'invité, et activez-le avant de toucher l'invitation (étape 2,
-  option C). L'iPhone et l'iPad ont besoin de VisualTalk 3.4.4 ou plus pour une
+  option A, invités à distance). L'iPhone et l'iPad ont besoin de VisualTalk
+  3.4.4 ou plus pour une
   adresse de tunnel ; la version Android actuelle a besoin d'un serveur publié
   en <code>wss://</code>.</li>
 </ul>
