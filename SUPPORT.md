@@ -37,9 +37,10 @@ intimidating, here is the plain-words version:
   by itself on first start and keeps in a file named `docker/.env`. You never
   invent them — you copy them.
 - The bundle prints all three values ready to copy: run
-  `python3 scripts/livekit-local.py creds` inside the bundle folder, then paste
-  them in VisualTalk under **Settings → Servers** (press **Add Server**,
-  then **Save**).
+  `python3 scripts/livekit-local.py creds --copy` inside the bundle folder — it
+  also puts the block on your clipboard — then in VisualTalk under
+  **Settings → Servers** press **Add Server** and paste the block into any
+  field: it fills the URL, API key and API secret together, then press **Save**.
 
 The bundle's README carries the full step-by-step in plain words ("Connecting
 the app to this server — in plain words"), including the fixes for the two

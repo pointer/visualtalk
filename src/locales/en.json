@@ -267,6 +267,7 @@
   "settings.servers.test": "Test connection",
   "settings.servers.testing": "Testing…",
   "settings.servers.testOk": "Connection OK — the server answered.",
+  "settings.servers.pastedFromClipboard": "URL, API key and secret filled from the pasted block — press Test connection, then Save.",
   "settings.servers.identitySaved": "Identity saved.",
   "settings.servers.identityHint": "Signed into the host token of every meeting you start.",
   "settings.about": "About",

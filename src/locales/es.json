@@ -267,6 +267,7 @@
   "settings.servers.test": "Probar conexión",
   "settings.servers.testing": "Probando…",
   "settings.servers.testOk": "Conexión correcta: el servidor respondió.",
+  "settings.servers.pastedFromClipboard": "URL, clave API y secreto rellenados desde el bloque pegado: pulsa Probar conexión y luego Guardar.",
   "settings.servers.identitySaved": "Identidad guardada.",
   "settings.servers.identityHint": "Se firma en el token de anfitrión de cada reunión que inicias.",
   "settings.about": "Acerca de",

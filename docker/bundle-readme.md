@@ -33,14 +33,16 @@ part of the install — drop `--recording` if you do not need server-side record
 ```bash
 cd visualtalk-server-{{VERSION}}
 python3 scripts/livekit-local.py up --recording   # server + redis + egress
-python3 scripts/livekit-local.py creds            # what to paste into the app
+python3 scripts/livekit-local.py creds --copy     # prints the three values and copies the block
 ```
 
-Then in VisualTalk: **Settings → Servers**, paste the URL, API key and API
-secret. The stack writes its own `docker/.env` with a random key pair on first
-run and never commits or transmits it. On macOS and Linux that file is readable
-only by you; **on Windows its protection comes from the folder it sits in**, so
-keep the bundle inside your own user folder, or lock the file to your account
+Then in VisualTalk: **Settings → Servers** → **Add Server** and paste the block
+into any field of the dialog — it fills URL, API key and API secret in one go
+(pasting the three values one by one works too). The stack writes its own
+`docker/.env` with a random key pair on first run and never commits or
+transmits it. On macOS and Linux that file is readable only by you; **on
+Windows its protection comes from the folder it sits in**, so keep the bundle
+inside your own user folder, or lock the file to your account
 with `icacls docker\.env /inheritance:r /grant:r "%USERNAME%:F"`.
 
 Without recording (signalling + media only): `python3 scripts/livekit-local.py up`.
@@ -64,10 +66,11 @@ there; your job is only to copy three values.
 **Step 1 — ask the notebook out loud.** In this folder, run:
 
 ```bash
-python3 scripts/livekit-local.py creds
+python3 scripts/livekit-local.py creds --copy
 ```
 
-It prints exactly what to paste, for example:
+It prints exactly what to paste and also puts the same block on your clipboard,
+for example:
 
 ```
 docker/.env:
@@ -90,10 +93,11 @@ the lines starting `LIVEKIT_API_KEY=` and `LIVEKIT_API_SECRET=`.
 | An Android emulator on the server computer | `ws://10.0.2.2:7880` |
 | A phone or tablet on your home Wi-Fi | `ws://<the server computer's Wi-Fi address>:7880`, e.g. `ws://192.168.1.20:7880`. Find it — Mac: System Settings → Wi-Fi → Details… → IP Address. Windows: Settings → Network & Internet → your connection → IPv4 address. In `docker/.env` set `LIVEKIT_BIND_ADDR=0.0.0.0` and `LIVEKIT_NODE_IP=<that address>`, then `python3 scripts/livekit-local.py restart`. |
 
-**Step 3 — paste into the app.** In VisualTalk: **Settings → Servers**, fill
-the three boxes (address, API key, API secret), press **Save Configuration**.
-No account, no cloud, nothing leaves your home. The secret is a password:
-never paste it into chats, screenshots or emails.
+**Step 3 — paste into the app.** In VisualTalk: **Settings → Servers** → **Add
+Server**. Paste the block from Step 1 into any box: it fills the address, API
+key and API secret together (or fill the three boxes one by one), then press
+**Save**. No account, no cloud, nothing leaves your home. The secret is a
+password: never paste it into chats, screenshots or emails.
 
 **If it misbehaves (plain-words fixes):**
 

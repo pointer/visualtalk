@@ -9,9 +9,10 @@ zip) was deployed 2026-12-30 and does NOT depend on this bump.
 
 ## 0. What is in 3.5.0
 
-App delta since `v3.4.4` = four commits — `70d1a49` (floating bars), `ac3c3b6`
+App delta since `v3.4.4` = five commits — `70d1a49` (floating bars), `ac3c3b6`
 (server profiles, ADR 0024), `b69d735` (test connection, undo, Settings i18n),
-`0653f15` (ignored live probe test) — matching `CHANGELOG.md`
+`0653f15` (ignored live probe test), plus the 2026-12-30 clipboard-paste commit
+`PENDING_HASH` that follows the bump (see below) — matching `CHANGELOG.md`
 `## [3.5.0] - 2026-12-30`:
 
 - **Several meeting servers, and a picker when you schedule.** Settings →
@@ -28,6 +29,14 @@ App delta since `v3.4.4` = four commits — `70d1a49` (floating bars), `ac3c3b6`
   reports "Connection OK" or the error). Deleting a contact or a server offers
   **Undo** for a few seconds (a deleted server is restored with its secret and
   default status; the secret never crosses to the UI).
+- **Paste the server setup block into the Add a server dialog.** `creds --copy`
+  in `scripts/livekit-local.py` prints the three values and copies the
+  `docker/.env` block to the clipboard; pasted into any field of the dialog it
+  fills URL, key and secret in one go (new `src/lib/serverCredentials.js` +
+  paste handler in `ServersSection.jsx` + i18n key
+  `settings.servers.pastedFromClipboard` en/fr/es; no Rust change). Docs
+  updated the same day: how-to EN+FR (prose + JSON-LD), `llms.txt`,
+  `bundle-readme.md`, `README.md`, `SUPPORT.md`.
 - **Settings and dialogs behave like a native app.** Escape closes every
   dialog; contact add/edit are modal windows; deleting a server asks in an
   in-app confirmation instead of a system alert; a new server becomes the
@@ -47,7 +56,8 @@ App delta since `v3.4.4` = four commits — `70d1a49` (floating bars), `ac3c3b6`
 
 In the tree but NOT app-visible: `d2e8d3e` + `1f3d434` are the server-bundle
 scripts (`scripts/onprem-wireguard.py`, `scripts/onprem-install.py` — shipped in
-`visualtalk-server-*.zip`), `24238e1`'s `Info.plist` edit is XML comments only
+`visualtalk-server-*.zip`), the `--copy` flag added to `livekit-local.py` the
+same day (also bundle-only), `24238e1`'s `Info.plist` edit is XML comments only
 (no key changed), the rest is site/docs/tooling. **No crypto change**:
 ANSSI attestation 34842510 and `ITSAppUsesNonExemptEncryption=false` stand.
 

@@ -39,6 +39,13 @@ Pro; unmarked items ship in every edition.
   deleted server is restored with its secret and default status (Rust keeps the
   removed profile in memory; the secret never crosses to the UI).
 
+- **Paste the server setup block into the Add a server dialog.** The local setup
+  script's `python3 scripts/livekit-local.py creds --copy` prints the three
+  values the app asks for and copies the same `docker/.env` block to the
+  clipboard; pasted into any field of the dialog it fills the server URL, API
+  key and API secret in one go (the three values can still be pasted one by
+  one).
+
 ### Changed
 
 - **Two Settings tabs have clearer names.** "LiveKit" is now **Servers**

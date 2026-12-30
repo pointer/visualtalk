@@ -207,7 +207,7 @@ A ready-made, loopback-only LiveKit server + Egress recorder lives in
 
 ```bash
 python3 scripts/livekit-local.py up --recording     # server + redis + recorder
-python3 scripts/livekit-local.py creds              # URL / API key / API secret to paste above
+python3 scripts/livekit-local.py creds --copy       # URL / API key / API secret, also on the clipboard
 python3 scripts/livekit-local.py smoke --recording  # optional end-to-end proof
 ```
 

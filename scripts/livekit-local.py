@@ -9,7 +9,7 @@ Usage:
     python3 scripts/livekit-local.py down
     python3 scripts/livekit-local.py status
     python3 scripts/livekit-local.py logs [-f] [service]
-    python3 scripts/livekit-local.py creds
+    python3 scripts/livekit-local.py creds [--copy]
 """
 
 import sys
@@ -44,6 +44,38 @@ SELF = "python3 scripts/livekit-local.py"
 
 def log(msg): print(f"[livekit] {msg}")
 def warn(msg): print(f"[livekit] WARN: {msg}", file=sys.stderr)
+
+def clipboard_argv():
+    """The command that copies stdin to the system clipboard, or None.
+
+    Stdlib only, no new dependency: every desktop OS ships one. Windows has
+    clip.exe in System32 even though `clip` is a cmd builtin, so it needs no
+    PATH lookup; Linux needs a Wayland or X11 helper on PATH.
+    """
+    if sys.platform == "darwin":
+        return ["pbcopy"]
+    if os.name == "nt":
+        return ["clip"]
+    for argv in (["wl-copy"], ["xclip", "-selection", "clipboard"],
+                 ["xsel", "--clipboard", "--input"]):
+        if shutil.which(argv[0]):
+            return argv
+    return None
+
+def copy_to_clipboard(text):
+    """Copy `text` to the system clipboard; True when a helper accepted it.
+
+    Headless sessions (SSH, no DISPLAY / WAYLAND_DISPLAY) have no helper or
+    the helper exits non-zero - the caller then points at the printed lines.
+    """
+    argv = clipboard_argv()
+    if argv is None:
+        return False
+    try:
+        done = subprocess.run(argv, input=text, text=True, capture_output=True)
+    except OSError:
+        return False
+    return done.returncode == 0
 def die(msg): print(f"[livekit] ERROR: {msg}", file=sys.stderr); sys.exit(1)
 
 def install_hint(tool):
@@ -402,10 +434,22 @@ def cmd_creds(args):
     # to "which URL for a phone" belongs in the guide, not in this output.
     # No NODE_IP/bind checks here: validate_env() in `up` and the `smoke`
     # reachability probe still enforce them.
-    print("docker/.env:")
-    print(f"LIVEKIT_URL=ws://localhost:{port}")
-    print(f"LIVEKIT_API_KEY={vals.get('LIVEKIT_API_KEY')}")
-    print(f"LIVEKIT_API_SECRET={vals.get('LIVEKIT_API_SECRET')}")
+    lines = [
+        "docker/.env:",
+        f"LIVEKIT_URL=ws://localhost:{port}",
+        f"LIVEKIT_API_KEY={vals.get('LIVEKIT_API_KEY')}",
+        f"LIVEKIT_API_SECRET={vals.get('LIVEKIT_API_SECRET')}",
+    ]
+    for line in lines:
+        print(line)
+    # --copy: the same block goes to the clipboard, because the Add a server
+    # dialog accepts it pasted into any field (it fills URL, key and secret).
+    # Stdout is unchanged so the documented sample still matches.
+    if getattr(args, "copy", False):
+        if copy_to_clipboard("\n".join(lines) + "\n"):
+            log("copied the block to the clipboard - paste it into the Add a server dialog")
+        else:
+            warn("no clipboard available here - select the three lines above and copy them")
     if getattr(args, "messaging", False):
         print()
         cmd_messaging_creds(args)
@@ -648,6 +692,9 @@ def main():
                          help="also print the Settings -> Invitations values for the mail sink")
     creds_p.add_argument("-i", "--issuer", action="store_true",
                          help="also print the guest token issuer URL for Settings -> LiveKit")
+    creds_p.add_argument("-c", "--copy", action="store_true",
+                         help="also copy the LIVEKIT_URL / API_KEY / API_SECRET block to the "
+                              "clipboard (paste it into the Add a server dialog)")
 
     args, extra = parser.parse_known_args()
     if args.command == "up": cmd_up(args)

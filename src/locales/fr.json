@@ -267,6 +267,7 @@
   "settings.servers.test": "Tester la connexion",
   "settings.servers.testing": "Test en cours…",
   "settings.servers.testOk": "Connexion OK — le serveur a répondu.",
+  "settings.servers.pastedFromClipboard": "URL, clé API et secret remplis depuis le bloc collé — appuyez sur Tester la connexion, puis sur Enregistrer.",
   "settings.servers.identitySaved": "Identité enregistrée.",
   "settings.servers.identityHint": "Inscrite dans le jeton d’hôte de chaque réunion que vous démarrez.",
   "settings.about": "À propos",

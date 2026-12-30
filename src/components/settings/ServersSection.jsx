@@ -2,6 +2,7 @@ import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { invoke } from "../../lib/ipc";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorMessage } from "../../lib/errors";
+import { parseServerCredentials } from "../../lib/serverCredentials";
 import { Modal } from "../Modal";
 
 const EMPTY_DRAFT = {
@@ -39,6 +40,9 @@ export function ServersSection() {
   // "Test connection" outcome inside the dialog: null | { ok, message }.
   const [testing, setTesting] = createSignal(false);
   const [testResult, setTestResult] = createSignal(null);
+  // Set when a pasted `docker/.env` block filled the credential fields (see
+  // onDialogPaste); cleared on the next manual edit or when the dialog closes.
+  const [pastedFromClipboard, setPastedFromClipboard] = createSignal(false);
   // Undo offer after a delete (the removed profile is kept in Rust).
   const [undoAvailable, setUndoAvailable] = createSignal(false);
   let undoTimer = null;
@@ -80,12 +84,14 @@ export function ServersSection() {
   const startAdd = () => {
     setDraftError("");
     setTestResult(null);
+    setPastedFromClipboard(false);
     setDraft({ ...EMPTY_DRAFT });
   };
 
   const startEdit = (server) => {
     setDraftError("");
     setTestResult(null);
+    setPastedFromClipboard(false);
     setDraft({
       id: server.id,
       name: server.name,
@@ -100,6 +106,7 @@ export function ServersSection() {
   const closeDraft = () => {
     setDraftError("");
     setTestResult(null);
+    setPastedFromClipboard(false);
     setDraft(null);
   };
 
@@ -152,7 +159,33 @@ export function ServersSection() {
     }
   };
 
-  const updateDraft = (field, value) => setDraft({ ...draft(), [field]: value });
+  const updateDraft = (field, value) => {
+    setPastedFromClipboard(false);
+    setDraft({ ...draft(), [field]: value });
+  };
+
+  // `creds --copy` in the setup script puts a `docker/.env` block on the
+  // clipboard; pasting it into ANY field fills URL, key and secret in one go.
+  // Handled here instead of letting the paste land in the focused input:
+  // single-line inputs drop the line breaks, so the block would arrive
+  // concatenated. Text without the block's keys is left to the input's own
+  // paste.
+  const onDialogPaste = (event) => {
+    const d = draft();
+    if (!d) return;
+    const parsed = parseServerCredentials(event.clipboardData?.getData("text") ?? "");
+    if (!parsed) return;
+    event.preventDefault();
+    setDraft({
+      ...d,
+      url: parsed.url ?? d.url,
+      api_key: parsed.api_key ?? d.api_key,
+      api_secret: parsed.api_secret ?? d.api_secret,
+    });
+    setDraftError("");
+    setTestResult(null);
+    setPastedFromClipboard(true);
+  };
 
   const saveServer = async (event) => {
     event.preventDefault();
@@ -332,7 +365,7 @@ export function ServersSection() {
               </button>
             </div>
 
-            <form onSubmit={saveServer} class="flex min-h-0 flex-1 flex-col">
+            <form onSubmit={saveServer} onPaste={onDialogPaste} class="flex min-h-0 flex-1 flex-col">
               <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
                 <div class="flex flex-col gap-1">
                   <label class="text-sm text-gray-400">{t("settings.servers.name")}</label>
@@ -400,6 +433,12 @@ export function ServersSection() {
                   />
                   <p class="text-xs text-gray-500">{t("settings.tokenIssuerHint")}</p>
                 </div>
+
+                <Show when={pastedFromClipboard()}>
+                  <p role="status" class="text-xs text-gray-400">
+                    {t("settings.servers.pastedFromClipboard")}
+                  </p>
+                </Show>
 
                 <Show when={testResult()}>
                   <p
