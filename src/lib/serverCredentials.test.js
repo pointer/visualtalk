@@ -2,17 +2,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseServerCredentials } from "./serverCredentials.js";
 
+// Placeholder, deliberately low-entropy: never use a realistic random-looking
+// value here — secret scanners (GitGuardian flagged the first version of this
+// test on 2026-12-30) cannot tell a fixture from a live credential.
+const SAMPLE_SECRET = "not-a-real-secret-example";
+
 const BLOCK =
   "docker/.env:\n" +
   "LIVEKIT_URL=ws://localhost:7880\n" +
   "LIVEKIT_API_KEY=vt-a1b2c3d4\n" +
-  "LIVEKIT_API_SECRET=Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq\n";
+  `LIVEKIT_API_SECRET=${SAMPLE_SECRET}\n`;
 
 test("the creds --copy block fills the three fields", () => {
   assert.deepEqual(parseServerCredentials(BLOCK), {
     url: "ws://localhost:7880",
     api_key: "vt-a1b2c3d4",
-    api_secret: "Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq",
+    api_secret: SAMPLE_SECRET,
   });
 });
 
