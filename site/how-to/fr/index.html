@@ -232,7 +232,10 @@ l'invité suivant, <code>&hellip; qr --name guest-2</code> affiche le QR code qu
 scanne leur application WireGuard, <code>&hellip; list</code> liste tout le monde
 et <code>&hellip; revoke --name guest-2</code> retire un invité. Ces scripts ne
 sont pas dans le zip de la page Téléchargements &mdash; avec le zip, suivez les
-étapes Tailscale ou WireGuard à la main.</p>
+étapes Tailscale ou WireGuard à la main. Lancé depuis le dépôt source avec les
+droits administrateur (root), il détecte même l'adresse IP publique et celle du
+tunnel, démarre le tunnel WireGuard, redirige le port sur un routeur UPnP et
+ajoute les règles de pare-feu tout seul.</p>
 
 <h4>Avant de promettre à des invités à distance</h4>
 <ul>

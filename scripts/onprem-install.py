@@ -21,10 +21,11 @@ no script can run there. It is the `init` of the appliance plan
 
 The decision tree
 -----------------
-  1. a VPN tunnel is operational on this PC  -> Path B: use
-     scripts/onprem-path-b-vpn.py (private URL, nothing published)
+  1. a VPN tunnel is operational on this PC  -> Path B: use it, with the
+     address IT assigned this PC (Tailscale / WireGuard / OpenVPN are probed)
   2. no VPN, the user agrees                 -> install and configure Tailscale
-     (default) or WireGuard, then Path B
+     (interactive default) or WireGuard (unattended default: no account, no
+     browser sign-in), then Path B
   3. no VPN, the user declines               -> print the Path A (publish)
      plan from scripts/onprem-path-a-publish.py and stop: publishing is DNS +
      Caddy + port forwards + TURN, not a yes/no the script can carry alone
@@ -33,10 +34,26 @@ The decision tree
      scripts/livekit-local.py, verified with the path script, desktop app
      installed from the latest GitHub release, phone handout printed
 
+Nobody at the console (run with administrator/root rights)
+----------------------------------------------------------
+  * the WireGuard endpoint (the public IP phones dial) is DETECTED, not asked:
+    router UPnP IGD GetExternalIPAddress first, then STUN, then HTTPS echo;
+    a CGNAT or private answer is refused with the reason instead of writing a
+    profile that cannot work
+  * an already-running VPN's address is read from its own tooling
+    (tailscale status/ip, wg show + the interface, the tun/tap interface)
+  * WireGuard on Windows is started through `wireguard.exe /installtunnelservice`
+    (admin), Linux/macOS through wg-quick + systemctl
+  * `51820/udp` is forwarded on the router over UPnP when the router answers,
+    and the inbound firewall rules for the tunnel subnet are added
+    (Windows New-NetFirewallRule, Linux ufw) — `--no-firewall` skips the latter
+
 Usage
 -----
     python3 scripts/onprem-install.py plan                  # what would happen here
     python3 scripts/onprem-install.py run                   # interactive
+    python3 scripts/onprem-install.py run --yes             # unattended (admin): WireGuard,
+                                                            # public IP + VPN IP detected
     python3 scripts/onprem-install.py run --yes --dry-run   # every command, nothing run
     python3 scripts/onprem-install.py run --vpn wireguard --handout mobile.txt
     python3 scripts/onprem-install.py selftest              # offline logic checks, any OS
@@ -62,12 +79,18 @@ import pathlib
 import platform
 import re
 import shutil
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+
+from xml.sax.saxutils import escape as xml_escape
 
 # Windows consoles default to a legacy code page (cp1252), which cannot encode
 # the ✓/▲/✗ markers below: on the first Windows run of this script the very
@@ -91,6 +114,16 @@ WG_CLIENT_ADDR = "10.44.0.2"
 WG_SUBNET = "10.44.0.0/24"
 WG_NETWORK = ipaddress.ip_network(WG_SUBNET)
 TAILSCALE_SUBNET = "100.64.0.0/10"
+CGNAT_NETWORK = ipaddress.ip_network("100.64.0.0/10")
+STUN_SERVERS = (("stun.l.google.com", 19302),
+                ("stun1.l.google.com", 19302),
+                ("stun.cloudflare.com", 3478))
+STUN_MAGIC_COOKIE = 0x2112A442
+PUBLIC_IP_URLS = ("https://api.ipify.org", "https://icanhazip.com",
+                  "https://ifconfig.me/ip", "https://api64.ipify.org")
+WANIP_SERVICES = ("urn:schemas-upnp-org:service:WANIPConnection:1",
+                  "urn:schemas-upnp-org:service:WANPPPConnection:1")
+UPNP_DEVICE_ST = "urn:schemas-upnp-org:device:InternetGatewayDevice:1"
 
 DOWNLOADS_PAGE = "https://visualtalk.app/downloads/"
 APP_STORE = "https://apps.apple.com/app/id6821962299"
@@ -147,6 +180,35 @@ def arch_key() -> str:
     return "arm64" if machine in ("arm64", "aarch64") else "x64"
 
 
+def is_elevated() -> bool:
+    """Are we already running with the rights the unattended steps need?"""
+    if os_key() == "windows":
+        try:
+            import ctypes
+            return bool(ctypes.windll.shell32.IsUserAnAdmin())
+        except Exception:  # noqa: BLE001 - no ctypes.windll off Windows
+            return False
+    try:
+        return os.geteuid() == 0
+    except AttributeError:
+        return False
+
+
+def unattended(runner: Runner) -> bool:
+    """--yes, or no terminal to ask (a service, a scheduled task, a pipe)."""
+    return bool(runner.yes) or not sys.stdin or not sys.stdin.isatty()
+
+
+def default_vpn_choice(runner: Runner) -> str:
+    """Interactive: Tailscale first (it is the easier tunnel).
+
+    Unattended: WireGuard — the only one that installs and comes up with no
+    account and no browser sign-in, which is the whole point of an unattended
+    run. `--vpn tailscale` still forces Tailscale.
+    """
+    return "wireguard" if unattended(runner) else "tailscale"
+
+
 class Runner:
     """One door for every command: probes always run, mutations obey --dry-run."""
 
@@ -167,6 +229,8 @@ class Runner:
 
     def mutate(self, argv, *, sudo: bool = False, timeout: float | None = None) -> int:
         """A state change. Printed and skipped under --dry-run."""
+        if sudo and is_elevated():
+            sudo = False  # already root: `sudo` is unnecessary and often absent
         shown = ("sudo " if sudo else "") + (argv if isinstance(argv, str) else " ".join(argv))
         if self.dry_run:
             print(f"    would run: {shown}")
@@ -244,6 +308,37 @@ def tailscale_cli() -> str | None:
     return None
 
 
+def wireguard_cli() -> str | None:
+    """`wg` on PATH, else the copy the WireGuard app installs on Windows.
+
+    The Windows installer does NOT put wg.exe on PATH, so `shutil.which("wg")`
+    alone would miss a PC whose WireGuard app is installed and its tunnel up.
+    """
+    found = shutil.which("wg")
+    if found:
+        return found
+    if os_key() == "windows":
+        for candidate in (r"C:\Program Files\WireGuard\wg.exe",
+                          r"C:\Program Files (x86)\WireGuard\wg.exe"):
+            if pathlib.Path(candidate).is_file():
+                return candidate
+    return None
+
+
+def wireguard_windows_exe() -> str | None:
+    """The WireGuard for Windows manager — `/installtunnelservice` starts a tunnel."""
+    if os_key() != "windows":
+        return None
+    found = shutil.which("wireguard") or shutil.which("wireguard.exe")
+    if found:
+        return found
+    for candidate in (r"C:\Program Files\WireGuard\wireguard.exe",
+                      r"C:\Program Files (x86)\WireGuard\wireguard.exe"):
+        if pathlib.Path(candidate).is_file():
+            return candidate
+    return None
+
+
 def interface_ipv4(runner: Runner, iface: str) -> str | None:
     key = os_key()
     if key == "windows":
@@ -282,7 +377,7 @@ def openvpn_running(runner: Runner) -> bool:
 
 def wireguard_interfaces(runner: Runner) -> list[str]:
     """Interfaces `wg show interfaces` reports ([] when wg is absent or idle)."""
-    wg = shutil.which("wg")
+    wg = wireguard_cli()
     if not wg:
         return []
     res = runner.probe([wg, "show", "interfaces"])
@@ -307,6 +402,16 @@ def _in_wg_subnet(address: str) -> bool:
         return False
 
 
+def wait_for_wireguard_interface(runner: Runner, seconds: float = 12.0) -> tuple[str, str | None] | None:
+    """Poll for the tunnel interface while the WireGuard service brings it up."""
+    deadline = time.monotonic() + seconds
+    while True:
+        found = wireguard_interface(runner)
+        if found or time.monotonic() >= deadline:
+            return found
+        time.sleep(1)
+
+
 def _probe_tailscale(runner: Runner) -> tuple[Vpn | None, list[str]]:
     notes: list[str] = []
     cli = tailscale_cli()
@@ -320,6 +425,12 @@ def _probe_tailscale(runner: Runner) -> tuple[Vpn | None, list[str]]:
         if res.returncode == 0 and state == "Running":
             ips = [ip for ip in (status.get("TailscaleIPs") or []) if ":" not in ip]
             address = ips[0] if ips else None
+            if not address:
+                # Some builds omit the field but still answer `tailscale ip -4`.
+                fallback = runner.probe([cli, "ip", "-4"], timeout=5).out.strip()
+                candidate = fallback.splitlines()[0] if fallback else ""
+                if classify_ipv4(candidate) != "invalid":
+                    address = candidate
             return Vpn("tailscale", address, True,
                        f"Tailscale is connected ({address or 'no IPv4 address'})"), notes
         notes.append(f"Tailscale is installed but not connected (state: {state or 'unknown'})")
@@ -328,7 +439,7 @@ def _probe_tailscale(runner: Runner) -> tuple[Vpn | None, list[str]]:
 
 def _probe_wireguard(runner: Runner) -> tuple[Vpn | None, list[str]]:
     notes: list[str] = []
-    if shutil.which("wg"):
+    if wireguard_cli():
         found = wireguard_interface(runner)
         if found:
             iface, address = found
@@ -423,14 +534,250 @@ def write_text(runner: Runner, path: pathlib.Path, text: str, mode: int | None =
         os.chmod(path, mode)
 
 
-def public_ip(runner: Runner) -> str | None:
-    """Best-effort WAN address for a WireGuard endpoint; None when offline."""
+# ── the public address (WAN) ────────────────────────────────────────────────
+# Nobody is at the console to type it, so the address phones dial must be
+# discovered. Local and cheap first: the router's own answer (UPnP IGD
+# GetExternalIPAddress — no internet needed), then STUN (UDP: what the internet
+# sees), then HTTPS echo services. The answer is classified before it is used:
+# a CGNAT (100.64.0.0/10) or private address cannot be dialled from a phone on
+# cellular and is refused explicitly instead of writing a dead WireGuard
+# profile that only fails at join time.
+
+def classify_ipv4(value: str) -> str:
+    """'public' | 'private' | 'cgnat' | 'loopback' | 'reserved' | 'invalid'."""
     try:
-        with urllib.request.urlopen("https://api.ipify.org", timeout=8) as response:
-            text = response.read().decode().strip()
+        address = ipaddress.IPv4Address((value or "").strip())
+    except (AttributeError, ValueError):
+        return "invalid"
+    if address.is_loopback:
+        return "loopback"
+    if address in CGNAT_NETWORK:
+        return "cgnat"
+    if address.is_private or address.is_link_local:
+        return "private"
+    if address.is_multicast or address.is_reserved or address.is_unspecified:
+        return "reserved"
+    return "public"
+
+
+def local_ipv4() -> str | None:
+    """This PC's address on its default route. connect() on UDP sends nothing."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("192.0.2.1", 9))  # TEST-NET-1: never actually contacted
+        address = sock.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        sock.close()
+    return address if classify_ipv4(address) != "invalid" else None
+
+
+def build_stun_binding_request() -> tuple[bytes, bytes]:
+    """A 20-byte STUN Binding Request plus its transaction id."""
+    transaction = os.urandom(12)
+    header = struct.pack("!HHI", 0x0001, 0, STUN_MAGIC_COOKIE)
+    return header + transaction, transaction
+
+
+def parse_stun_mapped_ipv4(packet: bytes, transaction: bytes | None = None) -> str | None:
+    """The IPv4 from a Binding Success response (XOR-MAPPED-ADDRESS, else MAPPED-ADDRESS)."""
+    if len(packet) < 20:
+        return None
+    kind, length, cookie = struct.unpack("!HHI", packet[:8])
+    if cookie != STUN_MAGIC_COOKIE or kind != 0x0101:
+        return None
+    if transaction is not None and packet[8:20] != transaction:
+        return None
+    body = packet[20:20 + length]
+    found: str | None = None
+    position = 0
+    while position + 4 <= len(body):
+        attribute_type, attribute_length = struct.unpack("!HH", body[position:position + 4])
+        value = body[position + 4:position + 4 + attribute_length]
+        if attribute_type == 0x0020 and len(value) >= 8 and value[1] == 0x01:
+            raw = struct.unpack("!I", value[4:8])[0]
+            found = str(ipaddress.IPv4Address(raw ^ STUN_MAGIC_COOKIE))
+        elif attribute_type == 0x0001 and len(value) >= 8 and value[1] == 0x01 and found is None:
+            found = str(ipaddress.IPv4Address(value[4:8]))
+        position += 4 + attribute_length + ((4 - attribute_length % 4) % 4)
+    return found
+
+
+def stun_public_ip() -> tuple[str | None, str]:
+    for host, port in STUN_SERVERS:
+        request, transaction = build_stun_binding_request()
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(2.0)
+        try:
+            sock.sendto(request, (host, port))
+            data, _ = sock.recvfrom(512)
+        except OSError:
+            continue
+        finally:
+            sock.close()
+        address = parse_stun_mapped_ipv4(data, transaction)
+        if address:
+            return address, f"STUN {host}"
+    return None, ""
+
+
+def http_public_ip() -> tuple[str | None, str]:
+    """Last resort: an HTTPS echo service (needs outbound 443)."""
+    for url in PUBLIC_IP_URLS:
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "visualtalk-onprem-install/1.0"})
+        try:
+            with urllib.request.urlopen(request, timeout=6) as response:
+                text = response.read(64).decode("utf-8", "replace")
+        except (OSError, ValueError):
+            continue
+        for token in text.split():
+            if classify_ipv4(token) != "invalid":
+                return token, url.split("://", 1)[-1]
+    return None, ""
+
+
+@dataclasses.dataclass
+class UpnpGateway:
+    control_url: str
+    service_type: str
+
+
+def upnp_gateway(timeout: float = 2.0) -> UpnpGateway | None:
+    """SSDP-discover the router's IGD and read its WAN connection control URL."""
+    message = ("M-SEARCH * HTTP/1.1\r\n"
+               "HOST: 239.255.255.250:1900\r\n"
+               "MAN: \"ssdp:discover\"\r\n"
+               "MX: 2\r\n"
+               f"ST: {UPNP_DEVICE_ST}\r\n\r\n").encode()
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.settimeout(timeout)
+    locations: list[str] = []
+    try:
+        sock.sendto(message, ("239.255.255.250", 1900))
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                data, _ = sock.recvfrom(2048)
+            except socket.timeout:
+                break
+            for line in data.decode("utf-8", "replace").splitlines():
+                if line.lower().startswith("location:"):
+                    locations.append(line.split(":", 1)[1].strip())
+    except OSError:
+        return None
+    finally:
+        sock.close()
+    for location in locations[:5]:
+        try:
+            with urllib.request.urlopen(location, timeout=2) as response:
+                description = response.read(65536)
+            root = ET.fromstring(description)
+        except (OSError, ValueError, ET.ParseError):
+            continue
+        for node in root.iter():
+            if not node.tag.endswith("service"):
+                continue
+            service_type = control_url = ""
+            for child in node:
+                if child.tag.endswith("serviceType"):
+                    service_type = (child.text or "").strip()
+                elif child.tag.endswith("controlURL"):
+                    control_url = (child.text or "").strip()
+            if service_type in WANIP_SERVICES and control_url:
+                return UpnpGateway(urllib.parse.urljoin(location, control_url), service_type)
+    return None
+
+
+def upnp_soap(gateway: UpnpGateway, action: str,
+              arguments: list[tuple[str, str]], timeout: float = 4.0) -> bytes | None:
+    payload = "".join(f"<{name}>{xml_escape(value)}</{name}>" for name, value in arguments)
+    envelope = ('<?xml version="1.0"?>'
+                '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+                's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">'
+                f'<s:Body><u:{action} xmlns:u="{gateway.service_type}">{payload}</u:{action}>'
+                "</s:Body></s:Envelope>")
+    request = urllib.request.Request(
+        gateway.control_url, data=envelope.encode("utf-8"), method="POST",
+        headers={"Content-Type": 'text/xml; charset="utf-8"',
+                 "SOAPAction": f'"{gateway.service_type}#{action}"'})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
     except (OSError, ValueError):
         return None
-    return text if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", text) else None
+
+
+def upnp_external_ip(gateway: UpnpGateway) -> str | None:
+    body = upnp_soap(gateway, "GetExternalIPAddress", [])
+    if not body:
+        return None
+    match = re.search(rb"<NewExternalIPAddress>([^<]+)</NewExternalIPAddress>", body)
+    if not match:
+        return None
+    address = match.group(1).decode("ascii", "replace").strip()
+    return address if classify_ipv4(address) != "invalid" else None
+
+
+def upnp_add_port_mapping(gateway: UpnpGateway, external_port: int,
+                          internal_client: str, internal_port: int,
+                          protocol: str = "UDP",
+                          description: str = "VisualTalk") -> bool:
+    body = upnp_soap(gateway, "AddPortMapping", [
+        ("NewRemoteHost", ""),
+        ("NewExternalPort", str(external_port)),
+        ("NewProtocol", protocol),
+        ("NewInternalPort", str(internal_port)),
+        ("NewInternalClient", internal_client),
+        ("NewEnabled", "1"),
+        ("NewPortMappingDescription", description),
+        ("NewLeaseDuration", "0"),
+    ])
+    return bool(body)
+
+
+def detect_public_ip() -> tuple[str | None, str]:
+    """(address, how). Router first (UPnP, local), then STUN, then HTTPS echo."""
+    gateway = upnp_gateway()
+    if gateway is not None:
+        address = upnp_external_ip(gateway)
+        if address:
+            return address, "router UPnP"
+    address, how = stun_public_ip()
+    if address:
+        return address, how
+    address, how = http_public_ip()
+    if address:
+        return address, how
+    return None, ""
+
+
+def public_ip(runner: Runner | None = None) -> str | None:
+    """Best-effort WAN address for a WireGuard endpoint; None when unknowable."""
+    return detect_public_ip()[0]
+
+
+def resolve_wireguard_endpoint(runner: Runner, endpoint: str | None) -> str | None:
+    """--endpoint wins; otherwise detect the public IPv4 and refuse unusable shapes."""
+    if endpoint:
+        return endpoint
+    address, how = detect_public_ip()
+    if not address:
+        say(FAIL, "no public IP detected — no router UPnP answer, STUN blocked, HTTPS echoes unreachable")
+        say(FAIL, "pass --endpoint <public-IP-or-host>, or use --vpn tailscale (needs no port forward)")
+        return None
+    kind = classify_ipv4(address)
+    if kind == "cgnat":
+        say(FAIL, f"detected public address {address} is carrier-grade NAT (100.64.0.0/10, {how})")
+        say(FAIL, "WireGuard cannot be dialled from cellular behind CGNAT: use --vpn tailscale, "
+                  "publish the server (Path A), or a VPS relay")
+        return None
+    if kind != "public":
+        say(FAIL, f"detected {address} is a {kind} address ({how}) — not reachable from a phone")
+        return None
+    say(PASS, f"public IP detected automatically: {address} ({how})")
+    return address
 
 
 def install_tailscale(runner: Runner) -> bool:
@@ -535,7 +882,9 @@ def configure_wireguard(runner: Runner, endpoint: str | None,
     server_conf = WG_SERVER_TEMPLATE.format(
         server_addr=WG_SERVER_ADDR, port=WG_PORT, server_private=server_private,
         client_public=client_public, client_addr=WG_CLIENT_ADDR)
-    endpoint_host = endpoint or public_ip(runner) or "<this-PC-public-IP>"
+    endpoint_host = resolve_wireguard_endpoint(runner, endpoint)
+    if endpoint_host is None:
+        return None
     client_conf = module.render_client_conf(
         name=module.FIRST_PEER_NAME, client_private=client_private,
         client_addr=WG_CLIENT_ADDR, server_public=server_public,
@@ -573,20 +922,40 @@ def configure_wireguard(runner: Runner, endpoint: str | None,
         if not runner.dry_run and wireguard_interface(runner) is None:
             say(FAIL, "wg-quick up wg0 did not bring the interface up — see the output above")
             return Vpn("wireguard", WG_SERVER_ADDR, False, "wg0 is not up")
-        say(WARN, f"Router: forward {WG_PORT}/udp to this PC (WireGuard has no NAT traversal) "
-                  f"so phones can reach {endpoint_host}:{WG_PORT}.")
-        say(PASS, f"WireGuard server address {WG_SERVER_ADDR}; phone profile: "
-                  f"{out_dir / 'wireguard' / 'wg-client.conf'}")
-        say(PASS, "extra guests: python3 scripts/onprem-wireguard.py add --name guest-2")
-        return Vpn("wireguard", WG_SERVER_ADDR, True, f"WireGuard tunnel wg0 at {WG_SERVER_ADDR}")
+        vpn = Vpn("wireguard", WG_SERVER_ADDR, True, f"WireGuard tunnel wg0 at {WG_SERVER_ADDR}")
+    elif key == "windows":
+        exe = wireguard_windows_exe()
+        if exe and is_elevated():
+            # `wireguard.exe /installtunnelservice` is what the app's Activate does:
+            # run as administrator, nobody has to click anything.
+            runner.mutate([exe, "/installtunnelservice", str(server_conf_path)])
+            if runner.dry_run:
+                return Vpn("wireguard", WG_SERVER_ADDR, True, "WireGuard would be configured (dry run)")
+            found = wait_for_wireguard_interface(runner)
+            if not found:
+                say(WARN, "the WireGuard service did not bring an interface up — open the WireGuard "
+                          f"app, import {server_conf_path}, activate it, then re-run")
+                return Vpn("wireguard", WG_SERVER_ADDR, False,
+                           "WireGuard config written — activate the tunnel in the WireGuard app, then re-run")
+            iface, tunnel_address = found
+            vpn = Vpn("wireguard", tunnel_address or WG_SERVER_ADDR, True,
+                      f"WireGuard tunnel {iface} up" + (f" at {tunnel_address}" if tunnel_address else ""))
+        else:
+            if runner.dry_run:
+                return Vpn("wireguard", WG_SERVER_ADDR, True, "WireGuard would be configured (dry run)")
+            say(WARN, "Windows: open the WireGuard app, Add tunnel, import "
+                      f"{server_conf_path}, then activate it (run this script as administrator and it "
+                      "starts the tunnel for you). The wizard stops there on purpose: docker/.env must "
+                      "not point at a tunnel that is not up yet.")
+            return Vpn("wireguard", WG_SERVER_ADDR, False,
+                       "WireGuard config written — activate the tunnel in the WireGuard app, then re-run")
+    else:
+        return Vpn("wireguard", WG_SERVER_ADDR, False, f"no WireGuard recipe for {key}")
 
-    say(WARN, "Windows: open the WireGuard app, Add tunnel, import "
-              f"{server_conf_path}, then activate it. The wizard stops there on purpose: "
-              "docker/.env must not point at a tunnel that is not up yet.")
-    if runner.dry_run:
-        return Vpn("wireguard", WG_SERVER_ADDR, True, "WireGuard would be configured (dry run)")
-    return Vpn("wireguard", WG_SERVER_ADDR, False,
-               "WireGuard config written — activate the tunnel in the WireGuard app, then re-run")
+    say(PASS, f"WireGuard server address {WG_SERVER_ADDR}; phone profile: "
+              f"{out_dir / 'wireguard' / 'wg-client.conf'}")
+    say(PASS, "extra guests: python3 scripts/onprem-wireguard.py add --name guest-2")
+    return vpn
 
 
 
@@ -615,7 +984,7 @@ def ensure_vpn(runner: Runner, choice: str, endpoint: str | None,
         return None
 
     if choice == "wireguard":
-        if shutil.which("wg") is None:
+        if wireguard_cli() is None:
             say(WARN, "WireGuard tools are not installed — installing them now.")
             if not install_wireguard_tools(runner):
                 return None
@@ -626,6 +995,74 @@ def ensure_vpn(runner: Runner, choice: str, endpoint: str | None,
         return configure_wireguard(runner, endpoint, out_dir)
 
     return None
+
+
+# ── network finishing: the router forward + the firewall ────────────────────
+
+def ensure_upnp_wireguard_forward(runner: Runner) -> None:
+    """Ask the router (UPnP IGD) to forward 51820/udp to this PC; else print the manual step."""
+    gateway = upnp_gateway()
+    client = local_ipv4()
+    if gateway is None:
+        say(WARN, f"router: no UPnP answer — forward {WG_PORT}/udp to this PC (WireGuard has no "
+                  "NAT traversal) so phones can reach it")
+        return
+    if not client:
+        say(WARN, f"router: UPnP gateway found, but this PC's LAN address is unknown — forward "
+                  f"{WG_PORT}/udp to this PC by hand")
+        return
+    if runner.dry_run:
+        print(f"    would ask the router (UPnP) to forward {WG_PORT}/udp to {client}")
+        return
+    if upnp_add_port_mapping(gateway, WG_PORT, client, WG_PORT, "UDP", "VisualTalk WireGuard"):
+        say(PASS, f"router: {WG_PORT}/udp forwarded to {client} via UPnP")
+    else:
+        say(WARN, f"router: UPnP refused the {WG_PORT}/udp mapping — forward it to {client} by hand")
+
+
+def firewall_scope(vpn: Vpn | None) -> str | None:
+    """The subnet allowed to reach the three ports: the tunnel's own address range."""
+    if vpn and vpn.name == "tailscale":
+        return TAILSCALE_SUBNET
+    if vpn and vpn.name == "wireguard":
+        return WG_SUBNET
+    if vpn and vpn.address:
+        try:
+            return str(ipaddress.ip_network(f"{vpn.address}/24", strict=False))
+        except ValueError:
+            return None
+    return None
+
+
+def apply_firewall(runner: Runner, vpn: Vpn | None) -> None:
+    """Open 7880/tcp, 7881/tcp and 7882/udp to the tunnel's subnet when we can (admin)."""
+    scope = firewall_scope(vpn)
+    if not scope:
+        return
+    key = os_key()
+    if key == "windows":
+        if not is_elevated():
+            say(WARN, "Windows firewall: not administrator — the allow rules for "
+                      f"{scope} are printed at the end for an elevated PowerShell")
+            return
+        for proto, ports in (("TCP", "7880,7881"), ("UDP", "7882")):
+            display = f"VisualTalk {ports}/{proto}"
+            script = ("if (-not (Get-NetFirewallRule -DisplayName '" + display
+                      + "' -ErrorAction SilentlyContinue)) { New-NetFirewallRule -DisplayName '"
+                      + display + "' -Direction Inbound -Action Allow -Protocol " + proto
+                      + " -LocalPort " + ports + " -RemoteAddress " + scope
+                      + " -Profile Any | Out-Null }")
+            runner.mutate(["powershell", "-NoProfile", "-Command", script])
+        say(PASS, f"Windows firewall: inbound allow rules for {scope} ensured "
+                  "(7880/tcp, 7881/tcp, 7882/udp)")
+        return
+    if key == "linux" and is_elevated() and have("ufw"):
+        if "Status: active" in runner.probe(["ufw", "status"]).out:
+            for proto, port in (("tcp", "7880"), ("tcp", "7881"), ("udp", "7882")):
+                runner.mutate(["ufw", "allow", "from", scope, "to", "any", "port", port, "proto", proto])
+            say(PASS, f"ufw: allowed {scope} -> 7880/tcp, 7881/tcp, 7882/udp")
+            return
+    say(WARN, f"firewall: allow 7880/tcp, 7881/tcp, 7882/udp from {scope} (not automated here)")
 
 
 # ── Docker ──────────────────────────────────────────────────────────────────
@@ -1042,6 +1479,8 @@ def resolve_path(runner: Runner, args, out_dir: pathlib.Path) -> tuple[str, Vpn 
         say(WARN, note)
     if detected and detected.connected and args.vpn in ("auto", detected.name):
         say(PASS, f"{detected.detail} — using Path B (scripts/onprem-path-b-vpn.py)")
+        if detected.address:
+            say(PASS, f"{detected.name} assigned this PC {detected.address} — LIVEKIT_NODE_IP will use it")
         return "B", detected
 
     if args.vpn in ("tailscale", "wireguard"):
@@ -1050,10 +1489,14 @@ def resolve_path(runner: Runner, args, out_dir: pathlib.Path) -> tuple[str, Vpn 
         say(WARN, "no operational VPN tunnel found on this PC")
         if not confirm(runner, "Install and configure an open-source VPN for the phones?", True):
             return "A", None
+        default_choice = default_vpn_choice(runner)
+        if default_choice == "wireguard" and unattended(runner):
+            say(WARN, "unattended run: defaulting to WireGuard — the only tunnel that installs and "
+                      "comes up without an account or a browser sign-in")
         choice = choose(runner, "Which VPN?", [
             ("tailscale", "mesh VPN, no router setup, apps for iOS/Android (free personal tier)"),
             ("wireguard", "pure open-source tunnel — needs a public IP + one UDP port forward"),
-        ], "tailscale")
+        ], default_choice)
 
     vpn = ensure_vpn(runner, choice, args.endpoint, out_dir)
     if vpn is None:
@@ -1064,6 +1507,8 @@ def resolve_path(runner: Runner, args, out_dir: pathlib.Path) -> tuple[str, Vpn 
         say(WARN, "bring the tunnel up, then re-run this command — nothing else was changed")
         return "RETRY", None
     say(PASS, f"{vpn.detail} — using Path B (scripts/onprem-path-b-vpn.py)")
+    if vpn.address:
+        say(PASS, f"{vpn.name} assigned this PC {vpn.address} — LIVEKIT_NODE_IP will use it")
     return "B", vpn
 
 
@@ -1086,12 +1531,15 @@ def print_summary(vpn: Vpn | None, address: str, server_url: str,
                   "private URL — the VPN is what makes that sentence true")
     if os_key() == "windows":
         scope = "10.44.0.0/24" if (vpn and vpn.name == "wireguard") else "100.64.0.0/10"
-        say(WARN, "Windows: Docker Desktop's inbound rules ship disabled + Public-only, so a "
-                  "phone is dropped at the host. In an elevated PowerShell:")
-        for proto, ports in (("TCP", "7880,7881"), ("UDP", "7882")):
-            print(f"      New-NetFirewallRule -DisplayName \"VisualTalk {ports}/{proto}\" "
-                  f"-Direction Inbound -Action Allow -Protocol {proto} -LocalPort {ports} "
-                  f"-RemoteAddress {scope} -Profile Any")
+        if is_elevated():
+            say(PASS, f"Windows firewall: inbound allow rules for {scope} are in place")
+        else:
+            say(WARN, "Windows: Docker Desktop's inbound rules ship disabled + Public-only, so a "
+                      "phone is dropped at the host. In an elevated PowerShell:")
+            for proto, ports in (("TCP", "7880,7881"), ("UDP", "7882")):
+                print(f"      New-NetFirewallRule -DisplayName \"VisualTalk {ports}/{proto}\" "
+                      f"-Direction Inbound -Action Allow -Protocol {proto} -LocalPort {ports} "
+                      f"-RemoteAddress {scope} -Profile Any")
     print()
     print("PHONE — send this to every guest (no script can run on their phone):")
     for line in phone_lines:
@@ -1116,6 +1564,15 @@ def cmd_run(args) -> int:
         print("Finish Path A with:")
         print("  python3 scripts/onprem-path-a-publish.py artifacts --host <your-hostname>")
         return 0
+
+    # Network finishing: UPnP forward for WireGuard, then the firewall rules
+    # (both only do anything when this machine can actually do it — admin).
+    if vpn and vpn.name == "wireguard":
+        ensure_upnp_wireguard_forward(runner)
+    if args.no_firewall:
+        say(WARN, "--no-firewall: firewall rules left as they are")
+    else:
+        apply_firewall(runner, vpn)
 
     step("3/6 Docker")
     if docker_compose_ok(runner):
@@ -1373,6 +1830,112 @@ def cmd_selftest(_args) -> int:
         else:
             os.environ["VT_ONPREM_PLATFORM"] = previous_platform
 
+    # ── automatic address detection + unattended defaults ────────────────
+    check("ip: 8.8.8.8 is public", classify_ipv4("8.8.8.8") == "public")
+    check("ip: 192.168.1.20 is private", classify_ipv4("192.168.1.20") == "private")
+    check("ip: 100.72.180.126 is CGNAT", classify_ipv4("100.72.180.126") == "cgnat")
+    check("ip: 127.0.0.1 is loopback", classify_ipv4("127.0.0.1") == "loopback")
+    check("ip: junk is invalid", classify_ipv4("not-an-ip") == "invalid")
+
+    transaction = b"0123456789ab"
+    mapped = ipaddress.IPv4Address("8.8.8.8")
+    attribute = struct.pack("!HH", 0x0020, 8) + struct.pack(
+        "!BBHI", 0, 0x01, 51820 ^ (STUN_MAGIC_COOKIE >> 16), int(mapped) ^ STUN_MAGIC_COOKIE)
+    packet = struct.pack("!HHI", 0x0101, len(attribute), STUN_MAGIC_COOKIE) + transaction + attribute
+    check("stun: XOR-MAPPED-ADDRESS is decoded",
+          parse_stun_mapped_ipv4(packet, transaction) == "8.8.8.8")
+    check("stun: a foreign transaction id is ignored",
+          parse_stun_mapped_ipv4(packet, b"xxxxxxxxxxxx") is None)
+    check("stun: a truncated packet is refused", parse_stun_mapped_ipv4(b"\x01\x01\x00") is None)
+
+    class IdleRunner:
+        """No command runs; used for the pure/patched checks below."""
+        dry_run = True
+
+        def __init__(self):
+            self.mutated: list = []
+
+        def probe(self, argv, **_kwargs):
+            return Result(1, "", "")
+
+        def mutate(self, argv, **_kwargs):
+            self.mutated.append(argv)
+            return 0
+
+    check("unattended: --yes defaults to WireGuard (no browser sign-in)",
+          default_vpn_choice(Runner(yes=True)) == "wireguard")
+
+    original_detect = globals()["detect_public_ip"]
+    try:
+        globals()["detect_public_ip"] = lambda: ("100.72.180.126", "selftest")
+        with contextlib.redirect_stdout(io.StringIO()):
+            refused_cgnat = resolve_wireguard_endpoint(IdleRunner(), None)
+        globals()["detect_public_ip"] = lambda: (None, "")
+        with contextlib.redirect_stdout(io.StringIO()):
+            refused_unknown = resolve_wireguard_endpoint(IdleRunner(), None)
+        globals()["detect_public_ip"] = lambda: ("8.8.8.8", "selftest")
+        with contextlib.redirect_stdout(io.StringIO()):
+            detected = resolve_wireguard_endpoint(IdleRunner(), None)
+    finally:
+        globals()["detect_public_ip"] = original_detect
+    check("endpoint: CGNAT address refused", refused_cgnat is None)
+    check("endpoint: no detection refused", refused_unknown is None)
+    check("endpoint: public address auto-detected", detected == "8.8.8.8")
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        explicit = resolve_wireguard_endpoint(IdleRunner(), "vpn.example.com")
+    check("endpoint: explicit --endpoint wins", explicit == "vpn.example.com")
+
+    # no detector answer -> no WireGuard profile is written at all
+    original_which2 = shutil.which
+    previous_platform2 = os.environ.get("VT_ONPREM_PLATFORM")
+    os.environ["VT_ONPREM_PLATFORM"] = "macos"
+    shutil.which = lambda name, *_a, **_k: ("/usr/bin/wg" if name == "wg" else original_which2(name))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = FreshRunner(tmp)
+            out_dir = pathlib.Path(tmp) / "out"
+            globals()["detect_public_ip"] = lambda: (None, "")
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    blocked = configure_wireguard(runner, None, out_dir)
+            finally:
+                globals()["detect_public_ip"] = original_detect
+            check("wireguard: no detectable public IP -> nothing written",
+                  blocked is None and not out_dir.exists() and runner.mutated == [])
+    finally:
+        shutil.which = original_which2
+        globals()["detect_public_ip"] = original_detect
+        if previous_platform2 is None:
+            os.environ.pop("VT_ONPREM_PLATFORM", None)
+        else:
+            os.environ["VT_ONPREM_PLATFORM"] = previous_platform2
+
+    # firewall automation: an elevated Windows run adds the scoped allow rules
+    original_elevated = globals()["is_elevated"]
+    previous_platform3 = os.environ.get("VT_ONPREM_PLATFORM")
+    os.environ["VT_ONPREM_PLATFORM"] = "windows"
+    globals()["is_elevated"] = lambda: True
+    firewall_runner = IdleRunner()
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            apply_firewall(firewall_runner, Vpn("wireguard", "10.44.0.1", True, "selftest"))
+    finally:
+        globals()["is_elevated"] = original_elevated
+        if previous_platform3 is None:
+            os.environ.pop("VT_ONPREM_PLATFORM", None)
+        else:
+            os.environ["VT_ONPREM_PLATFORM"] = previous_platform3
+    joined_firewall = " ".join(" ".join(argv) for argv in firewall_runner.mutated)
+    check("firewall: elevated Windows adds both New-NetFirewallRule commands",
+          len(firewall_runner.mutated) == 2
+          and "New-NetFirewallRule" in joined_firewall
+          and "10.44.0.0/24" in joined_firewall
+          and "7882" in joined_firewall)
+    check("firewall: scope is the tunnel's own subnet",
+          firewall_scope(Vpn("tailscale", "100.64.1.9", True, "t")) == "100.64.0.0/10"
+          and firewall_scope(Vpn("wireguard", "10.44.0.1", True, "w")) == "10.44.0.0/24")
+
     print()
     if failures:
         print(f"SELFTEST FAILED: {len(failures)} check(s): {', '.join(failures)}")
@@ -1387,16 +1950,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--yes", action="store_true",
-                        help="take the default answer to every question")
+                        help="take the default answer to every question; unattended with no VPN "
+                             "running, that default is WireGuard (Tailscale needs a browser sign-in)")
     common.add_argument("--dry-run", action="store_true",
                         help="print every command instead of running it")
     common.add_argument("--vpn", choices=("auto", "tailscale", "wireguard", "none"), default="auto",
                         help="auto = use an operational tunnel; tailscale|wireguard = install one; "
                              "none = Path A (publish)")
     common.add_argument("--address", default=None,
-                        help="this PC's VPN address (default: detected once the tunnel is up)")
+                        help="this PC's VPN address (default: detected from the running tunnel)")
     common.add_argument("--endpoint", default=None,
-                        help="WireGuard only: the public IP/host phones dial (default: detected)")
+                        help="WireGuard only: the public IP/host phones dial "
+                             "(default: detected — router UPnP, then STUN, then HTTPS echo)")
+    common.add_argument("--no-firewall", action="store_true",
+                        help="do not add the inbound firewall allow rules for the tunnel subnet")
     common.add_argument("--port", type=int, default=LIVEKIT_PORT,
                         help=f"LiveKit signalling port (default {LIVEKIT_PORT})")
     common.add_argument("--out", default=str(REPO_ROOT / "onprem-artifacts"),

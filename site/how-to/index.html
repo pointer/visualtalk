@@ -223,7 +223,10 @@ guest, <code>&hellip; qr --name guest-2</code> shows the QR code their WireGuard
 app scans, <code>&hellip; list</code> lists everyone and
 <code>&hellip; revoke --name guest-2</code> removes a guest. These scripts are
 not inside the zip from the Downloads page &mdash; with the zip, follow the
-Tailscale or WireGuard steps by hand.</p>
+Tailscale or WireGuard steps by hand. Run from the source repository with
+administrator (root) rights, it even detects the public IP and the tunnel's own
+address, starts the WireGuard tunnel, forwards the port on a UPnP router and
+adds the firewall rules by itself.</p>
 
 <h4>Before you promise remote guests</h4>
 <ul>

@@ -145,11 +145,15 @@ exists; pick **A** when you cannot require a VPN from the guest.
 
 **One command does the whole choice** — `python3 scripts/onprem-install.py plan`
 prints what would happen on this PC and `… run` does it: an operational VPN
-tunnel → Path B; none → it offers Tailscale (default) or WireGuard, installs
-Docker if missing, writes `docker/.env` for the private path
-(`LIVEKIT_BIND_ADDR=0.0.0.0`, `LIVEKIT_NODE_IP=<VPN address>`), starts and
-verifies the stack, installs the VisualTalk desktop app, and prints the phone
-handout (the steps no script can run for a guest).
+tunnel → Path B; none → it offers Tailscale (interactive default) or WireGuard
+(the unattended default — no account, no browser sign-in), installs Docker if
+missing, writes `docker/.env` for the private path (`LIVEKIT_BIND_ADDR=0.0.0.0`,
+`LIVEKIT_NODE_IP=<VPN address>`), starts and verifies the stack, installs the
+VisualTalk desktop app, and prints the phone handout (the steps no script can
+run for a guest). **Nothing asks for the two addresses any more:** the VPN's
+assigned IP is read from the tunnel itself, and the WireGuard endpoint (public
+IP) is detected — router UPnP, then STUN, then HTTPS echo — with admin rights
+also covering the tunnel start, the firewall rules and the UPnP port forward.
 
 ---
 
@@ -233,13 +237,33 @@ python3 scripts/onprem-wireguard.py revoke --name guest-2   # wg syncconf — no
 - **`--vpn wireguard` never falls back to Tailscale.** That flag probes WireGuard
   first, and an already-up `wg` tunnel is *reused*: keys are not regenerated, so
   the profiles already handed out keep working.
-- **It needs a public endpoint.** Forward `51820/udp` to the PC (the wizard says
-  so); WireGuard has no NAT traversal, so a CGNAT office is Path A or a VPS relay.
-- **Windows:** the WireGuard app owns the tunnel. The wizard stops after writing
-  the config so `docker/.env` is not pointed at a tunnel that is not up — activate
-  it and re-run. After `add`/`revoke`, toggle the tunnel off and on.
-- **Firewall:** allow `7880/tcp`, `7881/tcp`, `7882/udp` from `10.44.0.0/24`; on
-  Windows the wizard prints the two `New-NetFirewallRule` lines.
+- **No endpoint to type (since 2026-12-30).** `--endpoint` is optional: the
+  wizard detects the public IPv4 itself — router UPnP IGD
+  `GetExternalIPAddress` first, then STUN, then HTTPS echo services — and
+  **refuses a CGNAT (`100.64.0.0/10`) or private answer** with the reason
+  instead of writing a profile phones cannot dial. `--endpoint <public-ip-or-host>`
+  still overrides (a hostname is fine).
+- **Unattended by default.** With no terminal (or `--yes`) and no VPN running,
+  the wizard chooses **WireGuard** — Tailscale needs a browser sign-in, WireGuard
+  needs no account. Interactive default stays Tailscale; `--vpn tailscale` and
+  `--vpn wireguard` force either.
+- **Admin rights do the clicks.** With administrator/root it starts the tunnel
+  (`wireguard.exe /installtunnelservice` on Windows, `wg-quick up wg0` +
+  `systemctl` on Linux/macOS), adds the inbound allow rules for `10.44.0.0/24`
+  (Windows `New-NetFirewallRule`, Linux `ufw`; `--no-firewall` skips), and asks
+  the router over UPnP to forward `51820/udp` to this PC. A router that ignores
+  UPnP (or has it off) leaves just that forward manual — the wizard says so.
+- **It needs a public endpoint.** WireGuard has no NAT traversal: a CGNAT office
+  is Path A or a VPS relay (the wizard refuses the CGNAT answer explicitly).
+- **Windows without admin:** the WireGuard app owns the tunnel, so the wizard
+  stops after writing the config (`docker/.env` is not pointed at a tunnel that
+  is not up) — activate it and re-run. After `add`/`revoke`, toggle the tunnel off
+  and on. With admin, the service path above replaces this.
+- **An already-running VPN is detected, not asked.** Tailscale (`status --json`,
+  falling back to `tailscale ip -4`), WireGuard (`wg show interfaces` and the
+  interface's address — `wg.exe` is also looked for in the WireGuard app's
+  folder on Windows, where it is not on PATH) and OpenVPN (tun/tap) are probed;
+  the address assigned to this PC becomes `LIVEKIT_NODE_IP` automatically.
 - **Never commit `onprem-artifacts/`:** the profiles hold private keys (gitignored).
 
 ---
