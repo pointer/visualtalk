@@ -27,9 +27,9 @@
   "mainEntityOfPage": "https://visualtalk.app/how-to/",
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
-    { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your system from the Downloads page. iOS is on the App Store (free, iPhone and iPad, iOS 15 or later); release 3.4.4 warns you when the server is only reachable on your local network and lets iPhone and iPad join a self-hosted server at a private address (office LAN or VPN), 3.4.3 lets invitations arrive as a QR code (codes shown in the app expire after one hour; a copied link keeps its 24 hours), 3.4.2 lets the chat box write across several lines and fixes the meeting buttons being cut off by the system bar on phones, 3.4.1 fixed chat between devices and added address-book tools (filter, select all, delete, CSV export), and organizer tools arrived in 3.4.0. Android is in closed testing on Google Play. Everything works on desktop today." },
-    { "@type": "HowToStep", "position": 2, "name": "Pick a server", "text": "Run the free self-hosted Docker bundle on your own computer — the point of the app — and read its credentials with python3 scripts/livekit-local.py creds; or, as a quick trial when you have no server, create a free LiveKit Cloud project (server URL, API key, API secret). For guests on phones away from your Wi-Fi the server must be reachable first: VisualTalk includes no VPN. If a VPN is already running on the server computer (Tailscale, WireGuard or OpenVPN), use the address it assigned and configure the guest's phone with that same VPN. Otherwise put the server computer and the guest's phone on the same private network — Tailscale on both (no router setup) or WireGuard on both (one profile per phone, port 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address in docker/.env — or publish the server with TLS and a TURN relay, then create a new invitation because links carry the server address. The source-repository wizard (scripts/onprem-install.py run --yes, run as administrator) automates it: it reads the address of a VPN already running on this computer or installs WireGuard, detects the public IP via router UPnP then STUN then an HTTPS echo, adds the firewall rules and forwards 51820/udp over UPnP; with no terminal it defaults to WireGuard because Tailscale needs a browser sign-in." },
-    { "@type": "HowToStep", "position": 3, "name": "Tell the app", "text": "Click Settings on the bottom left of the main window, select Servers from the menu bar, click the Add Server button, and in the Add a server dialog give it a Name and paste the three values from step 2 into LiveKit Server URL, API Key and API Secret (leave Guest token issuer URL empty unless you run an issuer; Test connection checks them first), then press Save." },
+    { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your computer (macOS, Windows, Linux) from the Downloads page; iPhone and iPad: VisualTalk on the App Store, free, iOS 15 or later, version 3.4.4 (2026-12-28); Android: closed testing on Google Play, invite needed." },
+    { "@type": "HowToStep", "position": 2, "name": "Get a server", "text": "Option A, your own server: unzip the self-hosted server stack, run python3 scripts/livekit-local.py up --recording then python3 scripts/livekit-local.py creds, and copy the URL, API key and API secret (ws://localhost:7880 on this computer; ws://<this computer's Wi-Fi address>:7880 for phones on your Wi-Fi, started with up --host — on Windows set LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env and restart instead). Option B, quick trial: a free LiveKit Cloud project (wss:// URL, API key, API secret; no VPN step). Remote guests on mobile data need a private network shared by the server computer and the guest's phone: use a VPN already running there (Tailscale, WireGuard or OpenVPN; the guest's phone on that same VPN), or install Tailscale on both (no router setup) or WireGuard on both (one profile per phone, 51820/udp forwarded), setting LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, then create new invitations. The source-repository wizard (scripts/onprem-install.py run --yes, administrator) automates address detection, the tunnel, firewall and UPnP forwarding." },
+    { "@type": "HowToStep", "position": 3, "name": "Add the server", "text": "Click Settings on the bottom left of the main window, select Servers from the menu bar, click the Add Server button, and in the Add a server dialog give it a Name and paste the three values from step 2 into LiveKit Server URL, API Key and API Secret (leave Guest token issuer URL empty unless you run an issuer; Test connection checks them first), then press Save." },
     { "@type": "HowToStep", "position": 4, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
     { "@type": "HowToStep", "position": 5, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
     { "@type": "HowToStep", "position": 6, "name": "Fix common problems", "text": "Phones need the server's Wi-Fi address, not localhost; auth errors mean a retyped key or secret; a server that worked yesterday may be asleep; declined camera or microphone permissions must be re-allowed in system settings; and a guest who cannot join from mobile data is missing the VPN on the server computer or on their phone (step 2, Option A, remote guests)." }
@@ -72,216 +72,128 @@
 <main>
 <h1>How to use VisualTalk</h1>
 <p class="lang">Lire en : <a href="/how-to/fr/">Français</a></p>
-<p>This guide is written for people, not engineers. If you can copy and paste,
-you can set up VisualTalk. The whole one-time setup is: <strong>get the app,
-pick a server, paste three values</strong>. Everything after that is buttons. If
-guests will join from phones away from your Wi-Fi, there is one extra layer
-&mdash; a VPN on both the server computer and the phone (step 2, Option A,
-remote guests).</p>
+<p>Six short steps: install the app, get a server, add it, start a meeting,
+record if you want. Everything is copy-paste; no account.</p>
 
-<h2>1. Get the app</h2>
-<p><strong>Desktop (macOS, Windows, Linux):</strong> download the installer for
-your system from the <a href="/downloads/">Downloads</a> page. On macOS the
-first launch may need a right-click &rarr; <em>Open</em> (the builds are not
-notarized yet &mdash; the Downloads page explains).</p>
-<p><strong>Phones and tablets:</strong> iOS is on the App Store &mdash;
-<a href="https://apps.apple.com/app/visualtalk/id6821962299">VisualTalk</a>,
-free, for iPhone and iPad on iOS 15 or later. Release 3.4.4 (2026-12-28) warns
-you when your server is only reachable on your local network &mdash; a link like
-that cannot work for a guest outside your Wi-Fi &mdash; and lets iPhone and iPad
-join a self-hosted server at a private address (office LAN or VPN). Release 3.4.3 (2026-12-24) lets invitations arrive as a QR
-code &mdash; open the invitation on your phone and tap the link it offers, or
-scan the attached code; codes shown in the app expire after one hour and a
-copied link keeps its 24 hours. Release 3.4.2 (2026-12-24) lets
-the chat box write across several lines and fixes the meeting buttons being cut
-off by the system bar on phones. Release 3.4.1 (2026-12-22) fixed chat between
-devices &mdash; messages, files and images now reach the other participants
-&mdash; and added address-book tools: filter, select all, delete, CSV export.
-Organizer tools &mdash; mute all, let a raised hand speak, remove a guest
-&mdash; arrived in 3.4.0.
-The Android app is in closed testing on Google Play and is not public yet.
-Everything in this guide works exactly the same on desktop.</p>
-
-<h2>2. Pick a server (one-time, about five minutes)</h2>
-<p>VisualTalk does not own any conferencing servers &mdash; that is the whole
-point. Your meetings run on a server <em>you</em> choose. <strong>Your own server
-is the point of the app</strong>; a hosted LiveKit Cloud project is the quick
-trial when you have no computer to leave on. If you just need a call and don't
-care where it runs, Zoom, Google Meet or Jitsi are quicker &mdash; nothing to
-install for guests, nothing to operate.</p>
-
-<h3>Option A &mdash; your own server (the free bundle, your own computer)</h3>
-<p>Download the <em>self-hosted server stack</em> zip from the
-<a href="/downloads/">Downloads</a> page, unzip it, and follow the two commands
-in its README (&ldquo;Quick start&rdquo;). Then, in plain words:</p>
+<h2>Step 1 &mdash; Get the app</h2>
 <ul>
-  <li>the <strong>address</strong> is the server's phone number;</li>
-  <li>the <strong>API key</strong> is a membership-card number;</li>
-  <li>the <strong>API secret</strong> is the PIN for that card.</li>
+  <li><strong>Computer</strong> (macOS, Windows, Linux): the installer is on the
+  <a href="/downloads/">Downloads</a> page. On macOS the first launch may need a
+  right-click &rarr; <em>Open</em>.</li>
+  <li><strong>iPhone / iPad:</strong>
+  <a href="https://apps.apple.com/app/visualtalk/id6821962299">VisualTalk on the
+  App Store</a> &mdash; free, iOS 15 or later, version 3.4.4 (2026-12-28).</li>
+  <li><strong>Android:</strong> in closed testing on Google Play &mdash; you need
+  an invitation to install it.</li>
 </ul>
-<p>The server creates the card and the PIN by itself on first start and writes
-them into its own notebook, a file called <code>docker/.env</code>. You never
-invent them &mdash; you copy them. In the bundle folder, this command reads the
-notebook out loud:</p>
-<pre>python3 scripts/livekit-local.py creds</pre>
-<p>It prints the URL, the API key and the API secret, ready to copy. (No
-commands? Open the <code>docker</code> folder and open <code>.env</code> in any
-text editor &mdash; on a Mac press Cmd+Shift+. in Finder once to reveal hidden
-files.)</p>
-<p><strong>Which address to paste.</strong> On the computer running the server,
-<code>ws://localhost:7880</code>. From another device on your home Wi-Fi (a
-phone or tablet), the server computer's Wi-Fi address:
-<code>ws://&lt;that address&gt;:7880</code>, for example
-<code>ws://192.168.1.20:7880</code> (Mac: System Settings &rarr; Wi-Fi &rarr;
-Details&hellip; &rarr; IP Address; Windows: Settings &rarr; Network &amp;
-Internet &rarr; your connection &rarr; IPv4 address). For a phone on that Wi-Fi,
-start the server with <code>--host</code> so it can be reached &mdash; on
-Windows, use the two <code>docker/.env</code> lines in the next part instead.</p>
 
-<h4>Remote guests: a phone on mobile data (the VPN step)</h4>
-<p><strong>Neither address works from outside your home.</strong> The Wi-Fi
-address is a <em>private</em> address: it exists only inside your network.
-A guest on mobile data &mdash; or on their own Wi-Fi &mdash; cannot reach it, and
-the app tells you so: on a private address, copying or scheduling an invitation
-warns that <em>only guests on your local network can join with this link</em>.
-VisualTalk includes no VPN, and no setting in the app changes that: before a
-remote phone can join, <strong>the server computer and the guest's phone must be
-on the same private network</strong>.</p>
+<h2>Step 2 &mdash; Get a server</h2>
+<p>Meetings run on a LiveKit server. <strong>Your own computer is the point of
+the app</strong>; a hosted LiveKit Cloud project is the quick trial. Pick one.
+<em>Just need a call and don't care where it runs? Zoom, Meet or Jitsi are
+quicker.</em></p>
 
-<p><strong>Already have a VPN running on the server computer?</strong> Then do
-not install another one. Where Tailscale, WireGuard or OpenVPN is already
-installed, configured and connected on the server computer, VisualTalk can use
-the address it assigned: put that address in <code>LIVEKIT_NODE_IP</code>
-together with <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> in
-<code>docker/.env</code>, restart the stack, then set the server address to
-<code>ws://&lt;that address&gt;:7880</code> and create new invitations. The
-guest's phone must be configured with <em>that same VPN</em> too &mdash; install
-its app or import its profile there, sign in, and switch it on before tapping
-the invitation.</p>
-
-<p>No VPN yet? Two free ways to add one &mdash; pick one.</p>
-
-<p class="tip"><strong>Doing this from the source repository?</strong> One
-command covers this whole part. With administrator (root) rights run
-<code>python3 scripts/onprem-install.py run --yes</code> (add
-<code>--vpn tailscale</code> to force Tailscale). It reads the address that a
-VPN already running on this computer gave it &mdash; Tailscale, WireGuard or
-OpenVPN &mdash; or installs WireGuard and starts it; it detects the public IP
-phones must dial (asks the router over UPnP first, then STUN, then an HTTPS
-echo), forwards <code>51820/udp</code> on a UPnP router, adds the firewall
-rules, writes <code>docker/.env</code>, starts the stack and prints the phone
-handout. With no VPN running and nobody at the keyboard it picks WireGuard,
-because Tailscale would wait for a browser sign-in; a CGNAT connection is
-refused with the reason. <code>--endpoint</code> is optional now &mdash; pass it
-only to override the detected address.</p>
-
-<h5>Tailscale &mdash; no router setup, the easy one</h5>
-<p>Tailscale puts the server computer and the phone on a private network of
-their own. Nothing is opened to the internet.</p>
+<h3>Option A &mdash; your own server (free, on your computer)</h3>
 <ol>
-  <li><strong>Server computer:</strong> install Tailscale from
-  <a href="https://tailscale.com/download">tailscale.com/download</a> and sign
-  in. Note the address it gives this computer &mdash; it starts with
-  <code>100.</code> (the Tailscale menu shows it; <code>tailscale ip -4</code>
-  prints it).</li>
-  <li><strong>Tell the server to use that address.</strong> In the bundle
-  folder open <code>docker/.env</code> and set
-  <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
-  <code>LIVEKIT_NODE_IP=&lt;the 100.x address&gt;</code>, then restart the stack
-  the same way you started it, using <code>restart</code> instead of
-  <code>up</code> &mdash; e.g.
-  <code>python3 scripts/livekit-local.py restart --recording</code>. No
-  <code>--host</code> needed: those two lines do the same job and also work on
-  Windows, where <code>--host</code> needs a Docker Desktop feature. (Leave
-  <code>LIVEKIT_NODE_IP</code> at <code>127.0.0.1</code> and the phone is handed
-  its own loopback and hangs on &ldquo;Connecting&hellip;&rdquo;.)</li>
-  <li><strong>Guest's phone:</strong> install Tailscale from the App Store or
-  Play Store, <strong>sign in with the same Tailscale account as the
-  server</strong>, and turn the VPN switch <strong>on</strong>. A phone that is
-  not signed in to that account cannot see the server.</li>
-  <li><strong>Invitations:</strong> in VisualTalk on the server computer set the
-  server address to <code>ws://&lt;the 100.x address&gt;:7880</code> (same API
-  key and secret), then create a <em>new</em> invitation. An invitation carries
-  the server address inside it, so links made before the change keep the old
-  address and stop working. A guest needs nothing in Settings: VisualTalk
-  installed, the VPN switch on, then tap.</li>
-  <li><strong>Check before the meeting:</strong> guest phone on mobile data
-  (Wi-Fi off), VPN switch on, tap the new invitation. The meeting opens.</li>
+  <li>Download the <em>self-hosted server stack</em> zip from
+  <a href="/downloads/">Downloads</a>, unzip it, and open a terminal in its folder.</li>
+  <li>Start the server and read the three values:
+  <pre>python3 scripts/livekit-local.py up --recording
+python3 scripts/livekit-local.py creds</pre>
+  The second command prints the <strong>URL</strong>, <strong>API key</strong> and
+  <strong>API secret</strong>. Copy them for Step 3.</li>
 </ol>
-<p>The one sentence to give a guest: <em>&ldquo;Turn on Tailscale before tapping
-the invitation.&rdquo;</em> The tunnel carries the audio and video too, so there
-is nothing to forward on your router. Signing a guest into your Tailscale
-account also shows them your other devices &mdash; for a recurring guest, share
-just the server device with their own account instead (Tailscale's
-<em>Share</em>).</p>
+<p>Which URL: on this computer <code>ws://localhost:7880</code>. For a phone on
+your Wi-Fi, <code>ws://&lt;this computer's Wi-Fi address&gt;:7880</code> (Mac:
+System Settings &rarr; Wi-Fi &rarr; Details; Windows: Settings &rarr; Network
+&amp; Internet &rarr; your connection) and start the server with
+<code>up --host</code> &mdash; on Windows, instead put
+<code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
+<code>LIVEKIT_NODE_IP=&lt;that address&gt;</code> in <code>docker/.env</code>,
+then <code>python3 scripts/livekit-local.py restart</code>.</p>
+
+<h4>Remote guests on mobile data &mdash; the VPN step</h4>
+<p><strong>Option A only.</strong> A phone on mobile data cannot reach a server on
+your private Wi-Fi address. Before the guest can join, the server computer and
+the guest's phone must be on the same private network. VisualTalk includes no
+VPN.</p>
+
+<p><strong>Already running a VPN on the server computer?</strong> Then install
+nothing. With Tailscale, WireGuard or OpenVPN already connected there, use the
+address it gave this computer: put it in <code>LIVEKIT_NODE_IP</code> with
+<code>LIVEKIT_BIND_ADDR=0.0.0.0</code> in <code>docker/.env</code>, restart the
+server, use <code>ws://&lt;that address&gt;:7880</code> in the app, and create
+new invitations. The guest's phone must be on <em>that same VPN</em> too,
+switched on before tapping the invitation.</p>
+
+<p>No VPN yet? Two free ways &mdash; pick one.</p>
+
+<p class="tip"><strong>From the source repository, one command does this part:</strong>
+with administrator (root) rights run
+<code>python3 scripts/onprem-install.py run --yes</code>. It reads a running
+VPN's address or installs WireGuard, finds the public IP, opens the firewall,
+forwards <code>51820/udp</code> on a UPnP router and prints the phone handout.
+Not in the zip.</p>
+
+<h5>Tailscale &mdash; no router setup</h5>
+<ol>
+  <li><strong>Computer:</strong> install Tailscale from
+  <a href="https://tailscale.com/download">tailscale.com/download</a>, sign in,
+  and note its address &mdash; it starts with <code>100.</code>
+  (<code>tailscale ip -4</code> prints it).</li>
+  <li>In <code>docker/.env</code>: <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
+  <code>LIVEKIT_NODE_IP=&lt;the 100.x address&gt;</code>; then
+  <code>python3 scripts/livekit-local.py restart</code>.</li>
+  <li><strong>Guest's phone:</strong> install Tailscale, <strong>sign in with the
+  same account</strong>, switch it on.</li>
+  <li><strong>Invite:</strong> use <code>ws://&lt;the 100.x address&gt;:7880</code>
+  in VisualTalk and create a <em>new</em> invitation (old links keep the old
+  address).</li>
+  <li><strong>Check:</strong> guest phone on mobile data, VPN on, tap the link.</li>
+</ol>
+<p>Give the guest one sentence: <em>&ldquo;Turn on Tailscale before tapping the
+invitation.&rdquo;</em> For a recurring guest, use Tailscale's <em>Share</em> on
+the server device rather than adding them to your account.</p>
 
 <h5>WireGuard &mdash; no account, one profile per phone</h5>
-<p>WireGuard is one small text profile per device. It needs one port forwarded on
-your router.</p>
 <ol>
-  <li><strong>Server computer:</strong> install WireGuard
+  <li><strong>Computer:</strong> install WireGuard
   (<a href="https://www.wireguard.com/install/">wireguard.com/install</a>) and
-  create a tunnel whose interface is <code>10.44.0.1/24</code>, listening on
-  port <code>51820</code>. Give every phone its own peer and its own address in
-  that network (<code>10.44.0.2</code>, <code>10.44.0.3</code>, &hellip;), and
-  allow <code>10.44.0.0/24</code> through the server's firewall.</li>
-  <li><strong>Router:</strong> forward <code>51820/udp</code> to the server
-  computer. WireGuard has no NAT traversal &mdash; without this forward, phones
-  knock on a closed door.</li>
-  <li><strong>Each phone:</strong> install the WireGuard app (App Store / Play
-  Store) and import its <em>own</em> profile &mdash; the app scans a QR code or
-  opens a <code>.conf</code> file &mdash; then switch the tunnel
-  <strong>on</strong>. One profile = one phone: two phones importing the same
-  file share one key and the tunnel flaps between them.</li>
-  <li><strong>Tell the server to use the tunnel address.</strong> In
-  <code>docker/.env</code>: <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
-  <code>LIVEKIT_NODE_IP=10.44.0.1</code>; restart the stack the same way as
-  above.</li>
-  <li><strong>Invitations:</strong> server address
-  <code>ws://10.44.0.1:7880</code>, then a new invitation. <strong>Expect a
-  warning:</strong> the app calls <code>10.44.0.1</code> a local address,
-  because it is &mdash; that warning is about the address, not the tunnel, and a
-  guest with the WireGuard switch on can still join.</li>
+  make a tunnel with address <code>10.44.0.1/24</code>, port <code>51820</code>,
+  one peer per phone (<code>10.44.0.2</code>, <code>.3</code>&hellip;); allow
+  <code>10.44.0.0/24</code> in the firewall.</li>
+  <li><strong>Router:</strong> forward <code>51820/udp</code> to the computer
+  (WireGuard has no NAT traversal).</li>
+  <li><strong>Phone:</strong> install the WireGuard app, import its own profile
+  (QR code or <code>.conf</code>), switch it on. One profile = one phone.</li>
+  <li>In <code>docker/.env</code>: <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
+  <code>LIVEKIT_NODE_IP=10.44.0.1</code>; restart the server.</li>
+  <li><strong>Invite:</strong> <code>ws://10.44.0.1:7880</code>, then a new
+  invitation. The app calls <code>10.44.0.1</code> a local address &mdash; that is
+  about the address, not the tunnel; a guest with WireGuard on can join.</li>
 </ol>
 
-<p class="tip"><strong>More guests, from the source repository.</strong>
-<code>python3 scripts/onprem-wireguard.py add --name guest-2</code> adds the next
-guest (one profile = one phone), <code>&hellip; qr --name guest-2</code> shows
-the QR code their WireGuard app scans, <code>&hellip; list</code> lists everyone
-and <code>&hellip; revoke --name guest-2</code> removes a guest. These scripts
-are not inside the zip from the Downloads page &mdash; with the zip, follow the
-Tailscale or WireGuard steps by hand.</p>
+<p class="tip"><strong>More guests, from the source repository:</strong>
+<code>python3 scripts/onprem-wireguard.py add --name guest-2</code>, then
+<code>qr --name guest-2</code> for the QR code. <code>list</code> shows everyone;
+<code>revoke --name guest-2</code> removes a guest.</p>
 
-<h4>Before you promise remote guests</h4>
-<ul>
-  <li><strong>Android today:</strong> the Android app is in closed testing and the
-  current Play build accepts only encrypted <code>wss://</code> servers, so a
-  tunnel address (<code>ws://</code>) works on iPhone and iPad (VisualTalk 3.4.4
-  or later) but not yet on Android. Remote Android guests need a published
-  server with TLS.</li>
-  <li><strong>Both ends, every time.</strong> The guest needs the VPN app
-  installed, signed in (Tailscale) or the profile imported (WireGuard), and the
-  switch <em>on</em>, before tapping the invitation &mdash; a guest who has
-  never done it deserves one practice call.</li>
-  <li><strong>Publishing instead of a VPN:</strong> the other route is to
-  publish the server on the internet &mdash; a hostname, a certificate, a
-  reverse proxy and a TURN relay; a day of work for someone comfortable with
-  servers. The project manual covers it:
-  <a href="https://github.com/pointer/visualtalk/blob/main/docs/on-prem-livekit-remote-guests.md">docs/on-prem-livekit-remote-guests.md</a>.</li>
-</ul>
+<p><strong>Know before you promise:</strong> the guest needs the VPN app on
+before tapping; iPhone and iPad work with a tunnel address (VisualTalk 3.4.4+),
+Android does not yet (its Play build accepts only <code>wss://</code>, so remote
+Android guests need Cloud or a published server); replacing the VPN with a
+published, TLS-protected server is described in
+<a href="https://github.com/pointer/visualtalk/blob/main/docs/on-prem-livekit-remote-guests.md">docs/on-prem-livekit-remote-guests.md</a>.</p>
 
-<h3>Option B &mdash; LiveKit Cloud (free tier, someone else's computer &mdash; the quick trial)</h3>
+<h3>Option B &mdash; LiveKit Cloud (quick trial, someone else's computer)</h3>
 <p>No computer to leave running? Create a free account at
 <a href="https://cloud.livekit.io">cloud.livekit.io</a>, create a project, and
-open the project's dashboard. It shows three values: a <strong>URL</strong> (it
-starts with <code>wss://</code>), an <strong>API key</strong> and an
-<strong>API secret</strong>. Copy all three somewhere handy. You are done with
-this step &mdash; and with Cloud there is no VPN step at all: the server is
-reachable from anywhere, so any guest with the app can join. Your guests still
-install VisualTalk (there is no browser join), and the meetings do not stay on
-your own machine.</p>
+copy the <strong>URL</strong> (<code>wss://&hellip;</code>), <strong>API
+key</strong> and <strong>API secret</strong> from the dashboard. No VPN step with
+Cloud: invitations work for any guest with the app (there is no browser join),
+but meetings do not stay on your machine.</p>
 
-<h2>3. Tell the app (one-time)</h2>
+<h2>Step 3 &mdash; Add the server</h2>
 <ol>
   <li>Click <strong>Settings</strong> on the bottom left of the main window.</li>
   <li>Select <strong>Servers</strong> from the menu bar.</li>
@@ -292,16 +204,11 @@ your own machine.</p>
        alt="The Add a server dialog in VisualTalk: fields Name, LiveKit Server URL, API Key, API Secret and Guest token issuer URL (optional), with Test connection, Cancel and Save buttons.">
   <figcaption>The <strong>Add a server</strong> dialog that opens: give it a name, paste the URL, API key and API secret from step 2, then press <strong>Save</strong>.</figcaption>
 </figure>
-<p>Give it any <strong>Name</strong> you like (for example &ldquo;Office
-server&rdquo;), paste the three values from step 2 into <em>LiveKit Server
-URL</em>, <em>API Key</em> and <em>API Secret</em>, and press
-<strong>Save</strong>. <strong>Test connection</strong> checks the values against
-the server before you commit them. Leave <em>Guest token issuer URL</em> empty
-unless you run a guest-token issuer. That server becomes your default; you can
-add more later and pick one whenever you schedule a meeting. The app can now
-dial your server. No account, no cloud sign-up, nothing leaves your home. Treat
-the API secret like a password: never paste it into chats, screenshots or
-emails.</p>
+<p>In the dialog: pick any <strong>Name</strong>, paste the three values from
+Step 2 into <em>LiveKit Server URL</em>, <em>API Key</em> and <em>API Secret</em>,
+and leave <em>Guest token issuer URL</em> empty. Press <strong>Test
+connection</strong>, then <strong>Save</strong>. (You can add more servers later
+and pick one per meeting.) Treat the API secret like a password.</p>
 <figure class="watch">
 <video controls preload="none" playsinline poster="/how-to/videos/setup.jpg">
   <source src="/how-to/videos/setup.mp4" type="video/mp4">
@@ -310,33 +217,21 @@ emails.</p>
 <figcaption>Prefer to watch? Video: the whole setup (steps 1–3), narrated.</figcaption>
 </figure>
 
-<h2>4. Your first meeting</h2>
+<h2>Step 4 &mdash; Start a meeting</h2>
 <ul>
-  <li><strong>New Meeting</strong> starts one immediately. <em>Copy meeting
-  link</em> gives you a <code>visualtalk.app/j/&hellip;</code> page: send it to
-  whoever you invite &mdash; it shows the room code with a copy button.</li>
-  <li><strong>Join</strong> is for entering a room code or invite link someone
-  sent you.</li>
-  <li><strong>Schedule</strong> puts a meeting on a date; it then appears on
-  your dashboard at the chosen time, and invites work the same way.</li>
-  <li>Before entering, the <strong>preview</strong> shows your camera so you can
-  check your face and background, pick the right microphone and camera, and
-  join muted or camera-off if you prefer.</li>
-  <li>In the meeting, the toolbar controls the <strong>microphone</strong>,
-  <strong>camera</strong> and <strong>screen share</strong>; the side panel
-  holds <strong>chat</strong> and <strong>file sharing</strong> with the other
-  participants.</li>
-  <li><strong>Notes</strong> on the dashboard is a personal notepad that stays
-  on your device.</li>
-  <li><strong>People</strong> lists everyone in the meeting. The organizer
-  also gets <strong>Mute all</strong>, <strong>Let them speak</strong> (the
-  guest's microphone opens only if they accept) and <strong>Remove</strong>,
-  which ends that guest's invite for this meeting.</li>
-  <li>A raised hand shows on the person's tile and waits its turn; the
-  organizer sees how many hands are up, including while presenting.</li>
-  <li><strong>Settings &rarr; Contacts</strong> holds a local address book
-  you can import into (CSV or vCards) and invite from in
-  <em>Schedule</em>. Contacts stay on your device.</li>
+  <li><strong>New Meeting</strong> starts one; <strong>Copy meeting link</strong>
+  gives a <code>visualtalk.app/j/&hellip;</code> page to send to guests.</li>
+  <li><strong>Join</strong> takes a room code or invite link; <strong>Schedule</strong>
+  plans a meeting for later.</li>
+  <li>The <strong>preview</strong> lets you check camera and microphone, and join
+  muted or camera-off.</li>
+  <li>In the meeting: <strong>microphone</strong>, <strong>camera</strong>,
+  <strong>screen share</strong>; <strong>chat</strong> and <strong>files</strong>
+  in the side panel; <strong>Notes</strong> on the dashboard (stays on your device).</li>
+  <li><strong>People</strong> lists everyone; the organizer gets <strong>Mute
+  all</strong>, <strong>Let them speak</strong> and <strong>Remove</strong>.
+  Raised hands show on the tile and queue in order.</li>
+  <li><strong>Settings &rarr; Contacts</strong>: a local address book (CSV, vCards).</li>
 </ul>
 <figure class="watch">
 <video controls preload="none" playsinline poster="/how-to/videos/first-meeting.jpg">
@@ -346,32 +241,25 @@ emails.</p>
 <figcaption>Video: start, preview, invite and run your first meeting (step 4).</figcaption>
 </figure>
 
-<h2>5. Recording (optional)</h2>
-<p>The meeting organizer can <strong>record</strong> a meeting. With the Docker
-bundle, recordings land in <code>docker/recordings/</code> on the server
-machine and nowhere else; the <strong>Recordings</strong> tab lists them. The
-app does not transcribe or caption meetings: use your platform's own
-accessibility or translation features.</p>
+<h2>Step 5 &mdash; Record (optional)</h2>
+<p>The organizer can <strong>record</strong>. With the bundle, recordings stay in
+<code>docker/recordings/</code> on the server computer; the
+<strong>Recordings</strong> tab lists them. The app does not transcribe or
+caption.</p>
 
-<h2>6. When it misbehaves (plain-words fixes)</h2>
+<h2>Step 6 &mdash; If something goes wrong</h2>
 <ul>
-  <li>A phone spins on &ldquo;Connecting&hellip;&rdquo; forever &rarr; you pasted
-  the &ldquo;this computer&rdquo; address. A phone needs the server computer's
-  Wi-Fi address (step 2, Option A).</li>
-  <li>&ldquo;Unauthorized&rdquo; or an auth error &rarr; the key or secret was
-  retyped by hand and has a typo. Copy-paste instead; neither value contains
-  spaces.</li>
-  <li>It worked yesterday but not today &rarr; the server is asleep. Start it
-  again (with the bundle: <code>python3 scripts/livekit-local.py up</code>).</li>
-  <li>Camera or microphone silent &rarr; the operating system asked permission
-  on first use and was declined. Re-allow VisualTalk in your system's privacy
-  settings, then restart the app.</li>
-  <li>A guest on mobile data cannot join &rarr; the server's address is private,
-  so only reachable inside your network. Install Tailscale (or WireGuard) on the
-  server computer <em>and</em> on the guest's phone, and switch it on before
-  tapping the invitation (step 2, Option A, remote guests). iPhone and iPad need VisualTalk
-  3.4.4 or later for a tunnel address; the current Android build needs a
-  published <code>wss://</code> server.</li>
+  <li>A phone spins on &ldquo;Connecting&hellip;&rdquo; &rarr; use the computer's
+  Wi-Fi address, not <code>localhost</code> (Step 2, Option A).</li>
+  <li>&ldquo;Unauthorized&rdquo; &rarr; a typo in the API key or secret; copy-paste
+  again.</li>
+  <li>Worked yesterday, not today &rarr; the server is asleep: run
+  <code>python3 scripts/livekit-local.py up</code> again.</li>
+  <li>Camera or microphone silent &rarr; re-allow VisualTalk in your system's
+  privacy settings and restart the app.</li>
+  <li>A remote guest cannot join &rarr; the VPN is off on one end (server computer
+  or guest's phone). Android: tunnel addresses do not work yet &mdash; use Cloud
+  or a published server.</li>
 </ul>
 <figure class="watch">
 <video controls preload="none" playsinline poster="/how-to/videos/recording-and-fixes.jpg">
