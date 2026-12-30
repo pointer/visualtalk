@@ -145,6 +145,29 @@ def release_assets(tag: str) -> list[dict]:
     return normalize(json.loads(out).get("assets", []))
 
 
+def local_server_zip(out_dir: Path) -> list[dict]:
+    """The self-hosted server stack ships WITH the site, not as a GitHub asset.
+
+    `scripts/package-server-stack.py --out-dir site/downloads` builds
+    visualtalk-server-<version>.zip from the repo's docker/ files and the Python
+    helper, and the how-to links straight to that file. `pnpm cf:site` runs it
+    on every deploy (scripts/deploy-cloudflare.py cmd_site), so the zip is
+    always current; when it sits next to this page, list it (relative URL,
+    computed size + sha256) so a regenerated page keeps the row instead of
+    silently dropping the server stack again (the v3.4.4 GitHub release has no
+    server-stack asset, so the rendered table was missing it on 2026-12-30).
+    """
+    entries = []
+    for path in sorted(out_dir.glob("visualtalk-server-*.zip")):
+        entries.append({
+            "name": path.name,
+            "url": path.name,
+            "size": path.stat().st_size,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        })
+    return entries
+
+
 def sha256_of_url(url: str) -> str:
     # GitHub API asset URLs redirect to the CDN; urllib follows them.
     digest = hashlib.sha256()
@@ -295,7 +318,8 @@ def main() -> int:
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    print(f"▶ collecting hashes for {len(assets)} release assets…")
+    assets += local_server_zip(out.parent)
+    print(f"▶ collecting hashes for {len(assets)} assets…")
     for a in assets:
         if not a["sha256"]:
             a["sha256"] = sha256_of_url(a["url"])

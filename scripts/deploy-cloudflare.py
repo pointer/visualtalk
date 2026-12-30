@@ -592,6 +592,23 @@ def cmd_site(args: argparse.Namespace) -> int:
         print(f"❌ {SITE_DIR}/index.html missing - the site is committed source", file=sys.stderr)
         return 1
     print(f"▶ Cloudflare Workers assets → {SITE_DIR} (config: wrangler.jsonc)")
+    # The how-to links straight to site/downloads/visualtalk-server-<version>.zip
+    # and the downloads page lists it. Rebuild it from the current repo files on
+    # every deploy: it used to be copied in by hand, which was forgotten, and a
+    # stale zip ships old docker/ files and an old scripts/livekit-local.py.
+    print("▶ server stack zip → site/downloads/ (scripts/package-server-stack.py)")
+    if not args.dry_run:
+        packed = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "package-server-stack.py"),
+                "--out-dir",
+                str(SITE_DIR / "downloads"),
+            ],
+        )
+        if packed.returncode != 0:
+            print("❌ could not build the server stack zip - not deploying", file=sys.stderr)
+            return 1
     ensure_wrangler_auth(dry_run=args.dry_run)
     wrangler(["deploy"], dry_run=args.dry_run)
     if not args.dry_run:

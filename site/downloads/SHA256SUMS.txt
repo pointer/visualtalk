@@ -7,3 +7,4 @@ e679cbfc9c4d6921c3ff4bcb6b10f475e0b7f3ef6349e9c059a1471a30b995d8  visualtalk_3.4
 d24630b3fe748f4534c96e83a3b280c35db16c1177dd28293482a0dca5f4a506  visualtalk_3.4.4_x64.app.tar.gz
 ab21cf03325f74bcb592989e25dedec06dd7df90e3391f81dc4132fddf9fb21d  visualtalk_3.4.4_x64.dmg
 69a265cc2c88f150379be9c532f8916c1c997d69d41f3ba1ad77c412d21a1f6f  visualtalk_3.4.4_x64_en-US.msi
+db1ba64b15bbe9f2fa99ba43691005b48fdcb88ee8355fc59fafe7d1c7d54130  visualtalk-server-3.4.4.zip
