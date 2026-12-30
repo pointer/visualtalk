@@ -217,9 +217,13 @@ existing single-server configuration is migrated on first launch.
 
 Test connection checks a server (one authenticated LiveKit API call) with the
 URL, key and secret typed in the dialog before you save it, and reports
-"Connection OK" or the error. Destructive actions offer Undo for a few seconds:
-a deleted contact is re-added, a deleted server is restored with its secret and
-default status.
+"Connection OK" or names what is wrong: an API key the server does not know, a
+wrong secret, or a server it could not reach. The Add a server dialog also
+accepts the credentials block from the local setup script — `python3
+scripts/livekit-local.py creds --copy` puts it on the clipboard, and pasting it
+into any field fills the server URL, API key and API secret in one go.
+Destructive actions offer Undo for a few seconds: a deleted contact is
+re-added, a deleted server is restored with its secret and default status.
 
 Settings behaves more like a native app: Escape closes every dialog, the contact
 add and edit forms are modal windows, deleting a server asks in an in-app
