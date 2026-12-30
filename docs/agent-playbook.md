@@ -406,6 +406,7 @@ account-level approval state.
 | Local agent rules want to be committed | owner decision: agent rules and the ship schedule stay local-only (history was rewritten to keep them out) | keep them ignored; never re-add a whitelist negation for them |
 | `docs/kBis.pdf` questions | it was tracked once (commit 59b4820), untracked 2026-12-08, still in older history | owner declined a history purge; do not re-add it |
 | Secrets appear in a diff | secrets scanning is not automatic locally | run `gitleaks` before pushing build/release work; the repo has a `.gitleaks.toml` allowlist |
+| GitGuardian reports "Generic High Entropy Secret" on a commit that only adds tests/docs | the fixture was a realistic-looking random sample: `LIVEKIT_API_SECRET=Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq` in the new `serverCredentials.test.js` and the same block in the how-to pages — flagged 2026-12-30 on `eac4aaf`. Secret scanners cannot tell a fixture from a live credential | no rotation: prove the real value is not in git (`git ls-files docker/.env` empty, `git grep <prefix> origin/main` absent), mark the incident **false positive** in GitGuardian, and replace the sample with a low-entropy placeholder (`not-a-real-secret-example`, commit `f6f0d9f`). Never put random-looking values in tests or doc samples |
 | Proposal to use graphify/gsd/other agent frameworks | policy | MCP is limited to `context7`; local agents/commands live in `.opencode/` (ADR 0001) |
 
 ## 7. Working protocol
