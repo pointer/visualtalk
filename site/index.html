@@ -101,6 +101,23 @@
      meeting. There are no accounts, no analytics, and no conferencing
      infrastructure operated by us.</p>
   <section class="meeting">
+    <h2>Where the difference is &mdash; and where it isn&rsquo;t.</h2>
+    <p>Zoom, Teams, Google Meet and WhatsApp host your meetings in their cloud;
+    they cannot put the media server in your building. Self-hosting Jitsi or
+    LiveKit can, and then leaves you to work out addresses, certificates and
+    phones on mobile data on your own.</p>
+    <p>VisualTalk is for that second case: a server <em>you</em> run, invitations
+    and organizer controls that need no accounts, recordings that stay on your
+    device, and a how-to that documents the remote-guest step (Tailscale or
+    WireGuard on <strong>both</strong> the server and the phone) &mdash;
+    VisualTalk ships no VPN of its own.</p>
+    <p>If you just need a call and don&rsquo;t care where it runs, Zoom, Google
+    Meet or Jitsi are quicker: guests join from a browser, nothing to install,
+    nothing to operate. A free LiveKit Cloud project is the fifteen-minute
+    <em>trial</em> when you have no server yet &mdash; the point of the app is
+    the server you choose.</p>
+  </section>
+  <section class="meeting">
     <h2>Running the meeting is part of the product.</h2>
     <p><strong>People</strong> lists everyone in the call, and the person who
        created it gets <strong>Mute all</strong>, <strong>Let them speak</strong>
@@ -125,13 +142,14 @@
        files (your server sees only ciphertext), per-peer safety numbers to
        confirm each key, organizer streaming to your own RTMP destination, and
        commercial licensing &mdash; as a separate app. The Community Edition
-       stays free, open and unchanged.</p>
+       stays free for non-commercial use, its source public, and unchanged.</p>
     <p><a href="/pro/">See what Pro adds &rarr;</a></p>
   </section>
   <p class="note">Received a meeting link? Open the VisualTalk app and join with the
      room code shown on that page.</p>
   <footer class="note">
-    <p>VisualTalk is free, open-source software (Community Edition).
+    <p>VisualTalk Community Edition is free for non-commercial use; its source is
+       public under the PolyForm Noncommercial 1.0.0 licence.
        <a href="/pro/">VisualTalk Pro</a> adds end-to-end encrypted chat and files.</p>
     <p>Published by <strong>Miradata SASU</strong>, RCS Bobigny 849 735 311, France.</p>
     <p>&copy; 2026 VisualTalk &middot; <a href="/privacy">Privacy policy</a> &middot;

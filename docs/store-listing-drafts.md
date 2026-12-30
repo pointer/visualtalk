@@ -13,6 +13,14 @@ efficiency, mobile-first); everything else in the listings stays as-is.
 - **Google Play:** external links are allowed as long as they don't circumvent
   Play billing; `visualtalk.app` documentation/marketing links are fine.
   Data-safety answers are unaffected (the site collects nothing).
+- **Never write "open source" for the Community Edition.** `LICENSE` is the
+  **PolyForm Noncommercial 1.0.0** — source-available, not OSI-approved. The
+  live listings still say "fully open source" (corrected on the website and in
+  the repo docs on 2026-12-30); fix the store copy at the next listing edit to
+  "free for non-commercial use; source public under the PolyForm Noncommercial
+  1.0.0 licence". Positioning stays: for meetings whose media must stay on a
+  server you run — a hosted LiveKit Cloud project is the trial; if you just
+  need a call, Zoom/Meet/Jitsi are quicker.
 - **Claims stay inside the shipped set:** E2EE = chat messages and files only
   (never "encrypted video/audio"); streaming = organizer RTMP from your own
   server. Mirror the wording of <https://visualtalk.app/pro/>.

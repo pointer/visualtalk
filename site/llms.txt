@@ -1,11 +1,15 @@
 # VisualTalk
 
-> VisualTalk is a lightweight, open-source video-conferencing client for
-> self-hosted LiveKit servers: bring your own server, keep recordings on your
-> device, chat and share files inside the meeting. No accounts, no analytics,
-> and no conferencing infrastructure operated by the publisher. A separate
-> Pro edition (not yet released) adds end-to-end encrypted chat and files
-> plus organizer RTMP streaming.
+> VisualTalk is a lightweight video-conferencing client for self-hosted LiveKit
+> servers: bring your own server, keep recordings on your device, chat and
+> share files inside the meeting. No accounts, no analytics, and no conferencing
+> infrastructure operated by the publisher. The Community Edition is free for
+> non-commercial use, source-available under the PolyForm Noncommercial 1.0.0
+> licence (not OSI-approved open source). A separate Pro edition (not yet
+> released) adds end-to-end encrypted chat and files plus organizer RTMP
+> streaming. Positioning: for meetings whose media must stay on your own server
+> — a hosted LiveKit Cloud project is the quick trial, not the point; if you
+> just need a call, Zoom/Meet/Jitsi are quicker.
 
 visualtalk.app is a small static site. Every page is semantic HTML5 carrying
 schema.org JSON-LD; all indexable pages are listed in /sitemap.xml and
@@ -14,13 +18,13 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 
 ## Product
 
-- [Home](https://visualtalk.app/): what VisualTalk is, why it is light on battery and download size, and what a meeting gives you — organizer tools (mute all, let a raised hand speak, remove a guest so their invite stops working), raised hands, chat and file sharing, and a local address book.
+- [Home](https://visualtalk.app/): what VisualTalk is for (meetings whose media must stay on a server you run — remote guests included), when *not* to use it (if you just need a call, Zoom, Google Meet or Jitsi are quicker), why it is light on battery and download size, and what a meeting gives you — organizer tools (mute all, let a raised hand speak, remove a guest so their invite stops working), raised hands, chat and file sharing, and a local address book.
 - [VisualTalk Pro](https://visualtalk.app/pro/): the not-yet-released separate app — E2EE chat/files (ECDH P-256 key agreement, per-message AES-256-GCM, per-peer safety numbers), key pinning with loud failure, organizer RTMP streaming, commercial licensing. Explicitly NOT E2EE media.
 - [Why Tauri](https://visualtalk.app/why-tauri/): the Rust + Tauri design (no bundled browser engine, no background services, wake lock only during calls), with an explicit "what we are not claiming" section.
 
 ## Documentation
 
-- [How to use VisualTalk](https://visualtalk.app/how-to/): plain-words setup — get the app, pick a server (LiveKit Cloud or the free Docker bundle), paste three values, first meeting, recording, troubleshooting. Step 2 Option C covers remote guests on your own server: VisualTalk includes no VPN, so the server computer and the guest's phone must both be on a private network (Tailscale on both, or WireGuard with one profile per phone and 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address; the alternative is publishing the server with TLS and TURN. Also published as schema.org HowTo.
+- [How to use VisualTalk](https://visualtalk.app/how-to/): plain-words setup — get the app, pick a server (the free Docker bundle on your own computer first — the point of the app; a hosted LiveKit Cloud project as the quick trial; the guide says outright that Zoom/Meet/Jitsi are quicker if you just need a call), paste three values, first meeting, recording, troubleshooting. Step 2 Option C covers remote guests on your own server: VisualTalk includes no VPN, so the server computer and the guest's phone must both be on a private network (Tailscale on both, or WireGuard with one profile per phone and 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address; the alternative is publishing the server with TLS and TURN. Also published as schema.org HowTo.
 - [Comment utiliser VisualTalk](https://visualtalk.app/how-to/fr/): the same guide in French (hreflang alternate of the English page).
 - [Accueil (fr)](https://visualtalk.app/fr/): the home page in French (hreflang alternate of `/`); Downloads, Why Tauri and Pro are English-only for now.
 

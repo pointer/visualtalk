@@ -1,6 +1,6 @@
 # VisualTalk
 
-**VisualTalk** is a lightweight, modern, cross-platform desktop video conferencing application inspired by Zoom. It is built with a high-performance **Rust backend (Tauri v2)** that handles all business logic, window lifecycle, authentication, and state persistence, paired with a thin **SolidJS + Tailwind CSS** frontend leveraging **LiveKit** for zero-copy, hardware-accelerated WebRTC media streaming.
+**VisualTalk** is a lightweight, modern, cross-platform video-conferencing client (macOS, Windows, Linux, iOS, Android) for a LiveKit server **you** run. It is built with a high-performance **Rust backend (Tauri v2)** that handles all business logic, window lifecycle, authentication, and state persistence, paired with a thin **SolidJS + Tailwind CSS** frontend leveraging **LiveKit** for zero-copy, hardware-accelerated WebRTC media streaming.
 
 ---
 
@@ -21,30 +21,56 @@
 
 ## 🌍 Why VisualTalk — The Positioning
 
-Video conferencing is dominated by clients that each ship an entire Chromium +
-Node runtime (Electron), run all business logic — including credential
-handling — in JavaScript, and route every byte through a vendor's cloud.
-VisualTalk is a deliberate bet against all three assumptions:
+**VisualTalk is for meetings whose media must stay on your own server — and for
+making remote guests able to reach it.** A free hosted LiveKit project is the
+quick trial when you have no server yet; it is not the point of the app, and on
+that path we are not a better Zoom.
 
-- **Native performance, not a bundled browser.** Tauri v2 uses the OS webview
-  plus a Rust core, so the client starts in milliseconds, uses a fraction of
-  the RAM, and ships as a few megabytes instead of a 200 MB installer.
-  Incumbents can't easily follow: their plugin ecosystems are Chromium sunk
-  costs.
-- **A thin UI over a fat Rust core.** JWT signing, session authority, window
-  lifecycle, and persistence live in memory-safe Rust (`token.rs`,
+Every alternative either hosts your media or hands you a wiki page. Zoom, Teams,
+Meet and WhatsApp cannot put the media server in your building at all; Jitsi and
+LiveKit can, and then leave the operator to assemble addresses, certificates,
+port forwards, ICE and TURN alone. VisualTalk is the client and the appliance
+for that second case:
+
+- **Your server, your guests.** Meetings run on a LiveKit SFU you operate
+  (office PC, homelab, VPS or the on-prem appliance); recordings stay on your
+  device; nobody needs an account; the organizer's controls (mute all, let a
+  raised hand speak, remove a guest) come from the server's own API credentials,
+  not a platform role. For phones on mobile data, the how-to documents the VPN
+  step (Tailscale or WireGuard on **both** the server and the guest's phone)
+  that self-hosted guides leave out — VisualTalk ships no VPN of its own
+  (ADR 0022).
+- **One client, any server, picked per meeting.** A hosted LiveKit Cloud project
+  is the on-ramp: no VPN step, but guests still install VisualTalk (there is no
+  browser join). On that path the client's properties are the value — small,
+  accountless, no telemetry — not convenience.
+- **Lightweight by architecture, not by a benchmark.** Tauri v2 (the OS webview)
+  plus a Rust core: starts in milliseconds, ships as a few megabytes, and runs
+  nothing between calls (no background service, no push SDK, no telemetry).
+  JWT signing, session authority and persistence live in Rust (`token.rs`,
   `session.rs`, `window.rs`, `settings.rs`) — secrets never touch the webview's
-  JS heap, and the same core drives desktop, iOS, and Android.
-- **Privacy as the product.** The Pro Edition adds auditable End-to-End
-  Encryption built on the open, inspectable Community Edition source. The
-  edition split sells trust, not feature checkboxes.
-- **Sovereign communications.** Built on LiveKit SFU, an organization can run
-  its entire real-time stack on its own infrastructure — no third-party cloud
-  in the media path by default.
+  JS heap — and the same core drives desktop, iOS and Android.
+- **Confidentiality where it is actually threatened.** The Pro Edition adds
+  end-to-end encrypted **chat and files** (ECDH P-256, HKDF-SHA-256,
+  AES-256-GCM), per-peer safety numbers and trust-on-first-use key pinning.
+  **Meeting media is not end-to-end encrypted** — it travels through your SFU
+  (DTLS-SRTP in transit) — and we say so plainly rather than overclaim.
+- **A licence that matches the words.** The Community Edition is free for
+  non-commercial use, with its source public under the **PolyForm Noncommercial
+  1.0.0** licence. It is source-available, **not** OSI-approved open source; do
+  not describe it as "open source".
+
+**When not to use it.** If you just need a call and do not care where it runs,
+Zoom, Google Meet or Jitsi are quicker: guests join from a browser, there is
+nothing for you to operate, and they bring captions and dial-in. VisualTalk is
+for the case where "where the meeting runs" is a requirement — its buyers are
+organisations with confidentiality constraints, small organisations that already
+have a server, and self-hosters who would otherwise assemble Jitsi.
 
 In one sentence: **a world-class real-time comms client doesn't need Chromium,
 doesn't need to trust a vendor's cloud, and doesn't need to run its security
-logic in JavaScript.**
+logic in JavaScript — and its reason to exist is that the meeting runs on a
+server you chose.**
 
 ---
 

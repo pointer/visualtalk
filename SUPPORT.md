@@ -1,7 +1,8 @@
 # VisualTalk — Support & Help
 
-VisualTalk Community Edition (the free edition, including the App Store build) is
-open-source software licensed under the PolyForm Noncommercial License 1.0.0.
+VisualTalk Community Edition (the free edition, including the App Store build)
+is free for non-commercial use, with its source code public under the **PolyForm
+Noncommercial 1.0.0** licence — source-available, not OSI-approved open source.
 Support for it is provided **free of charge, on a best-effort basis**, by the
 maintainers and the community through the channels below.
 

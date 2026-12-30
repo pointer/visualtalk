@@ -102,6 +102,25 @@
      fichiers pendant la réunion. Aucun compte, aucune analytique, et aucune
      infrastructure de conférence exploitée par nous.</p>
   <section class="meeting">
+    <h2>Où est la différence &mdash; et où elle n'est pas.</h2>
+    <p>Zoom, Teams, Google Meet et WhatsApp hébergent vos réunions dans leur
+    cloud ; ils ne peuvent pas installer le serveur média dans vos locaux.
+    Auto-héberger Jitsi ou LiveKit le permet, puis vous laisse assembler seul
+    les adresses, les certificats et les téléphones en données mobiles.</p>
+    <p>VisualTalk est fait pour ce deuxième cas : un serveur que <em>vous</em>
+    exploitez, des invitations et des contrôles d'organisateur sans aucun compte,
+    des enregistrements qui restent sur votre appareil, et un guide qui documente
+    l'étape des invités à distance (Tailscale ou WireGuard sur <strong>les
+    deux</strong> : le serveur et le téléphone) &mdash; VisualTalk n'inclut pas de
+    VPN.</p>
+    <p>Si vous avez juste besoin d'un appel et que l'endroit où il tourne vous est
+    égal, Zoom, Google Meet ou Jitsi seront plus rapides : les invités rejoignent
+    depuis un navigateur, rien à installer, rien à exploiter. Un projet LiveKit
+    Cloud gratuit est l'<em>essai</em> de quinze minutes quand vous n'avez pas
+    encore de serveur &mdash; le but de l'application, c'est le serveur que vous
+    choisissez.</p>
+  </section>
+  <section class="meeting">
     <h2>Conduire la réunion fait partie du produit.</h2>
     <p><strong>Participants</strong> liste tout le monde, et la personne qui a
        créé la réunion dispose de <strong>Tout couper</strong>, <strong>Donner la
@@ -128,7 +147,8 @@
        chiffrés de bout en bout (votre serveur ne voit que du chiffré), numéros
        de sécurité pour vérifier les clés de chacun, diffusion vers votre propre
        destination RTMP, et licence commerciale &mdash; dans une application
-       séparée. L'édition communautaire reste gratuite, libre et inchangée.</p>
+       séparée. L'édition communautaire reste gratuite pour un usage non
+       commercial, son code source public, et inchangée.</p>
     <p><a href="/pro/">Voir ce que Pro ajoute &rarr;</a></p>
   </section>
   <p class="note">Vous avez reçu un lien de réunion ? Ouvrez l'application
@@ -136,7 +156,9 @@
   <p class="note">Les pages Téléchargements, Pourquoi Tauri et Pro existent
      pour l'instant en anglais seulement.</p>
   <footer class="note">
-    <p>VisualTalk est un logiciel libre et gratuit (édition communautaire).
+    <p>L'édition communautaire de VisualTalk est gratuite pour un usage non
+       commercial ; son code source est public sous licence PolyForm Noncommercial
+       1.0.0.
        <a href="/pro/">VisualTalk Pro</a> ajoute le chiffrement de bout en bout
        des messages et des fichiers.</p>
     <p>Édité par <strong>Miradata SASU</strong>, RCS Bobigny 849 735 311, France.</p>

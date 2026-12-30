@@ -402,8 +402,13 @@ Console progress log:
   description (and this answer, which mirrors it) says the Community Edition is
   "fully open source", but `LICENSE` is the **PolyForm Noncommercial 1.0.0** —
   source-available, not OSI-approved. Nothing to fix for this application (it is
-  consistent with the shipped store text), but if either listing is edited later,
-  "free, with the Community Edition's source public" is the accurate phrasing.
+  consistent with the shipped store text). **On 2026-12-30 the website and repo
+  docs were corrected** to "free for non-commercial use; source public under the
+  PolyForm Noncommercial 1.0.0 licence" — the live App Store and Play listings
+  still say "fully open source" and must be corrected at their next listing
+  edit (suggested en: "Source public: the Community Edition is free for
+  non-commercial use (PolyForm Noncommercial 1.0.0), with no feature gates or
+  trials. The same source powers the VisualTalk desktop client.").
 
   **6. What changes did you make to your app based on what you learned during
   your closed test?** — 260 chars

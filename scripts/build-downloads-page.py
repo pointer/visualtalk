@@ -264,7 +264,8 @@ certutil -hashfile &lt;file&gt; SHA256   # Windows</pre>
      &mdash; we read every message ourselves; there is no mailing list, no account
      and no tracker behind this link, and nothing is stored on this site.</p>
   <footer class="note">
-    <p>VisualTalk is free, open-source software (Community Edition).
+    <p>VisualTalk Community Edition is free for non-commercial use; its source is
+       public under the PolyForm Noncommercial 1.0.0 licence.
        <a href="/pro/">VisualTalk Pro</a> adds end-to-end encrypted chat and files.</p>
     <p>Published by <strong>Miradata SASU</strong>, RCS Bobigny 849 735 311, France.</p>
     <p>&copy; 2026 VisualTalk &middot; <a href="/privacy">Privacy policy</a> &middot;

@@ -28,7 +28,7 @@
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Obtenir l'application", "text": "Téléchargez l'installateur de votre système depuis la page Téléchargements. iOS est sur l'App Store (gratuit, iPhone et iPad, iOS 15 ou ultérieur) ; la version 3.4.4 prévient quand votre serveur n'est joignable que sur votre réseau local et permet à l'iPhone et à l'iPad de rejoindre un serveur auto-hébergé à une adresse privée (réseau local ou VPN), la version 3.4.3 fait arriver les invitations sous forme de QR code (les codes affichés dans l'app expirent après une heure ; un lien copié garde ses 24 heures), la version 3.4.2 permet d'écrire le chat sur plusieurs lignes et corrige les boutons de réunion coupés par la barre système sur téléphone, la version 3.4.1 a corrigé le chat entre appareils et ajouté des outils au carnet d'adresses (filtre, tout sélectionner, suppression, export CSV), et les outils de l'organisateur sont arrivés en 3.4.0. Android est en test fermé sur Google Play. Tout fonctionne sur ordinateur dès maintenant." },
-    { "@type": "HowToStep", "position": 2, "name": "Choisir un serveur", "text": "Créez un projet gratuit sur LiveKit Cloud (URL du serveur, clé API, secret API) ou lancez le bundle Docker gratuit sur votre propre ordinateur et lisez ses identifiants avec python3 scripts/livekit-local.py creds. Pour des invités sur téléphone hors de votre Wi-Fi, le serveur doit d'abord être joignable : VisualTalk n'inclut pas de VPN, donc mettez l'ordinateur serveur et le téléphone de l'invité sur le même réseau privé — Tailscale sur les deux (aucun réglage de routeur) ou WireGuard sur les deux (un profil par téléphone, port 51820/udp redirigé), avec LIVEKIT_BIND_ADDR=0.0.0.0 et LIVEKIT_NODE_IP réglés sur l'adresse du tunnel dans docker/.env — ou publiez le serveur avec TLS et un relais TURN, puis créez une nouvelle invitation car les liens portent l'adresse du serveur." },
+    { "@type": "HowToStep", "position": 2, "name": "Choisir un serveur", "text": "Lancez le bundle Docker gratuit sur votre propre ordinateur — le but de l'application — et lisez ses identifiants avec python3 scripts/livekit-local.py creds ; ou, comme essai rapide quand vous n'avez pas de serveur, créez un projet LiveKit Cloud gratuit (URL du serveur, clé API, secret API). Pour des invités sur téléphone hors de votre Wi-Fi, le serveur doit d'abord être joignable : VisualTalk n'inclut pas de VPN, donc mettez l'ordinateur serveur et le téléphone de l'invité sur le même réseau privé — Tailscale sur les deux (aucun réglage de routeur) ou WireGuard sur les deux (un profil par téléphone, port 51820/udp redirigé), avec LIVEKIT_BIND_ADDR=0.0.0.0 et LIVEKIT_NODE_IP réglés sur l'adresse du tunnel dans docker/.env — ou publiez le serveur avec TLS et un relais TURN, puis créez une nouvelle invitation car les liens portent l'adresse du serveur." },
     { "@type": "HowToStep", "position": 3, "name": "Prévenir l'application", "text": "Dans VisualTalk, ouvrez Paramètres puis Serveurs, appuyez sur Ajouter un serveur, collez l'URL du serveur, la clé API et le secret API, puis appuyez sur Enregistrer." },
     { "@type": "HowToStep", "position": 4, "name": "Votre première réunion", "text": "Nouvelle réunion démarre immédiatement et Copier le lien partage une page avec le code de salle ; Rejoindre saisit un code ou un lien d'invitation ; Planifier programme une réunion. En réunion, Participants liste tout le monde : l'organisateur peut tout couper, donner la parole à une main levée ou exclure un invité, et Paramètres > Contacts tient un carnet d'adresses local." },
     { "@type": "HowToStep", "position": 5, "name": "Enregistrer une réunion (optionnel)", "text": "L'organisateur peut enregistrer ; avec le bundle Docker les enregistrements restent dans docker/recordings sur la machine serveur. L'application ne transcrit ni ne sous-titre : utilisez les fonctions d'accessibilité ou de traduction de votre système." },
@@ -100,16 +100,13 @@ fonctionne à l'identique sur ordinateur.</p>
 <h2>2. Choisir un serveur (une fois, environ cinq minutes)</h2>
 <p>VisualTalk ne possède aucun serveur de visioconférence &mdash; c'est tout
 l'intérêt. Vos réunions tournent sur un serveur que <em>vous</em> choisissez.
-Prenez l'un des deux :</p>
+<strong>Votre propre serveur est le but de l'application</strong> ; un projet
+LiveKit Cloud hébergé est l'essai rapide quand vous n'avez pas d'ordinateur à
+laisser allumé. Si vous avez juste besoin d'un appel et que l'endroit où il
+tourne vous est égal, Zoom, Google Meet ou Jitsi seront plus rapides &mdash;
+rien à installer pour les invités, rien à exploiter.</p>
 
-<h3>Option A &mdash; LiveKit Cloud (offre gratuite, chez quelqu'un d'autre)</h3>
-<p>Créez un compte gratuit sur <a href="https://cloud.livekit.io">cloud.livekit.io</a>,
-créez un projet, ouvrez le tableau de bord du projet. Il affiche trois
-valeurs : une <strong>URL</strong> (elle commence par <code>wss://</code>),
-une <strong>clé API</strong> et un <strong>secret API</strong>. Copiez-les
-trois quelque part. Vous avez fini cette étape.</p>
-
-<h3>Option B &mdash; votre propre serveur (le bundle gratuit, chez vous)</h3>
+<h3>Option A &mdash; votre propre serveur (le bundle gratuit, chez vous)</h3>
 <p>Téléchargez le zip <em>self-hosted server stack</em> depuis la page
 <a href="/downloads/">Téléchargements</a>, décompressez-le, et suivez les deux
 commandes de son README (&laquo; Quick start &raquo;). Puis, en langage
@@ -135,13 +132,25 @@ dépend de l'endroit où tourne l'application :</p>
   </thead>
   <tbody>
   <tr><td>Le même ordinateur que le serveur</td><td><code>ws://localhost:7880</code></td></tr>
-  <tr><td>Un téléphone ou une tablette sur votre Wi-Fi domestique</td><td><code>ws://&lt;adresse Wi-Fi de l'ordinateur serveur&gt;:7880</code>, par ex. <code>ws://192.168.1.20:7880</code>. La trouver &mdash; Mac : Réglages Système &rarr; Wi-Fi &rarr; Détails&hellip; &rarr; Adresse IP ; Windows : Paramètres &rarr; Réseau et Internet &rarr; votre connexion &rarr; Adresse IPv4. Démarrez le serveur avec <code>--host</code> pour que les téléphones l'atteignent.</td></tr>
+  <tr><td>Un téléphone ou une tablette sur votre Wi-Fi domestique</td><td><code>ws://&lt;adresse Wi-Fi de l'ordinateur serveur&gt;:7880</code>, par ex. <code>ws://192.168.1.20:7880</code>. La trouver &mdash; Mac : Réglages Système &rarr; Wi-Fi &rarr; Détails&hellip; &rarr; Adresse IP ; Windows : Paramètres &rarr; Réseau et Internet &rarr; votre connexion &rarr; Adresse IPv4. Démarrez le serveur avec <code>--host</code> pour que les téléphones l'atteignent &mdash; sous Windows, les deux lignes <code>docker/.env</code> de l'option C, étape 2, font le même travail sans lui.</td></tr>
   <tr><td>Un émulateur Android sur l'ordinateur serveur</td><td><code>ws://10.0.2.2:7880</code></td></tr>
   </tbody>
 </table>
-<h3>Option C &mdash; les invités à distance : un téléphone en données mobiles (l'étape VPN)</h3>
-<p><strong>Aucune des adresses ci-dessus ne fonctionne depuis l'extérieur de chez
-vous.</strong> L'adresse Wi-Fi est une adresse <em>privée</em> : elle n'existe
+<h3>Option B &mdash; LiveKit Cloud (offre gratuite, chez quelqu'un d'autre &mdash; l'essai rapide)</h3>
+<p>Pas d'ordinateur à laisser tourner ? Créez un compte gratuit sur
+<a href="https://cloud.livekit.io">cloud.livekit.io</a>, créez un projet,
+ouvrez le tableau de bord du projet. Il affiche trois valeurs : une
+<strong>URL</strong> (elle commence par <code>wss://</code>), une <strong>clé
+API</strong> et un <strong>secret API</strong>. Copiez-les trois quelque part.
+Vous avez fini cette étape &mdash; et avec Cloud, il n'y a pas d'étape VPN
+ci-dessous : le serveur est joignable de partout, donc tout invité muni de
+l'application peut rejoindre. Vos invités installent quand même VisualTalk (il
+n'y a pas de connexion depuis un navigateur), et les réunions ne restent pas
+sur votre propre machine.</p>
+
+<h3>Option C &mdash; uniquement avec l'option A : les invités à distance en données mobiles (l'étape VPN)</h3>
+<p><strong>Aucune des adresses de l'option A ne fonctionne depuis l'extérieur de
+chez vous.</strong> L'adresse Wi-Fi est une adresse <em>privée</em> : elle n'existe
 qu'à l'intérieur de votre réseau. Un invité en données mobiles &mdash; ou sur
 son propre Wi-Fi &mdash; ne peut pas l'atteindre, et l'application le dit : sur
 une adresse privée, copier ou planifier une invitation prévient que <em>seuls
@@ -337,7 +346,9 @@ voyez à l'écran. L'assistance est gratuite et au mieux de nos possibilités.</
 voit jamais le contenu des réunions. Détails : <a href="/privacy">politique de
 confidentialité</a>.</p>
 <footer class="note">
-  <p>VisualTalk est un logiciel libre et gratuit (&eacute;dition communautaire).
+  <p>L'&eacute;dition communautaire de VisualTalk est gratuite pour un usage non
+     commercial ; son code source est public sous licence PolyForm Noncommercial
+     1.0.0.
      <a href="/pro/">VisualTalk Pro</a> ajoute le chiffrement de bout en bout
      des messages et des fichiers.</p>
   <p>&Eacute;dit&eacute; par <strong>Miradata SASU</strong>, RCS Bobigny 849 735 311, France.</p>
