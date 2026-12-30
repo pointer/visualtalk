@@ -1,0 +1,278 @@
+# VisualTalk 3.5.0 — per-channel release notes
+
+Status: **PREPARED — NOT built and NOT uploaded** (bump 2026-12-30).
+The live stores are unchanged: App Store **3.4.4** (released
+`2026-12-28T23:19:25Z`), Play closed testing (Alpha) **3.4.4 / `3040400`** (the
+public Play listing is still HTTP 404), Play production-access application
+filed 2026-12-23 **in review**. The website (how-to, downloads, server-stack
+zip) was deployed 2026-12-30 and does NOT depend on this bump.
+
+## 0. What is in 3.5.0
+
+App delta since `v3.4.4` = four commits — `70d1a49` (floating bars), `ac3c3b6`
+(server profiles, ADR 0024), `b69d735` (test connection, undo, Settings i18n),
+`0653f15` (ignored live probe test) — matching `CHANGELOG.md`
+`## [3.5.0] - 2026-12-30`:
+
+- **Several meeting servers, and a picker when you schedule.** Settings →
+  Servers holds more than one LiveKit server (local Docker stack, LiveKit
+  Cloud, on-prem), each with URL, API key, secret and optional guest-token
+  issuer; default dropdown; edit/delete; Schedule asks which server to use and
+  the choice is saved with the meeting (start, invite link and QR code all go
+  to that server); meetings list/detail show the server name; an existing
+  single-server config is migrated on first launch. Rust owns the profiles +
+  probe (`src-tauri/src/servers.rs`, `docs/decisions/0024-server-profiles.md`).
+- **Test connection before saving, and undo a delete.** The server dialog has a
+  **Test connection** button (one authenticated LiveKit API call with the
+  values typed in the dialog — stored secret when editing and left blank — and
+  reports "Connection OK" or the error). Deleting a contact or a server offers
+  **Undo** for a few seconds (a deleted server is restored with its secret and
+  default status; the secret never crosses to the UI).
+- **Settings and dialogs behave like a native app.** Escape closes every
+  dialog; contact add/edit are modal windows; deleting a server asks in an
+  in-app confirmation instead of a system alert; a new server becomes the
+  selected one; the Schedule dialog shows a server picker only with >1 server;
+  toolbar shortcuts ⌘/Ctrl+M, +V, +S, +E work (ignored while typing); Settings
+  tabs, titles, labels and device fallbacks are translated for FR and ES.
+- **Two Settings tabs have clearer names.** "LiveKit" is now **Servers**;
+  "Invitations" is now **Invitation delivery**. (The public how-to already
+  says **Settings → Servers** — it matches 3.5.0; a 3.4.4 install still shows
+  "LiveKit" until this release ships.)
+- **The bottom bars float and let the content show through.** Meeting action
+  bar and mobile tab bar are rounded pills inset from the edges with the
+  content blurred behind (`-webkit-backdrop-filter`, iOS 15 target); in a call
+  the bar overlays the video; tile chips lifted by `--vt-bar-lift`; mobile
+  chips 44 → 40 px so the eight-button Pro organizer toolbar still fits a
+  360-px phone. `.vt-floating-bar` in `src/App.css`.
+
+In the tree but NOT app-visible: `d2e8d3e` + `1f3d434` are the server-bundle
+scripts (`scripts/onprem-wireguard.py`, `scripts/onprem-install.py` — shipped in
+`visualtalk-server-*.zip`), `24238e1`'s `Info.plist` edit is XML comments only
+(no key changed), the rest is site/docs/tooling. **No crypto change**:
+ANSSI attestation 34842510 and `ITSAppUsesNonExemptEncryption=false` stand.
+
+### Bump applied 2026-12-30 (this commit)
+
+- `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` →
+  **3.5.0**; `src-tauri/Cargo.lock` moved by cargo
+  (`cargo metadata --offline` — only the local package version line).
+- Notices regenerated (`python3 scripts/generate-notices.py`): header only
+  (`Product version: 3.5.0`, `Generated: 2026-12-30`); dependency graph
+  unchanged; `pnpm license:check` green.
+- iOS: `scripts/fix-ios-project.py` patched `project.yml`
+  (CFBundleShortVersionString / CFBundleVersion 3.4.4 → 3.5.0), re-ran
+  xcodegen; `src-tauri/gen/apple/visualtalk_iOS/Info.plist` reads **3.5.0**;
+  `--check` exit 0.
+- Android: `src-tauri/gen/android` is present in this working copy;
+  `fix-android-project.py` refreshed the versionCode patch to **3050000**
+  (`3040400` is consumed by the 3.4.4 alpha upload), `keystore.properties` is
+  present, `--check` exit 0.
+- `CHANGELOG.md`: `## [Unreleased]` → `## [3.5.0] - 2026-12-30`.
+
+### Artifacts
+
+**Not built yet.** Build them at release time with `pnpm android:build:aab`
+(foreground, or `</dev/null` — a backgrounded build was suspended waiting for
+tty on 2026-12-28) and `pnpm ios:build:store`, then record the sizes and
+SHA-256s here. Expected names:
+`product-release/play/VisualTalk-3.5.0-3050000-universal-signed.aab` and
+`product-release/ios/VisualTalk-3.5.0-com.katebg.visualtalk.ipa`.
+
+### Verification run (2026-12-30, pre-build)
+
+`cargo check` (6 warnings, all pre-existing in untouched code), `cargo test`
+**158 passed / 1 ignored** (`probe_against_a_live_server`), `pnpm test` **59/59**,
+`pnpm i18n:check` **OK — 458 keys** en/fr/es, `scripts/check_jsx_refs.py`
+**OK — 42 files**, `pnpm license:check` up to date, `pnpm check:mobile-layout`
+**PASS — 28 checks across 3 layouts**, `pnpm build` OK,
+`fix-ios-project.py --check` and `fix-android-project.py --check` exit 0.
+
+## 1. Google Play — "What's new" (limit 500 characters per language)
+
+**en-US** (434 characters):
+
+```
+Settings → Servers now holds several servers — your Docker stack, LiveKit
+Cloud, an on-prem one — each with its own credentials and optional guest-token
+issuer, and scheduling a meeting asks which one to use. Test connection checks a
+server before you save it, and deleting a contact or server can be undone. Two
+Settings tabs have clearer names (Servers, Invitation delivery). The meeting and
+tab bars now float as translucent pills.
+```
+
+**fr-FR** (490 characters):
+
+```
+Paramètres → Serveurs gère désormais plusieurs serveurs — votre pile Docker,
+LiveKit Cloud, un serveur sur site — chacun avec ses identifiants et son
+émetteur de jetons invités facultatif, et planifier une réunion demande lequel
+utiliser. Tester la connexion vérifie un serveur avant de l'enregistrer, et
+supprimer un contact ou un serveur peut être annulé. Deux onglets sont renommés
+(Serveurs, Envoi des invitations). Les barres de réunion et d'onglets flottent
+en pastilles translucides.
+```
+
+---
+
+## 2. App Store — "What's New"
+
+**en** (523 characters):
+
+```
+Settings → Servers now holds several servers — the local Docker stack, LiveKit
+Cloud, an on-prem one — each with its own URL, key, secret and optional
+guest-token issuer; scheduling a meeting asks which server to use. Test
+connection checks a new server before you save it, deleting a contact or server
+can be undone, Escape closes dialogs, the toolbar shortcuts work (⌘/Ctrl+M, +V,
++S, +E), and the meeting and tab bars now float as translucent pills. Two
+Settings tabs have clearer names: Servers and Invitation delivery.
+```
+
+**fr** (618 characters):
+
+```
+Paramètres → Serveurs gère désormais plusieurs serveurs — la pile Docker locale,
+LiveKit Cloud, un serveur sur site — chacun avec son URL, sa clé, son secret et
+son émetteur de jetons invités facultatif ; planifier une réunion demande quel
+serveur utiliser. Tester la connexion vérifie un nouveau serveur avant de
+l'enregistrer, supprimer un contact ou un serveur peut être annulé, Échap ferme
+les dialogues, les raccourcis de la barre d'outils fonctionnent (⌘/Ctrl+M, +V,
++S, +E) et les barres de réunion et d'onglets flottent en pastilles
+translucides. Deux onglets sont renommés : Serveurs et Envoi des invitations.
+```
+
+**es** (580 characters):
+
+```
+Ajustes → Servidores admite ahora varios servidores —la pila Docker local,
+LiveKit Cloud, uno propio— cada uno con su URL, clave, secreto y emisor de
+tokens de invitado opcional; al programar una reunión se elige qué servidor
+usar. Probar conexión comprueba un servidor nuevo antes de guardarlo, borrar un
+contacto o un servidor se puede deshacer, Escape cierra los diálogos, los atajos
+de la barra de herramientas funcionan (⌘/Ctrl+M, +V, +S, +E) y las barras de
+reunión y pestañas flotan como píldoras translúcidas. Dos pestañas se renombran:
+Servidores y Envío de invitaciones.
+```
+
+---
+
+## 3. GitHub release body
+
+```
+Several meeting servers, a server picker when you schedule, and a cleaner Settings.
+
+Settings → Servers now holds more than one server — the local Docker stack,
+LiveKit Cloud, an on-prem one — each with its own URL, API key, secret and
+optional guest-token issuer; pick a default, edit or delete the selected one.
+Scheduling a meeting asks which server to use and saves the choice with the
+meeting, so starting it, copying its invite and showing its QR code all go to
+that same server; the meetings list and detail view show the server's name. An
+existing single-server configuration is migrated on first launch.
+
+Test connection checks a server (one authenticated LiveKit API call) with the
+URL, key and secret typed in the dialog before you save it, and reports
+"Connection OK" or the error. Destructive actions offer Undo for a few seconds:
+a deleted contact is re-added, a deleted server is restored with its secret and
+default status.
+
+Settings behaves more like a native app: Escape closes every dialog, the contact
+add and edit forms are modal windows, deleting a server asks in an in-app
+confirmation, a newly added server becomes the selected one, and the toolbar
+shortcuts (⌘/Ctrl+M, +V, +S, +E) work again (ignored while typing). The Settings
+tabs, section titles, field labels and device fallbacks are translated for FR
+and ES. Two tabs have clearer names: "LiveKit" is now Servers and "Invitations"
+is now Invitation delivery.
+
+The meeting action bar and the mobile tab bar now float as rounded, translucent
+pills with the content blurred behind them; in a call the bar overlays the
+video, so the participants' video is what blurs through it. In-meeting buttons
+use translucent chips, and the mobile chips shrank from 44 to 40 px so the
+eight-button Pro organizer toolbar still fits a 360-px-wide phone.
+
+Technical: server profiles and the test probe live in Rust
+(docs/decisions/0024-server-profiles.md); the floating bar is .vt-floating-bar
+in src/App.css (backdrop-filter included for the iOS 15 WKWebView target). No
+crypto change: the Info.plist edit since 3.4.4 is comments only, and
+ITSAppUsesNonExemptEncryption=false stands.
+```
+
+---
+
+## 4. Upload steps
+
+**Build first** (nothing below exists yet):
+
+- Android: `pnpm android:build:aab` (foreground, or with `</dev/null` — a
+  backgrounded build was suspended waiting for tty on 2026-12-28). The manifest
+  must read `com.katebg.visualtalk` / **3050000** / **3.5.0**; run
+  `bundletool validate`, `jarsigner -verify` (upload key `3F:83:5B:92…:EF`) and
+  `python3 scripts/setup-pro.py --check` (Community stub). Copy to
+  `product-release/play/VisualTalk-3.5.0-3050000-universal-signed.aab`.
+  The versionCode patch is already applied in `gen/android` (3050000); if the
+  project is ever regenerated with `pnpm android:init`,
+  `fix-android-project.py` runs with it and derives 3050000 again — and restore
+  `gen/android/keystore.properties` from `~/Keys/visualtalk-play/` if the
+  regeneration drops it.
+- iOS: `pnpm ios:build:store` →
+  `product-release/ios/VisualTalk-3.5.0-com.katebg.visualtalk.ipa`
+  (Apple Distribution AHMED KATEB GHEMARI (DYH963CSCN),
+  get-task-allow=false).
+
+**Google Play** (production access still *in review* from 2026-12-23):
+
+1. Play Console → **Testing → Closed testing (Alpha) → Create new release**.
+2. Upload `VisualTalk-3.5.0-3050000-universal-signed.aab`.
+3. Paste *What's new* for **en-US** (434 chars) and **fr-FR** (490 chars) from §1.
+4. Roll out to **100 %** of the closed track. `3050000` is then consumed; a
+   rebuild needs `3050100`. If the access application has been **approved** by
+   then, first promote the existing 3.4.4 alpha release (`3040400`) to
+   production (promotion reuses the artifact — that is the bootstrap public
+   release), and run 3.5.0 through the closed track afterwards.
+
+**App Store** (no ASC API key on this machine — Transporter):
+
+1. **Transporter** → open the IPA → **Deliver**.
+2. App Store Connect → the **3.5.0** version record → attach the build → paste
+   *What's New* for **en** (523 chars) from §2 (fr 618 / es 580 only surface
+   once the listing is localised; keep them here).
+3. Submit for review.
+
+## 5. Site copy triggers (after the release actually happens)
+
+- **iOS release** → `site/how-to/index.html` + `site/how-to/fr/index.html`
+  Step 1 (visible prose **and** JSON-LD step 1) and `site/llms.txt` §iOS:
+  `version 3.4.4 (2026-12-28)` → **3.5.0 / release date**.
+- **Server stack zip** → `python3 scripts/package-server-stack.py --out-dir
+  site/downloads` now builds `visualtalk-server-3.5.0.zip` (version read from
+  `tauri.conf.json`); update the how-to links
+  (`../downloads/visualtalk-server-3.4.4.zip` / FR `../../downloads/…`) to
+  **3.5.0**, regenerate the downloads page with
+  `python3 scripts/build-downloads-page.py --tag v3.5.0` (it lists only the
+  zip matching the tag's version), remove the old
+  `site/downloads/visualtalk-server-3.4.4.zip`, then `pnpm cf:site` and verify
+  the live hash (`SHA256SUMS.txt` = page row = downloaded file).
+  ⚠️ Between this bump and the release, `pnpm cf:site` already builds a
+  `visualtalk-server-3.5.0.zip` (because `tauri.conf.json` says 3.5.0) while
+  the app on the stores is still 3.4.4 — avoid deploying the site in that
+  window, or accept the extra zip (the downloads page lists only the tag's
+  version once the generator change is in).
+- **Play production release** → the "Android is in closed testing on Google Play
+  and is not public yet" claim in the how-to pair and `llms.txt`.
+- The how-to's "Settings → **Servers**" instructions now match the app
+  (3.4.4 still shows "LiveKit") — nothing to change there.
+- Both end with `pnpm cf:site`, then fetching the **live** page.
+
+## 6. Sequencing gate — the Apple organisation migration
+
+The rule stands: do **not** start the individual→Miradata membership migration
+while a version is in review. Today nothing is in review (3.4.4 released
+2026-12-28T23:19:25Z), so there are two orders:
+
+- **3.5.0 first, then migrate** — submit, let it release (~1–2 days, the
+  3.4.x rhythm), then send `docs/apple-org-migration.md` §4c and run the
+  migration with nothing pending. The membership is partially deactivated
+  during the migration window, so any hotfix must be shipped before starting.
+- **Migrate first, then 3.5.0** — needs the two pre-flight checks (2FA on the
+  Apple Account, the `visualtalk.app` domain registrant naming Miradata SASU)
+  and expects the EU27 to go dark again while the company DSA declaration is
+  reviewed (~18-day precedent); 3.5.0 would then ship under the company.

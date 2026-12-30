@@ -145,7 +145,7 @@ def release_assets(tag: str) -> list[dict]:
     return normalize(json.loads(out).get("assets", []))
 
 
-def local_server_zip(out_dir: Path) -> list[dict]:
+def local_server_zip(out_dir: Path, version: str) -> list[dict]:
     """The self-hosted server stack ships WITH the site, not as a GitHub asset.
 
     `scripts/package-server-stack.py --out-dir site/downloads` builds
@@ -156,9 +156,13 @@ def local_server_zip(out_dir: Path) -> list[dict]:
     computed size + sha256) so a regenerated page keeps the row instead of
     silently dropping the server stack again (the v3.4.4 GitHub release has no
     server-stack asset, so the rendered table was missing it on 2026-12-30).
+
+    Only the zip matching the tag being rendered is listed: after a version
+    bump both visualtalk-server-3.4.4.zip and visualtalk-server-3.5.0.zip can
+    sit in the folder, and the page must show the release it is for.
     """
     entries = []
-    for path in sorted(out_dir.glob("visualtalk-server-*.zip")):
+    for path in sorted(out_dir.glob(f"visualtalk-server-{version}.zip")):
         entries.append({
             "name": path.name,
             "url": path.name,
@@ -318,7 +322,7 @@ def main() -> int:
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    assets += local_server_zip(out.parent)
+    assets += local_server_zip(out.parent, args.tag.lstrip("v"))
     print(f"▶ collecting hashes for {len(assets)} assets…")
     for a in assets:
         if not a["sha256"]:
