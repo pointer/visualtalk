@@ -28,11 +28,10 @@
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your computer (macOS, Windows, Linux) from the Downloads page; iPhone and iPad: VisualTalk on the App Store, free, iOS 15 or later, version 3.4.4 (2026-12-28); Android: closed testing on Google Play, invite needed." },
-    { "@type": "HowToStep", "position": 2, "name": "Get a server", "text": "Option A, your own server: unzip the self-hosted server stack, run python3 scripts/livekit-local.py up --recording then python3 scripts/livekit-local.py creds, and copy the URL, API key and API secret (ws://localhost:7880 on this computer; ws://<this computer's Wi-Fi address>:7880 for phones on your Wi-Fi, started with up --host — on Windows set LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env and restart instead). Option B, quick trial: a free LiveKit Cloud project (wss:// URL, API key, API secret; no VPN step). Remote guests on mobile data need a private network shared by the server computer and the guest's phone: use a VPN already running there (Tailscale, WireGuard or OpenVPN; the guest's phone on that same VPN), or install Tailscale on both (no router setup) or WireGuard on both (one profile per phone, 51820/udp forwarded), setting LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, then create new invitations. The source-repository wizard (scripts/onprem-install.py run --yes, administrator) automates address detection, the tunnel, firewall and UPnP forwarding." },
-    { "@type": "HowToStep", "position": 3, "name": "Add the server", "text": "Click Settings on the bottom left of the main window, select Servers from the menu bar, click the Add Server button, and in the Add a server dialog give it a Name and paste the three values from step 2 into LiveKit Server URL, API Key and API Secret (leave Guest token issuer URL empty unless you run an issuer; Test connection checks them first), then press Save." },
-    { "@type": "HowToStep", "position": 4, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
-    { "@type": "HowToStep", "position": 5, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
-    { "@type": "HowToStep", "position": 6, "name": "Fix common problems", "text": "Phones need the server's Wi-Fi address, not localhost; auth errors mean a retyped key or secret; a server that worked yesterday may be asleep; declined camera or microphone permissions must be re-allowed in system settings; and a guest who cannot join from mobile data is missing the VPN on the server computer or on their phone (step 2, Option A, remote guests)." }
+    { "@type": "HowToStep", "position": 2, "name": "Get a server", "text": "Option A, your own server: unzip the self-hosted server stack, run python3 scripts/livekit-local.py up --recording then python3 scripts/livekit-local.py creds, and copy the URL, API key and API secret (ws://localhost:7880 on this computer; ws://<this computer's Wi-Fi address>:7880 for phones on your Wi-Fi, started with up --host — on Windows set LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env and restart instead). Add it in VisualTalk: Settings (bottom left) > Servers > Add Server; in the Add a server dialog give it a Name, paste the URL, API key and API secret, leave Guest token issuer URL empty, press Test connection and Save. Option B, quick trial: a free LiveKit Cloud project (wss:// URL, API key, API secret; no VPN step), added the same way (Settings > Servers > Add Server). Remote guests on mobile data need a private network shared by the server computer and the guest's phone: use a VPN already running there (Tailscale, WireGuard or OpenVPN; the guest's phone on that same VPN), or install Tailscale on both (no router setup) or WireGuard on both (one profile per phone, 51820/udp forwarded), setting LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, then create new invitations. The source-repository wizard (scripts/onprem-install.py run --yes, administrator) automates address detection, the tunnel, firewall and UPnP forwarding." },
+    { "@type": "HowToStep", "position": 3, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
+    { "@type": "HowToStep", "position": 4, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
+    { "@type": "HowToStep", "position": 5, "name": "Fix common problems", "text": "Phones need the server's Wi-Fi address, not localhost; auth errors mean a retyped key or secret; a server that worked yesterday may be asleep; declined camera or microphone permissions must be re-allowed in system settings; and a guest who cannot join from mobile data is missing the VPN on the server computer or on their phone (step 2, Option A, remote guests)." }
   ]
 }
 </script>
@@ -72,8 +71,8 @@
 <main>
 <h1>How to use VisualTalk</h1>
 <p class="lang">Lire en : <a href="/how-to/fr/">Français</a></p>
-<p>Six short steps: install the app, get a server, add it, start a meeting,
-record if you want. Everything is copy-paste; no account.</p>
+<p>Five short steps: install the app, get a server (and add it to the app), start
+a meeting, record if you want. Everything is copy-paste; no account.</p>
 
 <h2>Step 1 &mdash; Get the app</h2>
 <ul>
@@ -101,7 +100,23 @@ quicker.</em></p>
   <pre>python3 scripts/livekit-local.py up --recording
 python3 scripts/livekit-local.py creds</pre>
   The second command prints the <strong>URL</strong>, <strong>API key</strong> and
-  <strong>API secret</strong>. Copy them for Step 3.</li>
+  <strong>API secret</strong>. Copy them for point 3.</li>
+  <li><strong>Add the server to VisualTalk:</strong>
+    <ol>
+      <li>Click <strong>Settings</strong> on the bottom left of the main window.</li>
+      <li>Select <strong>Servers</strong> from the menu bar.</li>
+      <li>Click the <strong>Add Server</strong> button on the Servers view.</li>
+    </ol>
+    <figure class="shot">
+      <img src="/how-to/images/add-server.png" width="944" height="1362" loading="lazy"
+           alt="The Add a server dialog in VisualTalk: fields Name, LiveKit Server URL, API Key, API Secret and Guest token issuer URL (optional), with Test connection, Cancel and Save buttons.">
+      <figcaption>The <strong>Add a server</strong> dialog that opens: give it a name, paste the URL, API key and API secret from point 2, then press <strong>Save</strong>.</figcaption>
+    </figure>
+    In the dialog: pick any <strong>Name</strong>, paste the three values from
+    point 2 into <em>LiveKit Server URL</em>, <em>API Key</em> and <em>API Secret</em>,
+    and leave <em>Guest token issuer URL</em> empty. Press <strong>Test
+    connection</strong>, then <strong>Save</strong>. (You can add more servers later
+    and pick one per meeting.) Treat the API secret like a password.</li>
 </ol>
 <p>Which URL: on this computer <code>ws://localhost:7880</code>. For a phone on
 your Wi-Fi, <code>ws://&lt;this computer's Wi-Fi address&gt;:7880</code> (Mac:
@@ -191,33 +206,18 @@ published, TLS-protected server is described in
 copy the <strong>URL</strong> (<code>wss://&hellip;</code>), <strong>API
 key</strong> and <strong>API secret</strong> from the dashboard. No VPN step with
 Cloud: invitations work for any guest with the app (there is no browser join),
-but meetings do not stay on your machine.</p>
+but meetings do not stay on your machine. Then add it to VisualTalk the same way
+as Option A point 3: <strong>Settings &rarr; Servers &rarr; Add Server</strong>.</p>
 
-<h2>Step 3 &mdash; Add the server</h2>
-<ol>
-  <li>Click <strong>Settings</strong> on the bottom left of the main window.</li>
-  <li>Select <strong>Servers</strong> from the menu bar.</li>
-  <li>Click the <strong>Add Server</strong> button on the Servers view.</li>
-</ol>
-<figure class="shot">
-  <img src="/how-to/images/add-server.png" width="944" height="1362" loading="lazy"
-       alt="The Add a server dialog in VisualTalk: fields Name, LiveKit Server URL, API Key, API Secret and Guest token issuer URL (optional), with Test connection, Cancel and Save buttons.">
-  <figcaption>The <strong>Add a server</strong> dialog that opens: give it a name, paste the URL, API key and API secret from step 2, then press <strong>Save</strong>.</figcaption>
-</figure>
-<p>In the dialog: pick any <strong>Name</strong>, paste the three values from
-Step 2 into <em>LiveKit Server URL</em>, <em>API Key</em> and <em>API Secret</em>,
-and leave <em>Guest token issuer URL</em> empty. Press <strong>Test
-connection</strong>, then <strong>Save</strong>. (You can add more servers later
-and pick one per meeting.) Treat the API secret like a password.</p>
 <figure class="watch">
 <video controls preload="none" playsinline poster="/how-to/videos/setup.jpg">
   <source src="/how-to/videos/setup.mp4" type="video/mp4">
   Your browser can't play embedded video — <a href="/how-to/videos/setup.mp4">download it</a>.
 </video>
-<figcaption>Prefer to watch? Video: the whole setup (steps 1–3), narrated.</figcaption>
+<figcaption>Prefer to watch? Video: the whole setup (Steps 1&ndash;2), narrated.</figcaption>
 </figure>
 
-<h2>Step 4 &mdash; Start a meeting</h2>
+<h2>Step 3 &mdash; Start a meeting</h2>
 <ul>
   <li><strong>New Meeting</strong> starts one; <strong>Copy meeting link</strong>
   gives a <code>visualtalk.app/j/&hellip;</code> page to send to guests.</li>
@@ -238,16 +238,16 @@ and pick one per meeting.) Treat the API secret like a password.</p>
   <source src="/how-to/videos/first-meeting.mp4" type="video/mp4">
   Your browser can't play embedded video — <a href="/how-to/videos/first-meeting.mp4">download it</a>.
 </video>
-<figcaption>Video: start, preview, invite and run your first meeting (step 4).</figcaption>
+<figcaption>Video: start, preview, invite and run your first meeting (Step 3).</figcaption>
 </figure>
 
-<h2>Step 5 &mdash; Record (optional)</h2>
+<h2>Step 4 &mdash; Record (optional)</h2>
 <p>The organizer can <strong>record</strong>. With the bundle, recordings stay in
 <code>docker/recordings/</code> on the server computer; the
 <strong>Recordings</strong> tab lists them. The app does not transcribe or
 caption.</p>
 
-<h2>Step 6 &mdash; If something goes wrong</h2>
+<h2>Step 5 &mdash; If something goes wrong</h2>
 <ul>
   <li>A phone spins on &ldquo;Connecting&hellip;&rdquo; &rarr; use the computer's
   Wi-Fi address, not <code>localhost</code> (Step 2, Option A).</li>
@@ -266,7 +266,7 @@ caption.</p>
   <source src="/how-to/videos/recording-and-fixes.mp4" type="video/mp4">
   Your browser can't play embedded video — <a href="/how-to/videos/recording-and-fixes.mp4">download it</a>.
 </video>
-<figcaption>Video: recording and the four plain-words fixes (steps 5&ndash;6).</figcaption>
+<figcaption>Video: recording and the four plain-words fixes (Steps 4&ndash;5).</figcaption>
 </figure>
 <p class="tip">Still stuck? Email <a href="mailto:support@visualtalk.app">support@visualtalk.app</a>
 with your VisualTalk version (Settings &rarr; About) and what you see on
