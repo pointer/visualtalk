@@ -29,7 +29,7 @@
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your system from the Downloads page. iOS is on the App Store (free, iPhone and iPad, iOS 15 or later); release 3.4.4 warns you when the server is only reachable on your local network and lets iPhone and iPad join a self-hosted server at a private address (office LAN or VPN), 3.4.3 lets invitations arrive as a QR code (codes shown in the app expire after one hour; a copied link keeps its 24 hours), 3.4.2 lets the chat box write across several lines and fixes the meeting buttons being cut off by the system bar on phones, 3.4.1 fixed chat between devices and added address-book tools (filter, select all, delete, CSV export), and organizer tools arrived in 3.4.0. Android is in closed testing on Google Play. Everything works on desktop today." },
     { "@type": "HowToStep", "position": 2, "name": "Pick a server", "text": "Run the free self-hosted Docker bundle on your own computer — the point of the app — and read its credentials with python3 scripts/livekit-local.py creds; or, as a quick trial when you have no server, create a free LiveKit Cloud project (server URL, API key, API secret). For guests on phones away from your Wi-Fi the server must be reachable first: VisualTalk includes no VPN. If a VPN is already running on the server computer (Tailscale, WireGuard or OpenVPN), use the address it assigned and configure the guest's phone with that same VPN. Otherwise put the server computer and the guest's phone on the same private network — Tailscale on both (no router setup) or WireGuard on both (one profile per phone, port 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address in docker/.env — or publish the server with TLS and a TURN relay, then create a new invitation because links carry the server address. The source-repository wizard (scripts/onprem-install.py run --yes, run as administrator) automates it: it reads the address of a VPN already running on this computer or installs WireGuard, detects the public IP via router UPnP then STUN then an HTTPS echo, adds the firewall rules and forwards 51820/udp over UPnP; with no terminal it defaults to WireGuard because Tailscale needs a browser sign-in." },
-    { "@type": "HowToStep", "position": 3, "name": "Tell the app", "text": "In VisualTalk open Settings, then Servers, press Add Server, paste the server URL, API key and API secret, and press Save." },
+    { "@type": "HowToStep", "position": 3, "name": "Tell the app", "text": "Click Settings on the bottom left of the main window, select Servers from the menu bar, click the Add Server button, and in the Add a server dialog give it a Name and paste the three values from step 2 into LiveKit Server URL, API Key and API Secret (leave Guest token issuer URL empty unless you run an issuer; Test connection checks them first), then press Save." },
     { "@type": "HowToStep", "position": 4, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
     { "@type": "HowToStep", "position": 5, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
     { "@type": "HowToStep", "position": 6, "name": "Fix common problems", "text": "Phones need the server's Wi-Fi address, not localhost; auth errors mean a retyped key or secret; a server that worked yesterday may be asleep; declined camera or microphone permissions must be re-allowed in system settings; and a guest who cannot join from mobile data is missing the VPN on the server computer or on their phone (step 2, Option A, remote guests)." }
@@ -60,6 +60,11 @@
   figure.watch video { width: 100%; aspect-ratio: 16 / 9; display: block;
                        background: #101014; border-radius: 12px; }
   figure.watch figcaption { font-size: .9rem; opacity: .7; margin-top: .45rem; }
+  figure.shot { margin: 1.25rem 0 1.75rem; }
+  figure.shot img { width: 100%; max-width: 24rem; height: auto; display: block;
+                    border: 1px solid #d1d1d6; border-radius: 12px; }
+  @media (prefers-color-scheme: dark) { figure.shot img { border-color: #3a3a3c; } }
+  figure.shot figcaption { font-size: .9rem; opacity: .7; margin-top: .45rem; }
 </style>
 </head>
 <body>
@@ -277,13 +282,26 @@ install VisualTalk (there is no browser join), and the meetings do not stay on
 your own machine.</p>
 
 <h2>3. Tell the app (one-time)</h2>
-<p>In VisualTalk, open <strong>Settings &rarr; Servers</strong> (the gear
-icon at the bottom left), press <strong>Add Server</strong>, and paste the three
-values into <em>Server URL</em>, <em>API Key</em> and <em>API Secret</em>, then
-press <strong>Save</strong>. That server becomes your default; you can add more
-later and pick one whenever you schedule a meeting. The app can now dial your
-server. No account, no cloud sign-up, nothing leaves your home. Treat the API
-secret like a password: never paste it into chats, screenshots or emails.</p>
+<ol>
+  <li>Click <strong>Settings</strong> on the bottom left of the main window.</li>
+  <li>Select <strong>Servers</strong> from the menu bar.</li>
+  <li>Click the <strong>Add Server</strong> button on the Servers view.</li>
+</ol>
+<figure class="shot">
+  <img src="/how-to/images/add-server.png" width="944" height="1362" loading="lazy"
+       alt="The Add a server dialog in VisualTalk: fields Name, LiveKit Server URL, API Key, API Secret and Guest token issuer URL (optional), with Test connection, Cancel and Save buttons.">
+  <figcaption>The <strong>Add a server</strong> dialog that opens: give it a name, paste the URL, API key and API secret from step 2, then press <strong>Save</strong>.</figcaption>
+</figure>
+<p>Give it any <strong>Name</strong> you like (for example &ldquo;Office
+server&rdquo;), paste the three values from step 2 into <em>LiveKit Server
+URL</em>, <em>API Key</em> and <em>API Secret</em>, and press
+<strong>Save</strong>. <strong>Test connection</strong> checks the values against
+the server before you commit them. Leave <em>Guest token issuer URL</em> empty
+unless you run a guest-token issuer. That server becomes your default; you can
+add more later and pick one whenever you schedule a meeting. The app can now
+dial your server. No account, no cloud sign-up, nothing leaves your home. Treat
+the API secret like a password: never paste it into chats, screenshots or
+emails.</p>
 <figure class="watch">
 <video controls preload="none" playsinline poster="/how-to/videos/setup.jpg">
   <source src="/how-to/videos/setup.mp4" type="video/mp4">
