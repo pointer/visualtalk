@@ -59,11 +59,21 @@
   figure.watch video { width: 100%; aspect-ratio: 16 / 9; display: block;
                        background: #101014; border-radius: 12px; }
   figure.watch figcaption { font-size: .9rem; opacity: .7; margin-top: .45rem; }
-  figure.shot { margin: 1.25rem 0 1.75rem; }
-  figure.shot img { width: 100%; max-width: 24rem; height: auto; display: block;
+  figure.shot { margin: 1.25rem 0 1.75rem; display: grid;
+                grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.25rem;
+                align-items: start; }
+  figure.shot img { width: 100%; height: auto; display: block;
                     border: 1px solid #d1d1d6; border-radius: 12px; }
   @media (prefers-color-scheme: dark) { figure.shot img { border-color: #3a3a3c; } }
-  figure.shot figcaption { font-size: .9rem; opacity: .7; margin-top: .45rem; }
+  figure.shot figcaption { font-size: .95rem; margin: 0; }
+  figure.shot figcaption p { margin: 0 0 .65rem; }
+  figure.shot figcaption p:last-child { margin-bottom: 0; }
+  figure.shot .shot-caption { font-size: .9rem; opacity: .7; }
+  @media (max-width: 44rem) {
+    figure.shot { grid-template-columns: 1fr; }
+    figure.shot img { order: 2; }
+    figure.shot figcaption { order: 1; }
+  }
 </style>
 </head>
 <body>
@@ -114,13 +124,15 @@ LIVEKIT_API_SECRET=Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq</pre>
     <figure class="shot">
       <img src="images/add-server.png" width="944" height="1362" loading="lazy"
            alt="The Add a server dialog in VisualTalk: fields Name, LiveKit Server URL, API Key, API Secret and Guest token issuer URL (optional), with Test connection, Cancel and Save buttons.">
-      <figcaption>The <strong>Add a server</strong> dialog that opens: give it a name, paste the URL, API key and API secret from point 2, then press <strong>Save</strong>.</figcaption>
-    </figure>
-    In the dialog: pick any <strong>Name</strong>, paste the three values from
-    point 2 into <em>LiveKit Server URL</em>, <em>API Key</em> and <em>API Secret</em>,
-    and leave <em>Guest token issuer URL</em> empty. Press <strong>Test
-    connection</strong>, then <strong>Save</strong>. (You can add more servers later
-    and pick one per meeting.) Treat the API secret like a password.</li>
+      <figcaption>
+        <p class="shot-caption">The <strong>Add a server</strong> dialog that opens: give it a name, paste the URL, API key and API secret from point 2, then press <strong>Save</strong>.</p>
+        <p>In the dialog: pick any <strong>Name</strong>, paste the three values from
+        point 2 into <em>LiveKit Server URL</em>, <em>API Key</em> and <em>API Secret</em>,
+        and leave <em>Guest token issuer URL</em> empty. Press <strong>Test
+        connection</strong>, then <strong>Save</strong>. (You can add more servers later
+        and pick one per meeting.) Treat the API secret like a password.</p>
+      </figcaption>
+    </figure></li>
 </ol>
 
 <h4>Remote guests on mobile data &mdash; the VPN step</h4>

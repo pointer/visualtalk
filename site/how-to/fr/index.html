@@ -55,11 +55,21 @@
   .tip { border-left: 4px solid #7c3aed; padding: .65rem 1rem; background: rgba(124,58,237,.08); border-radius: 0 8px 8px 0; }
   .lang { font-size: .9rem; opacity: .75; margin: -.5rem 0 1rem; }
   .note { margin-top: 3rem; font-size: .9rem; opacity: .7; }
-  figure.shot { margin: 1.25rem 0 1.75rem; }
-  figure.shot img { width: 100%; max-width: 24rem; height: auto; display: block;
+  figure.shot { margin: 1.25rem 0 1.75rem; display: grid;
+                grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.25rem;
+                align-items: start; }
+  figure.shot img { width: 100%; height: auto; display: block;
                     border: 1px solid #d1d1d6; border-radius: 12px; }
   @media (prefers-color-scheme: dark) { figure.shot img { border-color: #3a3a3c; } }
-  figure.shot figcaption { font-size: .9rem; opacity: .7; margin-top: .45rem; }
+  figure.shot figcaption { font-size: .95rem; margin: 0; }
+  figure.shot figcaption p { margin: 0 0 .65rem; }
+  figure.shot figcaption p:last-child { margin-bottom: 0; }
+  figure.shot .shot-caption { font-size: .9rem; opacity: .7; }
+  @media (max-width: 44rem) {
+    figure.shot { grid-template-columns: 1fr; }
+    figure.shot img { order: 2; }
+    figure.shot figcaption { order: 1; }
+  }
 </style>
 </head>
 <body>
@@ -112,14 +122,16 @@ LIVEKIT_API_SECRET=Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq</pre>
     <figure class="shot">
       <img src="../images/add-server.png" width="944" height="1362" loading="lazy"
            alt="La boîte de dialogue Ajouter un serveur dans VisualTalk : champs Nom, URL du serveur LiveKit, Clé API, Secret API et URL de l'émetteur de jetons invités (facultatif), avec les boutons Tester la connexion, Annuler et Enregistrer.">
-      <figcaption>La boîte de dialogue <strong>Ajouter un serveur</strong> (capture de l'interface anglaise) : un nom, puis l'URL, la clé API et le secret API du point 2, puis <strong>Enregistrer</strong>.</figcaption>
-    </figure>
-    Dans la boîte de dialogue : choisissez un <strong>Nom</strong>, collez les
-    trois valeurs du point 2 dans <em>URL du serveur LiveKit</em>, <em>Clé API</em>
-    et <em>Secret API</em>, et laissez <em>URL de l'émetteur de jetons invités</em>
-    vide. Appuyez sur <strong>Tester la connexion</strong>, puis sur
-    <strong>Enregistrer</strong>. (Vous pourrez ajouter d'autres serveurs et en
-    choisir un par réunion.) Traitez le secret API comme un mot de passe.</li>
+      <figcaption>
+        <p class="shot-caption">La boîte de dialogue <strong>Ajouter un serveur</strong> (capture de l'interface anglaise) : un nom, puis l'URL, la clé API et le secret API du point 2, puis <strong>Enregistrer</strong>.</p>
+        <p>Dans la boîte de dialogue : choisissez un <strong>Nom</strong>, collez les
+        trois valeurs du point 2 dans <em>URL du serveur LiveKit</em>, <em>Clé API</em>
+        et <em>Secret API</em>, et laissez <em>URL de l'émetteur de jetons invités</em>
+        vide. Appuyez sur <strong>Tester la connexion</strong>, puis sur
+        <strong>Enregistrer</strong>. (Vous pourrez ajouter d'autres serveurs et en
+        choisir un par réunion.) Traitez le secret API comme un mot de passe.</p>
+      </figcaption>
+    </figure></li>
 </ol>
 
 <h4>Les invités à distance en données mobiles &mdash; l'étape VPN</h4>
