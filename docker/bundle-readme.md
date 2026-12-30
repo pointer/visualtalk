@@ -70,12 +70,10 @@ python3 scripts/livekit-local.py creds
 It prints exactly what to paste, for example:
 
 ```
-LiveKit credentials (docker/.env):
-  url (this machine):      ws://localhost:7880
-  url (android emulator):  ws://10.0.2.2:7880
-  LIVEKIT_NODE_IP:         127.0.0.1
-  LIVEKIT_API_KEY:         vt-xxxxxxxx
-  LIVEKIT_API_SECRET:      <a long scrambled string>
+docker/.env:
+LIVEKIT_URL=ws://localhost:7880
+LIVEKIT_API_KEY=vt-xxxxxxxx
+LIVEKIT_API_SECRET=<a long scrambled string>
 ```
 
 Prefer no commands at all? Open the `docker` folder and open the file named

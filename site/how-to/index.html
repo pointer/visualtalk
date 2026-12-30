@@ -96,11 +96,15 @@ quicker.</em></p>
 <ol>
   <li>Download the <em>self-hosted server stack</em> zip from
   <a href="/downloads/">Downloads</a>, unzip it, and open a terminal in its folder.</li>
-  <li>Start the server and read the three values:
+  <li>Start the server and print the three values to copy:
   <pre>python3 scripts/livekit-local.py up --recording
 python3 scripts/livekit-local.py creds</pre>
-  The second command prints the <strong>URL</strong>, <strong>API key</strong> and
-  <strong>API secret</strong>. Copy them for point 3.</li>
+  The second command prints them like this (yours will be different):
+  <pre>docker/.env:
+LIVEKIT_URL=ws://localhost:7880
+LIVEKIT_API_KEY=vt-a1b2c3d4
+LIVEKIT_API_SECRET=Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq</pre>
+  Copy the three values for point 3.</li>
   <li><strong>Add the server to VisualTalk:</strong>
     <ol>
       <li>Click <strong>Settings</strong> on the bottom left of the main window.</li>

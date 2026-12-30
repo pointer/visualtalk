@@ -394,16 +394,18 @@ def cmd_creds(args):
     ensure_env()
     vals = read_env()
     port = vals.get("LIVEKIT_PORT", "7880")
-    node_ip = vals.get("LIVEKIT_NODE_IP", "127.0.0.1")
-    log("LiveKit credentials (docker/.env):")
-    print(f"  url (this machine):      ws://localhost:{port}")
-    print(f"  url (android emulator):  ws://10.0.2.2:{port}")
-    print(f"  LIVEKIT_NODE_IP:         {node_ip}")
-    if node_ip in ("127.0.0.1", "localhost"):
-        log("WARNING: NODE_IP is loopback - remote/emulator clients will be told to")
-        log("         send media to their OWN loopback. Start with --host instead.")
-    print(f"  LIVEKIT_API_KEY:         {vals.get('LIVEKIT_API_KEY')}")
-    print(f"  LIVEKIT_API_SECRET:      {vals.get('LIVEKIT_API_SECRET')}")
+    # Print exactly the three values VisualTalk asks for, in docker/.env's own
+    # NAME=value form (the how-to shows this block verbatim). The earlier
+    # "url (this machine) / url (android emulator) / LIVEKIT_NODE_IP" listing
+    # gave a lay user four values to choose from plus a loopback warning on
+    # every default run - field feedback 2026-12-30: confusing, and the answer
+    # to "which URL for a phone" belongs in the guide, not in this output.
+    # No NODE_IP/bind checks here: validate_env() in `up` and the `smoke`
+    # reachability probe still enforce them.
+    print("docker/.env:")
+    print(f"LIVEKIT_URL=ws://localhost:{port}")
+    print(f"LIVEKIT_API_KEY={vals.get('LIVEKIT_API_KEY')}")
+    print(f"LIVEKIT_API_SECRET={vals.get('LIVEKIT_API_SECRET')}")
     if getattr(args, "messaging", False):
         print()
         cmd_messaging_creds(args)

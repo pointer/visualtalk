@@ -94,11 +94,15 @@ il tourne ? Zoom, Meet ou Jitsi seront plus rapides.</em></p>
   <li>Téléchargez le zip <em>self-hosted server stack</em> depuis la page
   <a href="/downloads/">Téléchargements</a>, décompressez-le et ouvrez un terminal
   dans son dossier.</li>
-  <li>Démarrez le serveur et lisez les trois valeurs :
+  <li>Démarrez le serveur et affichez les trois valeurs à copier :
   <pre>python3 scripts/livekit-local.py up --recording
 python3 scripts/livekit-local.py creds</pre>
-  La deuxième commande affiche l'<strong>URL</strong>, la <strong>clé API</strong>
-  et le <strong>secret API</strong>. Copiez-les pour le point 3.</li>
+  La deuxième commande les affiche comme ceci (les vôtres seront différents) :
+  <pre>docker/.env:
+LIVEKIT_URL=ws://localhost:7880
+LIVEKIT_API_KEY=vt-a1b2c3d4
+LIVEKIT_API_SECRET=Q7mN2vX9pL4tR8wZ3kF6yB1sD5hJ0cGq</pre>
+  Copiez les trois valeurs pour le point 3.</li>
   <li><strong>Ajoutez le serveur à VisualTalk :</strong>
     <ol>
       <li>Cliquez sur <strong>Paramètres</strong> en bas à gauche de la fenêtre principale.</li>
