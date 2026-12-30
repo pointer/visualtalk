@@ -12,7 +12,7 @@ zip) was deployed 2026-12-30 and does NOT depend on this bump.
 App delta since `v3.4.4` = five commits — `70d1a49` (floating bars), `ac3c3b6`
 (server profiles, ADR 0024), `b69d735` (test connection, undo, Settings i18n),
 `0653f15` (ignored live probe test), plus the 2026-12-30 clipboard-paste commit
-`PENDING_HASH` that follows the bump (see below) — matching `CHANGELOG.md`
+`eac4aaf` that follows the bump (see below) — matching `CHANGELOG.md`
 `## [3.5.0] - 2026-12-30`:
 
 - **Several meeting servers, and a picker when you schedule.** Settings →
