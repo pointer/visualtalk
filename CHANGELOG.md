@@ -33,11 +33,12 @@ Pro; unmarked items ship in every edition.
 - **Test a server before saving it, and undo a delete.** The server dialog has a
   **Test connection** button: it asks the server (one authenticated LiveKit API
   call) with the URL, key and secret typed in the dialog — the stored secret
-  when editing and left blank — and reports "Connection OK" or the error, so a
-  typo is caught before a meeting fails. Destructive actions now offer an
-  **Undo** for a few seconds: a deleted contact is re-added on request, and a
-  deleted server is restored with its secret and default status (Rust keeps the
-  removed profile in memory; the secret never crosses to the UI).
+  when editing and left blank — and reports "Connection OK" or what is wrong:
+  an API key the server does not know, a wrong secret, or a server it could not
+  reach — so a typo is caught before a meeting fails. Destructive actions now
+  offer an **Undo** for a few seconds: a deleted contact is re-added on request,
+  and a deleted server is restored with its secret and default status (Rust
+  keeps the removed profile in memory; the secret never crosses to the UI).
 
 - **Paste the server setup block into the Add a server dialog.** The local setup
   script's `python3 scripts/livekit-local.py creds --copy` prints the three

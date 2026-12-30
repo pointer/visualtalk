@@ -26,9 +26,11 @@ App delta since `v3.4.4` = five commits — `70d1a49` (floating bars), `ac3c3b6`
 - **Test connection before saving, and undo a delete.** The server dialog has a
   **Test connection** button (one authenticated LiveKit API call with the
   values typed in the dialog — stored secret when editing and left blank — and
-  reports "Connection OK" or the error). Deleting a contact or a server offers
-  **Undo** for a few seconds (a deleted server is restored with its secret and
-  default status; the secret never crosses to the UI).
+  reports "Connection OK" or names what is wrong: unknown API key, wrong
+  secret, unreachable server; it reads the LiveKit 401 body instead of quoting
+  a decode error, `servers::probe` rewritten 2026-12-30). Deleting a contact
+  or a server offers **Undo** for a few seconds (a deleted server is restored
+  with its secret and default status; the secret never crosses to the UI).
 - **Paste the server setup block into the Add a server dialog.** `creds --copy`
   in `scripts/livekit-local.py` prints the three values and copies the
   `docker/.env` block to the clipboard; pasted into any field of the dialog it

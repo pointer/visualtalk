@@ -437,14 +437,75 @@ pub(crate) fn save(app: &AppHandle, book: &ServerBook) -> Result<(), String> {
 /// One authenticated LiveKit HTTP API call (list rooms — cheap and harmless)
 /// proves that the URL (scheme included), the API key and the secret all work,
 /// so a typo is caught in the dialog instead of in a failed meeting.
+///
+/// The request is a plain Twirp POST signed the way `livekit_api` signs one,
+/// not `RoomClient::list_rooms`: the LiveKit server answers a wrong API key
+/// (`401 invalid API key`) and a wrong secret (`401 invalid authorization
+/// token: … signature is invalid`) as *text*, which the wrapper cannot decode
+/// and reports as "error decoding response body" (field report 2026-12-30).
+/// Reading the status and the body lets the dialog name the actual mistake.
 pub async fn probe(url: &str, api_key: &str, api_secret: &str) -> Result<(), String> {
     let host = crate::egress::api_url_from_ws(url);
-    let client = livekit_api::services::room::RoomClient::with_api_key(&host, api_key, api_secret);
-    client
-        .list_rooms(Vec::new())
+    if !(host.starts_with("http://") || host.starts_with("https://")) {
+        return Err("Enter the server URL (ws:// or wss://).".to_string());
+    }
+    let token = livekit_api::access_token::AccessToken::with_api_key(api_key, api_secret)
+        .with_grants(livekit_api::access_token::VideoGrants {
+            room_list: true,
+            ..Default::default()
+        })
+        .to_jwt()
+        .map_err(|e| format!("The API key or secret cannot sign a request: {e}"))?;
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()
+        .map_err(|e| format!("Could not prepare the request: {e}"))?;
+    let response = client
+        .post(format!("{host}/twirp/livekit.RoomService/ListRooms"))
+        .bearer_auth(token)
+        .json(&serde_json::json!({}))
+        .send()
         .await
-        .map(|_| ())
-        .map_err(|e| format!("The server did not answer as expected: {e}"))
+        .map_err(|e| {
+            if e.is_connect() || e.is_timeout() {
+                "Could not reach the server — check the URL and that the server is running."
+                    .to_string()
+            } else {
+                format!("The server did not answer as expected: {e}")
+            }
+        })?;
+    let status = response.status();
+    if status.is_success() {
+        return Ok(());
+    }
+    let body = response.text().await.unwrap_or_default();
+    Err(describe_probe_rejection(status.as_u16(), &body))
+}
+
+/// One sentence for a non-2xx answer from the LiveKit HTTP API.
+///
+/// Split out (and unit-tested) because the wording is the point of the Test
+/// connection button: the server names the two credential mistakes in its
+/// body (`invalid API key` vs a signature complaint), so the dialog can say
+/// which field is wrong instead of quoting a decode error.
+fn describe_probe_rejection(status: u16, body: &str) -> String {
+    let lower = body.to_ascii_lowercase();
+    if lower.contains("invalid api key") {
+        return "The server does not know this API key — check the API key.".to_string();
+    }
+    if lower.contains("signature") || lower.contains("invalid authorization token") {
+        return "The API key is recognised, but the API secret is wrong — check the API secret."
+            .to_string();
+    }
+    if lower.contains("unauthenticated") || lower.contains("permission") {
+        return "The server refused the API key and secret — check both.".to_string();
+    }
+    let snippet: String = body.trim().chars().take(160).collect();
+    if snippet.is_empty() {
+        format!("The server did not answer as expected: HTTP {status}.")
+    } else {
+        format!("The server did not answer as expected: HTTP {status}: {snippet}")
+    }
 }
 
 // ── Server identity, for comparison only ─────────────────────────────────────
@@ -849,20 +910,75 @@ mod tests {
         tauri::async_runtime::block_on(probe(&url, &key, &secret))
             .expect("the local server should answer with the configured credentials");
 
-        // A wrong secret must be refused, not silently accepted.
+        // A wrong secret for a known key must be refused, and named as such.
         let refused = tauri::async_runtime::block_on(probe(
             &url,
             &key,
             "wrong-secret-wrong-secret-wrong-secret",
         ))
         .expect_err("a wrong secret must fail");
-        assert!(refused.contains("did not answer"), "{refused}");
+        assert!(refused.contains("API secret is wrong"), "{refused}");
+
+        // A key the server does not know gets its own message.
+        let unknown_key = tauri::async_runtime::block_on(probe(
+            &url,
+            "not-a-known-key",
+            "wrong-secret-wrong-secret-wrong-secret",
+        ))
+        .expect_err("an unknown API key must fail");
+        assert!(
+            unknown_key.contains("does not know this API key"),
+            "{unknown_key}"
+        );
 
         // A wrong port too — the "typo in the URL" case.
         let unreachable =
             tauri::async_runtime::block_on(probe("ws://127.0.0.1:19880", &key, &secret))
                 .expect_err("an unreachable port must fail");
-        assert!(unreachable.contains("did not answer"), "{unreachable}");
+        assert!(
+            unreachable.contains("Could not reach the server"),
+            "{unreachable}"
+        );
+    }
+
+    #[test]
+    fn probe_rejections_name_the_wrong_field() {
+        let unknown = describe_probe_rejection(401, "invalid API key");
+        assert!(unknown.contains("does not know this API key"), "{unknown}");
+
+        let secret = describe_probe_rejection(
+            401,
+            "invalid authorization token: token signature is invalid: signature is invalid",
+        );
+        assert!(secret.contains("API secret is wrong"), "{secret}");
+
+        let refused = describe_probe_rejection(
+            401,
+            r#"{"code":"unauthenticated","msg":"permissions denied"}"#,
+        );
+        assert!(
+            refused.contains("refused the API key and secret"),
+            "{refused}"
+        );
+    }
+
+    #[test]
+    fn probe_rejections_fall_back_to_status_and_a_short_body() {
+        let message = describe_probe_rejection(502, &"x".repeat(600));
+        assert!(message.contains("HTTP 502"), "{message}");
+        assert!(message.len() < 260, "snippet not capped: {}", message.len());
+        assert_eq!(
+            describe_probe_rejection(503, ""),
+            "The server did not answer as expected: HTTP 503."
+        );
+    }
+
+    #[test]
+    fn probe_refuses_a_url_without_a_scheme() {
+        // No network: the guard returns before any request is made.
+        let err = tauri::async_runtime::block_on(probe("localhost:7880", "key", "secret"))
+            .expect_err("a schemeless URL must be refused");
+        assert!(err.contains("Enter the server URL"), "{err}");
     }
 
     #[test]
