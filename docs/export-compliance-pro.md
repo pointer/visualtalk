@@ -379,6 +379,43 @@ cf:site` still owed" item of the 2026-12-17 block, and it means Apple's website
 pre-condition is satisfied on the **site** side; only the domain-registrant
 question remains open (`apple-org-migration.md` §1).
 
+**Status 2026-12-28 — iOS 3.4.4 is live (uploaded, approved and released the
+same UTC day), so the migration's "nothing pending" pre-condition holds again.** Not
+a compliance change; recorded here because this section owns the *what is
+actually on sale* question, and because nothing in flight is what makes the
+organisation migration schedulable.
+
+| Field | Value |
+| --- | --- |
+| `version` | **3.4.4** in fr, de, us, gb, ca |
+| `currentVersionReleaseDate` | **2026-12-28T23:19:25Z** (all five) |
+| `releaseDate` | **2026-12-11** in fr/de (first availability there), 2026-11-23 elsewhere — never a version date |
+| `sellerName` | **AHMED KATEB GHEMARI** — unchanged, still what `apple-org-migration.md` fixes |
+| Delivery | Transporter UUID `cd82e6df-aa6c-4bd1-908d-82beba2c223c`, 2026-12-28T10:37:41Z (11:37 local); IPA 7,858,561 B, MD5 `9ecf987e8af3af65b2c37762702440aa` |
+
+1. **The migration gate is satisfied.** submit → release → migrate: the IPA was
+   delivered 11:37 local, attached to the 3.4.4 record, submitted, and **released
+   23:19:25Z** (00:19 on the 29th in Paris), so no version is in review and no
+   build is mid-upload.
+   The §4c go-ahead may be sent. The **company DSA declaration** must still be
+   re-filed afterwards (Apple, 2026-12-21) and the EU27 can go dark while it is
+   reviewed — 18 days in the 2026-11-23 → 2026-12-11 precedent.
+2. **Export-control position unchanged.** 3.4.4 adds no cryptography: a
+   local-network warning on invitations, and `NSAllowsArbitraryLoads` in both
+   plists so iPhone/iPad can reach a self-hosted server on a private address
+   (ADR 0021 — an App Transport Security setting, not a cipher). The guest-token
+   issuer's cleartext rule, DTLS-SRTP media encryption and
+   `ITSAppUsesNonExemptEncryption=false` (the 2026-12-08 owner decision) are
+   untouched: **ANSSI attestation 34842510 stays valid**.
+3. **Public copy is updated in the repo, not yet published.**
+   `site/how-to/index.html` and `site/how-to/fr/index.html` (prose **and**
+   JSON-LD step 1) plus `site/llms.txt` §iOS now say 3.4.4 / 2026-12-28;
+   **`pnpm cf:site` is the owner's step**, and until it runs the live pages still
+   advertise 3.4.3.
+4. **Play unchanged.** The public listing still returns **HTTP 404** (re-checked
+   2026-12-30): 3.4.4 sits on closed testing only and production access is still
+   in review from 2026-12-23.
+
 **Status 2026-12-24 — iOS 3.4.2 is live, and the migration's "nothing pending"
 pre-condition is now met.** Not a compliance change; recorded here because this
 section owns the *what is actually on sale* question, and because this is the

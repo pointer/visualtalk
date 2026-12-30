@@ -1,15 +1,19 @@
 # VisualTalk 3.4.4 — per-channel release notes
 
-Status: **SUBMITTED to both stores 2026-12-28 (owner-reported) — NOT live yet.**
-Play: 3.4.4 (`3040400`) on closed testing (Alpha) only — the public listing is
-still HTTP 404 and the production-access application (filed 2026-12-23) is
-**in review**. App Store: 3.4.4 **in review** — the storefront still serves
-**3.4.3** (`2026-12-24T22:19:21Z`). Desktop: `App v3.4.4` **published**
-2026-12-28T11:17:22Z and the downloads page is live.
+Status: **LIVE on the App Store** — released **2026-12-28T23:19:25Z**
+(storefront lookup 2026-12-30: `version 3.4.4`, `currentVersionReleaseDate`
+`2026-12-28T23:19:25Z`, `sellerName` AHMED KATEB GHEMARI, in fr, de, us, gb, ca;
+the 2026-12-28 header below recorded it as "in review" — approval and release
+came that night, under 13 h after the delivery; 23:19:25Z is 00:19 on the 29th
+in Paris). Play: 3.4.4 (`3040400`) on closed testing
+(Alpha) only — the public listing is still HTTP 404 (re-checked 2026-12-30) and
+the production-access application (filed 2026-12-23) is **in review**. Desktop:
+`App v3.4.4` **published** 2026-12-28T11:17:22Z and the downloads page is live.
 
 ## 0. Artifacts
 
-Built and validated **2026-12-28**, **NOT uploaded**:
+Built and validated **2026-12-28**; the IPA was **uploaded via Transporter the
+same day** (§0.4) and the AAB uploaded to the closed track (owner-reported):
 
 | Store | File | Size | SHA-256 |
 | --- | --- | --- | --- |
@@ -102,7 +106,7 @@ also ships the 3.4.3 site copy committed in `687a592`) → fetch the live pages.
 `/how-to/` and `llms.txt` correctly still say 3.4.3 — that copy tracks the App
 Store.
 
-## 0.3 Post-upload readings (2026-12-28, from outside)
+## 0.3 Post-upload readings (2026-12-28, from outside) — SUPERSEDED by §0.4 for iOS
 
 | Check | Reading | Means |
 | --- | --- | --- |
@@ -117,6 +121,51 @@ is visible from outside until the store changes (the App Store release will show
 as `version 3.4.4` in the lookup; Play stays 404 until a production release).
 When the App Store releases 3.4.4: swap `/how-to/` EN+FR (prose **and** JSON-LD
 step 1) and `/llms.txt` to 3.4.4, redeploy, and confirm with the lookup.
+
+## 0.4 Transporter delivery and release (2026-12-28, re-read 2026-12-30)
+
+**The IPA was delivered by Transporter 1.4.5 at 11:37 local**
+(`2026-12-28T10:37:41Z`) — delivery UUID **`cd82e6df-aa6c-4bd1-908d-82beba2c223c`**,
+file `product-release/ios/VisualTalk-3.4.4-com.katebg.visualtalk.ipa`
+(7,858,561 B), MD5 `9ecf987e8af3af65b2c37762702440aa`, composite
+`3b33d7b4b68f66d57168445b128a3c0b-2-5242880`. Two multipart parts
+(`3DFA30EF…11FC`, `516D0AA7…8EFF`), `ASSET_DESCRIPTION` (1,208,050 B) and
+`ASSET_SPI` (6,096,606 B) both `UPLOAD_COMPLETE` → `COMPLETE`, then the asset
+itself → `COMPLETE`; `buildUploads` moved `AWAITING_UPLOAD` → `PROCESSING`
+(`uploadedDate 2026-12-28T02:37:41-08:00`). Transporter's screenshot then read
+**"DELIVERED ON 28 DEC 2026 AT 11:37"**.
+
+Two readings from that log worth keeping:
+
+- **"THE APP IS READY FOR SALE." is about the build, not about a release.**
+  Transporter prints it once the package is accepted; a delivered build is still
+  not an App Store version submission (the §4 step 2 that attaches the build to
+  the 3.4.4 record and submits it is a separate Console action).
+- **The `buildUploads` record pre-dated the upload by about an hour**
+  (`createdDate 2026-12-28T01:34:58-08:00`, state `AWAITING_UPLOAD`, no
+  `buildUploadFiles`) — Transporter creates it the first time it looks the
+  version up, so an earlier attempt that was closed or cancelled leaves one
+  behind and the next run resumes it. Harmless; `uploadedDate` is the delivery
+  that counts. The log's `list-builds?filter[version]=3.4.4` returned
+  `data: []`, as it should before a build exists.
+
+**Approved and released the same day — verified from outside 2026-12-30:**
+
+| Field | Value |
+| --- | --- |
+| `version` | **3.4.4** in fr, de, us, gb, ca |
+| `currentVersionReleaseDate` | **2026-12-28T23:19:25Z** (all five) |
+| `releaseDate` | 2026-12-11T08:00:00Z in fr/de (first availability *there*, not a version date) |
+| `sellerName` | **AHMED KATEB GHEMARI** |
+| `trackId` | 6821962299 |
+
+So the review turned round in under 13 hours: delivered 10:37Z, released
+23:19Z — 00:19 on the 29th in Paris, which is why the local date can read
+"29 December" for a release Apple dates 2026-12-28. **Play unchanged:** the public listing still returns **HTTP 404**
+(re-checked 2026-12-30) — 3.4.4 is on the closed track only and production
+access is still in review from 2026-12-23.
+
+---
 
 ## 1. Google Play — "What's new" (limit 500 characters per language)
 
@@ -229,10 +278,12 @@ touch the production track):
 
 ## 5. Site copy triggers (after the release actually happens)
 
-- **iOS release** → `site/how-to/index.html` and `site/how-to/fr/index.html`
-  (visible prose **and** JSON-LD step 1) plus `site/llms.txt` now say
-  **3.4.3 / 2026-12-24** (flipped 2026-12-27 from 3.4.2, which is what they had
-  said while 3.4.3 was in review); update them to 3.4.4 and its release date.
+- **iOS release — DONE IN THE REPO 2026-12-30.**
+  `site/how-to/index.html` and `site/how-to/fr/index.html` (visible prose **and**
+  JSON-LD step 1) plus `site/llms.txt` §iOS now say **3.4.4 / 2026-12-28** — the
+  storefront released `2026-12-28T23:19:25Z` and the lookup was re-read on the
+  30th (fr, de, us, gb, ca). **`pnpm cf:site` is still the owner's step**: until
+  it runs the live pages advertise 3.4.3, and they must be fetched afterwards.
 - **Play production release** (not this one — closed testing only) → the
   "Android is in closed testing on Google Play and is not public yet" claim in
   those same pages and `llms.txt`.
@@ -242,9 +293,10 @@ twice on one page in this repo (visible prose + JSON-LD); grep the whole site.
 
 ## 6. Sequencing gate — the Apple organisation migration
 
-Uploading 3.4.4 **re-arms** the rule recorded on 2026-12-17/21: do **not** start
-the individual→Miradata membership migration while a version is in review. Right
-now nothing is in review (3.4.3 released 2026-12-24), so the window is open
-today — a 3.4.4 submission closes it again. `docs/apple-org-migration.md` §4c is
-the go-ahead message; it also expects the EU27 to go dark again while the
+The rule recorded on 2026-12-17/21: do **not** start the individual→Miradata
+membership migration while a version is in review. 3.4.4 was delivered 11:37
+local, then submitted, approved and **released `2026-12-28T23:19:25Z`** (00:19
+on the 29th in Paris), so nothing is in review and the gate is satisfied again —
+submit → release → migrate is complete. `docs/apple-org-migration.md` §4c is the (still
+unsent) go-ahead message; it also expects the EU27 to go dark again while the
 **company** DSA declaration is reviewed.

@@ -426,6 +426,46 @@ condition d'Apple sur le site de l'organisation est satisfaite du côté **site*
 seule reste ouverte la question du titulaire du domaine
 (`apple-org-migration.md` §1).
 
+**État au 2026-12-28 — iOS 3.4.4 est en ligne (téléversée, approuvée et publiée
+le même jour), donc la condition préalable « rien en cours » de la migration est
+à nouveau remplie.** Ce n'est pas un changement de conformité ; consigné ici
+parce que cette section porte la question *ce qui est réellement en vente*, et
+parce que l'absence de tout vol en cours est ce qui rend la migration vers
+l'organisation planifiable.
+
+| Champ | Valeur |
+| --- | --- |
+| `version` | **3.4.4** en fr, de, us, gb, ca |
+| `currentVersionReleaseDate` | **2026-12-28T23:19:25Z** (les cinq) |
+| `releaseDate` | **2026-12-11** pour fr/de (première disponibilité là-bas), 2026-11-23 ailleurs — jamais une date de version |
+| `sellerName` | **AHMED KATEB GHEMARI** — inchangé, ce que `apple-org-migration.md` doit corriger |
+| Livraison | UUID Transporter `cd82e6df-aa6c-4bd1-908d-82beba2c223c`, 2026-12-28T10:37:41Z (11:37 locale) ; IPA 7 858 561 o, MD5 `9ecf987e8af3af65b2c37762702440aa` |
+
+1. **La condition de la migration est remplie.** soumettre → publier → migrer :
+   l'IPA a été livrée à 11:37 locale, rattachée à la fiche 3.4.4, soumise, puis
+   **publiée à 23:19:25Z** (00:19 le 29 à Paris) ; aucune version n'est en examen
+   et aucun build n'est en cours de téléversement. Le feu vert du §4c peut être envoyé. La
+   **déclaration DSA pour la société** doit toujours être déposée à nouveau après
+   la migration (Apple, 2026-12-21) et les 27 États membres peuvent redevenir
+   invisibles pendant son examen — 18 jours dans le précédent 2026-11-23 →
+   2026-12-11.
+2. **Position de contrôle des exportations inchangée.** 3.4.4 n'ajoute aucune
+   cryptographie : un avertissement de réseau local sur les invitations, et
+   `NSAllowsArbitraryLoads` dans les deux plists pour que l'iPhone/l'iPad
+   joignent un serveur auto-hébergé à une adresse privée (ADR 0021 — un réglage
+   App Transport Security, pas un chiffrement). La règle de clair du serveur
+   d'émission des jetons d'invité, le chiffrement média DTLS-SRTP et
+   `ITSAppUsesNonExemptEncryption=false` (décision du dirigeant du 2026-12-08)
+   sont intacts : **l'attestation ANSSI 34842510 reste valable**.
+3. **La copie publique est mise à jour dans le dépôt, pas encore publiée.**
+   `site/how-to/index.html` et `site/how-to/fr/index.html` (texte visible **et**
+   étape 1 du JSON-LD) ainsi que `site/llms.txt` §iOS indiquent désormais
+   3.4.4 / 2026-12-28 ; **`pnpm cf:site` reste l'étape du dirigeant**, et tant
+   qu'elle n'a pas tourné les pages en ligne annoncent encore 3.4.3.
+4. **Play inchangé.** La fiche publique renvoie toujours **HTTP 404**
+   (revérifié le 2026-12-30) : 3.4.4 n'est que sur le canal de test fermé et
+   l'accès à la production est toujours en cours d'examen depuis le 2026-12-23.
+
 **État au 2026-12-24 — iOS 3.4.2 est en ligne, et la condition préalable « rien
 en cours » de la migration est remplie.** Ce n'est pas un changement de
 conformité ; consigné ici parce que cette section porte la question *ce qui est

@@ -124,8 +124,17 @@ es, it, be and ch. So:
   run. Apple checks the live site for the *company legal notice*, which has been
   live since 2026-12-10; the version line is irrelevant to the migration.
 
+**Update 2026-12-28 — 3.4.4 is live, so "nothing pending" holds again.** iOS
+3.4.4 was delivered via Transporter at 11:37 local, submitted, approved and
+**released `2026-12-28T23:19:25Z`**, verified from outside on 2026-12-30
+(`version` 3.4.4 in fr, de, us, gb, ca; `sellerName` still AHMED KATEB GHEMARI).
+The sequence submit → release → migrate is complete again and no version is in
+review, so §4c may be sent as soon as the owner checks are done (2FA, domain
+registrant). Play is untouched: closed testing only, public listing HTTP 404,
+production access still in review.
+
 Status state: `docs/export-compliance-pro.md` §5 (2026-12-10, 2026-12-11,
-2026-12-17, 2026-12-21 and 2026-12-24 blocks). This file supersedes
+2026-12-17, 2026-12-21, 2026-12-24 and 2026-12-28 blocks). This file supersedes
 `docs/apple-dsa-resubmission.md` (deleted): its message assumed we were
 resubmitting as a person.
 
@@ -186,8 +195,9 @@ supplied the pre-flight list plus the Team-ID, DSA and tax answers, closing with
 respond to this email."* So §4b is now history and **§4c is the message to send**:
 it confirms the pre-flight is done and asks when the window opens. Send it once
 the §1 boxes are green — at that point nothing on our side is waiting on us.
-**As of 2026-12-24 the release gate is satisfied** (iOS 3.4.2 live, nothing in
-review), so the only boxes left are owner checks: 2FA and the domain registrant.
+**The release gate is satisfied** — 3.4.2 live on 2026-12-24, and again with
+**3.4.4 released 2026-12-28** (nothing in review), so the only boxes left are
+owner checks: 2FA and the domain registrant.
 
 **Phase 4 — the migration window (Apple's pace, our scheduling)**
 Before saying go, confirm in this order: **2FA** on the Apple Account; the site
@@ -382,7 +392,7 @@ what we need. Answering your three questions:
 
 For context: this App Store Connect account (Apple ID `[APPLE_ID]`) holds
 VisualTalk (app id 6821962299), free and on sale in the European Union since
-11 December 2026. Version 3.4.0 was released on 12 December and nothing is
+11 December 2026. Version 3.4.4 was released on 28 December and nothing is
 currently in review on our side. Our EULA is concluded with Miradata SASU, and
 our privacy policy identifies the same company at its registered office (RCS
 Bobigny 849 735 311, 12 rue Jacques Catric, 93260 Les Lilas, France). The
@@ -445,8 +455,8 @@ Before sending, make each claim below **true**, not merely plausible:
   as "registered to Miradata SASU" until it is.
 - Sales and Trends — export any individual-membership report wanted for the record
   **before** the reply, because Apple removes it at completion.
-- Nothing pending — 3.4.0 released 2026-12-12; Pro never submitted; no profile
-  renewal due.
+- Nothing pending — **3.4.4 released 2026-12-28** (re-verified from outside
+  on 2026-12-30); Pro never submitted; no profile renewal due.
 
 ---
 
@@ -459,7 +469,7 @@ Thank you — the list is clear, and we are ready to start whenever you are.
    control and publicly available; the legal notice *"Published by Miradata SASU,
    RCS Bobigny 849 735 311"* appears in the footer of every page.
    `[If the registrar still names an individual, say so here and refer to question 3.]`
-3. **Nothing is pending on our side.** Version 3.4.0 was released on 12 December
+3. **Nothing is pending on our side.** Version 3.4.4 was released on 28 December
    2026, no version is in review, and no upload is waiting. The app is free and has
    no in-app purchases, so the earnings/bank point does not apply to us — we will
    still have the company's bank details in place before the migration starts if
@@ -510,8 +520,9 @@ lesson), so record the new number here next to it rather than replacing it.
   *Certificates, Identifiers & Profiles* portal offline for the duration and says
   the account "can't be accessed as long as organization enrollment will take to
   complete". Start it in a quiet week, on purpose. **Satisfied 2026-12-24** —
-  3.4.2 released, nothing in flight; the rule bites again only if a new
-  submission is started before the window opens.
+  3.4.2 released, nothing in flight — **and again 2026-12-28** (3.4.4 released);
+  the rule bites again only if a new submission is started before the window
+  opens.
 - Do not assume the **DSA trader declaration** or the **tax/agreement records**
   survive the migration. Apple states the opposite on 2026-12-21: the declaration
   must be **submitted again for the company** and the tax information re-entered
