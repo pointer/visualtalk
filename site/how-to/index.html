@@ -28,7 +28,7 @@
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your computer (macOS, Windows, Linux) from the Downloads page; iPhone and iPad: VisualTalk on the App Store, free, iOS 15 or later, version 3.4.4 (2026-12-28); Android: closed testing on Google Play, invite needed." },
-    { "@type": "HowToStep", "position": 2, "name": "Get a server", "text": "Option A, your own server: unzip the self-hosted server stack, run python3 scripts/livekit-local.py up --recording then python3 scripts/livekit-local.py creds, and copy the URL, API key and API secret (ws://localhost:7880 on this computer; a phone on your Wi-Fi needs this computer's Wi-Fi address: set LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, restart and use ws://<that address>:7880). Add it in VisualTalk: Settings (bottom left) > Servers > Add Server; in the Add a server dialog give it a Name, paste the URL, API key and API secret, leave Guest token issuer URL empty, press Test connection and Save. Option B, quick trial: a free LiveKit Cloud project (wss:// URL, API key, API secret; no VPN step), added the same way (Settings > Servers > Add Server). Remote guests on mobile data need a private network shared by the server computer and the guest's phone: use a VPN already running there (Tailscale, WireGuard or OpenVPN; the guest's phone on that same VPN), or install Tailscale on both (no router setup) or WireGuard on both (one profile per phone, 51820/udp forwarded), setting LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, then create new invitations. The source-repository wizard (scripts/onprem-install.py run --yes, administrator) automates address detection, the tunnel, firewall and UPnP forwarding." },
+    { "@type": "HowToStep", "position": 2, "name": "Get a server", "text": "Option A, your own server: unzip the self-hosted server stack, run python3 scripts/livekit-local.py up --recording then python3 scripts/livekit-local.py creds, and copy the URL, API key and API secret (ws://localhost:7880 on this computer; a phone on your Wi-Fi needs this computer's Wi-Fi address: set LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, restart and use ws://<that address>:7880). Add it in VisualTalk: Settings (bottom left) > Servers > Add Server; in the Add a server dialog give it a Name, paste the URL, API key and API secret, leave Guest token issuer URL empty, press Test connection and Save. Option B, quick trial: a free LiveKit Cloud project (wss:// URL, API key, API secret; no VPN step), added the same way (Settings > Servers > Add Server). Remote guests on mobile data need a private network shared by the server computer and the guest's phone: use a VPN already running there (Tailscale, WireGuard or OpenVPN; the guest's phone on that same VPN), or install WireGuard on both (no account, one profile per phone, 51820/udp forwarded) — or Tailscale when you cannot forward a port or are behind CGNAT (no router setup) — setting LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP in docker/.env, then create new invitations. The source-repository wizard (scripts/onprem-install.py run --yes, administrator) automates address detection, the tunnel, firewall and UPnP forwarding." },
     { "@type": "HowToStep", "position": 3, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
     { "@type": "HowToStep", "position": 4, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
     { "@type": "HowToStep", "position": 5, "name": "Fix common problems", "text": "Phones need the server's Wi-Fi address, not localhost; auth errors mean a retyped key or secret; a server that worked yesterday may be asleep; declined camera or microphone permissions must be re-allowed in system settings; and a guest who cannot join from mobile data is missing the VPN on the server computer or on their phone (step 2, Option A, remote guests)." }
@@ -149,7 +149,10 @@ server, use <code>ws://&lt;that address&gt;:7880</code> in the app, and create
 new invitations. The guest's phone must be on <em>that same VPN</em> too,
 switched on before tapping the invitation.</p>
 
-<p>No VPN yet? Two free ways &mdash; pick one.</p>
+<p>No VPN yet? Two free ways. <strong>WireGuard</strong> first: no account, your
+own tunnel &mdash; it needs one port forwarded on your router. If you cannot
+forward a port, or your internet connection is behind CGNAT (many mobile and home
+ISPs), use <strong>Tailscale</strong> instead (next section): no router setup.</p>
 
 <p class="tip"><strong>From the source repository, one command does this part:</strong>
 with administrator (root) rights run
@@ -157,26 +160,6 @@ with administrator (root) rights run
 VPN's address or installs WireGuard, finds the public IP, opens the firewall,
 forwards <code>51820/udp</code> on a UPnP router and prints the phone handout.
 Not in the zip.</p>
-
-<h5>Tailscale &mdash; no router setup</h5>
-<ol>
-  <li><strong>Computer:</strong> install Tailscale from
-  <a href="https://tailscale.com/download">tailscale.com/download</a>, sign in,
-  and note its address &mdash; it starts with <code>100.</code>
-  (<code>tailscale ip -4</code> prints it).</li>
-  <li>In <code>docker/.env</code>: <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
-  <code>LIVEKIT_NODE_IP=&lt;the 100.x address&gt;</code>; then
-  <code>python3 scripts/livekit-local.py restart</code>.</li>
-  <li><strong>Guest's phone:</strong> install Tailscale, <strong>sign in with the
-  same account</strong>, switch it on.</li>
-  <li><strong>Invite:</strong> use <code>ws://&lt;the 100.x address&gt;:7880</code>
-  in VisualTalk and create a <em>new</em> invitation (old links keep the old
-  address).</li>
-  <li><strong>Check:</strong> guest phone on mobile data, VPN on, tap the link.</li>
-</ol>
-<p>Give the guest one sentence: <em>&ldquo;Turn on Tailscale before tapping the
-invitation.&rdquo;</em> For a recurring guest, use Tailscale's <em>Share</em> on
-the server device rather than adding them to your account.</p>
 
 <h5>WireGuard &mdash; no account, one profile per phone</h5>
 <ol>
@@ -200,6 +183,29 @@ the server device rather than adding them to your account.</p>
 <code>python3 scripts/onprem-wireguard.py add --name guest-2</code>, then
 <code>qr --name guest-2</code> for the QR code. <code>list</code> shows everyone;
 <code>revoke --name guest-2</code> removes a guest.</p>
+
+<h5>Tailscale &mdash; the fallback, no router setup</h5>
+<p>Use Tailscale when you cannot forward a port on your router, or your internet
+connection is behind CGNAT (many mobile and home ISPs): a port forward would
+never reach the computer.</p>
+<ol>
+  <li><strong>Computer:</strong> install Tailscale from
+  <a href="https://tailscale.com/download">tailscale.com/download</a>, sign in,
+  and note its address &mdash; it starts with <code>100.</code>
+  (<code>tailscale ip -4</code> prints it).</li>
+  <li>In <code>docker/.env</code>: <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
+  <code>LIVEKIT_NODE_IP=&lt;the 100.x address&gt;</code>; then
+  <code>python3 scripts/livekit-local.py restart</code>.</li>
+  <li><strong>Guest's phone:</strong> install Tailscale, <strong>sign in with the
+  same account</strong>, switch it on.</li>
+  <li><strong>Invite:</strong> use <code>ws://&lt;the 100.x address&gt;:7880</code>
+  in VisualTalk and create a <em>new</em> invitation (old links keep the old
+  address).</li>
+  <li><strong>Check:</strong> guest phone on mobile data, VPN on, tap the link.</li>
+</ol>
+<p>Give the guest one sentence: <em>&ldquo;Turn on Tailscale before tapping the
+invitation.&rdquo;</em> For a recurring guest, use Tailscale's <em>Share</em> on
+the server device rather than adding them to your account.</p>
 
 <p><strong>Know before you promise:</strong> the guest needs the VPN app on
 before tapping; iPhone and iPad work with a tunnel address (VisualTalk 3.4.4+),

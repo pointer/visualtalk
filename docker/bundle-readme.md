@@ -120,12 +120,6 @@ This stack advertises a **private** address, so a phone on mobile data cannot
 reach it — and VisualTalk includes no VPN. For a remote guest both ends must
 join the same private network first; pick one:
 
-- **Tailscale (no router setup).** Install Tailscale on this computer and sign
-  in; note its `100.x.y.z` address. Set `LIVEKIT_BIND_ADDR=0.0.0.0` and
-  `LIVEKIT_NODE_IP=<that 100.x address>` in `docker/.env`, then
-  `python3 scripts/livekit-local.py restart`. The guest installs Tailscale on the
-  phone, signs in with the **same account**, switches it on, and only then taps
-  the invitation. Server address in the app: `ws://<100.x address>:7880`.
 - **WireGuard (no account, one profile per phone).** Create a tunnel with
   `10.44.0.1/24` and `ListenPort = 51820`, one peer per phone (`10.44.0.2`,
   `.3`, …), forward `51820/udp` on the router, and set
@@ -133,6 +127,14 @@ join the same private network first; pick one:
   its own profile in the WireGuard app and switches it on. Server address:
   `ws://10.44.0.1:7880` (the app will call that a local address — it is; the
   warning is about the address, not the tunnel).
+- **Tailscale (fallback — no router setup).** Use it when you cannot forward a
+  port on your router, or your connection is behind CGNAT. Install Tailscale on
+  this computer and sign in; note its `100.x.y.z` address. Set
+  `LIVEKIT_BIND_ADDR=0.0.0.0` and `LIVEKIT_NODE_IP=<that 100.x address>` in
+  `docker/.env`, then `python3 scripts/livekit-local.py restart`. The guest
+  installs Tailscale on the phone, signs in with the **same account**, switches
+  it on, and only then taps the invitation. Server address in the app:
+  `ws://<100.x address>:7880`.
 - **Publishing instead:** a public hostname, a certificate, a reverse proxy and
   a TURN relay — see `docs/on-prem-livekit-remote-guests.md` in the repository.
 
