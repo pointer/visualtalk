@@ -28,11 +28,11 @@
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Obtenir l'application", "text": "Téléchargez l'installateur de votre système depuis la page Téléchargements. iOS est sur l'App Store (gratuit, iPhone et iPad, iOS 15 ou ultérieur) ; la version 3.4.4 prévient quand votre serveur n'est joignable que sur votre réseau local et permet à l'iPhone et à l'iPad de rejoindre un serveur auto-hébergé à une adresse privée (réseau local ou VPN), la version 3.4.3 fait arriver les invitations sous forme de QR code (les codes affichés dans l'app expirent après une heure ; un lien copié garde ses 24 heures), la version 3.4.2 permet d'écrire le chat sur plusieurs lignes et corrige les boutons de réunion coupés par la barre système sur téléphone, la version 3.4.1 a corrigé le chat entre appareils et ajouté des outils au carnet d'adresses (filtre, tout sélectionner, suppression, export CSV), et les outils de l'organisateur sont arrivés en 3.4.0. Android est en test fermé sur Google Play. Tout fonctionne sur ordinateur dès maintenant." },
-    { "@type": "HowToStep", "position": 2, "name": "Choisir un serveur", "text": "Créez un projet gratuit sur LiveKit Cloud (URL du serveur, clé API, secret API) ou lancez le bundle Docker gratuit sur votre propre ordinateur et lisez ses identifiants avec python3 scripts/livekit-local.py creds." },
+    { "@type": "HowToStep", "position": 2, "name": "Choisir un serveur", "text": "Créez un projet gratuit sur LiveKit Cloud (URL du serveur, clé API, secret API) ou lancez le bundle Docker gratuit sur votre propre ordinateur et lisez ses identifiants avec python3 scripts/livekit-local.py creds. Pour des invités sur téléphone hors de votre Wi-Fi, le serveur doit d'abord être joignable : VisualTalk n'inclut pas de VPN, donc mettez l'ordinateur serveur et le téléphone de l'invité sur le même réseau privé — Tailscale sur les deux (aucun réglage de routeur) ou WireGuard sur les deux (un profil par téléphone, port 51820/udp redirigé), avec LIVEKIT_BIND_ADDR=0.0.0.0 et LIVEKIT_NODE_IP réglés sur l'adresse du tunnel dans docker/.env — ou publiez le serveur avec TLS et un relais TURN, puis créez une nouvelle invitation car les liens portent l'adresse du serveur." },
     { "@type": "HowToStep", "position": 3, "name": "Prévenir l'application", "text": "Dans VisualTalk, ouvrez Paramètres puis Serveurs, appuyez sur Ajouter un serveur, collez l'URL du serveur, la clé API et le secret API, puis appuyez sur Enregistrer." },
     { "@type": "HowToStep", "position": 4, "name": "Votre première réunion", "text": "Nouvelle réunion démarre immédiatement et Copier le lien partage une page avec le code de salle ; Rejoindre saisit un code ou un lien d'invitation ; Planifier programme une réunion. En réunion, Participants liste tout le monde : l'organisateur peut tout couper, donner la parole à une main levée ou exclure un invité, et Paramètres > Contacts tient un carnet d'adresses local." },
     { "@type": "HowToStep", "position": 5, "name": "Enregistrer une réunion (optionnel)", "text": "L'organisateur peut enregistrer ; avec le bundle Docker les enregistrements restent dans docker/recordings sur la machine serveur. L'application ne transcrit ni ne sous-titre : utilisez les fonctions d'accessibilité ou de traduction de votre système." },
-    { "@type": "HowToStep", "position": 6, "name": "Corriger les problèmes courants", "text": "Les téléphones ont besoin de l'adresse Wi-Fi du serveur, pas de localhost ; une erreur d'authentification signifie une clé ou un secret recopié à la main ; un serveur qui fonctionnait hier peut être en veille ; les permissions caméra ou micro refusées doivent être réautorisées dans les réglages système." }
+    { "@type": "HowToStep", "position": 6, "name": "Corriger les problèmes courants", "text": "Les téléphones ont besoin de l'adresse Wi-Fi du serveur, pas de localhost ; une erreur d'authentification signifie une clé ou un secret recopié à la main ; un serveur qui fonctionnait hier peut être en veille ; les permissions caméra ou micro refusées doivent être réautorisées dans les réglages système ; et un invité qui ne peut pas rejoindre depuis les données mobiles n'a pas le VPN sur l'ordinateur serveur ou sur son téléphone (étape 2, option C)." }
   ]
 }
 </script>
@@ -67,7 +67,9 @@
 savez copier-coller, vous pouvez configurer VisualTalk. Toute la
 configuration initiale tient en trois gestes : <strong>obtenir l'application,
 choisir un serveur, coller trois valeurs</strong>. Ensuite, tout se fait en
-boutons.</p>
+boutons. Si des invités doivent rejoindre depuis un téléphone hors de votre
+Wi-Fi, il y a une étape de plus &mdash; un VPN sur l'ordinateur serveur et sur
+le téléphone (étape 2, option C).</p>
 
 <h2>1. Obtenir l'application</h2>
 <p><strong>Ordinateur (macOS, Windows, Linux) :</strong> téléchargez
@@ -137,6 +139,123 @@ dépend de l'endroit où tourne l'application :</p>
   <tr><td>Un émulateur Android sur l'ordinateur serveur</td><td><code>ws://10.0.2.2:7880</code></td></tr>
   </tbody>
 </table>
+<h3>Option C &mdash; les invités à distance : un téléphone en données mobiles (l'étape VPN)</h3>
+<p><strong>Aucune des adresses ci-dessus ne fonctionne depuis l'extérieur de chez
+vous.</strong> L'adresse Wi-Fi est une adresse <em>privée</em> : elle n'existe
+qu'à l'intérieur de votre réseau. Un invité en données mobiles &mdash; ou sur
+son propre Wi-Fi &mdash; ne peut pas l'atteindre, et l'application le dit : sur
+une adresse privée, copier ou planifier une invitation prévient que <em>seuls
+les invités de votre réseau local peuvent la rejoindre avec ce lien</em>.
+VisualTalk n'inclut pas de VPN, et aucun réglage de l'application n'y change
+quoi que ce soit : pour qu'un téléphone à distance puisse rejoindre,
+<strong>l'ordinateur serveur et le téléphone de l'invité doivent être sur le
+même réseau privé</strong>. Deux moyens gratuits d'y arriver &mdash;
+choisissez-en un.</p>
+
+<h4>Option C1 &mdash; Tailscale (aucun réglage de routeur ; le plus simple)</h4>
+<p>Tailscale met l'ordinateur serveur et le téléphone sur un réseau privé qui
+leur appartient. Rien n'est ouvert sur Internet.</p>
+<ol>
+  <li><strong>Ordinateur serveur :</strong> installez Tailscale depuis
+  <a href="https://tailscale.com/download">tailscale.com/download</a> et
+  connectez-vous. Notez l'adresse qu'il donne à cet ordinateur &mdash; elle
+  commence par <code>100.</code> (le menu Tailscale l'affiche ;
+  <code>tailscale ip -4</code> l'écrit).</li>
+  <li><strong>Dites au serveur d'utiliser cette adresse.</strong> Dans le dossier
+  du bundle, ouvrez <code>docker/.env</code> et mettez
+  <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> et
+  <code>LIVEKIT_NODE_IP=&lt;l'adresse 100.x&gt;</code>, puis redémarrez la pile
+  comme vous l'avez démarrée, avec <code>restart</code> au lieu de
+  <code>up</code> &mdash; par ex.
+  <code>python3 scripts/livekit-local.py restart --recording</code>. Pas besoin
+  de <code>--host</code> : ces deux lignes font le même travail et marchent aussi
+  sous Windows, où <code>--host</code> demande une fonction de Docker Desktop.
+  (Laissez <code>LIVEKIT_NODE_IP</code> à <code>127.0.0.1</code> et le téléphone
+  reçoit sa propre boucle locale et reste bloqué sur
+  &laquo; Connexion&hellip; &raquo;.)</li>
+  <li><strong>Téléphone de l'invité :</strong> installez Tailscale depuis l'App
+  Store ou le Play Store, <strong>connectez-vous avec le même compte Tailscale
+  que le serveur</strong>, puis activez l'interrupteur VPN. Un téléphone qui
+  n'est pas connecté à ce compte ne voit pas le serveur.</li>
+  <li><strong>Invitations :</strong> dans VisualTalk sur l'ordinateur serveur,
+  mettez l'adresse du serveur à <code>ws://&lt;l'adresse 100.x&gt;:7880</code>
+  (même clé API et même secret), puis créez une <em>nouvelle</em> invitation.
+  Une invitation porte l'adresse du serveur en elle : les liens créés avant le
+  changement gardent l'ancienne adresse et cessent de fonctionner. L'invité n'a
+  rien à régler : VisualTalk installé, l'interrupteur VPN activé, puis toucher.</li>
+  <li><strong>Vérifiez avant la réunion :</strong> téléphone de l'invité en
+  données mobiles (Wi-Fi éteint), interrupteur du VPN activé, touchez la
+  nouvelle invitation. La réunion s'ouvre.</li>
+</ol>
+<p>La phrase à donner à un invité : <em>&laquo; Activez Tailscale avant de
+toucher l'invitation. &raquo;</em> Le tunnel transporte aussi l'audio et la
+vidéo : rien à rediriger sur votre routeur. Connecter un invité à votre compte
+Tailscale lui montre aussi vos autres appareils &mdash; pour un invité
+récurrent, partagez plutôt le seul appareil serveur avec son propre compte
+(fonction <em>Share</em> de Tailscale).</p>
+
+<h4>Option C2 &mdash; WireGuard (aucun compte ; un profil par téléphone)</h4>
+<p>WireGuard, c'est un petit fichier texte par appareil. Il demande une
+redirection de port sur votre routeur.</p>
+<ol>
+  <li><strong>Ordinateur serveur :</strong> installez WireGuard
+  (<a href="https://www.wireguard.com/install/">wireguard.com/install</a>) et
+  créez un tunnel dont l'interface est <code>10.44.0.1/24</code>, à l'écoute sur
+  le port <code>51820</code>. Donnez à chaque téléphone son propre pair et sa
+  propre adresse dans ce réseau (<code>10.44.0.2</code>,
+  <code>10.44.0.3</code>, &hellip;), et autorisez <code>10.44.0.0/24</code> dans
+  le pare-feu du serveur.</li>
+  <li><strong>Routeur :</strong> redirigez <code>51820/udp</code> vers
+  l'ordinateur serveur. WireGuard n'a pas de traversée de NAT &mdash; sans cette
+  redirection, les téléphones frappent à une porte fermée.</li>
+  <li><strong>Chaque téléphone :</strong> installez l'application WireGuard (App
+  Store / Play Store) et importez son <em>propre</em> profil &mdash;
+  l'application scanne un QR code ou ouvre un fichier <code>.conf</code> &mdash;
+  puis activez le tunnel. Un profil = un téléphone : deux téléphones qui
+  importent le même fichier partagent une clé et le tunnel bascule de l'un à
+  l'autre.</li>
+  <li><strong>Dites au serveur d'utiliser l'adresse du tunnel.</strong> Dans
+  <code>docker/.env</code> : <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> et
+  <code>LIVEKIT_NODE_IP=10.44.0.1</code> ; redémarrez la pile comme ci-dessus.</li>
+  <li><strong>Invitations :</strong> adresse du serveur
+  <code>ws://10.44.0.1:7880</code>, puis une nouvelle invitation.
+  <strong>Attendez-vous à un avertissement :</strong> l'application appelle
+  <code>10.44.0.1</code> une adresse locale, parce que c'en est une &mdash; cet
+  avertissement concerne l'adresse, pas le tunnel, et un invité dont
+  l'interrupteur WireGuard est activé peut quand même rejoindre.</li>
+</ol>
+
+<p class="tip"><strong>Vous utilisez le dépôt source plutôt que le zip ?</strong>
+Deux scripts écrivent et gèrent tous les fichiers WireGuard à votre place :
+<code>python3 scripts/onprem-install.py run --vpn wireguard --endpoint
+&lt;votre adresse publique&gt;</code> (ou <code>--vpn tailscale</code>) écrit le
+tunnel serveur et le premier profil téléphone ;
+<code>python3 scripts/onprem-wireguard.py add --name guest-2</code> ajoute
+l'invité suivant, <code>&hellip; qr --name guest-2</code> affiche le QR code que
+scanne leur application WireGuard, <code>&hellip; list</code> liste tout le monde
+et <code>&hellip; revoke --name guest-2</code> retire un invité. Ces scripts ne
+sont pas dans le zip de la page Téléchargements &mdash; avec le zip, suivez C1
+ou C2 à la main.</p>
+
+<h4>Avant de promettre à des invités à distance</h4>
+<ul>
+  <li><strong>Android aujourd'hui :</strong> l'application Android est en test
+  fermé et la version Play actuelle n'accepte que des serveurs chiffrés
+  <code>wss://</code> : une adresse de tunnel (<code>ws://</code>) fonctionne
+  sur iPhone et iPad (VisualTalk 3.4.4 ou plus) mais pas encore sur Android.
+  Pour des invités Android à distance, il faut un serveur publié avec TLS.</li>
+  <li><strong>Les deux bouts, à chaque fois.</strong> L'invité a besoin de
+  l'application VPN installée, connectée (Tailscale) ou du profil importé
+  (WireGuard), et de l'interrupteur <em>activé</em>, avant de toucher
+  l'invitation &mdash; un invité qui ne l'a jamais fait mérite un essai à
+  blanc.</li>
+  <li><strong>Publier au lieu d'un VPN :</strong> l'autre voie consiste à
+  publier le serveur sur Internet &mdash; un nom, un certificat, un reverse
+  proxy et un relais TURN ; une journée de travail pour quelqu'un à l'aise avec
+  les serveurs. Le manuel du projet le décrit :
+  <a href="https://github.com/pointer/visualtalk/blob/main/docs/on-prem-livekit-remote-guests.md">docs/on-prem-livekit-remote-guests.md</a>.</li>
+</ul>
+
 <h2>3. Prévenir l'application (une fois)</h2>
 <p>Dans VisualTalk, ouvrez <strong>Paramètres &rarr; Serveurs</strong>
 (l'icône engrenage en bas à gauche), appuyez sur <strong>Ajouter un
@@ -202,6 +321,13 @@ traduction de votre système.</p>
   <li>Caméra ou micro muet &rarr; le système a demandé l'autorisation au
   premier usage et elle a été refusée. Ré-autorisez VisualTalk dans les
   réglages de confidentialité du système, puis relancez l'application.</li>
+  <li>Un invité en données mobiles ne peut pas rejoindre &rarr; l'adresse du
+  serveur est privée, donc joignable seulement à l'intérieur de votre réseau.
+  Installez Tailscale (ou WireGuard) sur l'ordinateur serveur <em>et</em> sur le
+  téléphone de l'invité, et activez-le avant de toucher l'invitation (étape 2,
+  option C). L'iPhone et l'iPad ont besoin de VisualTalk 3.4.4 ou plus pour une
+  adresse de tunnel ; la version Android actuelle a besoin d'un serveur publié
+  en <code>wss://</code>.</li>
 </ul>
 <p class="tip">Toujours bloqué ? Écrivez à <a href="mailto:support@visualtalk.app">support@visualtalk.app</a>
 avec votre version de VisualTalk (Paramètres &rarr; À propos) et ce que vous

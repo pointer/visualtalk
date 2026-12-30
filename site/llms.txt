@@ -20,7 +20,7 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 
 ## Documentation
 
-- [How to use VisualTalk](https://visualtalk.app/how-to/): plain-words setup — get the app, pick a server (LiveKit Cloud or the free Docker bundle), paste three values, first meeting, recording, troubleshooting. Also published as schema.org HowTo.
+- [How to use VisualTalk](https://visualtalk.app/how-to/): plain-words setup — get the app, pick a server (LiveKit Cloud or the free Docker bundle), paste three values, first meeting, recording, troubleshooting. Step 2 Option C covers remote guests on your own server: VisualTalk includes no VPN, so the server computer and the guest's phone must both be on a private network (Tailscale on both, or WireGuard with one profile per phone and 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address; the alternative is publishing the server with TLS and TURN. Also published as schema.org HowTo.
 - [Comment utiliser VisualTalk](https://visualtalk.app/how-to/fr/): the same guide in French (hreflang alternate of the English page).
 - [Accueil (fr)](https://visualtalk.app/fr/): the home page in French (hreflang alternate of `/`); Downloads, Why Tauri and Pro are English-only for now.
 
