@@ -79,6 +79,21 @@ def is_safe(name: str) -> bool:
     return not any(frag in lowered for frag in FORBIDDEN_FRAGMENTS)
 
 
+def _write_entry(zf: zipfile.ZipFile, arcname: str, data: bytes) -> None:
+    """Add one entry with a fixed timestamp and mode, so rebuilds are byte-identical.
+
+    `zf.writestr(name, str)` stamps the entry with the *current* time and
+    `zf.write` copies the source file's mtime; either way every rebuild changed
+    the archive's SHA-256, so the downloads page and SHA256SUMS.txt disagreed
+    with the file `pnpm cf:site` had just uploaded (caught 2026-12-30, when
+    cf:site started rebuilding the zip on every deploy).
+    """
+    info = zipfile.ZipInfo(arcname, date_time=(1980, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    zf.writestr(info, data)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--version", default=None)
@@ -93,7 +108,7 @@ def main() -> int:
     readme = (ROOT / README_TEMPLATE).read_text().replace("{{VERSION}}", version)
 
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{top}/README.md", readme)
+        _write_entry(zf, f"{top}/README.md", readme.encode("utf-8"))
         for rel in ALLOWLIST:
             src = ROOT / rel
             if not src.is_file():
@@ -103,7 +118,7 @@ def main() -> int:
             if not is_safe(arcname):
                 print(f"❌ refused (looks like credentials/media): {arcname}", file=sys.stderr)
                 return 1
-            zf.write(src, arcname)
+            _write_entry(zf, arcname, src.read_bytes())
         names = zf.namelist()
 
     # Belt and braces: re-open and scan what actually landed in the archive.
