@@ -28,7 +28,7 @@
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Get the app", "text": "Download the installer for your system from the Downloads page. iOS is on the App Store (free, iPhone and iPad, iOS 15 or later); release 3.4.4 warns you when the server is only reachable on your local network and lets iPhone and iPad join a self-hosted server at a private address (office LAN or VPN), 3.4.3 lets invitations arrive as a QR code (codes shown in the app expire after one hour; a copied link keeps its 24 hours), 3.4.2 lets the chat box write across several lines and fixes the meeting buttons being cut off by the system bar on phones, 3.4.1 fixed chat between devices and added address-book tools (filter, select all, delete, CSV export), and organizer tools arrived in 3.4.0. Android is in closed testing on Google Play. Everything works on desktop today." },
-    { "@type": "HowToStep", "position": 2, "name": "Pick a server", "text": "Run the free self-hosted Docker bundle on your own computer — the point of the app — and read its credentials with python3 scripts/livekit-local.py creds; or, as a quick trial when you have no server, create a free LiveKit Cloud project (server URL, API key, API secret). For guests on phones away from your Wi-Fi the server must be reachable first: VisualTalk includes no VPN, so put the server computer and the guest's phone on the same private network — Tailscale on both (no router setup) or WireGuard on both (one profile per phone, port 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address in docker/.env — or publish the server with TLS and a TURN relay, then create a new invitation because links carry the server address." },
+    { "@type": "HowToStep", "position": 2, "name": "Pick a server", "text": "Run the free self-hosted Docker bundle on your own computer — the point of the app — and read its credentials with python3 scripts/livekit-local.py creds; or, as a quick trial when you have no server, create a free LiveKit Cloud project (server URL, API key, API secret). For guests on phones away from your Wi-Fi the server must be reachable first: VisualTalk includes no VPN, so put the server computer and the guest's phone on the same private network — Tailscale on both (no router setup) or WireGuard on both (one profile per phone, port 51820/udp forwarded), with LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP set to the tunnel address in docker/.env — or publish the server with TLS and a TURN relay, then create a new invitation because links carry the server address. The source-repository wizard (scripts/onprem-install.py run --yes, run as administrator) automates it: it reads the address of a VPN already running on this computer or installs WireGuard, detects the public IP via router UPnP then STUN then an HTTPS echo, adds the firewall rules and forwards 51820/udp over UPnP; with no terminal it defaults to WireGuard because Tailscale needs a browser sign-in." },
     { "@type": "HowToStep", "position": 3, "name": "Tell the app", "text": "In VisualTalk open Settings, then Servers, press Add Server, paste the server URL, API key and API secret, and press Save." },
     { "@type": "HowToStep", "position": 4, "name": "Start your first meeting", "text": "New Meeting starts immediately and Copy meeting link shares a room-code page; Join enters a room code or invite link someone sent you; Schedule plans a meeting for later. In the meeting, People lists everyone: the organizer can mute all, let a raised hand speak or remove a guest, and Settings > Contacts keeps a local address book." },
     { "@type": "HowToStep", "position": 5, "name": "Record a meeting (optional)", "text": "The organizer can record; with the Docker bundle recordings stay in docker/recordings on the server machine. The app does not transcribe or caption: use your platform's own accessibility or translation features." },
@@ -144,6 +144,20 @@ remote phone can join, <strong>the server computer and the guest's phone must be
 on the same private network</strong>. Two free ways to do that &mdash; pick
 one.</p>
 
+<p class="tip"><strong>Doing this from the source repository?</strong> One
+command covers this whole part. With administrator (root) rights run
+<code>python3 scripts/onprem-install.py run --yes</code> (add
+<code>--vpn tailscale</code> to force Tailscale). It reads the address that a
+VPN already running on this computer gave it &mdash; Tailscale, WireGuard or
+OpenVPN &mdash; or installs WireGuard and starts it; it detects the public IP
+phones must dial (asks the router over UPnP first, then STUN, then an HTTPS
+echo), forwards <code>51820/udp</code> on a UPnP router, adds the firewall
+rules, writes <code>docker/.env</code>, starts the stack and prints the phone
+handout. With no VPN running and nobody at the keyboard it picks WireGuard,
+because Tailscale would wait for a browser sign-in; a CGNAT connection is
+refused with the reason. <code>--endpoint</code> is optional now &mdash; pass it
+only to override the detected address.</p>
+
 <h5>Tailscale &mdash; no router setup, the easy one</h5>
 <p>Tailscale puts the server computer and the phone on a private network of
 their own. Nothing is opened to the internet.</p>
@@ -213,20 +227,13 @@ your router.</p>
   guest with the WireGuard switch on can still join.</li>
 </ol>
 
-<p class="tip"><strong>Using the source repository instead of the zip?</strong>
-Two helper scripts write and manage every WireGuard file for you:
-<code>python3 scripts/onprem-install.py run --vpn wireguard --endpoint
-&lt;your public address&gt;</code> (or <code>--vpn tailscale</code>) writes the
-server tunnel and the first phone profile;
+<p class="tip"><strong>More guests, from the source repository.</strong>
 <code>python3 scripts/onprem-wireguard.py add --name guest-2</code> adds the next
-guest, <code>&hellip; qr --name guest-2</code> shows the QR code their WireGuard
-app scans, <code>&hellip; list</code> lists everyone and
-<code>&hellip; revoke --name guest-2</code> removes a guest. These scripts are
-not inside the zip from the Downloads page &mdash; with the zip, follow the
-Tailscale or WireGuard steps by hand. Run from the source repository with
-administrator (root) rights, it even detects the public IP and the tunnel's own
-address, starts the WireGuard tunnel, forwards the port on a UPnP router and
-adds the firewall rules by itself.</p>
+guest (one profile = one phone), <code>&hellip; qr --name guest-2</code> shows
+the QR code their WireGuard app scans, <code>&hellip; list</code> lists everyone
+and <code>&hellip; revoke --name guest-2</code> removes a guest. These scripts
+are not inside the zip from the Downloads page &mdash; with the zip, follow the
+Tailscale or WireGuard steps by hand.</p>
 
 <h4>Before you promise remote guests</h4>
 <ul>
