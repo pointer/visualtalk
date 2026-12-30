@@ -82,14 +82,29 @@ ANSSI attestation 34842510 and `ITSAppUsesNonExemptEncryption=false` stand.
   present, `--check` exit 0.
 - `CHANGELOG.md`: `## [Unreleased]` → `## [3.5.0] - 2026-12-30`.
 
-### Artifacts
+### Artifacts — BUILT 2026-12-30, NOT uploaded
 
-**Not built yet.** Build them at release time with `pnpm android:build:aab`
-(foreground, or `</dev/null` — a backgrounded build was suspended waiting for
-tty on 2026-12-28) and `pnpm ios:build:store`, then record the sizes and
-SHA-256s here. Expected names:
-`product-release/play/VisualTalk-3.5.0-3050000-universal-signed.aab` and
-`product-release/ios/VisualTalk-3.5.0-com.katebg.visualtalk.ipa`.
+- **Android AAB**: `product-release/play/VisualTalk-3.5.0-3050000-universal-signed.aab`
+  — 42,541,582 B, SHA-256 `b9de90e18687b6be68a65da5bf2fac31a7acb965a5f3f7019d6706404f750774`;
+  manifest `com.katebg.visualtalk` / **3050000** / **3.5.0**; 4 ABIs (arm64-v8a,
+  armeabi-v7a, x86, x86_64); `bundletool validate` OK; `jarsigner -verify` →
+  `jar verified.` with upload key `CN=VisualTalk Upload Key`, SHA-256
+  `3F:83:5B:92:8D:00:38:0E:26:95:FB:1A:7E:E0:4D:10:F0:87:72:48:63:6B:84:FA:D0:08:32:42:F5:DD:3A:EF`;
+  `setup-pro.py --check` → Community stub (CE). Built with `pnpm android:build:aab`
+  (foreground, `</dev/null`), exit 0. Copy in `~/Backups/` (same SHA-256).
+- **iOS IPA**: `product-release/ios/VisualTalk-3.5.0-com.katebg.visualtalk.ipa`
+  — 7,918,854 B, SHA-256 `54ef12ec6faa55a7b51c558291e68b643562a87c28522f31df9eb3c34541b324`;
+  `com.katebg.visualtalk`, CFBundleShortVersionString / CFBundleVersion **3.5.0**,
+  `ITSAppUsesNonExemptEncryption=false`, MinimumOSVersion 15.0; signed
+  `Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)` (TeamIdentifier
+  `DYH963CSCN`), profile "iOS Team Store Provisioning Profile:
+  com.katebg.visualtalk", `get-task-allow=false`. Built with
+  `pnpm ios:build:store`, exit 0. Copy in `~/Backups/` (same SHA-256).
+
+Nothing uploaded: the Play Console and Transporter steps below are owner actions.
+Two commits after the verification snapshot below (`eac4aaf` paste block,
+`ab1c53d` Test connection messages) raised the counts to `cargo test` 161
+passed / 1 ignored, `pnpm test` 67/67, `pnpm i18n:check` 459 keys.
 
 ### Verification run (2026-12-30, pre-build)
 
