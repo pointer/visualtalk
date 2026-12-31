@@ -464,6 +464,51 @@ Console progress log:
   bundle would need a new versionCode. Fill "What's new" (§4 /
   `docs/release-notes-3.4.2.md` §1), confirm the country list, then roll out.
 
+### Third-party app stores (US court order) — publication is automatic
+
+**2026-12-31.** Play Console → *Third-party app stores*. From **2026-07-22** a US
+court order (*Epic v. Google*) requires Play to make US app listings — name,
+icon, description, screenshots, videos — available to third-party US Android app
+stores. Installs still complete **through Google Play** on the same terms
+(Play's service fee still applies), and those stores are **not** governed by
+Play's content or other policies.
+
+What the Console showed:
+
+- The account default was **"I'll manage each app listing individually"**: every
+  requesting store triggers a notice, and **if nothing is chosen within 30 days
+  Google is required to publish**.
+- The 2026-07-30 deadline was missed, so the listing was published
+  automatically, then three more times — every row flagged **Needs attention**:
+
+| Store | Listing published | What the store is (checked 2026-12-31) |
+| --- | --- | --- |
+| Aptoide Games (`aptoide-games.aptoide.com`) | 2026-07-30 | games-only store with its own app (`com.aptoide.android.aptoidegames`), US |
+| Galaxy Store → games (`galaxystore.samsung.com/games`) | 2026-09-15 | Samsung's store, games section (JS-only page) |
+| Onside (`onside.io/android`) | 2026-10-12 | app-gated store — browsing needs the Onside app; site answers HTTP 403 to a fetcher |
+| Skich (`store.skich.app`) | 2026-10-22 | "Official Mobile Games Store", US-only, own app / APK |
+
+Why it changes nothing we ship — and why it still matters:
+
+- Only **metadata** is shared; the AAB is not redistributed and every install
+  routes to Play. **Play has no production release** (closed testing only, public
+  listing HTTP 404, production access in review), so a visitor to those stores
+  reaches a dead end.
+- Three of the four are **games** storefronts; VisualTalk is a
+  video-conferencing client — the rows are catalogue imports, not a channel.
+- The mirrored text is the Play listing copy, which still says **"fully open
+  source"** (see the note in §7 above) — that stale line now travels to places
+  outside Play's policy and correction loop.
+- The Play account is personal, so any mirror shows the individual seller name.
+
+**Owner action (not confirmed in the Console yet on 2026-12-31):** choose **"Do
+not publish any of my app listings on any third-party app stores"** (global
+opt-out — "Nothing will change for your app listings"). That stops future
+shares; the four listings already out are removed per store through each row's
+external link / the store's claim or support route. Re-check in a week that no
+new "App listing was published on …" row appears. Revisit only if production
+access lands and those storefronts are actually wanted.
+
 ## 8. Device-catalog notes
 
 - The manifest carries a leanback launcher intent filter (Android TV) with

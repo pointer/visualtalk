@@ -20,7 +20,10 @@ efficiency, mobile-first); everything else in the listings stays as-is.
   "free for non-commercial use; source public under the PolyForm Noncommercial
   1.0.0 licence". Positioning stays: for meetings whose media must stay on a
   server you run — a hosted LiveKit Cloud project is the trial; if you just
-  need a call, Zoom/Meet/Jitsi are quicker.
+  need a call, Zoom/Meet/Jitsi are quicker. **Third-party US storefronts mirror
+  this same Play copy** (Play Console → *Third-party app stores*, auto-published
+  when a 30-day notice is ignored — see `docs/play-store-submission.md` §7), so
+  the correction has to be made in Play, not only here.
 - **Claims stay inside the shipped set:** E2EE = chat messages and files only
   (never "encrypted video/audio"); streaming = organizer RTMP from your own
   server. Mirror the wording of <https://visualtalk.app/pro/>.
