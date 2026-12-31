@@ -13,10 +13,12 @@ approved 2026-12-31). Verified from outside, not from the Console:
   **2026-12-31T05:22:57Z**, `sellerName` AHMED KATEB GHEMARI. Storefronts do
   **not** flip atomically: at 09:00Z `es`, `it`, `be`, `ch`, `jp`, `de`, `us`,
   `gb`, `ca` already answered 3.5.0 while **`fr` still answered 3.4.4**
-  (= 2026-12-28T23:19:25Z); fr/de/us/gb all read 3.5.0 by ~09:10Z, and one
-  mid-way `de` reply answered 3.4.4 again (the lookup is CDN-served, so a
-  single reply can be stale). `releaseDate` stayed per storefront (2026-12-11
-  in fr/de, 2026-11-23 elsewhere — first availability, never a version date).
+  (= 2026-12-28T23:19:25Z). The lookup is CDN-served and inconsistent: fr
+  answered 3.5.0 on three passes at ~09:10Z, then fr **and de** answered 3.4.4
+  again at 10:05Z while us/gb/ca stayed on 3.5.0 throughout — judge by several
+  storefronts over several passes. `releaseDate` stayed per storefront
+  (2026-12-11 in fr/de, 2026-11-23 elsewhere — first availability, never a
+  version date).
 - **Play**: `VisualTalk-3.5.0-3050000-universal-signed.aab` is on **closed
   testing (Alpha)**, rolled out (owner report, 2026-12-30) → `3050000` is
   **consumed** (a rebuilt AAB needs `3050100`). The public Play listing still

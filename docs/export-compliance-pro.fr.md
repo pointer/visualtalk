@@ -437,7 +437,7 @@ ci-dessous vient de la recherche publique sur les boutiques.
 
 | Champ | Valeur |
 | --- | --- |
-| `version` | **3.5.0** — es, it, be, ch, jp, de, us, gb, ca à la première vérification (05:00Z) ; **fr répondait encore 3.4.4** à 09:02Z, passé à 3.5.0 sur fr/de/us/gb vers 09:10Z. La propagation est par boutique et la recherche passe par un CDN — une réponse `de` intermédiaire a répondu 3.4.4 à nouveau, donc une réponse isolée peut être périmée |
+| `version` | **3.5.0** — es, it, be, ch, jp, de, us, gb, ca à la première vérification (05:00Z), alors que **fr répondait encore 3.4.4** à 09:02Z. La recherche passe par un CDN et n'est pas cohérente : fr a répondu 3.5.0 sur trois passages vers 09:10Z, puis fr et de ont répondu 3.4.4 à nouveau à 10:05Z, tandis que us/gb/ca sont restés sur 3.5.0 — juger sur plusieurs boutiques et plusieurs passages, jamais sur une seule réponse |
 | `currentVersionReleaseDate` | **2026-12-31T05:22:57Z** (toutes les boutiques qui répondent 3.5.0) |
 | `releaseDate` | 2026-12-11 pour fr/de (première disponibilité là-bas), 2026-11-23 ailleurs — jamais une date de version |
 | `sellerName` | **AHMED KATEB GHEMARI** — inchangé, toujours la personne physique ; la voie B de `apple-org-migration.md` reste le plan |

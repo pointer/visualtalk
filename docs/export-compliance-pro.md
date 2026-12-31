@@ -390,7 +390,7 @@ lookup:
 
 | Field | Value |
 | --- | --- |
-| `version` | **3.5.0** — es, it, be, ch, jp, de, us, gb, ca at the first check (05:00Z); **fr still answered 3.4.4** at 09:02Z, settled to 3.5.0 on fr/de/us/gb by ~09:10Z. Propagation is per storefront and the lookup is CDN-served — one mid-way `de` reply answered 3.4.4 again, so a single reply can be stale |
+| `version` | **3.5.0** — es, it, be, ch, jp, de, us, gb, ca at the first check (05:00Z), while **fr still answered 3.4.4** at 09:02Z. The lookup is CDN-served and inconsistent: fr answered 3.5.0 on three passes at ~09:10Z, then fr and de answered 3.4.4 again at 10:05Z, while us/gb/ca stayed on 3.5.0 throughout — judge by several storefronts over several passes, never by one reply |
 | `currentVersionReleaseDate` | **2026-12-31T05:22:57Z** (every storefront that answers 3.5.0) |
 | `releaseDate` | 2026-12-11 in fr/de (first availability there), 2026-11-23 elsewhere — never a version date |
 | `sellerName` | **AHMED KATEB GHEMARI** — unchanged, still the individual; `apple-org-migration.md` path B stays the plan |
