@@ -5,6 +5,16 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
+## [Unreleased]
+
+### Added
+
+- **A Website link in Settings → About.** The About box gained a **Website** row
+  (visualtalk.app — setup guide, downloads and privacy policy) that opens the
+  public site in the system browser. Until now the app carried no link to its own
+  website at all, so someone who installed it, had no meeting server configured
+  and opened Settings had nowhere to be sent for the setup guide.
+
 ## [3.5.0] - 2026-12-30
 
 ### Added

@@ -14,6 +14,13 @@ import { ServersSection } from "./settings/ServersSection";
 import E2eeProbePanel from "./E2eeProbePanel";
 import { PROBE_ENABLED } from "../lib/e2eeProbe";
 
+// The public site: setup guide, downloads, privacy policy. Same origin the
+// invite links use (HomeTab builds https://visualtalk.app/j/?room=…). Shown in
+// Settings → About so the app is never a dead end for someone who installed it
+// and does not know what a "bring your own server" client needs. Opened through
+// the opener plugin — the webview never navigates away from the app.
+const WEBSITE_URL = "https://visualtalk.app";
+
 export function SettingsPanel(props) {
   const { t, locale, changeLocale, availableLocales } = useI18n();
   const [activeSection, setActiveSection] = createSignal("profile");
@@ -233,6 +240,17 @@ export function SettingsPanel(props) {
       `App: VisualTalk\n` +
       `Identity: ${profile().identity || ""}\n`
     );
+
+  // Settings → About: open visualtalk.app in the system browser. Failure is
+  // quiet-ish (log + alert) but said out loud, like the mailto path above.
+  const openWebsite = async () => {
+    try {
+      await openUrl(WEBSITE_URL);
+    } catch (err) {
+      console.error("Failed to open website:", err);
+      alert(t("settings.websiteFailed"));
+    }
+  };
 
   // The organizer address that in-meeting reports are sent to. An empty
   // `report_email` means "use my profile email"; Rust resolves the same way in
@@ -754,12 +772,38 @@ export function SettingsPanel(props) {
 
 
 
+                  {/* Website — the only place in the app that links out to the
+                      public site. A fresh install has no meeting server and
+                      says so only under Settings → Servers, so the setup guide
+                      has to be one tap away from the About box too. */}
+                  <div class="pt-4 border-t border-gray-700">
+                    <button
+                      onClick={openWebsite}
+                      class="w-full flex items-center justify-between px-4 py-3 bg-[#0f0f0f] hover:bg-[#252525] border border-[#2a2a2a] rounded-lg transition-colors"
+                    >
+                      <div class="flex items-center gap-3 min-w-0">
+                        <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <circle cx="12" cy="12" r="9" stroke-width="2" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h18M12 3c2.4 2.4 3.75 5.4 3.75 9s-1.35 6.6-3.75 9c-2.4-2.4-3.75-5.4-3.75-9S9.6 5.4 12 3z" />
+                        </svg>
+                        <div class="text-left min-w-0">
+                          <p class="text-sm font-medium text-white">{t("settings.website")}</p>
+                          <p class="text-xs text-gray-500 truncate">visualtalk.app</p>
+                        </div>
+                      </div>
+                      <svg class="w-4 h-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                    <p class="mt-2 text-xs text-gray-600">{t("settings.websiteHint")}</p>
+                  </div>
+
                   {/* Contact Support — the publisher's address, so users can
                       reach whoever builds VisualTalk. Distinct from in-meeting
                       abuse reports, which go to the meeting organizer
                       (Settings → Profile) because the publisher never sees
                       meeting content and cannot moderate it. -->}
-                  <div class="pt-4 border-t border-gray-700">
+                  <div class="pt-2">
                     <button
                       onClick={openSupportEmail}
                       class="w-full flex items-center justify-between px-4 py-3 bg-[#0f0f0f] hover:bg-[#252525] border border-[#2a2a2a] rounded-lg transition-colors"
