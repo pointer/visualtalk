@@ -148,12 +148,26 @@ prints what would happen on this PC and `… run` does it: an operational VPN
 tunnel → Path B; none → it offers Tailscale (interactive default) or WireGuard
 (the unattended default — no account, no browser sign-in), installs Docker if
 missing, writes `docker/.env` for the private path (`LIVEKIT_BIND_ADDR=0.0.0.0`,
-`LIVEKIT_NODE_IP=<VPN address>`), starts and verifies the stack, installs the
-VisualTalk desktop app, and prints the phone handout (the steps no script can
-run for a guest). **Nothing asks for the two addresses any more:** the VPN's
+`LIVEKIT_NODE_IP=<VPN address>`), **restarts the stack when it is already
+running** (`livekit-local.py restart` = `up --force-recreate`, so the new
+address actually reaches the server; the profiles a running stack was started
+with — `--recording`, `--messaging`, `--issuer` — are re-applied, because both
+verbs pass `--remove-orphans` and naming only the defaults would delete a live
+egress container), starts it otherwise, verifies it, prints the three values to
+paste into VisualTalk (the same `LIVEKIT_URL=ws://<VPN address>:7880` /
+`KEY` / `SECRET` block `creds` prints), installs the VisualTalk desktop app, and
+prints the phone handout (the steps no script can run for a guest). **When it
+cannot do its part** — `docker/.env` not writable, restart failed — it prints the
+how-to's by-hand route instead of stopping silently: both `docker/.env` keys, the
+restart command, the `ws://<address>:7880` URL for the app and "create new
+invitations". **Nothing asks for the two addresses any more:** the VPN's
 assigned IP is read from the tunnel itself, and the WireGuard endpoint (public
 IP) is detected — router UPnP, then STUN, then HTTPS echo — with admin rights
 also covering the tunnel start, the firewall rules and the UPnP port forward.
+`livekit-local.py creds` prints the advertised address as `LIVEKIT_URL` once
+`LIVEKIT_BIND_ADDR`/`LIVEKIT_NODE_IP` are set (loopback stacks keep printing
+`ws://localhost:7880`): the app's URL is embedded in every invitation, so
+`localhost` there mints links no phone can open.
 
 ---
 
@@ -264,6 +278,17 @@ python3 scripts/onprem-wireguard.py revoke --name guest-2   # wg syncconf — no
   interface's address — `wg.exe` is also looked for in the WireGuard app's
   folder on Windows, where it is not on PATH) and OpenVPN (tun/tap) are probed;
   the address assigned to this PC becomes `LIVEKIT_NODE_IP` automatically.
+- **The wizard configures Docker and restarts the server itself.** `docker ps`
+  decides: a running `visualtalk-livekit` gets `livekit-local.py restart` (so
+  `LIVEKIT_NODE_IP`/`LIVEKIT_BIND_ADDR` reach it), a stopped stack gets `up`,
+  and the profiles of whatever is running (`--recording` for
+  `visualtalk-egress`, `--messaging` for `visualtalk-mailpit`, `--issuer` for
+  `visualtalk-guest-token-issuer`) are passed again so `--remove-orphans` does
+  not delete them. The app itself has no CLI: the wizard prints the
+  `LIVEKIT_URL`/`KEY`/`SECRET` block with the VPN address (and `creds` prints
+  the same once the two keys are in `docker/.env`). If the write or the restart
+  fails, the wizard prints the how-to's by-hand route — the same paragraph the
+  guide keeps for users who are not running it.
 - **Never commit `onprem-artifacts/`:** the profiles hold private keys (gitignored).
 
 ---

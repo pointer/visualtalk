@@ -187,6 +187,13 @@ Notes:
   selects all three), and it never touches `docker/recordings/`; `creds` and
   `status` start nothing, and both will create `docker/.env` (with a random key
   pair) and `docker/recordings/` on a fresh clone.
+- `creds` prints `LIVEKIT_URL` with the address the server advertises once the
+  stack is published (`LIVEKIT_BIND_ADDR` and `LIVEKIT_NODE_IP` both
+  non-loopback) **and the server answers on it** — the app's server URL is
+  copied into every invitation it mints, so `localhost` there is a link no phone
+  can open. Loopback stacks, and an address that does not answer from this
+  computer (a stale `LIVEKIT_NODE_IP` from another network), print
+  `ws://localhost:<port>`; the stale case adds a warning naming the address.
 - The wrapper validates `.env` before starting: empty credentials, a secret
   shorter than 32 characters, `:`/`#` inside a credential (they are parsed as
   YAML `key: secret`), and the "exposed to the LAN but advertising 127.0.0.1"

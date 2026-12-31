@@ -435,6 +435,38 @@ def load_env():
         os.environ[k] = v
 
 
+def creds_url_host(vals, port=7880, reachable=None):
+    """The host to print in LIVEKIT_URL, warning when the address is stale.
+
+    The printed block is pasted into the app's Add a server dialog, and the
+    app's server URL is embedded in every invitation it mints: ws://localhost
+    would produce links no phone can open. Once the stack is published for
+    remote guests - `LIVEKIT_BIND_ADDR=0.0.0.0` plus `LIVEKIT_NODE_IP=<the VPN
+    address>`, which scripts/onprem-install.py writes and the how-to tells you
+    to write by hand - the address the server advertises is the one the app
+    must use. Loopback-only stacks (the default) keep printing localhost.
+
+    The advertised address is only printed when the server actually answers
+    there: `docker/.env` outlives the network it was written for (a Wi-Fi or
+    VPN address from another place, measured on 2026-12-31 - `creds` printed
+    172.16.0.14, which this computer could not reach at all), and a URL that
+    times out is worse than localhost plus a sentence saying why.
+    """
+    loopback = ("", "127.0.0.1", "localhost")
+    bind = (vals.get("LIVEKIT_BIND_ADDR") or "127.0.0.1").strip()
+    node = (vals.get("LIVEKIT_NODE_IP") or "127.0.0.1").strip()
+    if bind in loopback or node in loopback:
+        return "localhost"
+    probe = reachable or (lambda host: _port_open(host, int(port)))
+    if probe(node):
+        return node
+    warn(f"LIVEKIT_NODE_IP={node} does not answer from this computer (the stack is "
+         f"stopped, or that address belongs to another network) - printing "
+         f"ws://localhost:{port}; fix LIVEKIT_NODE_IP and restart before inviting "
+         "phones: their invitations copy this URL")
+    return "localhost"
+
+
 def cmd_creds(args):
     # Same reason as cmd_status: on a fresh clone there is nothing to read yet,
     # and the documented behaviour is that asking for the credentials creates
@@ -450,9 +482,10 @@ def cmd_creds(args):
     # to "which URL for a phone" belongs in the guide, not in this output.
     # No NODE_IP/bind checks here: validate_env() in `up` and the `smoke`
     # reachability probe still enforce them.
+    host = creds_url_host(vals, port)
     lines = [
         "docker/.env:",
-        f"LIVEKIT_URL=ws://localhost:{port}",
+        f"LIVEKIT_URL=ws://{host}:{port}",
         f"LIVEKIT_API_KEY={vals.get('LIVEKIT_API_KEY')}",
         f"LIVEKIT_API_SECRET={vals.get('LIVEKIT_API_SECRET')}",
     ]

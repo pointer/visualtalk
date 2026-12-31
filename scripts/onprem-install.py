@@ -30,9 +30,15 @@ The decision tree
      plan from scripts/onprem-path-a-publish.py and stop: publishing is DNS +
      Caddy + port forwards + TURN, not a yes/no the script can carry alone
   4. then, for the chosen path               -> Docker (install if missing),
-     docker/.env written for the path, stack started via
-     scripts/livekit-local.py, verified with the path script, desktop app
-     installed from the latest GitHub release, phone handout printed
+     docker/.env written for the path (LIVEKIT_BIND_ADDR=0.0.0.0 +
+     LIVEKIT_NODE_IP=<the VPN's address>), the stack started — or RESTARTED
+     when it is already running, keeping the profiles it was started with, so
+     the new address reaches the server — verified with the path script, the
+     three values to paste into VisualTalk printed, desktop app installed from
+     the latest GitHub release, phone handout printed. When docker/.env or the
+     restart cannot be done, the script prints the how-to's by-hand route
+     (LIVEKIT_NODE_IP + LIVEKIT_BIND_ADDR=0.0.0.0, restart the server, ws://
+     URL in the app, new invitations) instead of failing silently.
 
 Nobody at the console (run with administrator/root rights)
 ----------------------------------------------------------
@@ -125,6 +131,15 @@ ENV_FILE = DOCKER_DIR / ".env"
 
 LIVEKIT_PORT = 7880
 WG_PORT = 51820
+# Container names the stack is known by (scripts/livekit-local.py keeps the same
+# constants). Probed with `docker ps` to decide between `up` and `restart`, and
+# to keep the opt-in profiles a running stack was started with.
+SERVER_CONTAINER = "visualtalk-livekit"
+PROFILE_CONTAINERS = (
+    ("--recording", "visualtalk-egress"),
+    ("--messaging", "visualtalk-mailpit"),
+    ("--issuer", "visualtalk-guest-token-issuer"),
+)
 WG_SERVER_ADDR = "10.44.0.1"
 WG_CLIENT_ADDR = "10.44.0.2"
 WG_SUBNET = "10.44.0.0/24"
@@ -1209,8 +1224,12 @@ def set_env_value(path: pathlib.Path, key: str, value: str) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def prepare_env(runner: Runner, updates: dict[str, str]) -> None:
-    """Create docker/.env (fresh keys) when missing, then apply the path's values."""
+def prepare_env(runner: Runner, updates: dict[str, str]) -> bool:
+    """Create docker/.env (fresh keys) when missing, then apply the path's values.
+
+    False when the file could not be written, so the caller can print the
+    by-hand instructions from the how-to instead of claiming it worked.
+    """
     if not ENV_FILE.is_file():
         if runner.dry_run:
             print(f"    would create {ENV_FILE} (livekit-local.py ensure_env: fresh API key pair)")
@@ -1218,19 +1237,80 @@ def prepare_env(runner: Runner, updates: dict[str, str]) -> None:
             module = load_livekit_local()
             if module is None:
                 say(FAIL, f"could not load {SCRIPTS / 'livekit-local.py'}")
-                return
-            module.ensure_env()
+                return False
+            try:
+                module.ensure_env()
+            except (OSError, SystemExit) as error:
+                say(FAIL, f"could not create {ENV_FILE}: {error}")
+                return False
     for key, value in updates.items():
         if runner.dry_run:
             print(f"    would set {key}={value} in {ENV_FILE}")
         else:
-            set_env_value(ENV_FILE, key, value)
+            try:
+                set_env_value(ENV_FILE, key, value)
+            except OSError as error:
+                say(FAIL, f"could not write {key} to {ENV_FILE}: {error}")
+                return False
     applied = ", ".join(f"{key}={value}" for key, value in updates.items())
     say(PASS, f"docker/.env configured: {applied}")
+    return True
 
 
-def start_stack(runner: Runner) -> int:
-    return runner.mutate([sys.executable, str(SCRIPTS / "livekit-local.py"), "up"], timeout=600)
+def docker_container_names(runner: Runner) -> list[str]:
+    """Names of the containers Docker is running right now (empty on any error)."""
+    result = runner.probe(["docker", "ps", "--format", "{{.Names}}"])
+    if result.returncode != 0:
+        return []
+    return [line.strip() for line in result.out.splitlines() if line.strip()]
+
+
+def stack_plan(names: list[str]) -> tuple[str, list[str]]:
+    """`restart` when the stack is already up, `up` when it is not — plus the
+    profiles it was started with.
+
+    `restart` (livekit-local.py) is `up --force-recreate`, which is what makes a
+    changed LIVEKIT_NODE_IP / LIVEKIT_BIND_ADDR reach the running server: the
+    how-to's own by-hand route says "restart the server" for exactly that
+    reason. And because both verbs pass `--remove-orphans`, naming only the
+    default services would DELETE a running egress / mailpit / issuer container:
+    someone who followed the how-to (`up --recording`) and then ran this wizard
+    would lose recording. Re-apply whatever is running.
+    """
+    verb = "restart" if SERVER_CONTAINER in names else "up"
+    return verb, [flag for flag, container in PROFILE_CONTAINERS if container in names]
+
+
+def start_stack(runner: Runner, verb: str, profiles: list[str]) -> int:
+    argv = [sys.executable, str(SCRIPTS / "livekit-local.py"), verb, *profiles]
+    return runner.mutate(argv, timeout=600)
+
+
+def manual_vpn_setup_lines(address: str, port: int) -> list[str]:
+    """The how-to paragraph, as steps, for when the script could not do it.
+
+    Same words as the guide ("Already running a VPN on the server computer? ...
+    put it in LIVEKIT_NODE_IP with LIVEKIT_BIND_ADDR=0.0.0.0 in docker/.env,
+    restart the server, use ws://<that address>:7880 in the app, and create new
+    invitations") so a user who is sent here finds the same route on the page.
+    """
+    return [
+        "do it by hand instead:",
+        "  1. in docker/.env, set:",
+        "        LIVEKIT_BIND_ADDR=0.0.0.0",
+        f"        LIVEKIT_NODE_IP={address}",
+        "  2. restart the server:  python3 scripts/livekit-local.py restart",
+        f"  3. in VisualTalk: Settings -> Servers -> Add Server, URL ws://{address}:{port}",
+        "     (paste the block printed here, or run: python3 scripts/livekit-local.py creds --copy)",
+        "  4. create NEW invitations - links already sent keep the old address",
+        "  the guest's phone must be on the same VPN, switched on before the invitation",
+    ]
+
+
+def print_manual_vpn_setup(address: str, port: int) -> None:
+    print()
+    for line in manual_vpn_setup_lines(address, port):
+        print(f"  {line}")
 
 
 def run_path_script(runner: Runner, script: str, *arguments: str) -> int:
@@ -1534,9 +1614,14 @@ def print_summary(vpn: Vpn | None, address: str, server_url: str,
     step("ready")
     say(PASS, f"LiveKit server: {server_url}")
     if values.get("LIVEKIT_API_KEY"):
-        say(PASS, f"Settings -> LiveKit: URL {server_url}")
-        print(f"      API key    : {values.get('LIVEKIT_API_KEY')}")
-        print(f"      API secret : {values.get('LIVEKIT_API_SECRET', '')}")
+        # The same three-line block `livekit-local.py creds` prints, with the
+        # VPN address as the URL: the app's server URL ends up inside every
+        # invitation, so ws://localhost would mint links no phone can open.
+        say(PASS, "VisualTalk -> Settings -> Servers -> Add Server; paste this block into any field:")
+        print(f"      LIVEKIT_URL={server_url}")
+        print(f"      LIVEKIT_API_KEY={values.get('LIVEKIT_API_KEY')}")
+        print(f"      LIVEKIT_API_SECRET={values.get('LIVEKIT_API_SECRET', '')}")
+        print("      (the same block as: python3 scripts/livekit-local.py creds --copy)")
     else:
         say(WARN, "no docker/.env yet — the API key/secret appear after the first 'up'")
     warning = tailscale_address_warning(address)
@@ -1613,13 +1698,22 @@ def cmd_run(args) -> int:
     if not address:
         say(FAIL, "no VPN address to configure — pass --address <this PC's VPN address>")
         return 1
-    prepare_env(runner, {
+    verb, profiles = stack_plan(docker_container_names(runner))
+    if not prepare_env(runner, {
         "LIVEKIT_BIND_ADDR": "0.0.0.0",
         "LIVEKIT_NODE_IP": address,
         "LIVEKIT_PORT": str(args.port),
-    })
-    if start_stack(runner) != 0:
+    }):
+        say(FAIL, "docker/.env could not be configured from here")
+        print_manual_vpn_setup(address, args.port)
+        return 1
+    if verb == "restart":
+        say(PASS, "the stack is already running — restarting it so the new address is used")
+    if profiles:
+        say(PASS, f"keeping the profiles the stack was started with: {' '.join(profiles)}")
+    if start_stack(runner, verb, profiles) != 0:
         say(FAIL, "the stack did not start — see the docker output above")
+        print_manual_vpn_setup(address, args.port)
         return 1
     server_url = f"ws://{address}:{args.port}"
     if run_path_script(runner, "onprem-path-b-vpn.py", "check", server_url) != 0 and not runner.dry_run:
@@ -1645,7 +1739,7 @@ def cmd_run(args) -> int:
     if runner.dry_run:
         print("DRY RUN: nothing was changed.")
     else:
-        print("READY: start a meeting in VisualTalk (Settings -> LiveKit must match the URL above).")
+        print("READY: start a meeting in VisualTalk (Settings -> Servers must hold the URL above).")
     return 0
 
 
@@ -1675,6 +1769,55 @@ def cmd_selftest(_args) -> int:
               and "# comment" in text and "127.0.0.1" not in text)
         check("env: append adds a new key", "LIVEKIT_BIND_ADDR=0.0.0.0" in text)
         check("env: read_env round-trips", read_env(env).get("LIVEKIT_PORT") == "7880")
+
+    # ── the by-hand route the script falls back to, and what the stack gets ──
+    check("stack: a running server is restarted, not started",
+          stack_plan([SERVER_CONTAINER])[0] == "restart")
+    check("stack: nothing running gets `up`", stack_plan([])[0] == "up")
+    check("stack: profiles that are running are kept",
+          stack_plan([SERVER_CONTAINER, "visualtalk-egress"])[1] == ["--recording"]
+          and stack_plan([SERVER_CONTAINER, "visualtalk-egress",
+                          "visualtalk-mailpit"])[1] == ["--recording", "--messaging"])
+
+    class DockerRunner:
+        """Only `docker ps` answers: one running stack with recording."""
+
+        def probe(self, argv, **_kwargs):
+            if argv[:2] == ["docker", "ps"]:
+                return Result(0, "visualtalk-livekit\nvisualtalk-egress\n", "")
+            return Result(1, "", "")
+
+    check("docker: ps output decides restart and keeps the recording profile",
+          stack_plan(docker_container_names(DockerRunner())) == ("restart", ["--recording"]))
+
+    manual = "\n".join(manual_vpn_setup_lines("10.44.0.1", 7880))
+    check("fallback: the by-hand route names both env keys, the restart and the app URL",
+          "LIVEKIT_NODE_IP=10.44.0.1" in manual and "LIVEKIT_BIND_ADDR=0.0.0.0" in manual
+          and "livekit-local.py restart" in manual and "ws://10.44.0.1:7880" in manual)
+
+    local = load_livekit_local()
+    answers = lambda _host: True
+    check("creds: a loopback stack prints localhost",
+          local is not None and local.creds_url_host({}) == "localhost"
+          and local.creds_url_host({"LIVEKIT_NODE_IP": "127.0.0.1"},
+                                   reachable=answers) == "localhost")
+    check("creds: a published stack prints the advertised address it answers on",
+          local is not None
+          and local.creds_url_host({"LIVEKIT_BIND_ADDR": "0.0.0.0",
+                                    "LIVEKIT_NODE_IP": "10.44.0.1"},
+                                   reachable=answers) == "10.44.0.1"
+          and local.creds_url_host({"LIVEKIT_BIND_ADDR": "0.0.0.0",
+                                    "LIVEKIT_NODE_IP": "100.90.200.50"},
+                                   reachable=answers) == "100.90.200.50")
+    stale = io.StringIO()
+    stale_host = None
+    if local is not None:
+        with contextlib.redirect_stderr(stale):
+            stale_host = local.creds_url_host(
+                {"LIVEKIT_BIND_ADDR": "0.0.0.0", "LIVEKIT_NODE_IP": "172.16.0.14"},
+                reachable=lambda _host: False)
+    check("creds: an address that does not answer falls back to localhost, with a warning",
+          stale_host == "localhost" and "172.16.0.14" in stale.getvalue())
 
     assets = [
         Asset("visualtalk_3.4.3_aarch64.dmg", "u", 1, ""),

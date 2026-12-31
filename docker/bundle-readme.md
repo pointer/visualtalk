@@ -52,8 +52,10 @@ Without recording (signalling + media only): `python3 scripts/livekit-local.py u
 
 Phones/tablets on your Wi-Fi: set `LIVEKIT_BIND_ADDR=0.0.0.0` and
 `LIVEKIT_NODE_IP=<this machine's LAN IP>` in `docker/.env`, then
-`python3 scripts/livekit-local.py restart`, and use `ws://<that IP>:7880` in the
-app.
+`python3 scripts/livekit-local.py restart`. `creds` then prints
+`ws://<that IP>:7880` as the address, because the app's server address ends up
+inside every invitation it creates — `ws://localhost` would be a link no phone
+can open.
 
 Prove it end to end: `python3 scripts/livekit-local.py smoke --recording`.
 
@@ -135,18 +137,22 @@ join the same private network first; pick one:
 - **WireGuard (no account, one profile per phone).** Create a tunnel with
   `10.44.0.1/24` and `ListenPort = 51820`, one peer per phone (`10.44.0.2`,
   `.3`, …), forward `51820/udp` on the router, and set
-  `LIVEKIT_BIND_ADDR=0.0.0.0` / `LIVEKIT_NODE_IP=10.44.0.1`. Each phone imports
-  its own profile in the WireGuard app and switches it on. Server address:
-  `ws://10.44.0.1:7880` (the app will call that a local address — it is; the
-  warning is about the address, not the tunnel).
+  `LIVEKIT_BIND_ADDR=0.0.0.0` / `LIVEKIT_NODE_IP=10.44.0.1` in `docker/.env`.
+  Each phone imports its own profile in the WireGuard app and switches it on.
+  Server address: `ws://10.44.0.1:7880` (the app will call that a local address
+  — it is; the warning is about the address, not the tunnel).
 - **Tailscale (fallback — no router setup).** Use it when you cannot forward a
   port on your router, or your connection is behind CGNAT. Install Tailscale on
   this computer and sign in; note its `100.x.y.z` address. Set
   `LIVEKIT_BIND_ADDR=0.0.0.0` and `LIVEKIT_NODE_IP=<that 100.x address>` in
-  `docker/.env`, then `python3 scripts/livekit-local.py restart`. The guest
-  installs Tailscale on the phone, signs in with the **same account**, switches
-  it on, and only then taps the invitation. Server address in the app:
-  `ws://<100.x address>:7880`.
+  `docker/.env`. The guest installs Tailscale on the phone, signs in with the
+  **same account**, switches it on, and only then taps the invitation. Server
+  address in the app: `ws://<100.x address>:7880`.
+
+Either way, once the tunnel address is in `docker/.env`:
+`python3 scripts/livekit-local.py restart` (the server must be restarted to use
+it) and then `python3 scripts/livekit-local.py creds --copy` — it prints and
+copies that address as `LIVEKIT_URL`, ready to paste into **Add a server**.
 - **Publishing instead:** a public hostname, a certificate, a reverse proxy and
   a TURN relay — see `docs/on-prem-livekit-remote-guests.md` in the repository.
 
@@ -154,9 +160,11 @@ Invitations carry the server address inside them: after any change above, create
 **new** invitations. iPhone and iPad need VisualTalk 3.4.4 or later to join a
 `ws://` tunnel address; the current Android build accepts only `wss://`.
 
-The helper scripts that automate the WireGuard peer list
-(`scripts/onprem-install.py`, `scripts/onprem-wireguard.py`) live in the source
-repository, not in this zip.
+The helper scripts that automate all of this — reading a running VPN's address
+(or installing WireGuard), writing `docker/.env`, restarting the server, the
+WireGuard peer list — live in the source repository, not in this zip:
+`python3 scripts/onprem-install.py run --yes` (administrator) and
+`scripts/onprem-wireguard.py`.
 
 ## What is in the box
 
