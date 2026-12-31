@@ -10,10 +10,13 @@ bring-your-own-server; this bundle is that server, ready to run.
   Desktop on macOS/Windows, docker.io + compose plugin on Linux. Use a current
   Docker Desktop: LAN mode needs Compose ≥ 2.24.4, and a 2023-era release may
   not start at all on a current Windows.
-- Python 3. **On Windows type `python` wherever these instructions say
-  `python3`** — `python3` there is a Microsoft Store shortcut, not Python, and
-  it answers "Python was not found". Open a new terminal after installing
-  Docker so that `docker` is on your `PATH`.
+- **Python 3.9 or later**, standard library only: there is nothing to
+  `pip install` and **no virtual environment is needed** (`python3 -m venv` is
+  not a step). An older interpreter stops with one line naming the version
+  instead of a traceback. **On Windows type `python` wherever these
+  instructions say `python3`** — `python3` there is a Microsoft Store
+  shortcut, not Python, and it answers "Python was not found". Open a new
+  terminal after installing Docker so that `docker` is on your `PATH`.
 - Optional: the `lk` CLI and `ffprobe`, used by the `smoke` end-to-end check.
   `lk` on Windows/Linux: download `lk_<version>_windows_amd64.zip` from the
   [livekit-cli releases](https://github.com/livekit/livekit-cli/releases) and put
@@ -103,6 +106,11 @@ password: never paste it into chats, screenshots or emails.
 
 - On Windows, `python3 scripts\livekit-local.py …` says "Python was not found" →
   use `python` instead of `python3`.
+- `livekit-local.py needs Python 3.9 or later - you are running …` → install a
+  current Python 3 from <https://www.python.org/downloads/> and open a new
+  terminal (macOS's built-in `python3` is already 3.9, so this is an old
+  distro or an old Windows install). Do not reach for `pip` or a virtual
+  environment: the message already says why there is nothing to install.
 - `'docker' was not found on PATH` → Docker Desktop is not running, or this
   terminal was opened before you installed it. Start Docker Desktop, then open a
   new terminal.

@@ -316,6 +316,13 @@ Path-specific twins in Python, when you want the same ladder without `cargo`:
 `python3 scripts/onprem-path-b-vpn.py check ws://172.16.0.x:7880` (private
 address — reads the stack's `LIVEKIT_NODE_IP` / `LIVEKIT_BIND_ADDR`).
 
+Every Python helper here (and `scripts/livekit-local.py` in the server zip) is
+**standard library only and needs Python 3.9 or later** — nothing to `pip
+install`, no virtual environment; an older interpreter stops with one line
+naming the version (`if sys.version_info < (3, 9)` at the top of each script).
+macOS's stock `python3` is 3.9 already; on Windows the command is `python`, not
+`python3` (a Microsoft Store stub).
+
 The manual ladder, if you prefer to walk it yourself:
 
 Run these in order; each answers a specific layer of the N-T-P-T ladder.

@@ -92,6 +92,22 @@ import xml.etree.ElementTree as ET
 
 from xml.sax.saxutils import escape as xml_escape
 
+# Python 3.9+ only. Standard library only, so there is nothing to `pip install`
+# and no virtual environment is needed; but an older interpreter would fail on
+# a traceback (`str.removesuffix` in repo_slug) instead of this sentence. The
+# message is ASCII on purpose: it runs before the console-encoding fix below,
+# and Windows consoles default to cp1252.
+if sys.version_info < (3, 9):
+    sys.exit(
+        f"onprem-install.py needs Python 3.9 or later - you are running "
+        f"{sys.version_info[0]}.{sys.version_info[1]}.{sys.version_info[2]}. "
+        "Install Python 3 from https://www.python.org/downloads/ and run the "
+        "command again (on Windows type `python`, not `python3`: that one is "
+        "a Microsoft Store shortcut and answers \"Python was not found\"). "
+        "Nothing to install with pip and no virtual environment is needed: "
+        "this script uses only the standard library."
+    )
+
 # Windows consoles default to a legacy code page (cp1252), which cannot encode
 # the ✓/▲/✗ markers below: on the first Windows run of this script the very
 # first say(PASS, ...) raised UnicodeEncodeError before a single check ran -

@@ -404,7 +404,7 @@ lookup:
 3. **The §5 copy triggers ran and were published the same day.**
    `site/how-to/index.html` and `site/how-to/fr/index.html` (visible prose **and**
    JSON-LD step 1) plus `site/llms.txt` §iOS now say 3.5.0 / 2026-12-31; the
-   how-to links `visualtalk-server-3.5.0.zip` (`cad300bab951…`), the 3.4.4 zip is
+   how-to links `visualtalk-server-3.5.0.zip` (`6c1cc4978777…`), the 3.4.4 zip is
    gone, and the downloads page was regenerated for the tag
    (`build-downloads-page.py --tag v3.5.0`, 9 desktop assets + the server zip).
    `pnpm cf:site` ran; the **live** pages were fetched afterwards (how-to EN+FR

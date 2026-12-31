@@ -454,7 +454,7 @@ ci-dessous vient de la recherche publique sur les boutiques.
    même.** `site/how-to/index.html` et `site/how-to/fr/index.html` (texte
    visible **et** étape 1 du JSON-LD) ainsi que `site/llms.txt` §iOS indiquent
    3.5.0 / 2026-12-31 ; le how-to pointe vers `visualtalk-server-3.5.0.zip`
-   (`cad300bab951…`), le zip 3.4.4 a disparu, et la page Téléchargements a été
+   (`6c1cc4978777…`), le zip 3.4.4 a disparu, et la page Téléchargements a été
    régénérée pour le tag (`build-downloads-page.py --tag v3.5.0`, 9 actifs
    bureau + le zip serveur). `pnpm cf:site` a tourné ; les pages **en ligne**
    ont été récupérées ensuite (how-to EN+FR texte + JSON-LD, `llms.txt`,

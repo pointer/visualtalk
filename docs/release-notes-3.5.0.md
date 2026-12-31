@@ -26,7 +26,7 @@ approved 2026-12-31). Verified from outside, not from the Console:
   production-access application (filed 2026-12-23) is still **in review**.
 - **§5 copy triggers DONE and published the same day** — the how-to pair (prose
   **and** JSON-LD step 1) + `llms.txt` now say 3.5.0 / 2026-12-31; the
-  server-stack zip is `visualtalk-server-3.5.0.zip` (`cad300bab951…`), the 3.4.4
+  server-stack zip is `visualtalk-server-3.5.0.zip` (`6c1cc4978777…`), the 3.4.4
   zip is deleted, the how-to links the 3.5.0 zip, the downloads page was
   regenerated for `v3.5.0`; `pnpm cf:site` ran and the **live** pages were
   fetched (both how-to languages, `llms.txt`, `/downloads/`, live zip SHA-256 =
@@ -362,8 +362,10 @@ below fired and were verified **live** the same day:
   feature floor for the tunnel address, which is correct and was left alone.
 - ~~**Server stack zip** → `visualtalk-server-3.5.0.zip`, how-to links, downloads
   page `--tag v3.5.0`, remove the 3.4.4 zip, `pnpm cf:site`, verify the live
-  hash~~ — done: `site/downloads/visualtalk-server-3.5.0.zip` (54,691 B,
-  `cad300bab95120b66d17099222ec22056ae5781fe8127d2dc8a466c602e7ef1c`, 14 entries),
+  hash~~ — done: `site/downloads/visualtalk-server-3.5.0.zip` (55,300 B,
+  `6c1cc4978777af08f85faef34962b7f94ff36575ada1d85457a2eda2ea523f15`, 14 entries;
+  rebuilt later the same day with the Python-prerequisite line in its README,
+  hence the hash change from `cad300bab951…`),
   `site/downloads/visualtalk-server-3.4.4.zip` deleted, downloads page
   regenerated for `v3.5.0` (9 desktop assets + the server zip; its
   `aarch64.dmg` digest `08ea85b8…` is the recovered CI asset from §3.1), live
