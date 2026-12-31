@@ -313,13 +313,5 @@ current it is.
 
 15. CONTACT
 
-Miradata \
-12 rue Jacques Catric \
-93260 Les Lilas \
-France
-
-RCS Bobigny 849 735 311 \
-VAT FR64849735311 \
+Miradata
 Email: support@visualtalk.app
-
-
