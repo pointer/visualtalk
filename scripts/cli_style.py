@@ -270,6 +270,7 @@ def step(title: str, *, stream=None) -> None:
     match = STEP_RE.match(title)
     if match:
         number, total, name = match.groups()
+        name = name[:1].upper() + name[1:]   # "this machine" -> "This machine"
         head = paint(f"Step {number}/{total}", BOLD, CYAN, stream=stream)
         print(f"  {head} {paint('·', DIM, stream=stream)} "
               f"{paint(name, BOLD, stream=stream)}", file=stream)
