@@ -1309,12 +1309,12 @@ def start_stack(runner: Runner, verb: str, profiles: list[str]) -> int:
 
 
 def manual_vpn_setup_lines(address: str, port: int) -> list[str]:
-    """The how-to paragraph, as steps, for when the script could not do it.
+    """The how-to list, as steps, for when the script could not do it.
 
-    Same words as the guide ("Already running a VPN on the server computer? ...
-    put it in LIVEKIT_NODE_IP with LIVEKIT_BIND_ADDR=0.0.0.0 in docker/.env,
-    restart the server, use ws://<that address>:7880 in the app, and create new
-    invitations") so a user who is sent here finds the same route on the page.
+    Same four steps as the guide's list under "Already running a VPN on the
+    server computer? Then install nothing." (docker/.env keys → restart the
+    server → ws://<address>:7880 in the app, new invitations → the guest's phone
+    on the same VPN), so a user who is sent here finds the same route on the page.
     """
     return [
         "do it by hand instead:",
