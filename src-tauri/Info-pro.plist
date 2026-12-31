@@ -35,6 +35,10 @@
     <key>CFBundleDisplayName</key>
     <string>VisualTalk Pro</string>
 
+    <!-- Publisher, same as the CE plist: shown in Finder / Get Info. -->
+    <key>NSHumanReadableCopyright</key>
+    <string>© 2026 Miradata</string>
+
     <!-- iOS only; inert on macOS. Keeps the meeting audio session alive when
          the app is backgrounded or the screen locks. -->
     <key>UIBackgroundModes</key>

@@ -333,6 +333,8 @@
   "settings.recordings.changeFailed": "No se pudo cambiar la carpeta de grabaciones",
   "settings.aboutTitle": "Acerca de VisualTalk",
   "settings.appVersion": "Versión de la aplicación",
+  "settings.publisher": "Publicado por",
+  "settings.publisherValue": "Miradata, Francia",
   "settings.buildDate": "Fecha de compilación",
   "settings.licenseAgreement": "Acuerdo de licencia",
   "settings.licenseDesc": "Ver EULA y términos de licencia",

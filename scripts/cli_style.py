@@ -36,7 +36,7 @@ import sys
 # ── the publisher line every script prints (one place to change it) ─────────
 
 PUBLISHER = "Miradata"
-PUBLISHER_LINE = "Published by Miradata, RCS Bobigny 849 735 311, France."
+PUBLISHER_LINE = "Published by Miradata, France."
 SUPPORT_EMAIL = "support@visualtalk.app"
 
 # ── palette: 16 names + bold/dim, nothing that fights a light theme ─────────

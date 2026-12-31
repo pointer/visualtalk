@@ -125,7 +125,7 @@ export function LicenseScreen(props) {
       </div>
 
       <div class="flex items-center justify-between text-[10px] text-gray-500 pt-2 border-t border-[#2a2a2a]">
-        <span>{"\u00A9 2026 VisualTalk. All rights reserved."}</span>
+        <span>{"\u00A9 2026 Miradata \u00B7 Published by Miradata, France."}</span>
         <span>v{props.version || "3.3.42"}</span>
       </div>
     </div>

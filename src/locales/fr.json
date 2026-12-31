@@ -333,6 +333,8 @@
   "settings.recordings.changeFailed": "Impossible de modifier le dossier des enregistrements",
   "settings.aboutTitle": "À propos de VisualTalk",
   "settings.appVersion": "Version de l'application",
+  "settings.publisher": "Éditeur",
+  "settings.publisherValue": "Miradata, France",
   "settings.buildDate": "Date de compilation",
   "settings.licenseAgreement": "Contrat de licence",
   "settings.licenseDesc": "Voir le CLUF et les conditions de licence",

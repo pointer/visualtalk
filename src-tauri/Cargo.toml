@@ -2,7 +2,7 @@
 name = "visualtalk"
 version = "3.5.0"
 description = "Video-conferencing Tauri App"
-authors = ["katebg@yahoo.com"]
+authors = ["Miradata <support@visualtalk.app>"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

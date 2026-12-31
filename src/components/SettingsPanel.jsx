@@ -728,6 +728,14 @@ export function SettingsPanel(props) {
                     <p class="text-lg font-medium">{appVersion() || "—"}</p>
                   </div>
 
+                  {/* Publisher — who builds and ships this app. Same name as the
+                      EULA/PRIVACY "Licensor" and the site footer; the store
+                      seller name is a console field until the org migration. */}
+                  <div>
+                    <p class="text-sm text-gray-400">{t("settings.publisher")}</p>
+                    <p class="text-lg font-medium">{t("settings.publisherValue")}</p>
+                  </div>
+
                   {/* Language Selector */}
                   <div class="space-y-2">
                     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t("settings.language")}</p>

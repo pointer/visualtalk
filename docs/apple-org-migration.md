@@ -159,7 +159,7 @@ resubmitting as a person.
 | D-U-N-S | Legal name **and** registered address must match the entity exactly as on the Kbis | If D&B holds a different form of the name than the Kbis does (with or without the legal-form suffix), or the address is formatted differently, enrolment fails the match. Correct it with D&B first (free update, allow 5–30 days) |
 | Kbis | Recent `extrait RCS`, ideally under 3 months, showing name, SIREN, registered office and the président | `docs/kBis.pdf` is local-only and gitignored — keep it out of the repo |
 | Authority | The person enrolling must be able to bind the entity | The Kbis names the président; Apple may ask for confirmation of authority |
-| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-21** (EN home, FR home, `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/`, `/pro/` fetched: *"Published by / Édité par Miradata, RCS Bobigny 849 735 311"* in every footer; present in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Open (owner check):** whether `visualtalk.app`'s own public registrant/WHOIS record names the company — the site half is done, the domain half was never inspected |
+| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-21** (EN home, FR home, `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/`, `/pro/` fetched: *"Published by / Édité par Miradata, RCS Bobigny 849 735 311"* in every footer — the footer has read *"Published by / Édité par Miradata, France"* since 2026-12-31, when the legal-form suffix and the RCS number were dropped from the public copy; the RCS stays in the EULA/PRIVACY definitions; present in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Open (owner check):** whether `visualtalk.app`'s own public registrant/WHOIS record names the company — the site half is done, the domain half was never inspected |
 | Contact | Email on a domain you control, phone you answer | These become the public EU trader contact. Use `support@visualtalk.app` (already published in `EULA`, `EULA-PRO`, `PRIVACY.md`, `SUPPORT.md`) — not a personal mailbox |
 | Two-factor | *"Your Apple Developer Program Apple Account must have two-factor authentication turned on"* (2026-12-21) | Owner check, no repo action. Confirm it before saying go — an enrolment that stalls on 2FA is a week lost for a one-minute setting |
 | Reports | *"Sales and Trends reports for the individual membership won't be available after the migration is complete"* (2026-12-21) | If the individual-membership figures are wanted for the record, **export them before** the migration starts. Nothing in the product or the filings depends on them |
@@ -172,11 +172,13 @@ resubmitting as a person.
 1. Compare the D-U-N-S record with the Kbis character by character: name form,
    street, postcode, city. Fix D&B if they differ.
 2. Add a visible company line to the site, e.g. footer:
-   *"VisualTalk is published by Miradata, RCS Bobigny 849 735 311."* Deploy
-   it (`pnpm cf:site`) — Apple checks the live site, not the repo.
+   *"VisualTalk is published by Miradata, France."* Deploy it
+   (`pnpm cf:site`) — Apple checks the live site, not the repo.
    **Done 2026-12-10** (live in EN and FR as "Published by / Édité par Miradata,
-   RCS Bobigny 849 735 311" — the legal-form suffix was dropped from the public
-   copy on 2026-12-31 at the owner's request).
+   France" — the legal-form suffix and the RCS number were dropped from the
+   public copy on 2026-12-31 at the owner's request; the full registered identity
+   — RCS Bobigny 849 735 311, VAT FR64849735311 — stays in the EULA and PRIVACY
+   definitions, which is where the formal identification belongs).
 3. Export a fresh Kbis PDF; confirm it is readable and complete.
 
 **Phase 2 — ask the sequencing question (done: asked 2026-12-10, answered 2026-12-17)**
@@ -483,7 +485,7 @@ Thank you — the list is clear, and we are ready to start whenever you are.
 1. **Two-factor authentication** is enabled on the Apple Account (`[APPLE_ID]`).
 2. **The organization website** is `https://visualtalk.app`, on the domain we
    control and publicly available; the legal notice *"Published by Miradata,
-   RCS Bobigny 849 735 311"* appears in the footer of every page.
+   France"* appears in the footer of every page.
    `[If the registrar still names an individual, say so here and refer to question 3.]`
 3. **Nothing is pending on our side.** Version 3.5.0 was released on 31 December
    2026, no version is in review, and no upload is waiting. The app is free and has

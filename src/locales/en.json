@@ -333,6 +333,8 @@
   "settings.recordings.changeFailed": "Could not change the recordings folder",
   "settings.aboutTitle": "About VisualTalk",
   "settings.appVersion": "Application Version",
+  "settings.publisher": "Publisher",
+  "settings.publisherValue": "Miradata, France",
   "settings.buildDate": "Build Date",
   "settings.licenseAgreement": "License Agreement",
   "settings.licenseDesc": "View EULA and source license terms",

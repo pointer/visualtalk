@@ -47,6 +47,13 @@
     <key>CFBundleDisplayName</key>
     <string>VisualTalk</string>
 
+    <!-- Who publishes this build — shown in Finder / Get Info on macOS. The
+         bundle identifier stays `com.katebg.visualtalk` (app identity, never
+         change it); `bundle.publisher` / `bundle.copyright` in tauri.conf.json
+         carry the same name to the Windows installer and to Linux packages. -->
+    <key>NSHumanReadableCopyright</key>
+    <string>© 2026 Miradata</string>
+
     <!-- iOS only; inert on macOS. Keeps the meeting audio session alive when the
          app is backgrounded or the screen locks — without it iOS suspends the
          socket and audio drops mid-call. `audio` is the right mode for LiveKit;

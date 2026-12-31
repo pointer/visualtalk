@@ -171,8 +171,8 @@ also covering the tunnel start, the firewall rules and the UPnP port forward.
 
 **The look** comes from `scripts/cli_style.py`, shared by the wizard, the wrapper
 and the three helper scripts: a header (`VisualTalk · on-prem installer`, the app
-version, and the publisher line `Published by Miradata, RCS Bobigny 849 735 311,
-France.` — the same string as every site footer), `Step n/6 · title` headings,
+version, and the publisher line `Published by Miradata, France.` — the same
+string as every site footer), `Step n/6 · title` headings,
 coloured `✓ ▲ ✗` with wrapped text, a boxed *Ready* summary, and a closing
 publisher line. It is applied only when a terminal is attached: piped, redirected,
 `NO_COLOR=1`, `TERM=dumb` or `--no-color` output is the plain text the scripts
