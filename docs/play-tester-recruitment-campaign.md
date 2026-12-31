@@ -1,4 +1,4 @@
-# Play closed-test recruitment campaign (WhatsApp + email)
+# Play closed-test recruitment campaign (WhatsApp, email, LinkedIn)
 
 Paste-ready messages for **asking people for help with the closed test** — the
 step before `docs/play-tester-feedback-kit.md` §4, which assumes the person is
@@ -414,3 +414,133 @@ The message promises a private list kept for this test, so:
 - [ ] Wave 1 is 6–8 people, each messaged individually
 - [ ] `tester-list.csv` exists and is gitignored — `git check-ignore tester-list.csv`
 - [ ] The calendar reminder for the +2-day deadline nudge is set
+
+## 12. LinkedIn message (owner, 2026-12-29)
+
+The owner sent the French message below to 20+ LinkedIn contacts (one at a
+time) on 2026-12-29 and asked for the English version for the next day. Both
+are kept here so the next wave sends the corrected one.
+
+### 12a. As sent (FR) — record only
+
+> Je t'écris pour demander ton aide concernant le test de mon application de
+> visioconférence, VisualTalk. Elle est déjà disponible sur l'Apple Store et
+> fait actuellement l'objet d'un test privé (Closed Test) sur le Google Play
+> Store.
+>
+> Afin que Google la valide pour le grand public, j'ai besoin de 20 personnes
+> inscrites comme testeurs pendant deux semaines consécutives, sans quitter le
+> programme. Pour participer, il faut disposer d'un appareil Android et d'un
+> compte Gmail.
+>
+> La démarche est très simple : il suffit d'ouvrir le lien que je t'enverrai
+> par email, de cliquer sur "Devenir testeur" sur la Google Play Console,
+> d'installer l'application et de l'ouvrir 2 à 3 fois par semaine pour
+> alimenter les statistiques de Google.
+>
+> Si tu as un appareil Android et un compte Gmail, ou si tu connais quelqu'un
+> dans ton entourage qui pourrait m'aider, votre soutien me serait
+> particulièrement précieux.
+>
+> Un grand merci pour ton aide !
+>
+> Bien cordialement,
+>
+> Kateb Ghemari
+
+### 12b. Five fixes for the next wave
+
+1. **Ask for the Gmail address.** The link only works after the address has
+   been added to the tester list in Play Console — the draft says "open the
+   link I will email you" without saying what they must send first. Make the
+   reply action exact: *reply with the Gmail address*.
+2. **"Devenir testeur" is not in the Google Play Console** (that is the
+   developer tool). It is on the Play test page the link opens
+   (`play.google.com/apps/testing/com.katebg.visualtalk`).
+3. **tu / vous mismatch.** It opens with « Je t'écris … ton aide » and ends
+   with « votre soutien … votre aide ». Pick *tu* and stay there.
+4. **Say 12, aim for 20; add the trust line; ease the no.** Google's published
+   minimum is **12 testers** for 14 consecutive days
+   (`play-tester-feedback-kit.md` §1), so "au moins 12, j'en cherche 20" is
+   both true and less frightening. Add *free, no account, no ads, no
+   tracking*, and give a no an easy exit ("un non m'aide aussi").
+5. **Personalise the first line** ([PRÉNOM] + one word about how you know
+   them) and send in waves — identical copy to 20+ people is what gets
+   accounts restricted (same rule as §10).
+
+### 12c. Corrected FR — next wave (1041 chars)
+
+> Bonjour [PRÉNOM],
+>
+> Je t'écris pour te demander un coup de main pour VisualTalk, mon application
+> de visioconférence. Elle est disponible sur l'App Store et fait en ce moment
+> l'objet d'un test privé (closed test) sur Google Play.
+>
+> Pour que Google l'autorise au grand public, il me faut au moins 12 personnes
+> inscrites comme testeuses pendant deux semaines d'affilée, sans quitter le
+> programme — j'en cherche 20 pour avoir de la marge. Il faut un téléphone
+> Android et le compte Gmail associé.
+>
+> Concrètement : réponds-moi simplement avec l'adresse Gmail de ton téléphone.
+> Je t'ajoute à la liste des testeurs et je t'envoie un lien par email ; tu
+> cliques sur « Devenir testeur », tu installes l'application, et tu l'ouvres
+> deux ou trois fois par semaine pendant deux semaines. L'application est
+> gratuite, sans compte, sans publicité et sans traqueur.
+>
+> Si tu ne peux pas, dis-le simplement — un non m'aide aussi. Et si tu connais
+> quelqu'un dans ton entourage qui a un Android, n'hésite pas à lui transférer
+> ce message.
+>
+> Merci encore,
+> Kateb Ghemari
+
+### 12d. English version — to send tomorrow (858 chars)
+
+> Hi [FIRST NAME],
+>
+> I'm writing to ask a favour for VisualTalk, my video-conferencing app. It's
+> available on the App Store and is currently in a private closed test on
+> Google Play.
+>
+> For Google to open it to the public, I need at least 12 people signed up as
+> testers for two consecutive weeks without leaving the programme — I'm aiming
+> for 20 so there's some slack. You need an Android phone and the Gmail account
+> on it.
+>
+> What it takes: just reply with the Gmail address on your Android phone. I'll
+> add you to the tester list and email you a link; you tap "Become a tester",
+> install the app, and open it two or three times a week for two weeks. The app
+> is free, with no account, no ads and no tracking.
+>
+> If you can't, just say so — a no helps me too. And if you know someone with
+> an Android phone, feel free to forward this message.
+>
+> Thanks again,
+> Kateb Ghemari
+
+### 12e. Short version — connection note, 300-char limit
+
+**FR (253 chars)**
+
+> Bonjour [PRÉNOM], je cherche des testeurs Android pour VisualTalk (visio,
+> gratuite, sans compte ni traqueur) : 2 semaines de test privé Google Play. Il
+> faut un téléphone Android + le compte Gmail. Réponds-moi l'adresse Gmail si
+> tu peux m'aider — merci !
+
+**EN (249 chars)**
+
+> Hi [FIRST NAME], I'm looking for Android testers for VisualTalk (video calls,
+> free, no account, no tracking): a two-week Google Play private test. Needs an
+> Android phone + the Gmail account. Reply with your Gmail address if you can
+> help — thank you!
+
+### 12f. The flow behind the message
+
+Do not send the opt-in link in the first message. When they reply with an
+address: add it in Play Console → *Test and release → Testing → Closed
+testing → Testers*, then send the kit §4 **T0** message (opt-in link, form
+link, "open it twice this week"). Follow the §8 ladder (+2-day nudge). The
+address goes in `tester-list.csv` (gitignored, §9) — never in the LinkedIn
+thread or a doc.
+
+
