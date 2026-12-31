@@ -62,10 +62,15 @@ for that second case:
 
 **When not to use it.** If you just need a call and do not care where it runs,
 Zoom, Google Meet or Jitsi are quicker: guests join from a browser, there is
-nothing for you to operate, and they bring captions and dial-in. VisualTalk is
-for the case where "where the meeting runs" is a requirement — its buyers are
-organisations with confidentiality constraints, small organisations that already
-have a server, and self-hosters who would otherwise assemble Jitsi.
+nothing for you to operate, and they bring captions and dial-in. That includes the
+self-hosted **web** stacks — [MiroTalk LK](https://github.com/miroslavpejic85/mirotalk-lk)
+puts a meeting page on the same LiveKit server with captions, a whiteboard, a
+waiting room and no install for guests, under AGPL-3.0: if what you want is a
+room anyone opens from a link, that is already solved and VisualTalk is not the
+shorter path to it. VisualTalk is for the case where "where the meeting runs" is
+a requirement — its buyers are organisations with confidentiality constraints,
+small organisations that already have a server, and self-hosters who would
+otherwise assemble Jitsi.
 
 In one sentence: **a world-class real-time comms client doesn't need Chromium,
 doesn't need to trust a vendor's cloud, and doesn't need to run its security
