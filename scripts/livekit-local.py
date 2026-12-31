@@ -5,11 +5,25 @@ livekit-local.py — Python management script for VisualTalk's self-hosted LiveK
 Usage:
     python3 scripts/livekit-local.py up [--recording] [--messaging] [--issuer] [--host]
     python3 scripts/livekit-local.py restart [--recording] [--messaging] [--issuer] [--host]
-    python3 scripts/livekit-local.py smoke [--recording]
+    python3 scripts/livekit-local.py smoke [--recording]            (alias: test)
     python3 scripts/livekit-local.py down
     python3 scripts/livekit-local.py status
     python3 scripts/livekit-local.py logs [-f] [service]
-    python3 scripts/livekit-local.py creds [--copy]
+    python3 scripts/livekit-local.py creds [--copy] [-m] [-i]
+
+    -r/--recording   also start the egress container (server-side recording)
+    -m/--messaging   also start the local mailpit SMTP sink (invitation emails)
+    -i/--issuer      also start the guest token issuer (shareable invite links)
+    --host           host networking: Linux only (inert on macOS, wrong namespace on Windows)
+
+`creds --copy` (`-c`) prints the LIVEKIT_URL / API_KEY / API_SECRET block exactly as
+`creds` does and additionally puts the same three lines on the clipboard: paste them
+into any field of VisualTalk's Settings -> Servers -> Add Server dialog and it fills
+the URL, API key and API secret in one go. It needs a clipboard helper (pbcopy on
+macOS, clip on Windows, wl-copy / xclip / xsel on Linux); without one it prints a
+warning and the three lines stay on screen to copy by hand. `creds -m` prints the
+Settings -> Invitations values for the mail sink; `creds -i` prints the guest token
+issuer URL (Settings -> Servers -> Guest token issuer URL).
 """
 
 import sys
@@ -311,12 +325,12 @@ def cmd_messaging_creds(args):
 
 
 def cmd_issuer_creds(args):
-    """Print the guest-token-issuer URL to paste into Settings -> LiveKit."""
+    """Print the guest-token-issuer URL (Settings -> Servers -> Guest token issuer URL)."""
     vals = read_env()
     port = vals.get("TOKEN_ISSUER_PORT", "7883")
     bind = vals.get("TOKEN_ISSUER_BIND_ADDR", "127.0.0.1")
     node_ip = vals.get("LIVEKIT_NODE_IP", "127.0.0.1")
-    log("Guest token issuer (Settings -> LiveKit -> Guest token issuer URL):")
+    log("Guest token issuer (Settings -> Servers -> Guest token issuer URL):")
     print(f"  this machine:     http://127.0.0.1:{port}/v1/token")
     if node_ip not in ("127.0.0.1", "localhost"):
         print(f"  LAN (phones):     http://{node_ip}:{port}/v1/token")
@@ -776,46 +790,84 @@ def main():
     if STYLE is not None:
         STYLE.honor_argv()
     parser = argparse.ArgumentParser(
-        description="Manage VisualTalk's local LiveKit stack (docker/).",
-        epilog=("--no-color (or NO_COLOR=1) prints the plain text a pipe or a log gets.\n\n"
+        description="Manage VisualTalk's local LiveKit stack (docker/): start, restart, "
+                    "stop, read the logs, and print the values the app needs.",
+        epilog=("examples:\n"
+                "  python3 scripts/livekit-local.py up --recording      # server + redis + egress\n"
+                "  python3 scripts/livekit-local.py creds --copy        # the three values, also"
+                " on the clipboard\n"
+                "  python3 scripts/livekit-local.py restart --recording # after a docker/.env edit\n"
+                "\n"
+                "creds --copy puts the same LIVEKIT_URL / API_KEY / API_SECRET block on the\n"
+                "clipboard: paste it into any field of VisualTalk's Settings -> Servers ->\n"
+                "Add Server dialog and it fills the URL, API key and API secret in one go. It\n"
+                "needs a clipboard helper (pbcopy, clip, wl-copy, xclip or xsel); without one it\n"
+                "prints a warning and the three lines stay on screen to copy by hand.\n"
+                "\n"
+                "--no-color (or NO_COLOR=1) prints the plain text a pipe or a log gets.\n\n"
                 + (STYLE.PUBLISHER_LINE + " · " + STYLE.SUPPORT_EMAIL if STYLE else "")),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     subparsers = parser.add_subparsers(dest="command")
-    up_p = subparsers.add_parser("up")
-    up_p.add_argument("-r", "--recording", action="store_true")
-    up_p.add_argument("-m", "--messaging", action="store_true",
-                      help="also start the local mailpit SMTP sink for invitation emails")
-    up_p.add_argument("-i", "--issuer", action="store_true",
-                      help="also start the guest token issuer (shareable invite links)")
-    up_p.add_argument("--host", action="store_true")
+    recording_help = "also start the egress container (server-side recording)"
+    messaging_help = "also start the local mailpit SMTP sink for invitation emails"
+    issuer_help = "also start the guest token issuer (shareable invite links)"
+    host_help = ("host networking: Linux only — inert on macOS, and on Windows it is the "
+                 "WSL2 VM's network namespace")
+
+    up_p = subparsers.add_parser(
+        "up", help="start the stack (LiveKit server + redis); the flags add the profiles",
+        description="Start the stack from docker/docker-compose.yml and wait until healthy.")
+    up_p.add_argument("-r", "--recording", action="store_true", help=recording_help)
+    up_p.add_argument("-m", "--messaging", action="store_true", help=messaging_help)
+    up_p.add_argument("-i", "--issuer", action="store_true", help=issuer_help)
+    up_p.add_argument("--host", action="store_true", help=host_help)
     # Same profile flags as `up`: restart recreates whatever the stack was started
     # with, so it has to be able to name the same profiles.
-    restart_p = subparsers.add_parser("restart")
-    restart_p.add_argument("-r", "--recording", action="store_true")
-    restart_p.add_argument("-m", "--messaging", action="store_true")
-    restart_p.add_argument("-i", "--issuer", action="store_true")
-    restart_p.add_argument("--host", action="store_true")
-    smoke_p = subparsers.add_parser("smoke", aliases=["test"])
+    restart_p = subparsers.add_parser(
+        "restart",
+        help="re-create the containers so docker/.env and docker/*.yaml edits take effect",
+        description="Re-create the containers, then print the credentials.")
+    restart_p.add_argument("-r", "--recording", action="store_true", help=recording_help)
+    restart_p.add_argument("-m", "--messaging", action="store_true", help=messaging_help)
+    restart_p.add_argument("-i", "--issuer", action="store_true", help=issuer_help)
+    restart_p.add_argument("--host", action="store_true", help=host_help)
+    smoke_p = subparsers.add_parser(
+        "smoke", aliases=["test"],
+        help="end-to-end check: join a throwaway room (--recording also records 20 s)",
+        description="Walk signalling, media and (with --recording) a short recording.")
     smoke_p.add_argument("-r", "--recording", action="store_true",
                          help="fail instead of skipping when egress is not running")
-    smoke_p.add_argument("--host", action="store_true")
-    down_p = subparsers.add_parser("down")
+    smoke_p.add_argument("--host", action="store_true", help=host_help)
+    down_p = subparsers.add_parser(
+        "down", help="stop and remove every container (docker/recordings is kept)",
+        description="Take the whole stack down, whatever profiles it was started with.")
     # `down` always tears down every profile (see cmd_down); --host is here
     # because it changes which compose files describe the stack.
-    down_p.add_argument("--host", action="store_true")
-    subparsers.add_parser("status")
-    logs_p = subparsers.add_parser("logs")
-    logs_p.add_argument("-f", "--follow", action="store_true")
-    logs_p.add_argument("service", nargs="?")
-    creds_p = subparsers.add_parser("creds")
+    down_p.add_argument("--host", action="store_true", help=host_help)
+    subparsers.add_parser("status", help="show the container states (docker compose ps)")
+    logs_p = subparsers.add_parser(
+        "logs", help="show the logs; -f follows, a service name narrows them",
+        description="Show container logs (docker compose logs).")
+    logs_p.add_argument("-f", "--follow", action="store_true", help="keep streaming new lines")
+    logs_p.add_argument("service", nargs="?",
+                        help="service name: livekit (default), egress, redis, mailpit, "
+                             "token-issuer")
+    creds_p = subparsers.add_parser(
+        "creds",
+        help="print the URL, API key and API secret for the app; --copy also copies them",
+        description="Print the three values VisualTalk asks for (Settings -> Servers -> "
+                    "Add Server). --copy additionally puts the same block on the clipboard.")
     creds_p.add_argument("-m", "--messaging", action="store_true",
                          help="also print the Settings -> Invitations values for the mail sink")
     creds_p.add_argument("-i", "--issuer", action="store_true",
-                         help="also print the guest token issuer URL for Settings -> LiveKit")
+                         help="also print the guest token issuer URL (Settings -> Servers -> "
+                              "Guest token issuer URL)")
     creds_p.add_argument("-c", "--copy", action="store_true",
-                         help="also copy the LIVEKIT_URL / API_KEY / API_SECRET block to the "
-                              "clipboard (paste it into the Add a server dialog)")
+                         help="after printing, also copy the LIVEKIT_URL / API_KEY / "
+                              "API_SECRET block to the clipboard — paste it into any field of "
+                              "the Add a server dialog and it fills the URL, key and secret; "
+                              "warns (exit 0) when no clipboard helper is available")
 
     args, extra = parser.parse_known_args()
     if args.command == "up": cmd_up(args)
