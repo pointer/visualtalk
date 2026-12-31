@@ -116,6 +116,18 @@ Mac App Store work. Pro Edition never goes through this path — see the
   at the next opportunity.
 - **The Android/iOS CI jobs on a tag build artifacts but publish nothing.** The
   AAB goes to Play Console by hand; iOS waits on its own store track.
+- **2026-12-31 (`v3.5.0`): publishing the draft while a matrix leg is still
+  missing turns the repair into a duplicate-draft cleanup.** The tag run had six
+  of seven jobs green and the Apple Silicon leg cancelled (runner acquisition,
+  `runner_id 0`, zero steps, 21 min queued); the draft was published with **7 of
+  9** assets and the auto `**Full Changelog**` body. `gh run rerun <id> --failed`
+  then succeeded — but tauri-action only looks for a **draft**, so it created a
+  *second* release for the same tag and uploaded the two aarch64 assets there.
+  Repair: move the assets onto the published release by API and delete the
+  duplicate draft (exact calls in `docs/release-notes-3.5.0.md` §3.1). Guard:
+  before `--draft=false`, check
+  `gh release view v<ver> --json assets --jq '.assets[].name'` lists all nine
+  **and** the body is set from the release notes' GitHub-body block.
 - `product-release/` holds locally-built or foreign-machine installers and is
   gitignored; `scripts/deploy-cloudflare.py stage` warns when its versions skew
   against `tauri.conf.json`. Archive stale entries rather than letting the

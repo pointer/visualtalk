@@ -23,6 +23,13 @@ not from the Console:
 - The website (how-to, downloads, server-stack zip) was last deployed
   2026-12-30; today's `creds --copy` copy edits are in the working tree and
   ride the same release deploy.
+- **Desktop GitHub release published 2026-12-31T08:01:58Z** as *Latest*
+  (tag `v3.5.0` → `a244565`) — the publish happened while the tag run was
+  still **failed** (its Apple Silicon leg was cancelled by runner
+  acquisition). Closed the same day: the release now carries the full **9**
+  desktop assets and the §3 body. Details, hashes and the two traps in
+  **§3.1**. The website was **not** redeployed for it (§5 stays gated on the
+  storefront flip).
 
 ## 0. What is in 3.5.0
 
@@ -245,6 +252,51 @@ in src/App.css (backdrop-filter included for the iOS 15 WKWebView target). No
 crypto change: the Info.plist edit since 3.4.4 is comments only, and
 ITSAppUsesNonExemptEncryption=false stands.
 ```
+
+### 3.1 Published 2026-12-31 — and the two traps that were live in it
+
+`App v3.5.0` went live **2026-12-31T08:01:58Z** as *Latest* (tag `v3.5.0` →
+`a244565`), published from the GitHub UI out of the **draft the tag run had
+created** (the workflow sets `releaseDraft: true`), while that run was still
+**failed**:
+
+- **Attempt 1** (run `52845072963`, the tag push): six of seven jobs green;
+  `desktop (macos-latest, --target aarch64-apple-darwin)` was **cancelled** —
+  `runner_id 0`, **zero steps**, queued 23:40:21Z → reaped 00:01:15Z (≈21 min).
+  The same macOS-runner acquisition failure as `v3.4.3` on 2026-12-24
+  (`agent-playbook.md` §6.6). Consequences in the published release: only
+  **7 of 9** assets — no `visualtalk_3.5.0_aarch64.dmg`, no
+  `visualtalk_3.5.0_aarch64.app.tar.gz` — and an auto body of just
+  `**Full Changelog**: …` (81 chars), not the §3 text.
+- **Body fixed by hand:** extract the §3 fenced block to a file and
+  `gh release edit v3.5.0 --notes-file <file>` (2491 chars; v3.4.4's body is
+  hand-set the same way, no auto line).
+- **Attempt 2** (`gh run rerun 52845072963 --failed`, ~08:05Z): the leg **did**
+  get a runner this time (`runner_id 1000000252`) and all seven jobs are green —
+  so a rerun *can* win a slot once the quota recovers (the `v3.4.3` note that a
+  rerun "still cannot get a slot" is not a law).
+- **Trap:** the retried leg's tauri-action found the release already
+  **published**, logged *"Found release with tag v3.5.0 but it's NOT a draft! …
+  Couldn't find release with tag v3.5.0. Creating one."*, and **created a
+  duplicate draft release for the same tag**, uploading the two aarch64 assets
+  there — the published release kept showing seven assets while the job was
+  green. Cleanup: read the assets off the draft by API
+  (`GET /releases/assets/<id>` with `Accept: application/octet-stream`, digests
+  checked against each asset's `digest`), re-upload them to the **published**
+  release (`POST https://uploads.github.com/repos/pointer/visualtalk/releases/504669241/assets?name=…`),
+  delete the duplicate draft (`DELETE /releases/505085191`). Result: one
+  release, 9 assets, body 2491 chars.
+
+| recovered asset | bytes | SHA-256 |
+| --- | --- | --- |
+| `visualtalk_3.5.0_aarch64.dmg` | 13,402,027 | `08ea85b8b9b69b5724170e7a9299532e4a13b8d5582755789850c22b42d60ee9` |
+| `visualtalk_3.5.0_aarch64.app.tar.gz` | 13,359,022 | `5d11f57589d105e00b7652805ea8a47f1be675dde7f32a369cd33fa60ac9ae16` |
+
+Rule for the next tag: publish the draft **only after**
+`gh release view v<ver> --json assets --jq '.assets[].name'` lists all nine
+and the body is set — publishing first converts a recoverable cancelled leg
+into a duplicate-draft cleanup. The site was **not** redeployed for this
+(stores still serve 3.4.4; §5 waits for the storefront flip).
 
 ---
 
