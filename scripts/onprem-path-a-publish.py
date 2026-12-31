@@ -80,6 +80,13 @@ for _stream in (sys.stdout, sys.stderr):
 PASS, WARN, FAIL = "pass", "warn", "fail"
 GLYPH = {PASS: "✓", WARN: "▲", FAIL: "✗"}
 
+# The shared terminal look (scripts/cli_style.py): colour, wrapping and the
+# publisher line — on a terminal only. A pipe, a redirect or --no-color keeps
+# the plain text this script has always printed.
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import cli_style  # noqa: E402  (needs scripts/ on sys.path first)
+
 # Sec-WebSocket-Key must be base64 of 16 bytes — the same constant the Rust example sends.
 WS_KEY = base64.b64encode(bytes([7]) * 16).decode("ascii")
 
@@ -335,28 +342,37 @@ def cmd_check(args) -> int:
     try:
         target = parse_target(args.url)
     except ValueError as error:
-        print(f"✗ {error}", file=sys.stderr)
+        print(cli_style.paint(f"✗ {error}", cli_style.BOLD, cli_style.RED),
+              file=sys.stderr)
         return 2
-    print(f"Path A pre-flight for {target.scheme}://{target.host}:{target.port} (N-T-P-T)\n")
+    heading = (f"Path A pre-flight for {target.scheme}://{target.host}:{target.port} "
+               "(N-T-P-T)")
+    if cli_style.styled():
+        cli_style.title(heading)
+    else:
+        print(f"{heading}\n")
     checks = run_ladder(target)
     devkey = probe_devkey()
     if devkey:
         checks.append(devkey)
     for check in checks:
-        print(f"  {GLYPH[check.status]} {check.label:<12} {check.detail}")
+        cli_style.row(GLYPH[check.status], check.label, check.detail)
     print()
     failed = [check for check in checks if check.status == FAIL]
     if failed:
         first = failed[0]
         if first.label == "reachability":
-            print("VERDICT: not reachable by remote guests — the address is private.")
+            print(cli_style.paint("VERDICT: not reachable by remote guests — the address "
+                                  "is private.", cli_style.BOLD, cli_style.RED))
         else:
-            print(f'VERDICT: not reachable — fix "{first.label}" first.')
+            print(cli_style.paint(f'VERDICT: not reachable — fix "{first.label}" first.',
+                                  cli_style.BOLD, cli_style.RED))
         step = NEXT_STEPS.get(first.label)
         if step:
-            print(f"NEXT:    {step}")
+            print(cli_style.paint(f"NEXT:    {step}", cli_style.BOLD, cli_style.CYAN))
     else:
-        print("VERDICT: signalling looks reachable from here.")
+        print(cli_style.paint("VERDICT: signalling looks reachable from here.",
+                              cli_style.BOLD, cli_style.GREEN))
     print(NOT_PROBED)
     return 1 if failed else 0
 
@@ -405,7 +421,11 @@ PLAN_FOOTER = (
 
 
 def cmd_plan(_args) -> int:
-    print("Path A — publish the server (docs/on-prem-livekit-remote-guests.md §5)\n")
+    if cli_style.styled():
+        cli_style.banner("VisualTalk", "Path A — publish the server",
+                         blurb=("docs/on-prem-livekit-remote-guests.md §5",))
+    else:
+        print("Path A — publish the server (docs/on-prem-livekit-remote-guests.md §5)\n")
     for number, (title, what, check) in enumerate(PLAN_STEPS, start=1):
         print(f"  {number}. {title}")
         print(f"     {what}")
@@ -494,7 +514,8 @@ def cmd_artifacts(args) -> int:
     host = args.host.strip()
     problem = validate_public_host(host)
     if problem:
-        print(f"✗ {problem}", file=sys.stderr)
+        print(cli_style.paint(f"✗ {problem}", cli_style.BOLD, cli_style.RED),
+              file=sys.stderr)
         return 2
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -507,7 +528,7 @@ def cmd_artifacts(args) -> int:
     for name, content in files.items():
         path = out / name
         path.write_text(content, encoding="utf-8")
-        print(f"✓ {path}")
+        print(cli_style.paint(f"✓ {path}", cli_style.BOLD, cli_style.GREEN))
     print()
     print(f"Next: merge livekit.delta.yaml, then {SELF} check wss://{host}")
     return 0
@@ -530,15 +551,19 @@ def main() -> int:
     check = sub.add_parser("check", help="walk the N-T-P-T ladder against the public name")
     check.add_argument("url", help="wss://livekit.example.com")
 
+    cli_style.honor_argv()
     args = parser.parse_args()
     if args.command == "plan":
-        return cmd_plan(args)
-    if args.command == "artifacts":
-        return cmd_artifacts(args)
-    if args.command == "check":
-        return cmd_check(args)
-    parser.print_help()
-    return 2
+        code = cmd_plan(args)
+    elif args.command == "artifacts":
+        code = cmd_artifacts(args)
+    elif args.command == "check":
+        code = cmd_check(args)
+    else:
+        parser.print_help()
+        return 2
+    cli_style.footer()
+    return code
 
 
 if __name__ == "__main__":

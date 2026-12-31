@@ -76,6 +76,13 @@ for _stream in (sys.stdout, sys.stderr):
 PASS, WARN, FAIL = "pass", "warn", "fail"
 GLYPH = {PASS: "✓", WARN: "▲", FAIL: "✗"}
 
+# The shared terminal look (scripts/cli_style.py): colour, wrapping and the
+# publisher line — on a terminal only. A pipe, a redirect or --no-color keeps
+# the plain text this script has always printed.
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import cli_style  # noqa: E402  (needs scripts/ on sys.path first)
+
 # Sec-WebSocket-Key must be base64 of 16 bytes — the same constant the Rust example sends.
 WS_KEY = base64.b64encode(bytes([7]) * 16).decode("ascii")
 
@@ -359,25 +366,34 @@ def cmd_check(args) -> int:
     try:
         target = parse_target(args.url)
     except ValueError as error:
-        print(f"✗ {error}", file=sys.stderr)
+        print(cli_style.paint(f"✗ {error}", cli_style.BOLD, cli_style.RED),
+              file=sys.stderr)
         return 2
-    print(f"Path B pre-flight for {target.scheme}://{target.host}:{target.port} (private shape)\n")
+    heading = (f"Path B pre-flight for {target.scheme}://{target.host}:{target.port} "
+               "(private shape)")
+    if cli_style.styled():
+        cli_style.title(heading)
+    else:
+        print(f"{heading}\n")
     checks = run_ladder(target)
     for check in checks:
-        print(f"  {GLYPH[check.status]} {check.label:<12} {check.detail}")
+        cli_style.row(GLYPH[check.status], check.label, check.detail)
     print()
     failed = [check for check in checks if check.status == FAIL]
     if failed:
         first = failed[0]
         if first.label == "shape":
-            print("VERDICT: not the Path B shape — this is not a private address.")
+            print(cli_style.paint("VERDICT: not the Path B shape — this is not a private "
+                                  "address.", cli_style.BOLD, cli_style.RED))
         else:
-            print(f'VERDICT: not reachable — fix "{first.label}" first.')
+            print(cli_style.paint(f'VERDICT: not reachable — fix "{first.label}" first.',
+                                  cli_style.BOLD, cli_style.RED))
         step = NEXT_STEPS.get(first.label)
         if step:
-            print(f"NEXT:    {step}")
+            print(cli_style.paint(f"NEXT:    {step}", cli_style.BOLD, cli_style.CYAN))
     else:
-        print("VERDICT: the private endpoint answers from here.")
+        print(cli_style.paint("VERDICT: the private endpoint answers from here.",
+                              cli_style.BOLD, cli_style.GREEN))
     print(FOOTER)
     return 1 if failed else 0
 
@@ -423,7 +439,11 @@ POLICY_NOTE = (
 
 
 def cmd_plan(_args) -> int:
-    print("Path B — VPN / mesh (docs/on-prem-livekit-remote-guests.md §6)\n")
+    if cli_style.styled():
+        cli_style.banner("VisualTalk", "Path B — VPN / mesh",
+                         blurb=("docs/on-prem-livekit-remote-guests.md §6",))
+    else:
+        print("Path B — VPN / mesh (docs/on-prem-livekit-remote-guests.md §6)\n")
     for number, (title, what, check) in enumerate(PLAN_STEPS, start=1):
         print(f"  {number}. {title}")
         print(f"     {what}")
@@ -447,13 +467,17 @@ def main() -> int:
     check = sub.add_parser("check", help="prove the private endpoint answers and the advertised address fits")
     check.add_argument("url", help=f"ws://{EXAMPLE_HOST}:7880")
 
+    cli_style.honor_argv()
     args = parser.parse_args()
     if args.command == "plan":
-        return cmd_plan(args)
-    if args.command == "check":
-        return cmd_check(args)
-    parser.print_help()
-    return 2
+        code = cmd_plan(args)
+    elif args.command == "check":
+        code = cmd_check(args)
+    else:
+        parser.print_help()
+        return 2
+    cli_style.footer()
+    return code
 
 
 if __name__ == "__main__":

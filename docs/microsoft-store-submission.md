@@ -23,7 +23,7 @@ A Store account is not a signing certificate for the current installers.
 
 **Individual or company account** → this is the public *publisher name*.
 
-- The EULA, PRIVACY and the Apple/Play paperwork name **Miradata SASU**.
+- The EULA, PRIVACY and the Apple/Play paperwork name **Miradata**.
 - A company account needs business verification (legal documents) and shows the
   company; an individual account shows your legal name.
 - It is not an in-place conversion later. Decide now, for the same reason the

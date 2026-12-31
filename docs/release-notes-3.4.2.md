@@ -240,7 +240,7 @@ belong in `feedback-log.csv`, not in either document.
   (all three criteria ticked, *Apply for production* enabled) and **the
   application was filed at 21:42 the same day** — in review, "usually 7 days or
   less". What remains: approval, then promoting `3040200` to production.
-- **Apple organisation migration** (Miradata SASU) — Developer Support gave the
+- **Apple organisation migration** (Miradata) — Developer Support gave the
   go on 2026-12-21: Team ID `DYH963CSCN` survives, the DSA declaration must be
   re-submitted **for the company** (the EU27 can go dark while it is reviewed;
   the 2026-11-23 → 2026-12-11 precedent was 18 days), and tax/agreements are

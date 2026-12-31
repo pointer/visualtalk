@@ -58,8 +58,60 @@ ISSUER_CONTAINER = "visualtalk-guest-token-issuer"
 # How the docs and these messages tell the user to invoke us.
 SELF = "python3 scripts/livekit-local.py"
 
-def log(msg): print(f"[livekit] {msg}")
-def warn(msg): print(f"[livekit] WARN: {msg}", file=sys.stderr)
+# The shared terminal look (scripts/cli_style.py). Optional on purpose: the
+# self-hosted zip ships both files, but a lone copy of this script must still
+# run — it simply keeps the plain `[livekit]` lines it always printed.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import cli_style as STYLE
+except ImportError:  # pragma: no cover - only when copied out of the repo/zip
+    STYLE = None
+
+
+def app_version():
+    """The app version from package.json when it sits next to us (else None)."""
+    if STYLE is None:
+        return None
+    try:
+        with open(os.path.join(REPO_ROOT, "package.json"), "r") as handle:
+            return json.load(handle).get("version")
+    except (OSError, ValueError):
+        return None
+
+
+def log(msg):
+    if STYLE is not None and STYLE.styled(sys.stdout):
+        if msg.startswith("    "):
+            STYLE.note(msg.strip())
+        else:
+            STYLE.say("·", msg)
+    else:
+        print(f"[livekit] {msg}")
+
+
+def warn(msg):
+    if STYLE is not None and STYLE.styled(sys.stderr):
+        STYLE.say("▲", msg, stream=sys.stderr)
+    else:
+        print(f"[livekit] WARN: {msg}", file=sys.stderr)
+
+
+def style_banner(subtitle, blurb=()):
+    """The header a terminal run opens with (nothing when piped/plain)."""
+    if STYLE is not None:
+        STYLE.banner("VisualTalk", subtitle, version=app_version(), blurb=blurb)
+
+
+_footer_printed = False
+
+
+def style_footer():
+    """The publisher line a terminal run closes with (nothing when plain)."""
+    global _footer_printed
+    if STYLE is None or _footer_printed:
+        return
+    _footer_printed = True
+    STYLE.footer()
 
 def clipboard_argv():
     """The command that copies stdin to the system clipboard, or None.
@@ -92,7 +144,12 @@ def copy_to_clipboard(text):
     except OSError:
         return False
     return done.returncode == 0
-def die(msg): print(f"[livekit] ERROR: {msg}", file=sys.stderr); sys.exit(1)
+def die(msg):
+    if STYLE is not None and STYLE.styled(sys.stderr):
+        STYLE.say("✗", msg, stream=sys.stderr)
+    else:
+        print(f"[livekit] ERROR: {msg}", file=sys.stderr)
+    sys.exit(1)
 
 def install_hint(tool):
     """How to get a missing external tool, per platform.
@@ -321,6 +378,9 @@ def validate_env(vals):
 
 
 def cmd_up(args):
+    style_banner("local LiveKit stack",
+                 ("Starts the LiveKit server on this computer. `creds` prints the "
+                  "three values the app needs — paste them into Settings -> Servers.",))
     warn_host_mode(args)
     ensure_env()
     validate_env(read_env())
@@ -345,6 +405,7 @@ def cmd_up(args):
         if not wait_healthy(ISSUER_CONTAINER, limit=240):
             warn(f"{ISSUER_CONTAINER} did not report healthy - see: {SELF} logs token-issuer")
         cmd_issuer_creds(args)
+    style_footer()
 
 
 def cmd_down(args):
@@ -373,6 +434,10 @@ def wait_healthy(name, limit=120):
 
 
 def cmd_restart(args):
+    style_banner("local LiveKit stack",
+                 ("Recreates the containers so docker/.env and the compose files "
+                  "take effect (the address in LIVEKIT_NODE_IP is what clients "
+                  "are told to use).",))
     warn_host_mode(args)
     ensure_env()
     validate_env(read_env())
@@ -708,7 +773,14 @@ def _smoke_record(room, http, key, secret, vals):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    if STYLE is not None:
+        STYLE.honor_argv()
+    parser = argparse.ArgumentParser(
+        description="Manage VisualTalk's local LiveKit stack (docker/).",
+        epilog=("--no-color (or NO_COLOR=1) prints the plain text a pipe or a log gets.\n\n"
+                + (STYLE.PUBLISHER_LINE + " · " + STYLE.SUPPORT_EMAIL if STYLE else "")),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     subparsers = parser.add_subparsers(dest="command")
     up_p = subparsers.add_parser("up")
     up_p.add_argument("-r", "--recording", action="store_true")
@@ -753,7 +825,11 @@ def main():
     elif args.command == "status": cmd_status(args)
     elif args.command == "logs": cmd_logs(args)
     elif args.command == "creds": cmd_creds(args)
-    else: parser.print_help(); sys.exit(1)
+    else:
+        parser.print_help()
+        sys.exit(1)
+    if args.command != "logs":
+        style_footer()   # idempotent: `up`/`restart` already print it
 
 
 def build_compose_cmd(args, extra_docker_args=None):

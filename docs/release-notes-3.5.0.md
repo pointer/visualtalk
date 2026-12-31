@@ -382,7 +382,7 @@ below fired and were verified **live** the same day:
 live (2026-12-31T05:22:57Z), nothing is in review and no upload is in flight,
 so `docs/apple-org-migration.md` §4c may be sent as soon as the two owner
 pre-flight checks are done (2FA on the Apple Account; the `visualtalk.app`
-domain registrant naming Miradata SASU). The rule stands for the future: do
+domain registrant naming Miradata). The rule stands for the future: do
 **not** start the individual→Miradata membership migration while a version is
 in review — the membership is partially deactivated during the window, so any
 hotfix must be shipped before starting. Expect the EU27 to go dark again while

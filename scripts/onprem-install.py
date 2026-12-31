@@ -166,13 +166,29 @@ WIREGUARD_INSTALLS = "https://www.wireguard.com/install/"
 
 PASS, WARN, FAIL = "✓", "▲", "✗"
 
+# The shared look (colour, wrapping, banner, publisher line). Styling is applied
+# at the print boundary only and only on a terminal: piped output stays the
+# plain text it always was. See scripts/cli_style.py.
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+import cli_style  # noqa: E402  (needs SCRIPTS on sys.path first)
+
 
 def say(marker: str, text: str) -> None:
-    print(f"  {marker} {text}")
+    cli_style.say(marker, text)
 
 
 def step(title: str) -> None:
-    print(f"\n== {title}")
+    cli_style.step(title)
+
+
+def app_version() -> str | None:
+    """The app version from src-tauri/tauri.conf.json (None if unreadable)."""
+    try:
+        conf = json.loads((REPO_ROOT / "src-tauri" / "tauri.conf.json").read_text())
+        return str(conf.get("version")) or None
+    except (OSError, ValueError):
+        return None
 
 
 @dataclasses.dataclass
@@ -264,29 +280,31 @@ class Runner:
             sudo = False  # already root: `sudo` is unnecessary and often absent
         shown = ("sudo " if sudo else "") + (argv if isinstance(argv, str) else " ".join(argv))
         if self.dry_run:
-            print(f"    would run: {shown}")
+            cli_style.echo(shown, dry_run=True)
             return 0
-        print(f"    $ {shown}")
+        cli_style.echo(shown)
         command: list[str] = ["sh", "-c", argv] if isinstance(argv, str) else list(argv)
         if sudo:
             command = ["sudo"] + command
         try:
             return subprocess.run(command, text=True, timeout=timeout).returncode
         except subprocess.TimeoutExpired:
-            print(f"    (timed out after {timeout:.0f}s)")
+            cli_style.note(f"(timed out after {timeout:.0f}s)")
             return 124
 
 
 def confirm(runner: Runner, question: str, default: bool = True) -> bool:
     if runner.yes:
-        print(f"  ? {question} -> {'yes' if default else 'no'} (--yes)")
+        cli_style.say("?", f"{question} -> {'yes' if default else 'no'} (--yes)")
         return default
     if not sys.stdin or not sys.stdin.isatty():
-        print(f"  ? {question} -> {'yes' if default else 'no'} (no terminal, taking the default)")
+        cli_style.say("?", f"{question} -> {'yes' if default else 'no'} "
+                           "(no terminal, taking the default)")
         return default
     suffix = "[Y/n]" if default else "[y/N]"
+    prompt = f"  {cli_style.marker('?')} {question} {cli_style.paint(suffix, cli_style.DIM)} "
     while True:
-        answer = input(f"  ? {question} {suffix} ").strip().lower()
+        answer = input(prompt).strip().lower()
         if not answer:
             return default
         if answer in ("y", "yes"):
@@ -296,16 +314,19 @@ def confirm(runner: Runner, question: str, default: bool = True) -> bool:
 
 
 def choose(runner: Runner, question: str, options: list[tuple[str, str]], default: str) -> str:
-    print(f"  ? {question}")
+    cli_style.say("?", question)
     for index, (key, description) in enumerate(options, start=1):
-        marker = "*" if key == default else " "
-        print(f"    {marker} {index}. {key:<10} {description}")
+        chosen = key == default
+        name = cli_style.paint(f"{key:<10}", cli_style.BOLD) if chosen else f"{key:<10}"
+        star = cli_style.paint("*", cli_style.BOLD, cli_style.CYAN) if chosen else " "
+        print(f"    {star} {index}. {name} {description}")
     if runner.yes or not sys.stdin or not sys.stdin.isatty():
-        print(f"    -> {default} (default)")
+        cli_style.note(f"-> {default} (default)")
         return default
     keys = [key for key, _ in options]
     while True:
-        answer = input("    choose a number or name (Enter = default) ").strip().lower()
+        answer = input(f"    {cli_style.paint('choose', cli_style.BOLD)} a number or name "
+                       f"{cli_style.paint('(Enter = default)', cli_style.DIM)} ").strip().lower()
         if not answer:
             return default
         if answer.isdigit() and 1 <= int(answer) <= len(options):
@@ -550,7 +571,7 @@ AllowedIPs = {client_addr}/32
 def write_text(runner: Runner, path: pathlib.Path, text: str, mode: int | None = 0o600,
                sudo: bool = False) -> None:
     if runner.dry_run:
-        print(f"    would write: {path}")
+        cli_style.note(f"would write: {path}")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     if sudo:
@@ -942,7 +963,7 @@ def configure_wireguard(runner: Runner, endpoint: str | None,
                         "public_key": client_public,
                         "created": datetime.date.today().isoformat()})
     if runner.dry_run:
-        print(f"    would write: {module.store_path(out_dir)} (peer {module.FIRST_PEER_NAME})")
+        cli_style.note(f"would write: {module.store_path(out_dir)} (peer {module.FIRST_PEER_NAME})")
     else:
         module.save_store(store)
 
@@ -1232,7 +1253,8 @@ def prepare_env(runner: Runner, updates: dict[str, str]) -> bool:
     """
     if not ENV_FILE.is_file():
         if runner.dry_run:
-            print(f"    would create {ENV_FILE} (livekit-local.py ensure_env: fresh API key pair)")
+            cli_style.note(f"would create {ENV_FILE} "
+                           "(livekit-local.py ensure_env: fresh API key pair)")
         else:
             module = load_livekit_local()
             if module is None:
@@ -1245,7 +1267,7 @@ def prepare_env(runner: Runner, updates: dict[str, str]) -> bool:
                 return False
     for key, value in updates.items():
         if runner.dry_run:
-            print(f"    would set {key}={value} in {ENV_FILE}")
+            cli_style.note(f"would set {key}={value} in {ENV_FILE}")
         else:
             try:
                 set_env_value(ENV_FILE, key, value)
@@ -1309,16 +1331,22 @@ def manual_vpn_setup_lines(address: str, port: int) -> list[str]:
 
 def print_manual_vpn_setup(address: str, port: int) -> None:
     print()
-    for line in manual_vpn_setup_lines(address, port):
-        print(f"  {line}")
+    lines = manual_vpn_setup_lines(address, port)
+    if cli_style.styled():
+        cli_style.title(lines[0].rstrip(":"))
+        for line in lines[1:]:
+            print(f"  {line}")
+    else:
+        for line in lines:
+            print(f"  {line}")
 
 
 def run_path_script(runner: Runner, script: str, *arguments: str) -> int:
     argv = [sys.executable, str(SCRIPTS / script), *arguments]
     if runner.dry_run:
-        print(f"    would run: {' '.join(argv)}")
+        cli_style.echo(" ".join(argv), dry_run=True)
         return 0
-    print(f"    $ {' '.join(argv)}")
+    cli_style.echo(" ".join(argv))
     print()
     return subprocess.run(argv, text=True).returncode
 
@@ -1410,9 +1438,9 @@ def download_asset(asset: Asset, dest_dir: pathlib.Path) -> pathlib.Path | None:
     dest = dest_dir / asset.name
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.is_file() and asset.size and dest.stat().st_size == asset.size:
-        print(f"    {asset.name} already in {dest_dir}")
+        cli_style.note(f"{asset.name} already in {dest_dir}")
         return dest
-    print(f"    downloading {asset.name} ({asset.size / 1048576:.1f} MiB) ...")
+    cli_style.note(f"downloading {asset.name} ({asset.size / 1048576:.1f} MiB) ...")
     request = urllib.request.Request(asset.url,
                                      headers={"User-Agent": "visualtalk-onprem-install"})
     try:
@@ -1431,9 +1459,10 @@ def install_app_asset(runner: Runner, path: pathlib.Path) -> bool:
     key = os_key()
     if key == "macos":
         if runner.dry_run:
-            print(f"    would run: hdiutil attach -nobrowse -readonly {path}")
-            print("    would run: ditto <volume>/VisualTalk.app /Applications/VisualTalk.app")
-            print("    would run: hdiutil detach <volume>")
+            cli_style.echo(f"hdiutil attach -nobrowse -readonly {path}", dry_run=True)
+            cli_style.echo("ditto <volume>/VisualTalk.app /Applications/VisualTalk.app",
+                           dry_run=True)
+            cli_style.echo("hdiutil detach <volume>", dry_run=True)
             return True
         attach = runner.probe(["hdiutil", "attach", "-nobrowse", "-readonly", str(path)], timeout=120)
         match = re.search(r"(/Volumes/.+)$", attach.out, re.MULTILINE)
@@ -1451,7 +1480,7 @@ def install_app_asset(runner: Runner, path: pathlib.Path) -> bool:
             return runner.mutate(["rpm", "-i", str(path)], sudo=True) == 0
         target = pathlib.Path.home() / ".local" / "bin" / "visualtalk"
         if runner.dry_run:
-            print(f"    would copy {path} -> {target} (chmod +x)")
+            cli_style.note(f"would copy {path} -> {target} (chmod +x)")
             return True
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
@@ -1469,7 +1498,8 @@ def install_desktop_app(runner: Runner) -> bool:
         say(PASS, "VisualTalk desktop app is already installed")
         return True
     if runner.dry_run:
-        print("    would download the latest GitHub release asset for this OS and install it")
+        cli_style.note("would download the latest GitHub release asset for this OS "
+                       "and install it")
         return True
     assets = latest_assets()
     if not assets:
@@ -1611,17 +1641,35 @@ def resolve_path(runner: Runner, args, out_dir: pathlib.Path) -> tuple[str, Vpn 
 def print_summary(vpn: Vpn | None, address: str, server_url: str,
                   phone_lines: list[str]) -> None:
     values = read_env(ENV_FILE)
-    step("ready")
-    say(PASS, f"LiveKit server: {server_url}")
-    if values.get("LIVEKIT_API_KEY"):
+    key = values.get("LIVEKIT_API_KEY")
+    # Styled: a boxed summary, then the credentials as PLAIN lines below it —
+    # the block is payload (people select and paste it), never decoration.
+    boxed = cli_style.panel("Ready", [
+        cli_style.kv("LiveKit server", server_url),
+        cli_style.kv("VisualTalk", "Settings -> Servers -> Add Server"),
+    ])
+    if not boxed:
+        step("ready")
+        say(PASS, f"LiveKit server: {server_url}")
+    if key:
         # The same three-line block `livekit-local.py creds` prints, with the
         # VPN address as the URL: the app's server URL ends up inside every
         # invitation, so ws://localhost would mint links no phone can open.
-        say(PASS, "VisualTalk -> Settings -> Servers -> Add Server; paste this block into any field:")
-        print(f"      LIVEKIT_URL={server_url}")
-        print(f"      LIVEKIT_API_KEY={values.get('LIVEKIT_API_KEY')}")
-        print(f"      LIVEKIT_API_SECRET={values.get('LIVEKIT_API_SECRET', '')}")
-        print("      (the same block as: python3 scripts/livekit-local.py creds --copy)")
+        if boxed:
+            cli_style.note("paste this block into any field of the Add a server dialog:",
+                           indent=2)
+            indent = 4
+            print(f"{' ' * indent}LIVEKIT_URL={server_url}")
+            print(f"{' ' * indent}LIVEKIT_API_KEY={key}")
+            print(f"{' ' * indent}LIVEKIT_API_SECRET={values.get('LIVEKIT_API_SECRET', '')}")
+            cli_style.note("the same block as: python3 scripts/livekit-local.py creds --copy",
+                           indent=2)
+        else:
+            say(PASS, "VisualTalk -> Settings -> Servers -> Add Server; paste this block into any field:")
+            print(f"      LIVEKIT_URL={server_url}")
+            print(f"      LIVEKIT_API_KEY={key}")
+            print(f"      LIVEKIT_API_SECRET={values.get('LIVEKIT_API_SECRET', '')}")
+            print("      (the same block as: python3 scripts/livekit-local.py creds --copy)")
     else:
         say(WARN, "no docker/.env yet — the API key/secret appear after the first 'up'")
     warning = tailscale_address_warning(address)
@@ -1647,9 +1695,20 @@ def print_summary(vpn: Vpn | None, address: str, server_url: str,
         print(f"  {line}")
 
 
+
 def cmd_run(args) -> int:
     runner = Runner(dry_run=args.dry_run, yes=args.yes)
     out_dir = pathlib.Path(args.out)
+    cli_style.banner(
+        "VisualTalk", "on-prem installer", version=app_version(),
+        blurb=(
+            "Preview — nothing will be changed (same as: run --dry-run --yes)."
+            if runner.dry_run else
+            "Sets up a LiveKit server on this computer so guests on mobile data "
+            "can join: VPN (or WireGuard/Tailscale), Docker, the server, the "
+            "desktop app and the phone handout. Nothing changes without being "
+            "named — preview with: python3 scripts/onprem-install.py plan",
+        ))
 
     step("1/6 this machine")
     say(PASS, f"{os_key()} / {arch_key()} / python {platform.python_version()}")
@@ -1731,22 +1790,25 @@ def cmd_run(args) -> int:
     if args.handout:
         path = pathlib.Path(args.handout)
         if runner.dry_run:
-            print(f"    would write handout: {path}")
+            cli_style.note(f"would write handout: {path}")
         else:
             path.write_text("\n".join(phone_lines) + "\n", encoding="utf-8")
             say(PASS, f"handout written to {path}")
     print()
     if runner.dry_run:
-        print("DRY RUN: nothing was changed.")
+        print(cli_style.paint("DRY RUN: nothing was changed.", cli_style.BOLD, cli_style.YELLOW))
     else:
-        print("READY: start a meeting in VisualTalk (Settings -> Servers must hold the URL above).")
+        print(cli_style.paint(
+            "READY: start a meeting in VisualTalk (Settings -> Servers must hold the URL above).",
+            cli_style.BOLD, cli_style.GREEN))
     return 0
 
 
 def cmd_plan(args) -> int:
     args.dry_run = True
     args.yes = True
-    print("PLAN — nothing will be changed (same as: run --dry-run --yes)\n")
+    if not cli_style.styled():
+        print("PLAN — nothing will be changed (same as: run --dry-run --yes)\n")
     return cmd_run(args)
 
 
@@ -1818,6 +1880,70 @@ def cmd_selftest(_args) -> int:
                 reachable=lambda _host: False)
     check("creds: an address that does not answer falls back to localhost, with a warning",
           stale_host == "localhost" and "172.16.0.14" in stale.getvalue())
+
+    # ── the terminal look: plain when piped, styled only on a terminal ──────
+    check("style: a pipe / StringIO is not styled", cli_style.styled(io.StringIO()) is False)
+    plain_buffer = io.StringIO()
+    with contextlib.redirect_stdout(plain_buffer):
+        cli_style.say("✓", "hello")
+    check("style: plain say() is byte-identical to the old print",
+          plain_buffer.getvalue() == "  ✓ hello\n")
+
+    previous_override = cli_style._override
+    coloured_buffer = io.StringIO()
+    try:
+        cli_style.enable()
+        with contextlib.redirect_stdout(coloured_buffer):
+            cli_style.say("✓", "hello")
+    finally:
+        cli_style._override = previous_override
+    coloured = coloured_buffer.getvalue()
+    check("style: a terminal gets ANSI, and strip_ansi() gives the plain text back",
+          "\033[" in coloured and cli_style.strip_ansi(coloured) == "  ✓ hello\n")
+
+    # long text wraps under its own gutter instead of running off the screen
+    wrapped_lines = cli_style.wrap("a " * 60, 30)
+    check("style: wrap() breaks at the limit", len(wrapped_lines) > 1
+          and all(len(line) <= 30 for line in wrapped_lines))
+
+    class AsciiStream(io.StringIO):
+        encoding = "ascii"
+
+    previous_override = cli_style._override
+    try:
+        cli_style.enable()
+        ascii_marker = cli_style.marker("✓", stream=AsciiStream())
+    finally:
+        cli_style._override = previous_override
+    check("style: a console that cannot encode ✓ gets the ASCII fallback",
+          "[ok]" in cli_style.strip_ansi(ascii_marker))
+
+    previous_no_color = os.environ.get("NO_COLOR")
+    previous_override = cli_style._override
+    try:
+        os.environ["NO_COLOR"] = "1"
+        cli_style._override = None
+        no_color = cli_style.styled(sys.stdout)
+    finally:
+        cli_style._override = previous_override
+        if previous_no_color is None:
+            os.environ.pop("NO_COLOR", None)
+        else:
+            os.environ["NO_COLOR"] = previous_no_color
+    check("style: NO_COLOR=1 turns styling off", no_color is False)
+
+    check("style: the publisher line carries no legal-form suffix",
+          "SASU" not in cli_style.PUBLISHER_LINE and "Miradata" in cli_style.PUBLISHER_LINE)
+    site_index = REPO_ROOT / "site" / "index.html"
+    if site_index.is_file():
+        site_text = re.sub(r"<[^>]+>", "", site_index.read_text(encoding="utf-8"))
+        check("style: the publisher line matches the site footer",
+              cli_style.PUBLISHER_LINE in site_text)
+    payload = "\n".join(phone_steps(Vpn("tailscale", "100.64.1.9", True, "selftest"),
+                                    "ws://100.64.1.9:7880", pathlib.Path("out")))
+    payload += "\n".join(manual_vpn_setup_lines("10.44.0.1", 7880))
+    check("style: payloads (handout, by-hand steps) never carry escape codes",
+          "\033" not in payload)
 
     assets = [
         Asset("visualtalk_3.4.3_aarch64.dmg", "u", 1, ""),
@@ -2106,6 +2232,19 @@ def cmd_selftest(_args) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Install the VisualTalk on-prem stack on this PC and get remote phones connected.",
+        epilog=(
+            "examples:\n"
+            "  python3 scripts/onprem-install.py plan        what would happen here, nothing changed\n"
+            "  python3 scripts/onprem-install.py run         do it (interactive)\n"
+            "  python3 scripts/onprem-install.py run --yes   unattended (administrator): WireGuard,\n"
+            "                                                public IP + VPN IP detected\n"
+            "  python3 scripts/onprem-install.py selftest    offline checks, safe on any machine\n"
+            "\n"
+            "--no-color (or NO_COLOR=1) prints the plain text a pipe or a log gets.\n"
+            "\n"
+            + cli_style.PUBLISHER_LINE + " · " + cli_style.SUPPORT_EMAIL + "\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--yes", action="store_true",
@@ -2140,16 +2279,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    cli_style.honor_argv()
     parser = build_parser()
     args = parser.parse_args()
     if args.command == "plan":
-        return cmd_plan(args)
-    if args.command == "run":
-        return cmd_run(args)
-    if args.command == "selftest":
+        code = cmd_plan(args)
+    elif args.command == "run":
+        code = cmd_run(args)
+    elif args.command == "selftest":
         return cmd_selftest(args)
-    parser.print_help()
-    return 2
+    else:
+        parser.print_help()
+        return 2
+    cli_style.footer()
+    return code
 
 
 if __name__ == "__main__":

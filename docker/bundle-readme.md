@@ -176,6 +176,7 @@ WireGuard peer list — live in the source repository, not in this zip:
 | `docker/Dockerfile` | auditable source build of the pinned LiveKit server |
 | `docker/.env.example` | every tunable, with defaults and comments |
 | `scripts/livekit-local.py` | up / down / restart / status / logs / creds / smoke |
+| `scripts/cli_style.py` | the shared terminal look `livekit-local.py` imports (colour, wrapping, the publisher line) — standard library only |
 | `packages/guest-token-issuer/` | source of the optional guest-token issuer used by the `issuer` profile |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | what that container's image build needs; not used by anything else here |
 | `README.md` | this file |

@@ -250,6 +250,14 @@ in this file they are referenced as §5.1 … §5.12.
     no custom crypto, Pro under an explicit owner decision (2026-12-08) whose comment block
     explains the revert path. Do not "sync" the two files, and do not flip the key during
     an unrelated task — read `docs/export-compliance-pro.md` §6 first.
+13. **The on-prem CLI look lives at the print boundary (`scripts/cli_style.py`) and is
+    off whenever stdout is not a terminal.** Piped, redirected, `NO_COLOR=1`, `TERM=dumb`,
+    `--no-color` and a Windows console that refuses VT all get the exact plain text the
+    scripts printed before — `creds | grep`, the selftest's StringIO capture and the
+    samples in the how-to depend on it. Payloads stay data: credential blocks, `--handout`
+    files, clipboard content, generated configs and `qrencode` art never pass through the
+    style layer, and the selftest asserts it. The publisher string lives only in
+    `cli_style.PUBLISHER_LINE` and mirrors the site footer — a selftest compares them.
 
 ## 6. Failure catalogue
 
@@ -321,6 +329,7 @@ Format: **symptom → cause → fix**. Everything here happened for real.
 | Delete a participant but they rejoin | invite token still valid | removal passes `revoke_token_ts` (ADR 0011) |
 | Linux desktop: no calls at all | WebKitGTK ships without `ENABLE_WEB_RTC` | expected; capability negotiation has a `no-webrtc` state (ADR 0013) |
 | macOS media E2EE stalls the WebView | WebKit bug documented in `docs/webkit-macos-e2ee-stall-report.md` | media E2EE is gated off on macOS until fixed (ADR 0012); Windows measured GO (ADR 0014) |
+| Windows console shows literal `←[1m` garbage, or no colour at all, running an on-prem script | cmd.exe / PowerShell only honour ANSI after `ENABLE_VIRTUAL_TERMINAL_PROCESSING` is set for the console handle; a console that refuses it must get plain text | `cli_style._windows_has_vt()` sets the flag via `ctypes` (`SetConsoleMode`) and caches the answer; a refusal falls back to plain output with ASCII markers (`[ok] [x] +-`). Never print escape codes without that check — and test the piped path too (`… creds \| grep`) |
 | App pasted from `creds` still says `ws://localhost:7880` while the stack advertises a tunnel/LAN address | `creds` used to print `localhost` unconditionally, but the app's server URL is embedded in every invitation it mints — `localhost` mints links no phone can open | fixed 2026-12-31: `creds_url_host()` in `scripts/livekit-local.py` prints `LIVEKIT_NODE_IP` once `LIVEKIT_BIND_ADDR` is non-loopback **and the server answers there** (a stale `LIVEKIT_NODE_IP` from another network measured the same day: `172.16.0.14` did not answer from the Mac that held it — printing that URL was worse than localhost). The stale case prints `ws://localhost:<port>` with a warning naming the address. Re-run `creds` / `onprem-install.py` after the VPN address changes |
 | Running `livekit-local.py up` (or `restart`) while the stack was started with a profile kills that container | both verbs pass `--remove-orphans`, and a service whose profile is not selected is not in the compose project — compose removes it as an orphan. `onprem-install.py` used to call a bare `up` | pass the flags of what is running: `--recording` (egress), `--messaging` (mailpit), `--issuer`. Since 2026-12-31 `onprem-install.py` reads `docker ps --format {{.Names}}`, picks `restart` when `visualtalk-livekit` is up (that is what makes a new `LIVEKIT_NODE_IP` reach the server), `up` otherwise, and re-applies the running profiles |
 
@@ -383,7 +392,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Testers opted in but the app still looks "untested" | opt-ins were counted, installs and opens were not; the published minimum is **12 continuous** testers, not 20 | run `docs/play-tester-feedback-kit.md` (form + group + `feedback-log.csv`), ship the update mid-window, and log `feedback_at` per tester |
 | Version numbers disagree between desktop and Play | Android versionCode can never be reused | `tauri.conf.json` is the source; bump both channels together next opportunity |
 | Export questionnaire answered inconsistently | `ITSAppUsesNonExemptEncryption` changed on one edition only — note both plists now read `<false/>` for **different** reasons (CE: no custom crypto; Pro: the 2026-12-08 exempt mass-market owner decision), so identical values are not a bug to fix | read `docs/export-compliance-pro.md` §6/§7 before touching the key; do not "sync" the two files (§5.12) |
-| Compliance → Digital Services Act reads **Rejected** and the EU stays dark | trader contact could not be verified: the account is an individual at a home address, while the proof uploaded was the company's Kbis at its registered office | owner chose **path B** on 2026-12-10 — organisation enrolment for Miradata SASU (D-U-N-S + Kbis in hand), unhurried; sequence, prerequisites and the note to Apple in `docs/apple-org-migration.md` |
+| Compliance → Digital Services Act reads **Rejected** and the EU stays dark | trader contact could not be verified: the account is an individual at a home address, while the proof uploaded was the company's Kbis at its registered office | owner chose **path B** on 2026-12-10 — organisation enrolment for Miradata (D-U-N-S + Kbis in hand), unhurried; sequence, prerequisites and the note to Apple in `docs/apple-org-migration.md` |
 | Console says **Rejected** / rows read "Trader Status Not Provided", but is the app actually on sale? | the Console state and per-app rows are **not** the storefront's truth, and they lag (2026-12-10 `Rejected` → EU live on 2026-12-11 with no Console re-read) | verify from **outside**: `curl 'https://itunes.apple.com/lookup?bundleId=com.katebg.visualtalk&country=fr'` (also `de`, `us`) — `resultCount: 1` **is** the proof the storefront lists it, and it also returns the live `version`, `releaseDate` and `sellerName`. Never conclude availability from a Console row alone. For the **version** date read `currentVersionReleaseDate`, not `releaseDate` — the latter never changes (it is the first release, 2026-11-23; 3.4.0 shipped 2026-12-12) |
 | Paid Apps Agreement "Processing" while the EU stays dark | a banking/payout hold, not the EU gate — free apps ride the Free Apps Agreement | wait out the 24 h and fix the DSA declaration instead of re-editing banking |
 | EU27 still dark after the DSA is approved | availability is a separate per-app step the DSA does not perform | `Pricing and Availability → App Availability → Countries and Regions`: all EU27, worldwide minus CN/RU/BY |
@@ -398,7 +407,7 @@ attestation** (dossier 34842510) — say so explicitly when reviewing crypto cha
 | Someone proposes a **standalone companion VPN client** (its own app, like Tailscale's) | already scoped 2026-12-27: it contradicts ADR 0022 decisions 1/3, and it costs ≈54–84 person-days across four platform tunnels plus a second ANSSI filing — while the appliance is *already* a WireGuard server (`configure_wireguard`, one hardcoded `[Peer]`) and the guest QR is documented in `phone_steps()` but unimplemented | **deferred by the owner to the 2027 Pro build phase** (not before 2027-06) — do not start it unasked; ADR 0023 carries the inventory, the cost table, P0 and the kill criteria. Cheapest substitute first: per-guest `[Peer]` add/revoke + a QR of `wg-client.conf` |
 
 **Owner-only facts** (never infer or "fix" these): the publisher entity (personal Play account
-vs Miradata SASU), territory list, counsel engagement status, BIS/SBDU position, and every
+vs Miradata), territory list, counsel engagement status, BIS/SBDU position, and every
 account-level approval state.
 
 ### 6.8 Git, PII and local tooling

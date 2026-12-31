@@ -19,7 +19,7 @@
 
 - Product: VisualTalk Pro — bring-your-own-server video-conferencing desktop
   and mobile application (Tauri v2; Rust backend, web frontend).
-- Publisher: Miradata SASU, RCS Bobigny 849 735 311, VAT FR64849735311,
+- Publisher: Miradata, RCS Bobigny 849 735 311, VAT FR64849735311,
   12 rue Jacques Catric, 93260 Les Lilas, France.
 - Cryptographic function: **end-to-end encryption of user chat messages and
   file transfers** between meeting participants. Audio/video is transported
@@ -60,7 +60,7 @@ Notes for the classification narrative:
 (analysis of 2026-10-20, following receipt of the ANSSI attestation):
 
 - VisualTalk Pro is **French-origin** software, developed and built in
-  France by Miradata SASU. Its cryptographic functionality comes solely
+  France by Miradata. Its cryptographic functionality comes solely
   from **published** open-source crates (RustCrypto, public on crates.io).
   Under **15 CFR §734.3(b)(3)**, published software is **not** "subject to
   the EAR"; there is no encryption foreign-direct-product rule reaching a
@@ -228,13 +228,13 @@ platform-operator tax declaration) **`Active`**.
 
 Plain-terms cause: the account holder is the **individual** at a home address in
 Les Lilas, while the evidence uploaded on 2026-12-08 was the **Kbis of
-Miradata SASU at its registered office** (12 rue Jacques Catric). Those are two
+Miradata at its registered office** (12 rue Jacques Catric). Those are two
 different legal identities at two different addresses, so Apple could not tie
 the proof to the trader contact information on the account. The rejection is
 therefore consistent with the A/B fork below — it is not a new problem, it is
 that fork being decided *for* us.
 
-**Decision 2026-12-10 (owner) — path B: the account moves to Miradata SASU.**
+**Decision 2026-12-10 (owner) — path B: the account moves to Miradata.**
 The owner holds the **D-U-N-S number** and the **Kbis**; path A (declaring the
 individual) is withdrawn, deliberately unhurried. Checklist, phases and the
 message to Apple: `docs/apple-org-migration.md`.
@@ -263,7 +263,7 @@ Consequences:
    *Compliance → Digital Services Act* and record the row's current state
    (`Approved`/`Active`?) and any mail dated after 2026-12-10 — this block is an
    outside observation, not a Console reading.
-2. **Path B is unchanged and slightly easier to sequence.** Miradata SASU
+2. **Path B is unchanged and slightly easier to sequence.** Miradata
    remains the intended publisher; the migration now acts on a **live** listing,
    which is the ordinary case *(corrected 2026-12-17: it is an in-place migration
    of the team — there is no transfer at all; see the block above)*.
@@ -321,7 +321,7 @@ date"*; *"your seller name and App Store Connect company name on the App Store
 automatically change to the organization's legal name"*; *"this process doesn't
 disrupt the availability of apps already on the App Store"*. The membership is
 "partially deactivated" while the organisation enrolment completes. So the EU27
-stay live throughout and the public seller identity becomes Miradata SASU with no
+stay live throughout and the public seller identity becomes Miradata with no
 transfer step. Three things Apple did not state, now asked on the case: whether
 the **Team ID** (and its certificates/profiles) survives, whether the accepted
 **DSA declaration** and the public EU trader block follow the entity, and how the
@@ -337,7 +337,7 @@ What to do, in order:
    2026-12-10 decision, not by the facts: the individual declaration did clear
    (see the 2026-12-11 block), so the reason to avoid repeating it is that it
    keeps the publisher a person at a home address while the EULA and PRIVACY
-   name Miradata SASU. Further resubmissions would not move path B forward.
+   name Miradata. Further resubmissions would not move path B forward.
 3. ~~Ask Apple the sequencing question~~ **Answered 2026-12-17, completed
    2026-12-21.** In-place migration of the team — no app transfer, no second fee —
    and the three follow-ups are answered as well: the **Team ID does not change**,
@@ -368,8 +368,7 @@ on 2026-12-17. What each part means for this packet:
 *what is exported* — no algorithm, curve, key size or usage changes, so **ANSSI
 attestation 34842510 stays valid**, no BIS/SBDU position moves, and the CE/Pro
 `ITSAppUsesNonExemptEncryption` answers are untouched. The publication identity in
-`EULA`, `EULA-PRO`, `PRIVACY.md` and every page of the site is *already* Miradata
-SASU; the migration is what makes the App Store agree with the documents.
+`EULA`, `EULA-PRO`, `PRIVACY.md` and every page of the site is *already* Miradata; the migration is what makes the App Store agree with the documents.
 
 **Also verified 2026-12-21, from outside the repo:** the deploy that was still owed
 on 2026-12-17 has run — the live `/how-to/` advertises **3.4.0 (2026-12-12)** and
@@ -504,8 +503,8 @@ Likely cause, now identified: three entity records disagree. The
 **account-level legal entity and address are the individual's** (personal
 enrolment, home address in Les Lilas — deliberately not written down in this
 public file), the **document supplied for address verification is the Kbis** of
-Miradata SASU at its registered office (12 rue Jacques Catric, 93260 Les Lilas
-— §1), and the **declared trader entity is Miradata SASU** (RCS Bobigny
+Miradata at its registered office (12 rue Jacques Catric, 93260 Les Lilas
+— §1), and the **declared trader entity is Miradata** (RCS Bobigny
 849 735 311). Apple verifies a document against the address entered on the
 *account*: a Kbis naming a different entity at a different address cannot
 verify a personal-account address, and a personal account cannot declare a
@@ -516,8 +515,8 @@ company as trader. Two coherent paths — one of them has to be chosen:
   utility bill / tax notice; bank statement only last). Consequence, already
   accepted above: the EU product page publicly displays the individual's name
   and **home address** while `EULA` / `EULA-PRO` / `PRIVACY.md` name
-  Miradata SASU.
-- **B — finish organisation enrolment for Miradata SASU** (D-U-N-S), transfer
+  Miradata.
+- **B — finish organisation enrolment for Miradata** (D-U-N-S), transfer
   the app, declare the company as trader. Slower, keeps the listing live during
   the transfer, and is the only path that makes the store page consistent with
   every legal document in this repo. It also removes the bank-holder mismatch

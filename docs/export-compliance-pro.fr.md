@@ -22,7 +22,7 @@
 - Produit : VisualTalk Pro — application de visioconférence « apportez votre
   propre serveur », desktop et mobile (Tauri v2 ; backend Rust, frontend
   web).
-- Éditeur : Miradata SASU, RCS Bobigny 849 735 311, TVA FR64849735311,
+- Éditeur : Miradata, RCS Bobigny 849 735 311, TVA FR64849735311,
   [address], France.
 - Fonction cryptographique : **chiffrement de bout en bout des messages de
   conversation et des transferts de fichiers** entre participants d'une
@@ -69,7 +69,7 @@ Notes pour l'argumentaire de classification :
 (analyse du 2026-10-20, après réception de l'attestation ANSSI) :
 
 - VisualTalk Pro est un logiciel **d'origine française**, développé et
-  compilé en France par Miradata SASU. Sa fonction cryptographique provient
+  compilé en France par Miradata. Sa fonction cryptographique provient
   exclusivement de crates open source **publiées** (RustCrypto, publiques
   sur crates.io). En vertu du **15 CFR §734.3(b)(3)**, les logiciels
   publiés ne sont **pas** « soumis à l'EAR » ; aucune règle de produit
@@ -261,13 +261,13 @@ déclaration fiscale d'opérateur de plateforme UE) **`Active`**.
 
 Cause, en clair : le titulaire du compte est la **personne physique** à une
 adresse personnelle aux Lilas, alors que la pièce téléversée le 2026-12-08 était
-le **Kbis de Miradata SASU à son siège social** (12 rue Jacques Catric). Deux
+le **Kbis de Miradata à son siège social** (12 rue Jacques Catric). Deux
 identités juridiques différentes, à deux adresses différentes : Apple n'a donc
 pas pu rattacher la preuve aux coordonnées de commerçant du compte. Le refus est
 cohérent avec l'alternative A/B ci-dessous — ce n'est pas un problème nouveau,
 c'est cette alternative tranchée *à notre place*.
 
-**Décision du 2026-12-10 (dirigeant) — voie B : le compte passe à Miradata SASU.**
+**Décision du 2026-12-10 (dirigeant) — voie B : le compte passe à Miradata.**
 Le dirigeant détient le **numéro D-U-N-S** et le **Kbis** ; la voie A (déclarer la
 personne physique) est abandonnée, volontairement sans précipitation. Checklist,
 phases et message à Apple : `docs/apple-org-migration.md`.
@@ -298,7 +298,7 @@ Conséquences :
    *Compliance → Digital Services Act* et relever l'état actuel de la ligne
    (`Approved`/`Active` ?) ainsi que tout e-mail postérieur au 2026-12-10 —
    ce bloc est une observation externe, pas une lecture de la Console.
-2. **La voie B est inchangée et un peu plus simple à séquencer.** Miradata SASU
+2. **La voie B est inchangée et un peu plus simple à séquencer.** Miradata
    reste l'éditeur visé ; la migration agit désormais sur une fiche **en ligne**,
    ce qui est le cas ordinaire *(rectifié le 2026-12-17 : c'est une migration sur
    place de l'équipe — aucun transfert ; voir le bloc ci-dessus)*. Rien à re-décider
@@ -362,7 +362,7 @@ organization's legal name »* ; *« this process doesn't disrupt the availabilit
 apps already on the App Store »*. L'adhésion est « partiellement désactivée »
 pendant la finalisation de l'inscription de l'organisation. Les 27 États membres
 restent donc en ligne tout du long et l'identité publique de vendeur devient
-Miradata SASU sans étape de transfert. Trois points non précisés par Apple sont
+Miradata sans étape de transfert. Trois points non précisés par Apple sont
 désormais posés sur le dossier : le maintien de l'**identifiant d'équipe** (Team
 ID) et de ses certificats/profils, le sort de la **déclaration DSA** acceptée et
 du bloc commerçant public de l'UE, et la manière dont les **données fiscales et
@@ -378,7 +378,7 @@ contractuelles** sont ré-établies au nom de la société
    décision du dirigeant du 2026-12-10, pas par les faits : la déclaration en
    personne physique a bien été validée (voir le bloc du 2026-12-11). La raison de
    ne pas la répéter est qu'elle maintient un éditeur personne physique à une
-   adresse personnelle, alors que l'EULA et PRIVACY nomment Miradata SASU ; de
+   adresse personnelle, alors que l'EULA et PRIVACY nomment Miradata ; de
    nouvelles re-soumissions ne feraient pas avancer la voie B.
 3. ~~Poser la question de séquencement à Apple~~ **Répondu le 2026-12-17 et
    complété le 2026-12-21.** Migration sur place de l'équipe — aucun transfert
@@ -414,7 +414,7 @@ publie*, pas *ce qui est exporté* — aucun changement d'algorithme, de courbe,
 taille de clé ni d'usage : **l'attestation ANSSI 34842510 reste valide**, aucune
 position BIS/SBDU ne bouge, et les réponses `ITSAppUsesNonExemptEncryption` CE/Pro
 restent intactes. L'identité d'éditeur dans `EULA`, `EULA-PRO`, `PRIVACY.md` et sur
-chaque page du site est *déjà* Miradata SASU ; la migration est ce qui fait
+chaque page du site est *déjà* Miradata ; la migration est ce qui fait
 concorder l'App Store avec les documents.
 
 **Vérifié également le 2026-12-21, depuis l'extérieur du dépôt :** le déploiement
@@ -561,9 +561,9 @@ Cause probable identifiée : trois enregistrements d'entité se contredisent.
 **L'entité légale et l'adresse au niveau du compte sont celles de la personne
 physique** (inscription individuelle, adresse personnelle aux Lilas —
 volontairement non consignée dans ce fichier public), **le document fourni pour
-la vérification d'adresse est le Kbis** de Miradata SASU à son siège social
+la vérification d'adresse est le Kbis** de Miradata à son siège social
 (12 rue Jacques Catric, 93260 Les Lilas — §1), et **l'entité déclarée comme
-commerçant est Miradata SASU** (RCS Bobigny 849 735 311). Apple vérifie un
+commerçant est Miradata** (RCS Bobigny 849 735 311). Apple vérifie un
 document au regard de l'adresse saisie sur le *compte* : un Kbis nommant une
 autre entité à une autre adresse ne peut pas vérifier l'adresse d'un compte
 individuel, et un compte individuel ne peut pas déclarer une société comme
@@ -574,8 +574,8 @@ commerçant. Deux chemins cohérents — l'un des deux doit être choisi :
   d'énergie / avis d'imposition ; relevé bancaire seulement en dernier
   recours). Conséquence, déjà assumée plus haut : la page produit UE affiche
   publiquement le nom et **l'adresse personnelle** de la personne physique,
-  alors que `EULA` / `EULA-PRO` / `PRIVACY.md` nomment Miradata SASU.
-- **B — finaliser l'inscription « organisation » de Miradata SASU**
+  alors que `EULA` / `EULA-PRO` / `PRIVACY.md` nomment Miradata.
+- **B — finaliser l'inscription « organisation » de Miradata**
   (D-U-N-S), transférer l'application, déclarer la société comme commerçant.
   Plus lent, la fiche reste en ligne pendant le transfert, et c'est le seul
   chemin qui rend la page produit cohérente avec tous les documents juridiques

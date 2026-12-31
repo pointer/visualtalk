@@ -169,6 +169,17 @@ also covering the tunnel start, the firewall rules and the UPnP port forward.
 `ws://localhost:7880`): the app's URL is embedded in every invitation, so
 `localhost` there mints links no phone can open.
 
+**The look** comes from `scripts/cli_style.py`, shared by the wizard, the wrapper
+and the three helper scripts: a header (`VisualTalk · on-prem installer`, the app
+version, and the publisher line `Published by Miradata, RCS Bobigny 849 735 311,
+France.` — the same string as every site footer), `Step n/6 · title` headings,
+coloured `✓ ▲ ✗` with wrapped text, a boxed *Ready* summary, and a closing
+publisher line. It is applied only when a terminal is attached: piped, redirected,
+`NO_COLOR=1`, `TERM=dumb` or `--no-color` output is the plain text the scripts
+always printed, and payloads (credentials, `--handout` files, clipboard blocks,
+configs, QR art) are never decorated. A Windows console that refuses ANSI gets
+plain text with ASCII markers.
+
 ---
 
 ## 5. Path A — publish the server (runbook)

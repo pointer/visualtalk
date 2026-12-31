@@ -1,8 +1,8 @@
-# Apple organisation migration — Miradata SASU (path B)
+# Apple organisation migration — Miradata (path B)
 
 **Decision 2026-12-10 (owner): path B, deliberately unhurried.** The App Store
 Connect account is an individual (personal) record; the publisher in `EULA`,
-`EULA-PRO` and `PRIVACY.md` is **Miradata SASU**. The DSA trader check cannot
+`EULA-PRO` and `PRIVACY.md` is **Miradata**. The DSA trader check cannot
 verify a company's Kbis against an individual's home address, so the account is
 moved to the company rather than downgrading the declaration to the person.
 
@@ -17,7 +17,7 @@ second time. Two corrections follow: (a) the premise above ("the EU27 storefront
 were never lit") is obsolete — the migration now acts on a **live** listing,
 which is the ordinary case and keeps the app on sale throughout; (b) the
 "expect a second rejection" line in §6 did not happen. Nothing else changes: the
-publisher is still meant to be Miradata SASU, and the individual's trader details
+publisher is still meant to be Miradata, and the individual's trader details
 are now public on the EU product pages, which makes finishing path B *more*
 worthwhile, not less. Console confirmation owed: the current state of
 *Compliance → Digital Services Act*.
@@ -59,7 +59,7 @@ point changes here:
 | Apple's point (2026-12-21) | What it changes |
 | --- | --- |
 | 1. *"Your Apple Developer Program Apple Account must have two-factor authentication turned on."* | Owner pre-check. If 2FA is off, turn it on **before** saying go — it is an Apple-Account setting, not a developer setting |
-| 2. *"A valid organization website is required … publicly available and the domain name must be associated with your organization."* | Site side **done and verified live 2026-12-21** — fetched EN home, FR home (« Édité par Miradata SASU »), `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/` and `/pro/`; the notice is also in the repo on all 12 pages and in the downloads-page generator. The remaining half is the **domain-side association** — registrant/WHOIS on `visualtalk.app` is an owner check, not a repo change (§1) |
+| 2. *"A valid organization website is required … publicly available and the domain name must be associated with your organization."* | Site side **done and verified live 2026-12-21** — fetched EN home, FR home (« Édité par Miradata »), `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/` and `/pro/`; the notice is also in the repo on all 12 pages and in the downloads-page generator. The remaining half is the **domain-side association** — registrant/WHOIS on `visualtalk.app` is an owner check, not a repo change (§1) |
 | 3. *"The Certificates, Identifiers & Profiles portal is unavailable during the migration process. Access to all other developer resources, including App Store Connect, remains intact."* | This is the real cost of the window: **no certificates, identifiers or profiles** while it runs. It also contradicts Apple's own closing paragraph — see the warning after this table |
 | 4. *"After the migration is complete, your legal entity name is applied to all apps that you distribute on the App Store."* | Same statement as 2026-12-17, now repeated: the seller/company name fixes itself, and it cannot be set back |
 | 5. *"Sales and Trends reports for the individual membership won't be available after the migration is complete."* | If any individual-membership report is wanted for the record, **export it before** the migration starts. Nothing in the product depends on it |
@@ -98,8 +98,8 @@ number, only *"earlier than you can expect"*. The availability promise from
 Still unstated after this mail: the **duration** of the window, whether the
 individual-account trader declaration is deleted or merely superseded, and whether
 point 2's *"domain name must be associated with your organization"* is satisfied
-by the site footer or requires the domain registration itself to name Miradata
-SASU. None of the three blocks starting; all three are in §4c.
+by the site footer or requires the domain registration itself to name Miradata.
+None of the three blocks starting; all three are in §4c.
 
 **Update 2026-12-24 — the "nothing pending" pre-condition is met: iOS 3.4.2 was
 released, so the migration can be scheduled.** The recorded sequence (submit →
@@ -156,10 +156,10 @@ resubmitting as a person.
 
 | Item | Requirement | Our note |
 | --- | --- | --- |
-| D-U-N-S | Legal name **and** registered address must match the entity exactly as on the Kbis | If D&B holds "MIRADATA" while the Kbis says "MIRADATA SASU", or the address is formatted differently, enrolment fails the match. Correct it with D&B first (free update, allow 5–30 days) |
+| D-U-N-S | Legal name **and** registered address must match the entity exactly as on the Kbis | If D&B holds a different form of the name than the Kbis does (with or without the legal-form suffix), or the address is formatted differently, enrolment fails the match. Correct it with D&B first (free update, allow 5–30 days) |
 | Kbis | Recent `extrait RCS`, ideally under 3 months, showing name, SIREN, registered office and the président | `docs/kBis.pdf` is local-only and gitignored — keep it out of the repo |
 | Authority | The person enrolling must be able to bind the entity | The Kbis names the président; Apple may ask for confirmation of authority |
-| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-21** (EN home, FR home, `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/`, `/pro/` fetched: *"Published by / Édité par Miradata SASU, RCS Bobigny 849 735 311"* in every footer; present in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Open (owner check):** whether `visualtalk.app`'s own public registrant/WHOIS record names the company — the site half is done, the domain half was never inspected |
+| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-21** (EN home, FR home, `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/`, `/pro/` fetched: *"Published by / Édité par Miradata, RCS Bobigny 849 735 311"* in every footer; present in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Open (owner check):** whether `visualtalk.app`'s own public registrant/WHOIS record names the company — the site half is done, the domain half was never inspected |
 | Contact | Email on a domain you control, phone you answer | These become the public EU trader contact. Use `support@visualtalk.app` (already published in `EULA`, `EULA-PRO`, `PRIVACY.md`, `SUPPORT.md`) — not a personal mailbox |
 | Two-factor | *"Your Apple Developer Program Apple Account must have two-factor authentication turned on"* (2026-12-21) | Owner check, no repo action. Confirm it before saying go — an enrolment that stalls on 2FA is a week lost for a one-minute setting |
 | Reports | *"Sales and Trends reports for the individual membership won't be available after the migration is complete"* (2026-12-21) | If the individual-membership figures are wanted for the record, **export them before** the migration starts. Nothing in the product or the filings depends on them |
@@ -172,10 +172,11 @@ resubmitting as a person.
 1. Compare the D-U-N-S record with the Kbis character by character: name form,
    street, postcode, city. Fix D&B if they differ.
 2. Add a visible company line to the site, e.g. footer:
-   *"VisualTalk is published by Miradata SASU, RCS Bobigny 849 735 311."* Deploy
+   *"VisualTalk is published by Miradata, RCS Bobigny 849 735 311."* Deploy
    it (`pnpm cf:site`) — Apple checks the live site, not the repo.
-   **Done 2026-12-10** (live in EN and FR as "Published by / Édité par Miradata
-   SASU, RCS Bobigny 849 735 311").
+   **Done 2026-12-10** (live in EN and FR as "Published by / Édité par Miradata,
+   RCS Bobigny 849 735 311" — the legal-form suffix was dropped from the public
+   copy on 2026-12-31 at the owner's request).
 3. Export a fresh Kbis PDF; confirm it is readable and complete.
 
 **Phase 2 — ask the sequencing question (done: asked 2026-12-10, answered 2026-12-17)**
@@ -217,12 +218,12 @@ boxes left are owner checks: 2FA and the domain registrant.
 Before saying go, confirm in this order: **2FA** on the Apple Account; the site
 live with the company legal notice (already true on all 12 pages); the **domain
 association** checked (owner: does `visualtalk.app`'s registrant record name
-Miradata SASU?); a fresh Kbis exported and readable; **Sales and Trends exported**
+Miradata?); a fresh Kbis exported and readable; **Sales and Trends exported**
 if wanted; **no build, profile renewal or release pending**; and the bank decision
 made (only relevant if anything paid exists — CE is free with no IAP).
 Then Apple migrates the membership in place: the **CIP portal goes dark**, the
 account may be inaccessible for the duration, and the **seller / ASC company name
-becomes Miradata SASU automatically**.
+becomes Miradata automatically**.
 **Tax is re-filed as the company in the same pass** (Apple, 2026-12-21): the
 individual's W-8BEN becomes a **W-8BEN-E**, the agreements are re-accepted, DAC7 is
 re-filed, and the bank account finally matches its holder (`Miradata SAS` has been
@@ -234,7 +235,7 @@ with accounting consequences.
 step that can darken the EU27, so do it first, the day the account is usable.
 
 **Phase 5 — verify on the day it completes (do not assume)**
-1. **Seller and App Store Connect company name** read **Miradata SASU**. Apple
+1. **Seller and App Store Connect company name** read **Miradata**. Apple
    states this is automatic and irreversible — if it reads the person, the
    migration did not finish.
 2. **DSA resubmission filed as the company, and its outcome tracked.** The EU
@@ -299,8 +300,8 @@ What actually bites is the *blackout*, not the identifier:
 
 ## 4. The note sent on 2026-12-10 (the one that produced the 2026-12-17 answer)
 
-**Subject:** Case 103022306619 — VisualTalk: trader verification for Miradata
-SASU, and the organisation-account question
+**Subject:** Case 103022306619 — VisualTalk: trader verification for Miradata,
+and the organisation-account question
 
 Send this as **one** message. Do not paste an older draft underneath it: an
 earlier version opened with "we are not resubmitting as the individual account
@@ -317,8 +318,8 @@ file (public repo); the owner holds them.
 
 Hello,
 
-Thank you for your e-mail of 10 December. VisualTalk's publisher is **Miradata
-SASU** (RCS Bobigny 849 735 311, VAT FR64849735311) — the company named in our
+Thank you for your e-mail of 10 December. VisualTalk's publisher is **Miradata**
+(RCS Bobigny 849 735 311, VAT FR64849735311) — the company named in our
 EULA and privacy policy. This App Store Connect account, however, is still an
 individual enrolment held by that company's president, and that difference is the
 reason the trader verification has not succeeded.
@@ -326,13 +327,13 @@ reason the trader verification has not succeeded.
 In response to your e-mail, on 10 December we submitted the company's documents
 through *Business → Complete Compliance Requirements*: the Kbis, the corporate
 income tax (IS) declaration, the *liasse fiscale* and the IS balance statement.
-We also hold Miradata SASU's D-U-N-S number: `[D-U-N-S]`.
+We also hold Miradata's D-U-N-S number: `[D-U-N-S]`.
 
 We would be grateful for three answers:
 
 1. Can the trader be verified from those company documents while the account
    remains an individual enrolment, or does the account have to be an
-   organisation account for Miradata SASU?
+   organisation account for Miradata?
 2. If an organisation account is required: should **this** account be converted
    to an organisation, or should we enrol a new organisation account and transfer
    the app to it? And does the rejected declaration on this account block a
@@ -347,7 +348,7 @@ verification; it remains available elsewhere.
 
 Best regards,
 
-`[FULL NAME]` — `[ROLE]`, Miradata SASU
+`[FULL NAME]` — `[ROLE]`, Miradata
 `[PHONE]` · `[EMAIL]`
 
 *Historical text — do not resend. Two sentences are now false: "The app is not
@@ -377,9 +378,10 @@ D-U-N-S digits stay out of this public file.
 
 Three details worth getting right before sending:
 - **Entity name form.** Send exactly what the D-U-N-S record holds, and if D&B
-  holds "MIRADATA" while the Kbis says "MIRADATA SASU", say which one is
-  authoritative in the same sentence rather than offering Apple two variants to
-  choose from — that is the classic multi-week stall.
+  holds a different form of the name than the Kbis does (with or without the
+  legal-form suffix), say which one is authoritative in the same sentence rather
+  than offering Apple two variants to choose from — that is the classic
+  multi-week stall.
 - **From, and to be reached at, `support@visualtalk.app`** (or another address on
   a domain the company controls). A personal mailbox at a consumer domain plus a
   company name is the other classic enrolment stall, and this address becomes the
@@ -399,15 +401,15 @@ what we need. Answering your three questions:
 
 1. **Founder and authority.** Yes: I am the founder and président of the company,
    and the Kbis names me as its legal representative, so I am authorised to bind
-   Miradata SASU to Apple's agreements. The Kbis is attached.
-2. **Legal entity name in Roman characters.** `[MIRADATA SASU — exactly as the
+   Miradata to Apple's agreements. The Kbis is attached.
+2. **Legal entity name in Roman characters.** `[MIRADATA — exactly as the
    D-U-N-S record holds it]`.
 3. **D-U-N-S Number.** `[D-U-N-S]`.
 
 For context: this App Store Connect account (Apple ID `[APPLE_ID]`) holds
 VisualTalk (app id 6821962299), free and on sale in the European Union since
 11 December 2026. Version 3.5.0 was released on 31 December and nothing is
-currently in review on our side. Our EULA is concluded with Miradata SASU, and
+currently in review on our side. Our EULA is concluded with Miradata, and
 our privacy policy identifies the same company at its registered office (RCS
 Bobigny 849 735 311, 12 rue Jacques Catric, 93260 Les Lilas, France). The
 company's legal notice appears in the footer of every page of visualtalk.app.
@@ -425,7 +427,7 @@ Four questions, so that we can schedule the migration without guesswork:
 - **Trader declaration (Digital Services Act).** The app has been on sale in the
   EU since 11 December 2026, so the trader check on this account is passing. After
   the migration, does that declaration carry over as the company — and does the
-  public trader contact on the EU product pages become Miradata SASU's legal name
+  public trader contact on the EU product pages become Miradata's legal name
   and registered office — or must we file it again as the company?
 - **Agreements, tax and banking.** We understand the account becomes associated
   with the company's Tax ID. Should the Paid Apps Agreement, W-8BEN-E and DAC7 be
@@ -436,7 +438,7 @@ We can supply any further document within 24 hours.
 
 Best regards,
 
-`[FULL NAME]` — président, MIRADATA SASU
+`[FULL NAME]` — président, Miradata
 `support@visualtalk.app` · `[PHONE]`
 
 ---
@@ -466,7 +468,7 @@ Before sending, make each claim below **true**, not merely plausible:
 - The domain registrant — **owner check**. If `visualtalk.app`'s public
   registration still names the individual, either correct it first or say so in the
   mail and ask whether it matters (that is question 3). Do not describe the domain
-  as "registered to Miradata SASU" until it is.
+  as "registered to Miradata" until it is.
 - Sales and Trends — export any individual-membership report wanted for the record
   **before** the reply, because Apple removes it at completion.
 - Nothing pending — **3.5.0 released 2026-12-31** (re-verified from outside
@@ -480,7 +482,7 @@ Thank you — the list is clear, and we are ready to start whenever you are.
 
 1. **Two-factor authentication** is enabled on the Apple Account (`[APPLE_ID]`).
 2. **The organization website** is `https://visualtalk.app`, on the domain we
-   control and publicly available; the legal notice *"Published by Miradata SASU,
+   control and publicly available; the legal notice *"Published by Miradata,
    RCS Bobigny 849 735 311"* appears in the footer of every page.
    `[If the registrar still names an individual, say so here and refer to question 3.]`
 3. **Nothing is pending on our side.** Version 3.5.0 was released on 31 December
@@ -504,14 +506,14 @@ process we cannot see:
 - **The domain requirement.** Your point 2 asks that "the domain name must be
   associated with your organization". Is the company legal notice on every page of
   the site sufficient, or does the public registration of `visualtalk.app` itself
-  need to name Miradata SASU? If the latter, we will correct it before we start.
+  need to name Miradata? If the latter, we will correct it before we start.
 
 We can supply any further document within 24 hours, and we can start on a date that
 suits your process — we would rather arrange it than have it begin mid-release.
 
 Best regards,
 
-`[FULL NAME]` — président, MIRADATA SASU
+`[FULL NAME]` — président, Miradata
 `support@visualtalk.app` · `[PHONE]`
 
 ---

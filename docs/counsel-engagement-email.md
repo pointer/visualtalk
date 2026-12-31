@@ -14,7 +14,7 @@ Règlement UE 2021/821 / ANSSI)
 
 Madame, Monsieur,
 
-Je dirige **Miradata SASU** (RCS Bobigny 849 735 311, Les Lilas, France),
+Je dirige **Miradata** (RCS Bobigny 849 735 311, Les Lilas, France),
 éditrice de **VisualTalk Pro**, une application de visioconférence
 (multiplateforme : macOS, Windows, iOS, Android) dont la fonction de
 chiffrement de bout en bout (messages et transferts de fichiers entre
@@ -76,7 +76,7 @@ serais reconnaissant de m'indiquer votre **proposition d'honoraires
 forfaitaires** et vos disponibilités.
 
 Cordialement,
-[Prénom Nom] — Miradata SASU
+[Prénom Nom] — Miradata
 [téléphone] · [email]· [adresse postale]
 
 ---
@@ -88,7 +88,7 @@ for a consumer E2EE app (EAR/BIS + EU Reg. 2021/821 / French ANSSI)
 
 Dear Sir or Madam,
 
-I run **Miradata SASU** (RCS Bobigny 849 735 311, Les Lilas, France),
+I run **Miradata** (RCS Bobigny 849 735 311, Les Lilas, France),
 publisher of **VisualTalk Pro**, a cross-platform video-conferencing
 application (macOS, Windows, iOS, Android). Its end-to-end encryption
 feature (chat messages and file transfers between meeting participants)
@@ -148,7 +148,7 @@ grateful for your **fixed-fee proposal** and availability, and remain at
 your disposal for any further information.
 
 Kind regards,
-[First Name Last Name] — Miradata SASU
+[First Name Last Name] — Miradata
 [phone] · [email@yahoo.com] · [postal address]
 
 ---

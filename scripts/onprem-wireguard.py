@@ -94,6 +94,13 @@ NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,30}")
 
 PASS, WARN, FAIL = "✓", "▲", "✗"
 
+# The shared terminal look (scripts/cli_style.py): colour, wrapping and the
+# publisher line — on a terminal only. A pipe, a redirect or --no-color keeps
+# the plain text this script has always printed.
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import cli_style  # noqa: E402  (needs scripts/ on sys.path first)
+
 # Same guard as onprem-install.py: Windows consoles default to cp1252 and
 # cannot encode the markers above.
 for _stream in (sys.stdout, sys.stderr):
@@ -102,7 +109,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 
 def say(marker: str, text: str) -> None:
-    print(f"  {marker} {text}")
+    cli_style.say(marker, text)
 
 
 def os_key() -> str:
@@ -518,7 +525,12 @@ PLAN_STEPS = (
 
 
 def cmd_plan(_args) -> int:
-    print("WireGuard only — per-guest peers (docs/on-prem-livekit-remote-guests.md §6)\n")
+    if cli_style.styled():
+        cli_style.banner(
+            "VisualTalk", "WireGuard peers",
+            blurb=("Per-guest WireGuard peers — docs/on-prem-livekit-remote-guests.md §6",))
+    else:
+        print("WireGuard only — per-guest peers (docs/on-prem-livekit-remote-guests.md §6)\n")
     for number, (title, what, check) in enumerate(PLAN_STEPS, start=1):
         print(f"  {number}. {title}")
         print(f"     {what}")
@@ -673,28 +685,33 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    cli_style.honor_argv()
     parser = build_parser()
     args = parser.parse_args()
     if args.command == "plan":
-        return cmd_plan(args)
-    if args.command == "list":
-        return cmd_list(args)
-    if args.command == "add":
+        code = cmd_plan(args)
+    elif args.command == "list":
+        code = cmd_list(args)
+    elif args.command == "add":
         if not args.name:
             parser.error("add needs --name <guest>")
-        return cmd_add(args)
-    if args.command == "revoke":
+        code = cmd_add(args)
+    elif args.command == "revoke":
         if not args.name:
             parser.error("revoke needs --name <guest>")
-        return cmd_revoke(args)
-    if args.command == "qr":
+        code = cmd_revoke(args)
+    elif args.command == "qr":
         if not args.name:
             parser.error("qr needs --name <guest>")
-        return cmd_qr(args)
-    if args.command == "selftest":
+        code = cmd_qr(args)
+    elif args.command == "selftest":
         return cmd_selftest(args)
-    parser.print_help()
-    return 2
+    else:
+        parser.print_help()
+        return 2
+    if args.command != "qr":      # qr prints its own art; keep it clean
+        cli_style.footer()
+    return code
 
 
 if __name__ == "__main__":

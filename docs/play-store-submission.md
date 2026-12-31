@@ -256,7 +256,7 @@ Console progress log:
      ⚠️ **Open decision (owner) — publisher entity.** The Play account is
      **Personal** (legal name = the individual, France), so the EU trader
      display on Play will be the individual's name **and home address**,
-     publicly. Every other legal surface names **Miradata SASU**: `EULA`,
+     publicly. Every other legal surface names **Miradata**: `EULA`,
      `EULA-PRO`, `PRIVACY.md`/`site/privacy.html` and
      `export-compliance-pro.md` §1/§3, and the Apple DSA declaration reuses
      the Miradata entity fields. Not a review blocker (a personal account may

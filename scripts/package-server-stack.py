@@ -49,6 +49,10 @@ ALLOWLIST = (
     "docker/Dockerfile",
     "docker/.env.example",
     "scripts/livekit-local.py",
+    # The shared terminal look (colour, wrapping, the publisher line). Required:
+    # livekit-local.py imports it; without it the wrapper falls back to plain
+    # `[livekit]` lines, but the bundle should carry the real thing.
+    "scripts/cli_style.py",
     # Guest token issuer (opt-in `issuer` profile). The compose file builds it
     # from the repository root as context, so the pnpm workspace files its
     # Dockerfile copies must ship too — without them `docker compose build`
