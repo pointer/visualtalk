@@ -7,6 +7,8 @@ import { useLiveKitRoom } from "./lib/useLiveKitRoom";
 import { useBackgroundEffects } from "./lib/useBackgroundEffects";
 import { useRecording } from "./lib/useRecording";
 import { useHostControls } from "./lib/useHostControls";
+import { useWhiteboard } from "./lib/useWhiteboard";
+import { meetingAccessMode, parseTokenGrants } from "./lib/tokenGrants";
 import { requestMediaPermissions } from "./components/Permissions";
 import { PreJoinScreen } from "./components/PreJoinScreen";
 import { MeetingToolbar } from "./components/MeetingToolbar";
@@ -17,6 +19,7 @@ import { RecordingBanner } from "./components/RecordingBanner";
 import { RaisedHandsBar } from "./components/RaisedHandsBar";
 import { ParticipantsPanel } from "./components/ParticipantsPanel";
 import { SpeakInvitationDialog } from "./components/SpeakInvitationDialog";
+import { Whiteboard } from "./components/Whiteboard";
 import { Modal } from "./components/Modal";
 import { VideoGrid } from "./components/VideoGrid";
 import { ChatPanel } from "./components/ChatPanel";
@@ -33,6 +36,13 @@ export function MeetingView(props) {
   const { t, locale } = useI18n();
   const { room: roomName, token, url, identity } = props.meetingData;
   const displayName = props.meetingData.displayName || identity;
+  // How this participant may take part, read from the token the invite link
+  // carried (`lib/tokenGrants`): "open", "webinar" (cannot publish until the
+  // organizer grants it) or "lobby" (waiting room: hidden, no media until
+  // admitted). LiveKit enforces the grants; this only shapes our own UI.
+  const access = meetingAccessMode(parseTokenGrants(token));
+  // Turned true the moment the organizer admits us out of the waiting room.
+  const [lobbyAdmitted, setLobbyAdmitted] = createSignal(false);
 
   // ---- UI state (owned by this component) ----
   const [preJoin, setPreJoin] = createSignal(true);
@@ -86,6 +96,9 @@ export function MeetingView(props) {
   // which is what lets Rust tell an organizer from a guest who happens to have
   // their own server configured (docs/decisions/0011).
   const host = useHostControls({ roomName, url, selfIdentity: identity, displayName, room });
+  // Shared whiteboard (`vt-whiteboard` data channel): no backend, empty again
+  // when the meeting ends.
+  const board = useWhiteboard({ lkRoom: room.lkRoom });
 
   // Keep the organizer's roster in step with the room while the panel is open.
   // `size` is only read to subscribe this effect to membership changes — joins,
@@ -94,6 +107,64 @@ export function MeetingView(props) {
   createEffect(() => {
     const size = room.participants().length;
     if (peopleOpen() && host.isOrganizer() && size >= 0) void host.refreshRoster();
+  });
+
+  // Waiting-room guests are hidden from the room, so a join does not move the
+  // participant count above — nothing would refresh the roster when somebody
+  // starts waiting. While the People panel is open for the organizer, poll
+  // gently; 5 s is far below the time it takes anyone to notice a lobby list.
+  let rosterPoll = null;
+  createEffect(() => {
+    const shouldPoll = peopleOpen() && host.isOrganizer();
+    if (shouldPoll && !rosterPoll) {
+      rosterPoll = setInterval(() => void host.refreshRoster(), 5000);
+    } else if (!shouldPoll && rosterPoll) {
+      clearInterval(rosterPoll);
+      rosterPoll = null;
+    }
+  });
+  onCleanup(() => {
+    if (rosterPoll) clearInterval(rosterPoll);
+  });
+
+  // Admitted out of the waiting room: reconnect with the fresh token the
+  // organizer's client sent (`admit_participant` in Rust mints it, because the
+  // waiting-room token can neither publish nor subscribe). An empty token means
+  // the server-side permission was flipped without a new token.
+  createEffect(() => {
+    const admitted = room.admittedToken();
+    if (admitted === null || admitted === undefined) return;
+    room.clearAdmittedToken();
+    // Only a waiting-room guest reconnects. Any participant can send data
+    // messages, so an "admitted" message aimed at somebody who is not waiting
+    // must not be able to knock them out of the meeting.
+    if (access !== "lobby") return;
+    // Already in: a second "admitted" message (a stale replay, or somebody
+    // spoofing one) must not reconnect an admitted guest a second time.
+    if (lobbyAdmitted()) return;
+    setLobbyAdmitted(true);
+    if (!admitted) return;
+    void (async () => {
+      setIsConnecting(true);
+      try {
+        await room.connectToMeeting({
+          identity,
+          displayName: props.meetingData.displayName,
+          roomName,
+          micId: media.selectedMic(),
+          camId: media.selectedCam(),
+          token: admitted,
+          url,
+        });
+      } catch (err) {
+        console.error("Failed to reconnect after admission:", err);
+        room.setConnectionError(
+          `Could not join after being admitted: ${err && err.message ? err.message : err}`
+        );
+      } finally {
+        setIsConnecting(false);
+      }
+    })();
   });
 
   // While the local user shares, collapse this window into a floating
@@ -216,6 +287,10 @@ export function MeetingView(props) {
         camId: media.selectedCam(),
         token,
         url,
+        // A webinar attendee or a waiting-room guest holds a token that cannot
+        // publish; asking LiveKit to start the microphone anyway only produces
+        // a permission error nobody can act on.
+        canPublish: access === "open",
       });
       // Join succeeded — clear stale permission warnings.
       setPermissionError("");
@@ -332,6 +407,11 @@ export function MeetingView(props) {
    */
   const handleLetThemSpeak = async (identity_) => {
     await host.letThemSpeak(identity_);
+  };
+
+  /** Admit one waiting-room guest (Rust grants the rights, the guest reconnects). */
+  const handleAdmit = async (identity_) => {
+    await host.admit(identity_);
   };
 
   const confirmRemoveParticipant = async () => {
@@ -481,6 +561,14 @@ export function MeetingView(props) {
             <header class="px-3 sm:px-4 py-2 sm:py-4 border-b border-[#2a2a2a] flex justify-between items-center bg-[#1a1a1a]/80 shrink-0">
               <h1 class="text-base sm:text-lg font-semibold tracking-wide">{t("meeting.title")}</h1>
               <div class="flex items-center gap-3">
+                {/* Webinar attendee, until the organizer lets them speak: the
+                    token has canPublish=false, so say what that means instead
+                    of leaving a dead microphone button to explain itself. */}
+                <Show when={access === "webinar" && !room.canPublishNow()}>
+                  <span class="px-2 py-0.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-[11px] text-sky-300">
+                    {t("meeting.viewOnly")}
+                  </span>
+                </Show>
                 <Show when={rec.isRecording()}>
                   <div class="flex items-center gap-1.5 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
                     <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
@@ -519,6 +607,19 @@ export function MeetingView(props) {
               <VideoGrid participants={room.visibleParticipants()} raisedHands={room.raisedHandTileIds()} />
             </main>
 
+            {/* Shared whiteboard: an overlay on the stage, so the meeting keeps
+                running behind it (audio, raised hands, the toolbar). */}
+            <Show when={board.open()}>
+              <Whiteboard
+                strokes={board.strokes}
+                color={board.color}
+                onColor={board.setColor}
+                onStroke={board.commitStroke}
+                onClear={board.clearBoard}
+                onClose={() => board.setOpen(false)}
+              />
+            </Show>
+
             {/* Action Bar — a floating translucent pill, like the bottom bars of
                 the YouTube and WhatsApp mobile apps. It OVERLAYS the stage (the
                 footer is out of flow and paints nothing; the visible surface is
@@ -547,6 +648,9 @@ export function MeetingView(props) {
                 onToggleHand={() => room.toggleHand(identity, displayName)}
                 onToggleChat={toggleChat}
                 onTogglePeople={togglePeople}
+                whiteboardOpen={board.open}
+                onToggleWhiteboard={board.toggle}
+                canPublish={room.canPublishNow}
                 onStartRecording={handleStartRecording}
                 onStopRecording={handleStopRecording}
                 canStream={() => host.isOrganizer()}
@@ -588,6 +692,7 @@ export function MeetingView(props) {
               onMuteAll={handleMuteAll}
               onToggleMute={handleToggleMute}
               onLetSpeak={handleLetThemSpeak}
+              onAdmit={handleAdmit}
               onRemove={(id, name) => setRemoveTarget({ identity: id, name })}
             />
           </Show>
@@ -638,6 +743,28 @@ export function MeetingView(props) {
           onToggleBackgrounds={bg.toggleBackgroundsPanel}
           onSelectBackground={bg.selectBackground}
         />
+      </Show>
+
+      {/* Waiting room. A lobby guest holds a token that can neither subscribe
+          nor publish, and is hidden from the room, so there is nothing to show
+          them until an organizer admits them. This covers the meeting UI for
+          that time — and offers the way out, because waiting forever with no
+          exit is worse than being refused. */}
+      <Show when={!preJoin() && access === "lobby" && !lobbyAdmitted()}>
+        <div class="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-4 bg-[#111111] p-6 text-center">
+          <div
+            class="h-12 w-12 rounded-full border-4 border-sky-500 border-t-transparent animate-spin"
+            aria-hidden="true"
+          />
+          <h2 class="text-lg font-semibold text-white">{t("lobby.waiting")}</h2>
+          <p class="max-w-sm text-sm text-gray-400">{t("lobby.hint")}</p>
+          <button
+            onClick={handleCloseClick}
+            class="rounded-lg border border-gray-700 bg-[#2a2a2a] px-4 py-2 text-sm text-gray-200 transition hover:bg-[#3a3a3a]"
+          >
+            {t("lobby.leave")}
+          </button>
+        </div>
       </Show>
 
       {/* Leave Confirmation Dialog */}

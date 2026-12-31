@@ -34,6 +34,7 @@ import { useI18n } from "../i18n/I18nProvider";
  * @param {Function} [props.onMuteAll]
  * @param {Function} [props.onToggleMute]   (identity, muted) => void
  * @param {Function} [props.onLetSpeak]     (identity) => void
+ * @param {Function} [props.onAdmit]        (identity) => void — waiting room
  * @param {Function} [props.onRemove]       (identity) => void
  */
 export function ParticipantsPanel(props) {
@@ -86,6 +87,21 @@ export function ParticipantsPanel(props) {
   );
 
   const handQueue = createMemo(() => props.hands);
+
+  /**
+   * Waiting-room guests.
+   *
+   * Only the *server* roster can show them: a waiting-room token is hidden and
+   * has `canSubscribe = false`, so the client-side participant list never
+   * contains them at all. `can_subscribe === false` is the marker Rust puts on
+   * both waiting-room and pre-admission participants (see
+   * `hostcontrols::RoomParticipant`).
+   */
+  const waitingGuests = createMemo(() =>
+    (props.roster ? props.roster() : [])
+      .filter((p) => p.identity !== props.selfIdentity && p.can_subscribe === false)
+      .map((p) => ({ identity: p.identity, name: p.name || p.identity }))
+  );
 
   const chip = "px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wide border";
   const action =
@@ -159,6 +175,40 @@ export function ParticipantsPanel(props) {
       </Show>
 
       <div class="flex-1 overflow-y-auto pb-3">
+        {/* Waiting room: guests whose token cannot subscribe yet. They are not
+            in `rows()` (a hidden participant is invisible to the room) — the
+            server roster is the only place they appear. */}
+        <Show when={props.isOrganizer && waitingGuests().length > 0}>
+          <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-sky-400">
+            {t("host.waitingRoom")} ({waitingGuests().length})
+          </div>
+          <For each={waitingGuests()}>
+            {(guest) => (
+              <div class="flex items-center gap-2 px-3 py-2 hover:bg-[#202020]">
+                <span class="shrink-0 text-sm" aria-hidden="true">🚪</span>
+                <span class="flex-1 min-w-0 text-sm text-gray-100 truncate">{guest.name}</span>
+                <button
+                  onClick={() => props.onAdmit?.(guest.identity)}
+                  disabled={props.busy?.()}
+                  class="shrink-0 px-2 py-1 rounded-lg border border-sky-500/50 bg-sky-600/90 hover:bg-sky-500 text-[11px] font-medium text-white transition disabled:opacity-50"
+                >
+                  {t("host.admit")}
+                </button>
+                <button
+                  onClick={() => props.onRemove?.(guest.identity, guest.name)}
+                  disabled={props.busy?.()}
+                  title={t("host.remove")}
+                  class={`${action} bg-red-950/60 hover:bg-red-900/70 border-red-700/50 text-red-300`}
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </For>
+        </Show>
+
         {/* Raised hands: the queue the organizer actually came here for. FIFO, so
             whoever asked first is answered first. */}
         <Show when={handQueue().length > 0}>

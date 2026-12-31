@@ -24,11 +24,17 @@
 
 use crate::egress;
 use crate::servers;
-use livekit_api::services::room::{RemoveParticipantOptions, RoomClient};
+use crate::token;
+use livekit_api::services::room::{RemoveParticipantOptions, RoomClient, UpdateParticipantOptions};
 use livekit_api::services::{ServerError, ServiceError};
-use livekit_protocol::{ParticipantInfo, TrackInfo, TrackSource, TrackType};
+use livekit_protocol::{ParticipantInfo, ParticipantPermission, TrackInfo, TrackSource, TrackType};
 use serde::Serialize;
 use tauri::AppHandle;
+
+/// How long the token an admitted waiting-room guest reconnects with stays
+/// valid. Long enough for a reconnect that happens seconds later; not a new
+/// invitation.
+const ADMIT_TOKEN_TTL_SECONDS: u64 = 4 * 3600;
 
 /// Refusal text for a caller who does not administer this meeting's server.
 const NOT_ORGANIZER: &str = "Only the meeting organizer can do that. Host controls need the \
@@ -67,6 +73,18 @@ pub struct RoomParticipant {
     /// Seconds since the epoch, exactly as LiveKit reports it (0 if unknown).
     pub joined_at: i64,
     pub tracks: Vec<RoomTrack>,
+    /// The server's permission block for this participant. A waiting-room
+    /// guest has `can_subscribe = false` (and is hidden); a webinar attendee
+    /// has `can_publish = false` until the organizer grants it.
+    pub can_publish: bool,
+    pub can_subscribe: bool,
+    pub hidden: bool,
+}
+
+/// The fresh token an admitted waiting-room guest reconnects with.
+#[derive(Debug, Clone, Serialize)]
+pub struct AdmittedGuest {
+    pub token: String,
 }
 
 /// One participant a mute could not be applied to.
@@ -162,6 +180,7 @@ fn is_microphone(track: &TrackInfo) -> bool {
 }
 
 fn to_room_participant(info: ParticipantInfo) -> RoomParticipant {
+    let permission = info.permission.clone().unwrap_or_default();
     RoomParticipant {
         sid: info.sid,
         identity: info.identity,
@@ -177,7 +196,25 @@ fn to_room_participant(info: ParticipantInfo) -> RoomParticipant {
                 is_screen: is_screen_track(track),
             })
             .collect(),
+        can_publish: permission.can_publish,
+        can_subscribe: permission.can_subscribe,
+        hidden: permission.hidden,
     }
+}
+
+/// A full permission block to send back to LiveKit, starting from the one the
+/// server already holds for the participant.
+///
+/// `UpdateParticipant` replaces the whole block, so a field left out silently
+/// becomes `false` — the reason every change below starts from the current
+/// permission instead of building a fresh one.
+fn permission_with(
+    current: Option<&ParticipantPermission>,
+    change: impl FnOnce(&mut ParticipantPermission),
+) -> ParticipantPermission {
+    let mut permission = current.cloned().unwrap_or_default();
+    change(&mut permission);
+    permission
 }
 
 /// The Twirp error code, when the server returned one.
@@ -404,6 +441,99 @@ pub async fn remove_participant_from_room(
         .map_err(|e| describe(&format!("Could not remove {}", id), false, e))
 }
 
+/// Grant or take back one participant's right to publish — the server half of a
+/// webinar. Attendees join with `canPublish=false` (a webinar invitation);
+/// this is how the organizer lets a raised hand speak, and how the right can be
+/// taken back again. The data-channel invitation in `useLiveKitRoom` stays the
+/// cooperative half: a guest's microphone only opens when they accept it.
+#[tauri::command]
+pub async fn set_participant_can_publish(
+    app: AppHandle,
+    room: String,
+    url: Option<String>,
+    identity: String,
+    can_publish: bool,
+) -> Result<(), String> {
+    let id = identity.trim();
+    if id.is_empty() {
+        return Err("No participant selected".to_string());
+    }
+    let client = admin_client(&app, url.as_deref().unwrap_or("")).await?;
+    let info = client
+        .get_participant(&room, id)
+        .await
+        .map_err(|e| describe(&format!("Could not reach {}", id), false, e))?;
+    let permission = permission_with(info.permission.as_ref(), |p| p.can_publish = can_publish);
+    client
+        .update_participant(&room, id, participant_update(&info, permission))
+        .await
+        .map(|_| ())
+        .map_err(|e| {
+            describe(
+                &format!("Could not change the publishing rights of {}", id),
+                false,
+                e,
+            )
+        })
+}
+
+/// Admit a waiting-room guest: publishing and subscribing rights, visible to the
+/// room — and a fresh full-rights token, because the guest reconnects with it.
+///
+/// The reconnect is deliberate. A waiting-room guest's token has
+/// `canSubscribe = false`, and whether subscriptions resume when that flag is
+/// flipped mid-session depends on server behaviour we do not want to depend on:
+/// handing the guest a new token makes admission deterministic, and the
+/// server-side permission change above means the new token is not the only
+/// place the admission is recorded.
+#[tauri::command]
+pub async fn admit_participant(
+    app: AppHandle,
+    room: String,
+    url: Option<String>,
+    identity: String,
+) -> Result<AdmittedGuest, String> {
+    let id = identity.trim();
+    if id.is_empty() {
+        return Err("No participant selected".to_string());
+    }
+    let (api_key, api_secret, server_url) =
+        credentials_for_room(&app, url.as_deref().unwrap_or(""))?;
+    let host = egress::api_url_from_ws(&server_url);
+    let client = RoomClient::with_api_key(&host, &api_key, &api_secret);
+    let info = client
+        .get_participant(&room, id)
+        .await
+        .map_err(|e| describe(&format!("Could not reach {}", id), false, e))?;
+    let permission = permission_with(info.permission.as_ref(), |p| {
+        p.can_publish = true;
+        p.can_subscribe = true;
+        p.hidden = false;
+    });
+    client
+        .update_participant(&room, id, participant_update(&info, permission))
+        .await
+        .map_err(|e| describe(&format!("Could not admit {}", id), false, e))?;
+
+    let token = token::generate_token(&api_key, &api_secret, id, &room, ADMIT_TOKEN_TTL_SECONDS)?;
+    Ok(AdmittedGuest { token })
+}
+
+/// The `UpdateParticipant` payload for a permission-only change: name, metadata
+/// and attributes travel back unchanged, so nothing else about the participant
+/// is rewritten by a host action.
+fn participant_update(
+    info: &ParticipantInfo,
+    permission: ParticipantPermission,
+) -> UpdateParticipantOptions {
+    UpdateParticipantOptions {
+        permission: Some(permission),
+        metadata: info.metadata.clone(),
+        attributes: info.attributes.clone(),
+        name: info.name.clone(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -474,5 +604,101 @@ mod tests {
         assert!(result.applied.is_empty());
         assert!(result.skipped.is_empty());
         assert!(result.failed.is_empty());
+    }
+
+    /// The roster now carries the permission flags the organizer's UI needs to
+    /// tell a waiting-room guest from an attendee from an ordinary participant.
+    #[test]
+    fn roster_mapping_carries_the_permission_flags() {
+        let waiting = ParticipantInfo {
+            identity: "guest-wait".to_string(),
+            permission: Some(ParticipantPermission {
+                can_subscribe: false,
+                can_publish: false,
+                can_publish_data: true,
+                hidden: true,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let mapped = to_room_participant(waiting);
+        assert!(!mapped.can_subscribe);
+        assert!(!mapped.can_publish);
+        assert!(mapped.hidden);
+
+        // No permission block at all (an older server): everything false, which
+        // is the conservative reading — the UI will not offer "admit" for it.
+        let bare = to_room_participant(ParticipantInfo {
+            identity: "guest-old".to_string(),
+            ..Default::default()
+        });
+        assert!(!bare.can_publish && !bare.can_subscribe && !bare.hidden);
+    }
+
+    /// `UpdateParticipant` replaces the whole permission block, so every change
+    /// must start from what the server already holds; a fresh block would quietly
+    /// take away data rights and publish sources.
+    #[test]
+    fn permission_changes_keep_every_field_they_did_not_touch() {
+        let current = ParticipantPermission {
+            can_subscribe: true,
+            can_publish: false,
+            can_publish_data: true,
+            hidden: false,
+            can_publish_sources: vec![1],
+            ..Default::default()
+        };
+
+        let promoted = permission_with(Some(&current), |p| p.can_publish = true);
+        assert!(promoted.can_publish, "the requested change applies");
+        assert!(promoted.can_subscribe, "an untouched field survives");
+        assert!(promoted.can_publish_data, "data rights survive");
+        assert_eq!(
+            promoted.can_publish_sources,
+            vec![1],
+            "publish sources survive"
+        );
+
+        let admitted = permission_with(Some(&current), |p| {
+            p.can_publish = true;
+            p.can_subscribe = true;
+            p.hidden = false;
+        });
+        assert!(admitted.can_publish && admitted.can_subscribe && !admitted.hidden);
+
+        // Without a current block (no permission reported) the change still
+        // applies, on top of the protobuf defaults.
+        let from_nothing = permission_with(None, |p| p.can_publish = true);
+        assert!(from_nothing.can_publish);
+        assert!(!from_nothing.can_subscribe);
+    }
+
+    /// A permission-only update must send the participant's own name, metadata
+    /// and attributes back — otherwise an "admit" would blank them.
+    #[test]
+    fn participant_updates_preserve_identity_fields() {
+        let info = ParticipantInfo {
+            identity: "guest-1".to_string(),
+            name: "Alice".to_string(),
+            metadata: "{\"x\":1}".to_string(),
+            attributes: std::collections::HashMap::from([(
+                "role".to_string(),
+                "guest".to_string(),
+            )]),
+            ..Default::default()
+        };
+        let update = participant_update(
+            &info,
+            permission_with(None, |p| {
+                p.can_publish = true;
+                p.can_subscribe = true;
+                p.hidden = false;
+            }),
+        );
+        assert_eq!(update.name, "Alice");
+        assert_eq!(update.metadata, "{\"x\":1}");
+        assert_eq!(update.attributes.get("role").map(String::as_str), Some("guest"));
+        let permission = update.permission.expect("permission is set");
+        assert!(permission.can_publish && permission.can_subscribe && !permission.hidden);
     }
 }

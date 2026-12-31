@@ -332,6 +332,10 @@ pub fn run() {
             hostcontrols::mute_all_participants,
             hostcontrols::mute_participant,
             hostcontrols::remove_participant_from_room,
+            // Webinar promotion and waiting-room admission: the same RoomClient,
+            // same organizer guard (ADR 0011).
+            hostcontrols::set_participant_can_publish,
+            hostcontrols::admit_participant,
             // AI Assistant is a paid Pro feature (docs/decisions/0008).
             #[cfg(feature = "pro")]
             ai::ask_ai,

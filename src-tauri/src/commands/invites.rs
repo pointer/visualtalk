@@ -60,6 +60,44 @@ pub fn is_local_network_url(url: &str) -> bool {
     }
 }
 
+/// How a guest who redeems this invitation may take part.
+///
+/// The mode is minted into the signed token inside the link (see
+/// `token::TokenGrants`), so it is fixed for the life of the invitation and the
+/// guest's app can read it straight from the token it was given.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InviteMode {
+    /// A full participant: publish, subscribe, visible. The default.
+    #[default]
+    Open,
+    /// Webinar attendee: sees and hears, cannot publish until the organizer
+    /// grants it (`set_participant_can_publish`). Can still raise a hand.
+    Webinar,
+    /// Waiting room: joins hidden, receives nothing, publishes nothing, until
+    /// the organizer admits them (`admit_participant`).
+    Lobby,
+}
+
+impl InviteMode {
+    /// The grant profile this mode mints into the guest's token.
+    pub(crate) fn grants(self) -> token::TokenGrants {
+        match self {
+            InviteMode::Open => token::TokenGrants::default(),
+            InviteMode::Webinar => token::TokenGrants {
+                can_publish: false,
+                can_subscribe: true,
+                hidden: false,
+            },
+            InviteMode::Lobby => token::TokenGrants {
+                can_publish: false,
+                can_subscribe: false,
+                hidden: true,
+            },
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct CreateMeetingInviteRequest {
     pub room: String,
@@ -77,6 +115,10 @@ pub struct CreateMeetingInviteRequest {
     /// choice is fixed for as long as the links are in people's inboxes.
     #[serde(default)]
     pub server_id: Option<String>,
+    /// Open (default), webinar attendee, or waiting room. Needs per-guest
+    /// links: a shared issuer-backed link mints its own tokens at the issuer.
+    #[serde(default)]
+    pub mode: InviteMode,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -176,6 +218,7 @@ pub async fn create_meeting_invite(
             meeting.attendees,
             meeting.delivery_method,
             token_ttl,
+            meeting.mode,
         )?
     } else {
         generate_attendee_invites(
@@ -184,6 +227,7 @@ pub async fn create_meeting_invite(
             meeting.attendees,
             meeting.delivery_method,
             token_ttl,
+            meeting.mode,
         )?
     };
     // A shared capability link is meaningful for any number of guests; a direct
@@ -254,6 +298,7 @@ fn build_guest_invite(
             Vec::new(),
             InviteDeliveryMethod::Email,
             token_ttl,
+            InviteMode::Open,
         )?
     } else {
         generate_attendee_invites(
@@ -262,6 +307,7 @@ fn build_guest_invite(
             Vec::new(),
             InviteDeliveryMethod::Email,
             token_ttl,
+            InviteMode::Open,
         )?
     }
     .into_iter()
@@ -422,6 +468,7 @@ fn generate_attendee_invites(
     attendees: Vec<String>,
     delivery_method: InviteDeliveryMethod,
     token_ttl: u64,
+    mode: InviteMode,
 ) -> Result<Vec<AttendeeInvite>, String> {
     let attendees = normalize_recipient_values(&attendees, delivery_method)?;
     let invitees = if attendees.is_empty() {
@@ -431,6 +478,7 @@ fn generate_attendee_invites(
     };
     let mut identities = HashSet::with_capacity(invitees.len());
     let mut invites = Vec::with_capacity(invitees.len());
+    let grants = mode.grants();
 
     for recipient in invitees {
         let identity = loop {
@@ -439,12 +487,13 @@ fn generate_attendee_invites(
                 break candidate;
             }
         };
-        let token = token::generate_token(
+        let token = token::generate_token_with_grants(
             &settings.api_key,
             &settings.api_secret,
             &identity,
             room,
             token_ttl,
+            grants,
         )?;
         let mut query = url::form_urlencoded::Serializer::new(String::new());
         query
@@ -477,8 +526,18 @@ fn generate_shared_invites(
     attendees: Vec<String>,
     delivery_method: InviteDeliveryMethod,
     token_ttl: u64,
+    mode: InviteMode,
 ) -> Result<Vec<AttendeeInvite>, String> {
     validate_token_issuer_url(issuer_url)?;
+    if mode != InviteMode::Open {
+        // The issuer mints its own participant tokens (with full grants), so a
+        // shared capability link cannot carry a webinar or waiting-room mode.
+        return Err(
+            "Webinar and waiting-room invitations need one link per guest. Clear the guest token \
+             issuer URL in Settings → Servers to use them, or send open invitations."
+                .to_string(),
+        );
+    }
     let attendees = normalize_recipient_values(&attendees, delivery_method)?;
     let recipients = if attendees.is_empty() {
         vec![None]
@@ -683,6 +742,7 @@ mod tests {
             ],
             InviteDeliveryMethod::Email,
             GUEST_TOKEN_TTL_SECONDS,
+            InviteMode::Open,
         )
         .unwrap();
 
@@ -712,12 +772,91 @@ mod tests {
             Vec::new(),
             InviteDeliveryMethod::Email,
             GUEST_TOKEN_TTL_SECONDS,
+            InviteMode::Open,
         )
         .unwrap();
 
         assert_eq!(invites.len(), 1);
         assert_eq!(invites[0].recipient, None);
         assert!(parse_invite_link(invites[0].invite_link.clone()).is_ok());
+    }
+
+    /// A webinar or waiting-room invite is an ordinary direct link whose token
+    /// carries restricted grants — the guest's app reads the mode from the
+    /// token, so nothing about the link format changes.
+    #[test]
+    fn webinar_and_lobby_invites_restrict_the_guest_token_grants() {
+        let invoices = |mode| {
+            generate_attendee_invites(
+                &test_settings(),
+                "room-modes",
+                Vec::new(),
+                InviteDeliveryMethod::Email,
+                GUEST_TOKEN_TTL_SECONDS,
+                mode,
+            )
+            .unwrap()
+            .remove(0)
+            .invite_link
+        };
+
+        let token_of = |link: &str| {
+            let parsed = parse_invite_link(link.to_string()).unwrap();
+            parsed.token.expect("direct invite carries its token")
+        };
+
+        let webinar = token::decode_video_grants(&token_of(&invoices(InviteMode::Webinar)));
+        assert_eq!(webinar["canPublish"], false);
+        assert_eq!(webinar["canSubscribe"], true);
+        assert!(webinar.get("hidden").is_none());
+
+        let lobby = token::decode_video_grants(&token_of(&invoices(InviteMode::Lobby)));
+        assert_eq!(lobby["canPublish"], false);
+        assert_eq!(lobby["canSubscribe"], false);
+        assert_eq!(lobby["hidden"], true);
+
+        let open = token::decode_video_grants(&token_of(&invoices(InviteMode::Open)));
+        assert_eq!(open["canPublish"], true);
+        assert_eq!(open["canSubscribe"], true);
+
+        // Every mode keeps data rights: hands reach the organizer from a
+        // waiting-room guest too.
+        for grants in [&webinar, &lobby, &open] {
+            assert_eq!(grants["canPublishData"], true);
+        }
+    }
+
+    /// A shared issuer-backed link mints its own tokens, so it cannot carry a
+    /// restricted mode — the caller gets a sentence, not a silent downgrade.
+    #[test]
+    fn shared_issuer_links_refuse_webinar_and_lobby_modes() {
+        let settings = ServerProfile {
+            token_issuer_url: "http://127.0.0.1:7883/v1/token".to_string(),
+            ..test_settings()
+        };
+        for mode in [InviteMode::Webinar, InviteMode::Lobby] {
+            let err = generate_shared_invites(
+                &settings,
+                &settings.token_issuer_url,
+                "room-1",
+                Vec::new(),
+                InviteDeliveryMethod::Email,
+                GUEST_TOKEN_TTL_SECONDS,
+                mode,
+            )
+            .unwrap_err();
+            assert!(err.contains("one link per guest"), "got: {err}");
+        }
+        assert!(generate_shared_invites(
+            &settings,
+            &settings.token_issuer_url,
+            "room-1",
+            Vec::new(),
+            InviteDeliveryMethod::Email,
+            GUEST_TOKEN_TTL_SECONDS,
+            InviteMode::Open,
+        )
+        .is_ok());
     }
 
     #[test]
@@ -749,6 +888,7 @@ mod tests {
             ],
             InviteDeliveryMethod::Email,
             GUEST_TOKEN_TTL_SECONDS,
+            InviteMode::Open,
         )
         .unwrap();
 
@@ -850,6 +990,7 @@ mod tests {
             Vec::new(),
             InviteDeliveryMethod::Email,
             QR_INVITE_TTL_SECONDS,
+            InviteMode::Open,
         )
         .unwrap();
 

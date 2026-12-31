@@ -112,7 +112,12 @@
  * @property {number} [duration_minutes]
  * @property {string|null} [server_id] - Configured server to mint the links on;
  *   null/absent means the default server.
+ * @property {InviteMode} [mode] - Who the guest is: an ordinary participant,
+ *   a webinar attendee (cannot publish until let speak) or a waiting-room guest
+ *   (hidden, no media until admitted). Signed into the guest's token.
  */
+
+/** @typedef {"open" | "webinar" | "lobby"} InviteMode */
 
 /** @typedef {"email" | "sms"} InviteDeliveryMethod */
 
@@ -326,6 +331,10 @@
  * @property {string} name
  * @property {number} joined_at - Unix seconds, 0 when the server does not know.
  * @property {RoomTrack[]} tracks
+ * @property {boolean} can_publish - False for a webinar attendee until granted.
+ * @property {boolean} can_subscribe - False for a waiting-room guest: they are
+ *   the only ones the People panel's "Waiting room" section lists.
+ * @property {boolean} hidden - True while the participant is invisible to the room.
  */
 
 /** @typedef {Object} MuteFailure

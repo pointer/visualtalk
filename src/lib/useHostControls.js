@@ -155,7 +155,23 @@ export function useHostControls(options = {}) {
     if (!isOrganizer() || !identity) return false;
     setBusy(true);
     try {
-      // Invitation first: it works on every server, and the unmute below can
+      // A webinar attendee's token has canPublish=false, so the invitation
+      // alone would leave them unable to open their microphone. Grant the
+      // right server-side first (harmless in an ordinary meeting, where it is
+      // already true), then invite.
+      try {
+        await invoke("set_participant_can_publish", {
+          room: roomName,
+          url: url || null,
+          identity,
+          canPublish: true,
+        });
+      } catch (err) {
+        // Not fatal on its own: in a normal meeting the guest can already
+        // publish. The invitation below is what tells them the floor is theirs.
+        console.warn("[host] could not grant publish rights:", err);
+      }
+      // Invitation next: it works on every server, and the unmute below can
       // legitimately fail without leaving the guest uninformed.
       const delivered = await room?.inviteToSpeak?.(identity, {
         by: selfIdentity,
@@ -177,6 +193,45 @@ export function useHostControls(options = {}) {
       // Strict: if the room object was gone there is nothing to invite, and
       // reporting success would leave the organizer waiting on a guest who
       // never got the message.
+      return delivered === true;
+    } catch (err) {
+      fail(err);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /**
+   * Admit a waiting-room guest.
+   *
+   * Rust grants publish + subscribe and un-hides them, then mints a fresh
+   * full-rights token; the data-channel message carries that token so the guest
+   * reconnects with it (their waiting-room token can neither publish nor
+   * subscribe). Denying is `removeParticipant` — the same removal that revokes
+   * the invitation.
+   */
+  const admit = async (identity) => {
+    if (!isOrganizer() || !identity) return false;
+    setBusy(true);
+    try {
+      const admitted = await invoke("admit_participant", {
+        room: roomName,
+        url: url || null,
+        identity,
+      });
+      const token = admitted && typeof admitted.token === "string" ? admitted.token : "";
+      const delivered = await room?.sendHostControl?.("YOU_ARE_ADMITTED", [identity], {
+        by: selfIdentity,
+        byName: displayName,
+        token,
+      });
+      await refreshRoster();
+      if (!delivered) {
+        setHostError(
+          "Admitted on the server, but the guest could not be told to reconnect — they may still be waiting."
+        );
+      }
       return delivered === true;
     } catch (err) {
       fail(err);
@@ -241,6 +296,7 @@ export function useHostControls(options = {}) {
     muteAll,
     setMuted,
     letThemSpeak,
+    admit,
     removeParticipant,
     isMutedOnServer,
     reset,

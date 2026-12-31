@@ -21,9 +21,10 @@ const GRID_COLS = {
   7: "grid-cols-7",
   8: "grid-cols-8",
   9: "grid-cols-9",
+  10: "grid-cols-10",
 };
-// mute, camera, raise hand, chat, people, leave
-const ALWAYS_VISIBLE = 6;
+// mute, camera, raise hand, chat, people, whiteboard, leave
+const ALWAYS_VISIBLE = 7;
 
 // Keyboard hints carried by the buttons' tooltips (they used to be listed in
 // Settings → About): Mute, Camera, Share, Leave. macOS uses Cmd, other desktop
@@ -38,12 +39,16 @@ const withShortcut = (label, key) =>
 
 export function MeetingToolbar(props) {
   const { t } = useI18n();
+  // A webinar attendee's token cannot publish: mute/camera/screen-share stay
+  // visible (the toolbar must not reshuffle mid-meeting if the organizer later
+  // grants the right) but do nothing until it does.
+  const canPublish = () => (props.canPublish ? props.canPublish() : true);
   const buttonCount = () =>
     ALWAYS_VISIBLE +
     (SUPPORTS_SCREEN_SHARE ? 1 : 0) +
     (IS_PRO_EDITION ? 1 : 0) +
     (IS_PRO_EDITION && props.canStream?.() ? 1 : 0);
-  const gridCols = () => GRID_COLS[buttonCount()] || GRID_COLS[9];
+  const gridCols = () => GRID_COLS[buttonCount()] || GRID_COLS[10];
   return (
     /* The bar IS the pill: `.vt-floating-bar` (App.css) paints the translucent,
        blurred surface, and the utilities here give it its inset, rounded shape.
@@ -53,7 +58,7 @@ export function MeetingToolbar(props) {
 
       {/* 1. Mute */}
       <button
-        onClick={props.onToggleMute}
+        onClick={() => canPublish() && props.onToggleMute()}
         title={withShortcut(props.isMuted() ? t("toolbar.unmute") : t("toolbar.mute"), "M")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
@@ -82,7 +87,7 @@ export function MeetingToolbar(props) {
 
       {/* 2. Camera */}
       <button
-        onClick={props.onToggleCamera}
+        onClick={() => canPublish() && props.onToggleCamera()}
         title={withShortcut(props.isCameraOff() ? t("toolbar.startVideo") : t("toolbar.stopVideo"), "V")}
         class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
       >
@@ -111,7 +116,7 @@ export function MeetingToolbar(props) {
       {/* 3. Screen Share — desktop only, hidden on mobile webviews */}
       <Show when={SUPPORTS_SCREEN_SHARE}>
         <button
-          onClick={props.onToggleScreenShare}
+          onClick={() => canPublish() && props.onToggleScreenShare()}
           title={withShortcut(props.isSharingScreen() ? t("toolbar.stopShare") : t("toolbar.share"), "S")}
           class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 select-none"
         >
@@ -215,7 +220,29 @@ export function MeetingToolbar(props) {
         </span>
       </button>
 
-      {/* 7. Record — Pro only (ADR 0008) */}
+      {/* 7. Whiteboard — shared canvas over the stage, no backend: strokes are
+          data-channel messages (`vt-whiteboard`). Open to everybody in the
+          room, paid or not (like chat and raised hands). */}
+      <button
+        onClick={props.onToggleWhiteboard}
+        title={t("toolbar.whiteboard")}
+        class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0 relative select-none"
+      >
+        <div class={`w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] flex items-center justify-center mb-1 shadow-md transition-all duration-200 active:scale-95 ${
+          props.whiteboardOpen?.()
+            ? "bg-blue-600 text-white"
+            : "bg-white/10 text-gray-100 group-hover:bg-white/20"
+        }`}>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L14.732 5.5z" />
+          </svg>
+        </div>
+        <span class="text-[9px] sm:text-[10px] font-medium tracking-wide text-gray-400 text-center truncate w-full">
+          {t("toolbar.whiteboard")}
+        </span>
+      </button>
+
+      {/* 8. Record — Pro only (ADR 0008) */}
       <Show when={IS_PRO_EDITION}>
         <button
           // SolidJS binds event handlers once at render — a bare

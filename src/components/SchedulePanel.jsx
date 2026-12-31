@@ -31,6 +31,10 @@ export default function SchedulePanel({ onClose }) {
     // is fixed once the invitations exist.
     const [servers, setServers] = createSignal([]);
     const [serverId, setServerId] = createSignal("");
+    // Who the invitation lets in: "open" (a participant), "webinar" (sees and
+    // hears, cannot publish until the organizer lets them speak) or "lobby"
+    // (waiting room). Rust mints it into the guest's token (InviteMode).
+    const [inviteMode, setInviteMode] = createSignal("open");
 
     // Fetch the user's profile email so we can set it as ORGANIZER in the .ics
     onMount(async () => {
@@ -129,6 +133,7 @@ export default function SchedulePanel({ onClose }) {
                     start_time: startDate.toISOString(),
                     duration_minutes: durationMinutes,
                     server_id: serverId() || null,
+                    mode: inviteMode(),
                 }
             });
 
@@ -390,6 +395,34 @@ export default function SchedulePanel({ onClose }) {
                                     </p>
                                 </Show>
                             </Show>
+                        </div>
+
+                        {/* Who the invitation lets in. Fixed when the links are
+                            minted: the mode is signed into each guest's token. */}
+                        <div class="md:col-span-2 bg-[#1a1a1a] rounded-lg p-4">
+                            <label
+                                for="meeting-access-mode"
+                                class="block text-sm font-medium text-gray-300 mb-2"
+                            >
+                                {t("schedule.mode")}
+                            </label>
+                            <select
+                                id="meeting-access-mode"
+                                value={inviteMode()}
+                                onChange={(e) => setInviteMode(e.currentTarget.value)}
+                                class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                            >
+                                <option value="open">{t("schedule.modeOpen")}</option>
+                                <option value="webinar">{t("schedule.modeWebinar")}</option>
+                                <option value="lobby">{t("schedule.modeLobby")}</option>
+                            </select>
+                            <p class="mt-2 text-xs text-gray-500">
+                                {inviteMode() === "webinar"
+                                    ? t("schedule.modeWebinarHint")
+                                    : inviteMode() === "lobby"
+                                        ? t("schedule.modeLobbyHint")
+                                        : t("schedule.modeOpenHint")}
+                            </p>
                         </div>
 
                         <div class="md:col-span-2">

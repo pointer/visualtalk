@@ -78,6 +78,15 @@ export function useLiveKitRoom() {
   // ---- In-meeting state signals ----
   const [isMuted, setIsMuted] = createSignal(false);
   const [isCameraOff, setIsCameraOff] = createSignal(false);
+  // Whether the token this meeting connected with lets us publish at all.
+  // False for a webinar attendee; it flips to true when the organizer grants
+  // the right (LiveKit pushes the permission change to us — see
+  // RoomEvent.ParticipantPermissionsChanged below).
+  const [canPublishNow, setCanPublishNow] = createSignal(true);
+  // Set when the organizer admits us out of a waiting room: the token to
+  // reconnect with (see hostcontrols::admit_participant in Rust). MeetingView
+  // reacts to it by reconnecting; nothing connects on its own here.
+  const [admittedToken, setAdmittedToken] = createSignal(null);
   const [isSharingScreen, setIsSharingScreen] = createSignal(false);
   const [isHandRaised, setIsHandRaised] = createSignal(false);
   // Raised hands as a FIFO queue of { identity, tileId, name, at } — not a bare
@@ -434,8 +443,13 @@ export function useLiveKitRoom() {
     camId,
     token: providedToken,
     url: providedUrl,
+    // False for a webinar attendee or a waiting-room guest: their token has
+    // canPublish=false, and asking LiveKit to publish anyway only produces a
+    // permission error the user cannot act on.
+    canPublish = true,
   }) => {
     setConnectionError("");
+    setCanPublishNow(canPublish !== false);
     // Store room name for the meeting-ended event on leave.
     setCurrentRoom(roomName);
     // A fresh meeting starts with an empty hand queue and no pending prompts:
@@ -446,6 +460,7 @@ export function useLiveKitRoom() {
     setIsHandRaised(false);
     setSpeakInvitation(null);
     setMutedByOrganizer(null);
+    setAdmittedToken(null);
     // Fresh meeting: no stale recording notices from a previous room.
     remoteRecordings.clear();
     refreshRemoteRecording();
@@ -705,6 +720,18 @@ export function useLiveKitRoom() {
       }
     });
 
+    // ---- The organizer granted (or took back) our right to publish ----
+    // A webinar attendee joins with canPublish=false; when the organizer lets
+    // them speak, LiveKit pushes the new permission block to us. Keeping the
+    // signal in step with the server is what makes the microphone button appear
+    // at the right moment — and disappear again if the right is withdrawn.
+    newRoom.on(RoomEvent.ParticipantPermissionsChanged, (first, second) => {
+      const participant = first && first.isLocal !== undefined ? first : second;
+      if (!participant || !participant.isLocal) return;
+      const permissions = participant.permissions || {};
+      setCanPublishNow(!!permissions.canPublish);
+    });
+
     // ---- Mic/camera lost mid-meeting (unplugged, denied, busy) ----
     newRoom.on(RoomEvent.MediaDevicesError, (error) => {
       console.error("[connectToMeeting] media device error:", error);
@@ -761,6 +788,14 @@ export function useLiveKitRoom() {
             all: data.type === "MUTE_ALL",
             at: data.at || Date.now(),
           });
+        }
+        // ---- Admitted out of the waiting room ----
+        // The organizer admits us with a fresh token (`admit_participant` in
+        // Rust, whose grants are the ones our waiting-room token lacked);
+        // MeetingView reconnects with it. An empty string means "admitted,
+        // nothing to reconnect with" — a server-side permission flip.
+        if (data.type === "YOU_ARE_ADMITTED") {
+          setAdmittedToken(typeof data.token === "string" ? data.token : "");
         }
 
         // A recording notice from somebody else. This is what makes the
@@ -866,21 +901,28 @@ export function useLiveKitRoom() {
       console.warn("[audio] Could not apply the preferred speaker:", err);
     }
 
-    try {
-      await newRoom.localParticipant.setCameraEnabled(!isCameraOff());
-    } catch (err) {
-      console.error("setCameraEnabled failed:", err);
+    if (canPublish === false) {
+      // View-only or waiting-room token: publish nothing, and say so in the
+      // state the toolbar reads instead of letting the buttons lie.
       setIsCameraOff(true);
-      setConnectionError(`Your video could not be published: ${describeMediaError(err)}`);
-    }
-    try {
-      await newRoom.localParticipant.setMicrophoneEnabled(!isMuted());
-    } catch (err) {
-      console.error("setMicrophoneEnabled failed:", err);
       setIsMuted(true);
-      // This used to fail silently: the toolbar showed a muted mic and nobody
-      // could hear you, with no clue why.
-      setConnectionError(`Your microphone could not be started: ${describeMediaError(err)}`);
+    } else {
+      try {
+        await newRoom.localParticipant.setCameraEnabled(!isCameraOff());
+      } catch (err) {
+        console.error("setCameraEnabled failed:", err);
+        setIsCameraOff(true);
+        setConnectionError(`Your video could not be published: ${describeMediaError(err)}`);
+      }
+      try {
+        await newRoom.localParticipant.setMicrophoneEnabled(!isMuted());
+      } catch (err) {
+        console.error("setMicrophoneEnabled failed:", err);
+        setIsMuted(true);
+        // This used to fail silently: the toolbar showed a muted mic and nobody
+        // could hear you, with no clue why.
+        setConnectionError(`Your microphone could not be started: ${describeMediaError(err)}`);
+      }
     }
 
     // Start remote audio playback. Safari/WKWebView can refuse until the page
@@ -1273,6 +1315,11 @@ export function useLiveKitRoom() {
     setPreviewVideoEnabled,
     isMuted,
     isCameraOff,
+    /** Whether the token lets us publish; false for a webinar attendee until granted. */
+    canPublishNow,
+    /** Token to reconnect with after being admitted out of a waiting room (null otherwise). */
+    admittedToken,
+    clearAdmittedToken: () => setAdmittedToken(null),
     isSharingScreen,
     isHandRaised,
     raisedHands,

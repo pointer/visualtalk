@@ -70,6 +70,31 @@ pub fn generate_invite_capability(
     Ok(format!("{encoded_payload}.{signature}"))
 }
 
+/// What a participant token allows, beyond joining the room.
+///
+/// The invite link carries a signed token, so the link is where a meeting's
+/// access mode is decided: a webinar attendee cannot publish, a waiting-room
+/// guest neither publishes nor subscribes (and is hidden from the room) until
+/// the organizer admits them. LiveKit enforces these; the app only mirrors them
+/// for its own screens.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TokenGrants {
+    pub can_publish: bool,
+    pub can_subscribe: bool,
+    pub hidden: bool,
+}
+
+impl Default for TokenGrants {
+    /// A normal guest: publish, subscribe, visible.
+    fn default() -> Self {
+        Self {
+            can_publish: true,
+            can_subscribe: true,
+            hidden: false,
+        }
+    }
+}
+
 /// Generates a LiveKit participant (room-join) JWT.
 ///
 /// Grants mirror the previous implementation exactly: join the given room,
@@ -81,19 +106,52 @@ pub fn generate_token(
     room: &str,
     valid_for_seconds: u64,
 ) -> Result<String, String> {
+    generate_token_with_grants(
+        api_key,
+        api_secret,
+        identity,
+        room,
+        valid_for_seconds,
+        TokenGrants::default(),
+    )
+}
+
+/// Generates a participant JWT with an explicit grant profile (see
+/// [`TokenGrants`]). `can_publish_data` stays on in every profile: raising a
+/// hand, chat and the whiteboard are data-channel messages, and a waiting-room
+/// guest still has to be able to say "I am here".
+pub fn generate_token_with_grants(
+    api_key: &str,
+    api_secret: &str,
+    identity: &str,
+    room: &str,
+    valid_for_seconds: u64,
+    grants: TokenGrants,
+) -> Result<String, String> {
     AccessToken::with_api_key(api_key, api_secret)
         .with_identity(identity)
         .with_grants(VideoGrants {
             room_join: true,
             room: room.to_string(),
-            can_publish: Some(true),
-            can_subscribe: Some(true),
+            can_publish: Some(grants.can_publish),
+            can_subscribe: Some(grants.can_subscribe),
             can_publish_data: Some(true),
+            hidden: grants.hidden,
             ..Default::default()
         })
         .with_ttl(Duration::from_secs(valid_for_seconds))
         .to_jwt()
         .map_err(|e| format!("Failed to sign LiveKit token: {}", e))
+}
+
+/// Decode a signed token's `video` grant block. Test-only helper: the app never
+/// reads grants out of a token it minted.
+#[cfg(test)]
+pub(crate) fn decode_video_grants(jwt: &str) -> serde_json::Value {
+    let payload = jwt.split('.').nth(1).expect("JWT payload segment");
+    let bytes = URL_SAFE_NO_PAD.decode(payload).expect("base64url payload");
+    let claims: serde_json::Value = serde_json::from_slice(&bytes).expect("JSON claims");
+    claims.get("video").cloned().unwrap_or(serde_json::Value::Null)
 }
 
 #[cfg(test)]
@@ -141,6 +199,63 @@ mod tests {
         let exp = claims["exp"].as_u64().unwrap();
         assert_eq!(exp - nbf, 300, "exp must be nbf + ttl");
         assert!(!parts[2].is_empty(), "signature must be present");
+    }
+
+    /// The grant profile decides what an invitation lets a guest do, and
+    /// `canPublishData` stays on in every profile (hands, chat, whiteboard).
+    #[test]
+    fn grant_profiles_map_to_the_video_claims() {
+        let key = "APItestkey";
+        let secret = "test-secret-long-enough-for-hs256";
+
+        let webinar = generate_token_with_grants(
+            key,
+            secret,
+            "guest-w",
+            "room-1",
+            300,
+            TokenGrants {
+                can_publish: false,
+                can_subscribe: true,
+                hidden: false,
+            },
+        )
+        .unwrap();
+        let grants = decode_video_grants(&webinar);
+        assert_eq!(grants["canPublish"], false);
+        assert_eq!(grants["canSubscribe"], true);
+        assert_eq!(grants["canPublishData"], true);
+        assert!(
+            grants.get("hidden").is_none(),
+            "a webinar guest must stay visible to the room"
+        );
+        assert_eq!(grants["room"], "room-1");
+
+        let lobby = generate_token_with_grants(
+            key,
+            secret,
+            "guest-l",
+            "room-1",
+            300,
+            TokenGrants {
+                can_publish: false,
+                can_subscribe: false,
+                hidden: true,
+            },
+        )
+        .unwrap();
+        let grants = decode_video_grants(&lobby);
+        assert_eq!(grants["canPublish"], false);
+        assert_eq!(grants["canSubscribe"], false);
+        assert_eq!(grants["hidden"], true);
+        assert_eq!(grants["canPublishData"], true);
+
+        // The default profile is unchanged by the introduction of grants.
+        let open = generate_token(key, secret, "guest-o", "room-1", 300).unwrap();
+        let grants = decode_video_grants(&open);
+        assert_eq!(grants["canPublish"], true);
+        assert_eq!(grants["canSubscribe"], true);
+        assert!(grants.get("hidden").is_none());
     }
 
     /// The capability is a **cross-language contract**: the Node issuer

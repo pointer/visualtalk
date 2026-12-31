@@ -1,5 +1,13 @@
 # Feature gap vs MiroTalk LK — can we add the same features?
 
+**Status 2026-12-31: items 1, 2 and 3 are shipped** (per-guest invite modes
+`InviteMode::{Open,Webinar,Lobby}` minted into the guest's token in
+`token.rs`; `hostcontrols::set_participant_can_publish` and
+`hostcontrols::admit_participant`; the `vt-whiteboard` data-channel board with
+`lib/whiteboard.js`, `lib/useWhiteboard.js`, `components/Whiteboard.jsx`).
+Captions (4) still need the ADR; 5–8 stay refused for the reasons below. The
+verdicts and costs are kept as written before the work started.
+
 Date: 2026-12-31. Question: a closed-test tester pointed at
 [MiroTalk LK](https://github.com/miroslavpejic85/mirotalk-lk) (see
 `Business Plan/market-section.md` §3) — **whiteboard, live captions, waiting

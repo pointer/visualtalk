@@ -15,6 +15,33 @@ Pro; unmarked items ship in every edition.
   website at all, so someone who installed it, had no meeting server configured
   and opened Settings had nowhere to be sent for the setup guide.
 
+- **Webinar mode: attendees who watch until you let them speak.** Scheduling a
+  meeting now asks *Who can take part*: a **webinar attendee** gets a token that
+  cannot publish (`canPublish: false`), so the guard is LiveKit's, not a UI
+  convention — until then "Let them speak" was only social. When the organizer
+  lets a raised hand speak, the app grants publishing server-side
+  (`set_participant_can_publish`) and invites them, and the attendee's header
+  shows a **View only** chip until the grant arrives. Microphone, camera and
+  screen sharing stay visible but inert meanwhile.
+
+- **Waiting room: guests wait until you admit them.** The third access mode
+  mints tokens with `canPublish: false`, `canSubscribe: false` and `hidden: true`:
+  the guest connects, sees a *Waiting to be let in* screen, receives nothing and
+  is invisible to the room. The organizer's **People** panel grows a **Waiting
+  room** section (server roster only — hidden participants never appear in the
+  client list) with **Admit** / remove. Admitting grants the rights server-side
+  and sends a fresh full-rights token over the host-control channel; the guest
+  reconnects with it, which is deterministic and does not depend on how a given
+  server treats a mid-session `canSubscribe` flip. Both modes need one link per
+  guest, so a shared issuer-backed link refuses them with a sentence.
+
+- **A shared whiteboard in the meeting.** A **Board** button opens a canvas over
+  the stage: pen with four colours, clear, close. Strokes are vector polylines in
+  0..1 space sent as `vt-whiteboard` data-channel messages (no backend, nothing
+  stored); a late joiner asks for the board and the first participant who has
+  strokes answers privately. Incoming strokes are validated and capped before
+  they are drawn, and the board is bounded in memory.
+
 ## [3.5.0] - 2026-12-30
 
 ### Added
