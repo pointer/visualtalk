@@ -147,6 +147,36 @@ the Apple Account and the `visualtalk.app` **domain registrant** question.
 Play is untouched: closed testing only, public listing HTTP 404, production
 access in review since 2026-12-23.
 
+**Update 2026-12-31 (later) — both open pre-flight boxes closed from outside; §4c
+is final and sendable.** Apple's pre-flight mail was asked about again and the same
+six points came back unchanged ("we can start the migration … at any time"); the
+reply is §4c below, revised with two additions (how the migration is *initiated*,
+and the domain-registration fact). Three checks were taken today:
+
+- **Site: the short footer is live.** `pnpm cf:site` has run since the 2026-12-31
+  copy change — fetched the eight public pages (EN + FR home, `/how-to/` EN + FR,
+  `/pro/`, `/privacy`, `/downloads/`, `/why-tauri/`): every footer reads
+  *"Published by Miradata, France."* / *"Édité par Miradata, France."* (the FR page
+  escapes the É as `&Eacute;`, so a naive text grep misses it). The claim in §4c is
+  now literally true on the live site, not just in the repo.
+- **Domain record inspected for the first time** (registry RDAP —
+  `pubapi.registry.google/rdap/domain/visualtalk.app` and
+  `rdap.cloudflare.com/rdap/v1/domain/visualtalk.app`): registrar **Cloudflare**,
+  registration 2026-11-08, expiration 2027-11-08, registrant **`DATA REDACTED`**
+  (Cloudflare privacy protection, `cc FR`, state "seine st-denis"). So the public
+  record names nobody and cannot corroborate the company — normal for `.app` under
+  GDPR, but it means the *site content* is the only public association. §4c
+  therefore states the redaction openly and asks whether the registration itself
+  must name Miradata; do not describe the domain as "registered to Miradata".
+- **Storefront lookup 2026-12-31:** `us` answers **3.5.0**,
+  `currentVersionReleaseDate 2026-12-31T05:22:57Z`, `sellerName` **AHMED KATEB
+  GHEMARI**; `fr` still answered 3.4.4 at the same moment (propagation, not a
+  problem — see the 2026-12-24 lesson). Nothing in review, no upload in flight.
+
+Still an owner-only check before pressing send: **2FA on the Apple Account** (it
+cannot be verified from here — the mail asserts it), and *Sales and Trends
+exported* only if the reply claims it.
+
 Status state: `docs/export-compliance-pro.md` §5 (2026-12-10, 2026-12-11,
 2026-12-17, 2026-12-21, 2026-12-24 and 2026-12-28 blocks). This file supersedes
 `docs/apple-dsa-resubmission.md` (deleted): its message assumed we were
@@ -159,7 +189,7 @@ resubmitting as a person.
 | D-U-N-S | Legal name **and** registered address must match the entity exactly as on the Kbis | If D&B holds a different form of the name than the Kbis does (with or without the legal-form suffix), or the address is formatted differently, enrolment fails the match. Correct it with D&B first (free update, allow 5–30 days) |
 | Kbis | Recent `extrait RCS`, ideally under 3 months, showing name, SIREN, registered office and the président | `docs/kBis.pdf` is local-only and gitignored — keep it out of the repo |
 | Authority | The person enrolling must be able to bind the entity | The Kbis names the président; Apple may ask for confirmation of authority |
-| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-21** (EN home, FR home, `/how-to/`, `/downloads/`, `/privacy`, `/why-tauri/`, `/pro/` fetched: *"Published by / Édité par Miradata, RCS Bobigny 849 735 311"* in every footer — the footer has read *"Published by / Édité par Miradata, France"* since 2026-12-31, when the legal-form suffix and the RCS number were dropped from the public copy; the RCS stays in the EULA/PRIVACY definitions; present in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Open (owner check):** whether `visualtalk.app`'s own public registrant/WHOIS record names the company — the site half is done, the domain half was never inspected |
+| Website | A site clearly associated with the entity, **publicly available**, and *"the domain name must be associated with your organization"* (Apple's 2026-12-21 wording) | **Site side closed and verified live 2026-12-31** — all eight public pages fetched (EN + FR home, `/how-to/` EN + FR, `/pro/`, `/privacy`, `/downloads/`, `/why-tauri/`): every footer reads *"Published by Miradata, France."* / *"Édité par Miradata, France."* (the short footer replaced *"… Miradata, RCS Bobigny 849 735 311, France"* on 2026-12-31 and is deployed; the full registered identity — RCS, VAT — stays in the EULA/PRIVACY definitions; the notice is in the repo on all 12 pages and in `scripts/build-downloads-page.py`, so a regeneration cannot drop it). **Domain half inspected 2026-12-31** (registry RDAP): registrant **`DATA REDACTED`** (Cloudflare privacy protection, `cc FR`, state "seine st-denis"), registrar Cloudflare, registered 2026-11-08. So the public registration names nobody: the site content is the only public association, and §4c states that openly and asks Apple whether the registration must name the company |
 | Contact | Email on a domain you control, phone you answer | These become the public EU trader contact. Use `support@visualtalk.app` (already published in `EULA`, `EULA-PRO`, `PRIVACY.md`, `SUPPORT.md`) — not a personal mailbox |
 | Two-factor | *"Your Apple Developer Program Apple Account must have two-factor authentication turned on"* (2026-12-21) | Owner check, no repo action. Confirm it before saying go — an enrolment that stalls on 2FA is a week lost for a one-minute setting |
 | Reports | *"Sales and Trends reports for the individual membership won't be available after the migration is complete"* (2026-12-21) | If the individual-membership figures are wanted for the record, **export them before** the migration starts. Nothing in the product or the filings depends on them |
@@ -214,13 +244,17 @@ it confirms the pre-flight is done and asks when the window opens. Send it once
 the §1 boxes are green — at that point nothing on our side is waiting on us.
 **The release gate is satisfied** — 3.4.2 live on 2026-12-24, 3.4.4 on
 2026-12-28, and **3.5.0 released 2026-12-31** (nothing in review), so the only
-boxes left are owner checks: 2FA and the domain registrant.
+box left is the owner check **2FA** (the other one — the domain registrant — was
+inspected 2026-12-31: the public record is `DATA REDACTED`, so §4c states that and
+asks).
 
 **Phase 4 — the migration window (Apple's pace, our scheduling)**
 Before saying go, confirm in this order: **2FA** on the Apple Account; the site
-live with the company legal notice (already true on all 12 pages); the **domain
-association** checked (owner: does `visualtalk.app`'s registrant record name
-Miradata?); a fresh Kbis exported and readable; **Sales and Trends exported**
+live with the company legal notice (**verified live 2026-12-31** on all eight
+public pages, short footer); the **domain association** inspected (`visualtalk.app`
+is registered through Cloudflare with the registrant **redacted** — §4c says so and
+asks Apple whether the registration itself must name the company); a fresh Kbis
+exported and readable; **Sales and Trends exported**
 if wanted; **no build, profile renewal or release pending**; and the bank decision
 made (only relevant if anything paid exists — CE is free with no IAP).
 Then Apple migrates the membership in place: the **CIP portal goes dark**, the
@@ -452,66 +486,104 @@ here next to it rather than replacing it. Attach the Kbis: Apple asked for three
 facts, and the Kbis is what substantiates the authority answer, so send it with
 the reply instead of waiting to be asked.
 
-## 4c. The message to send now — confirm the pre-flight, then ask three last things
+## 4c. The message to send now — confirm the pre-flight, then ask four last things
 
 **Nothing needs asking in order to start** — Apple said "at any time" and listed the
-six pre-conditions. This reply confirms each one, then asks the three things the
-2026-12-21 mail left open (window length, whether the old trader declaration is
-deleted or superseded, and what "the domain name must be associated with your
-organization" requires concretely). Send it in the thread on **103029271288**.
+six pre-conditions. This reply answers all six in Apple's order, then asks the four
+things the mail left open: how the migration is *initiated* (only Apple can say
+whether we submit an enrolment or wait for a link), window length, whether the
+trader declaration has to be re-filed and what happens to EU availability while it
+is reviewed, and what "the domain name must be associated with your organization"
+requires concretely. Send it in the thread on **103029271288**.
 
 Before sending, make each claim below **true**, not merely plausible:
 
-- 2FA — check it on the Apple Account itself. Do not assert it from memory.
-- The site — `https://visualtalk.app` is live on the company-controlled domain and
-  the legal notice is in the footer of every page (**verified 2026-12-21** by
-  fetching the EN and FR homes, `/how-to/`, `/downloads/`, `/privacy`,
-  `/why-tauri/` and `/pro/`).
-- The domain registrant — **owner check**. If `visualtalk.app`'s public
-  registration still names the individual, either correct it first or say so in the
-  mail and ask whether it matters (that is question 3). Do not describe the domain
-  as "registered to Miradata" until it is.
+- 2FA — check it on the Apple Account itself. Do not assert it from memory. **The
+  one item still unverified from here** (2026-12-31).
+- The site — **verified live 2026-12-31**: all eight public pages (EN + FR home,
+  `/how-to/` EN + FR, `/pro/`, `/privacy`, `/downloads/`, `/why-tauri/`) carry
+  *"Published by Miradata, France."* / *"Édité par Miradata, France."* in the
+  footer. The 2026-12-31 short-footer copy is deployed, not just committed.
+- The domain registry — **checked 2026-12-31** (registry RDAP): the registrant is
+  `DATA REDACTED` under Cloudflare privacy protection (country FR, state
+  "seine st-denis"); registrar Cloudflare, registered 2026-11-08. The public record
+  names nobody, so the reply says so openly and asks whether it matters
+  (question 3). **Never describe the domain as "registered to Miradata"** — it is
+  not, and Cloudflare may not even be able to publish the company without
+  removing privacy protection.
 - Sales and Trends — export any individual-membership report wanted for the record
-  **before** the reply, because Apple removes it at completion.
-- Nothing pending — **3.5.0 released 2026-12-31** (re-verified from outside
-  the same day); Pro never submitted; no profile renewal due.
+  **before** the reply, because Apple removes it at completion. Only claim the
+  export if it was actually done.
+- Nothing pending — **3.5.0 released 2026-12-31T05:22:57Z** (storefront lookup:
+  `us` 3.5.0, `fr` still 3.4.4 at the same moment — propagation, not a problem);
+  Pro never submitted; no profile renewal due.
+- Attach the **Kbis** (`docs/kBis.pdf`, local-only) with the reply — the reply
+  offers it, so the attachment must be there.
 
 ---
 
 Hello Preetham,
 
-Thank you — the list is clear, and we are ready to start whenever you are.
+Thank you for the list of conditions. We are ready to start the migration of our
+individual membership to the Miradata organization membership whenever suits your
+process, and I can confirm each point:
 
-1. **Two-factor authentication** is enabled on the Apple Account (`[APPLE_ID]`).
-2. **The organization website** is `https://visualtalk.app`, on the domain we
-   control and publicly available; the legal notice *"Published by Miradata,
-   France"* appears in the footer of every page.
-   `[If the registrar still names an individual, say so here and refer to question 3.]`
-3. **Nothing is pending on our side.** Version 3.5.0 was released on 31 December
-   2026, no version is in review, and no upload is waiting. The app is free and has
-   no in-app purchases, so the earnings/bank point does not apply to us — we will
-   still have the company's bank details in place before the migration starts if
-   anything needs re-filing.
+1. **Two-factor authentication** is turned on for the Apple Account `[APPLE_ID]`
+   (Team ID `DYH963CSCN`).
 
-Three things we would like to know, so that we can plan around the parts of the
+2. **The organization website** is `https://visualtalk.app` — publicly available, on
+   a domain the company controls, with the legal notice *"Published by Miradata,
+   France"* in the footer of every page (English and French). I should also mention
+   that the public registration record of the domain is redacted (Cloudflare privacy
+   protection, country France); see question 3 below.
+
+3. **Certificates, Identifiers & Profiles**: understood. Nothing on our side needs
+   the portal, an upload or a submission while the migration runs, and no
+   certificate or provisioning profile is due for renewal at the moment.
+
+4. **Legal entity name on all apps**: understood — and that is the outcome we are
+   asking for. VisualTalk is currently sold under an individual seller name, while
+   its EULA and privacy policy are concluded with Miradata. We also understand that
+   the Team ID does not change, so we will not re-issue our signing assets in
+   advance.
+
+5. **Sales and Trends**: understood — we have exported the individual-membership
+   reports we need before starting.
+
+6. **Paid apps and in-app purchases**: does not apply to us. VisualTalk is free and
+   contains no in-app purchases, so there are no earnings to redirect; the
+   company's bank account is already on the account.
+
+**Status on our side.** VisualTalk (app ID 6821962299, bundle ID
+`com.katebg.visualtalk`) is on the App Store, free, and on sale in the European
+Union since 11 December 2026. Version 3.5.0 was released on 31 December 2026,
+nothing is in review and no upload is in flight, so the membership can be migrated
+without stranding a release.
+
+Four things we would like to know, so that we can plan around the parts of the
 process we cannot see:
 
-- **Duration.** Roughly how long does the migration take, i.e. for how long is the
-  Certificates, Identifiers & Profiles portal unavailable and the account not
-  accessible? We can plan a quiet period if we know the order of magnitude.
+- **How the migration starts.** Do you initiate it from your side, or is there an
+  action for us to take — an organization enrolment to submit with the D-U-N-S
+  number, the legal entity name and the Kbis? We hold Miradata's D-U-N-S number and
+  a recent Kbis and can send them with this reply if that is easier.
+- **Duration.** Roughly how long is the Certificates, Identifiers & Profiles portal
+  unavailable and the account not accessible? We will keep the period free of
+  releases; we only need the order of magnitude to schedule it.
+- **The domain requirement.** Your point 2 asks that "the domain name must be
+  associated with your organization". Is the company legal notice on every page of
+  `visualtalk.app` sufficient, or must the public registration of the domain itself
+  name Miradata? Today that registration is redacted for privacy — if it has to name
+  the company, we will remove the privacy protection before we start.
 - **The trader declaration (Digital Services Act).** After the migration we will
   submit the declaration again for the company, as you describe. While that new
   declaration is under review, does VisualTalk remain on sale in the 27 EU
   countries? In November a pending declaration kept the app out of the EU
   storefronts until it was approved, so we would like to know whether to expect
   that again.
-- **The domain requirement.** Your point 2 asks that "the domain name must be
-  associated with your organization". Is the company legal notice on every page of
-  the site sufficient, or does the public registration of `visualtalk.app` itself
-  need to name Miradata? If the latter, we will correct it before we start.
 
-We can supply any further document within 24 hours, and we can start on a date that
-suits your process — we would rather arrange it than have it begin mid-release.
+We can supply any further document within 24 hours, and we would rather arrange the
+date with you than have the window open in the middle of a release.
 
 Best regards,
 
