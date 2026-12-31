@@ -27,7 +27,7 @@
   "mainEntityOfPage": "https://visualtalk.app/how-to/fr/",
   "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" },
   "step": [
-    { "@type": "HowToStep", "position": 1, "name": "Obtenir l'application", "text": "Téléchargez l'installateur pour votre ordinateur (macOS, Windows, Linux) depuis la page Téléchargements ; iPhone et iPad : VisualTalk sur l'App Store, gratuit, iOS 15 ou ultérieur, version 3.4.4 (2026-12-28) ; Android : test fermé sur Google Play, invitation nécessaire." },
+    { "@type": "HowToStep", "position": 1, "name": "Obtenir l'application", "text": "Téléchargez l'installateur pour votre ordinateur (macOS, Windows, Linux) depuis la page Téléchargements ; iPhone et iPad : VisualTalk sur l'App Store, gratuit, iOS 15 ou ultérieur, version 3.5.0 (2026-12-31) ; Android : test fermé sur Google Play, invitation nécessaire." },
     { "@type": "HowToStep", "position": 2, "name": "Obtenir un serveur", "text": "Option A, votre propre serveur : décompressez le self-hosted server stack, lancez python3 scripts/livekit-local.py up --recording puis python3 scripts/livekit-local.py creds, et copiez l'URL, la clé API et le secret API (ou lancez creds --copy pour mettre le bloc dans le presse-papiers ; ws://localhost:7880 sur cet ordinateur ; un téléphone sur votre Wi-Fi a besoin de l'adresse Wi-Fi de cet ordinateur : mettez LIVEKIT_BIND_ADDR=0.0.0.0 et LIVEKIT_NODE_IP dans docker/.env, redémarrez et utilisez ws://<cette adresse>:7880). Option B, essai rapide : un projet LiveKit Cloud gratuit (URL wss://, clé API, secret API ; pas d'étape VPN), ajouté de la même façon (Paramètres > Serveurs > Ajouter un serveur). Ajoutez-le dans VisualTalk : Paramètres (en bas à gauche) > Serveurs > Ajouter un serveur ; dans la boîte de dialogue donnez un Nom, collez l'URL, la clé API et le secret API — ou collez le bloc docker/.env entier dans n'importe quel champ, ce qui remplit les trois — laissez URL de l'émetteur de jetons invités vide, testez la connexion puis enregistrez. Les invités à distance en données mobiles ont besoin d'un réseau privé partagé par l'ordinateur serveur et le téléphone de l'invité : utilisez un VPN déjà en marche (Tailscale, WireGuard ou OpenVPN ; le téléphone de l'invité sur ce même VPN), ou installez WireGuard sur les deux (aucun compte, un profil par téléphone, 51820/udp redirigé) — ou Tailscale quand vous ne pouvez pas rediriger de port ou êtes en CGNAT (aucun réglage de routeur) — en réglant LIVEKIT_BIND_ADDR=0.0.0.0 et LIVEKIT_NODE_IP dans docker/.env, puis créez de nouvelles invitations. L'assistant du dépôt source (scripts/onprem-install.py run --yes, administrateur) automatise la détection des adresses, le tunnel, le pare-feu et la redirection UPnP." },
     { "@type": "HowToStep", "position": 3, "name": "Votre première réunion", "text": "Nouvelle réunion démarre immédiatement et Copier le lien partage une page avec le code de salle ; Rejoindre saisit un code ou un lien d'invitation ; Planifier programme une réunion. En réunion, Participants liste tout le monde : l'organisateur peut tout couper, donner la parole à une main levée ou exclure un invité, et Paramètres > Contacts tient un carnet d'adresses local." },
     { "@type": "HowToStep", "position": 4, "name": "Enregistrer une réunion (optionnel)", "text": "L'organisateur peut enregistrer ; avec le bundle Docker les enregistrements restent dans docker/recordings sur la machine serveur. L'application ne transcrit ni ne sous-titre : utilisez les fonctions d'accessibilité ou de traduction de votre système." },
@@ -88,7 +88,7 @@ copie-colle, sans compte.</p>
   lancement peut demander un clic droit &rarr; <em>Ouvrir</em>.</li>
   <li><strong>iPhone / iPad :</strong>
   <a href="https://apps.apple.com/app/visualtalk/id6821962299">VisualTalk sur
-  l'App Store</a> &mdash; gratuit, iOS 15 ou ultérieur, version 3.4.4 (2026-12-28).</li>
+  l'App Store</a> &mdash; gratuit, iOS 15 ou ultérieur, version 3.5.0 (2026-12-31).</li>
   <li><strong>Android :</strong> en test fermé sur Google Play &mdash; une
   invitation est nécessaire pour l'installer.</li>
 </ul>
@@ -101,7 +101,7 @@ il tourne ? Zoom, Meet ou Jitsi seront plus rapides.</em></p>
 
 <h3>Option A &mdash; votre propre serveur (gratuit, sur votre ordinateur)</h3>
 <ol>
-  <li>Téléchargez le <a href="../../downloads/visualtalk-server-3.4.4.zip">zip
+  <li>Téléchargez le <a href="../../downloads/visualtalk-server-3.5.0.zip">zip
   <em>self-hosted server stack</em></a>, décompressez-le et ouvrez un terminal
   dans son dossier.</li>
   <li>Démarrez le serveur et affichez les trois valeurs à copier :

@@ -1,35 +1,40 @@
 # VisualTalk 3.5.0 — per-channel release notes
 
-Status: **SUBMITTED ON BOTH STORES 2026-12-30 — NOT LIVE YET** (built
-2026-12-30, owner delivered/uploaded the same day). Verified from outside,
-not from the Console:
+Status: **iOS 3.5.0 LIVE 2026-12-31** (built 2026-12-30, submitted 2026-12-30,
+approved 2026-12-31). Verified from outside, not from the Console:
 
-- **iOS**: the IPA was delivered via Transporter, attached to the 3.5.0
-  record and **submitted for review** (owner report, 2026-12-30). Storefront
-  lookup re-checked 2026-12-30 (`fr`, `de`, `us`) still returns **3.4.4**
-  (`currentVersionReleaseDate 2026-12-28T23:19:25Z`) → 3.5.0 is in Apple's
-  queue. Precedent: 3.4.4 delivered 2026-12-28 11:37 local, released
-  `2026-12-28T23:19:25Z` (same day); 3.4.2 took ~2 days.
-- **Play**: `VisualTalk-3.5.0-3050000-universal-signed.aab` uploaded to
-  **closed testing (Alpha)** and rolled out (owner report, 2026-12-30) →
-  `3050000` is **consumed** (a rebuilt AAB needs `3050100`). The public Play
-  listing is still **HTTP 404** (re-checked 2026-12-30) → nothing reached
-  production; the production-access application (filed 2026-12-23) is still
-  **in review**.
-- **Do not run the §5 copy triggers or `pnpm cf:site` yet** — they fire when
-  the storefront lookup flips to 3.5.0. Deploying the site now would also
-  publish a `visualtalk-server-3.5.0.zip` while the stores still serve 3.4.4
-  and the how-to links the 3.4.4 zip.
-- The website (how-to, downloads, server-stack zip) was last deployed
-  2026-12-30; today's `creds --copy` copy edits are in the working tree and
-  ride the same release deploy.
+- **iOS — APPROVED AND LIVE.** Apple's review-outcome mail (2026-12-31) accepted
+  *App Version 3.5.0 for iOS*, ASC submission
+  `b6390024-cb8a-4d76-a8a3-53f34a4e341d`, 1 item. Two reading rules from
+  earlier releases: the notice's only clock — *Submitted: Dec 30, 2026 12:59 PM
+  PST* — is the **submission** time, not the approval; and "eligible for
+  distribution" is not a release, so the state was read from the public
+  storefront lookup: **`version` 3.5.0**, `currentVersionReleaseDate`
+  **2026-12-31T05:22:57Z**, `sellerName` AHMED KATEB GHEMARI. Storefronts do
+  **not** flip atomically: at 09:00Z `es`, `it`, `be`, `ch`, `jp`, `de`, `us`,
+  `gb`, `ca` already answered 3.5.0 while **`fr` still answered 3.4.4**
+  (= 2026-12-28T23:19:25Z); fr/de/us/gb all read 3.5.0 by ~09:10Z, and one
+  mid-way `de` reply answered 3.4.4 again (the lookup is CDN-served, so a
+  single reply can be stale). `releaseDate` stayed per storefront (2026-12-11
+  in fr/de, 2026-11-23 elsewhere — first availability, never a version date).
+- **Play**: `VisualTalk-3.5.0-3050000-universal-signed.aab` is on **closed
+  testing (Alpha)**, rolled out (owner report, 2026-12-30) → `3050000` is
+  **consumed** (a rebuilt AAB needs `3050100`). The public Play listing still
+  returns **HTTP 404** (re-checked 2026-12-31) → nothing reached production; the
+  production-access application (filed 2026-12-23) is still **in review**.
+- **§5 copy triggers DONE and published the same day** — the how-to pair (prose
+  **and** JSON-LD step 1) + `llms.txt` now say 3.5.0 / 2026-12-31; the
+  server-stack zip is `visualtalk-server-3.5.0.zip` (`cad300bab951…`), the 3.4.4
+  zip is deleted, the how-to links the 3.5.0 zip, the downloads page was
+  regenerated for `v3.5.0`; `pnpm cf:site` ran and the **live** pages were
+  fetched (both how-to languages, `llms.txt`, `/downloads/`, live zip SHA-256 =
+  `SHA256SUMS.txt`).
 - **Desktop GitHub release published 2026-12-31T08:01:58Z** as *Latest*
   (tag `v3.5.0` → `a244565`) — the publish happened while the tag run was
   still **failed** (its Apple Silicon leg was cancelled by runner
   acquisition). Closed the same day: the release now carries the full **9**
   desktop assets and the §3 body. Details, hashes and the two traps in
-  **§3.1**. The website was **not** redeployed for it (§5 stays gated on the
-  storefront flip).
+  **§3.1**.
 
 ## 0. What is in 3.5.0
 
@@ -295,8 +300,9 @@ created** (the workflow sets `releaseDraft: true`), while that run was still
 Rule for the next tag: publish the draft **only after**
 `gh release view v<ver> --json assets --jq '.assets[].name'` lists all nine
 and the body is set — publishing first converts a recoverable cancelled leg
-into a duplicate-draft cleanup. The site was **not** redeployed for this
-(stores still serve 3.4.4; §5 waits for the storefront flip).
+into a duplicate-draft cleanup. This release work did **not** touch the site;
+the site deploy that day came from the **§5 copy triggers** (iOS 3.5.0 went
+live 2026-12-31T05:22:57Z), not from this recovery.
 
 ---
 
@@ -342,42 +348,39 @@ IPA delivered, attached and submitted). Kept below for the record / a rebuild.
    once the listing is localised; keep them here).
 3. Submit for review.
 
-## 5. Site copy triggers (after the release actually happens)
+## 5. Site copy triggers — ✅ DONE and published 2026-12-31
 
-- **iOS release** → `site/how-to/index.html` + `site/how-to/fr/index.html`
+iOS 3.5.0 went live 2026-12-31T05:22:57Z (see the header), so both triggers
+below fired and were verified **live** the same day:
+
+- ~~**iOS release** → `site/how-to/index.html` + `site/how-to/fr/index.html`
   Step 1 (visible prose **and** JSON-LD step 1) and `site/llms.txt` §iOS:
-  `version 3.4.4 (2026-12-28)` → **3.5.0 / release date**.
-- **Server stack zip** → `python3 scripts/package-server-stack.py --out-dir
-  site/downloads` now builds `visualtalk-server-3.5.0.zip` (version read from
-  `tauri.conf.json`); update the how-to links
-  (`../downloads/visualtalk-server-3.4.4.zip` / FR `../../downloads/…`) to
-  **3.5.0**, regenerate the downloads page with
-  `python3 scripts/build-downloads-page.py --tag v3.5.0` (it lists only the
-  zip matching the tag's version), remove the old
-  `site/downloads/visualtalk-server-3.4.4.zip`, then `pnpm cf:site` and verify
-  the live hash (`SHA256SUMS.txt` = page row = downloaded file).
-  ⚠️ Between this bump and the release, `pnpm cf:site` already builds a
-  `visualtalk-server-3.5.0.zip` (because `tauri.conf.json` says 3.5.0) while
-  the app on the stores is still 3.4.4 — avoid deploying the site in that
-  window, or accept the extra zip (the downloads page lists only the tag's
-  version once the generator change is in).
-- **Play production release** → the "Android is in closed testing on Google Play
-  and is not public yet" claim in the how-to pair and `llms.txt`.
-- The how-to's "Settings → **Servers**" instructions now match the app
-  (3.4.4 still shows "LiveKit") — nothing to change there.
-- Both end with `pnpm cf:site`, then fetching the **live** page.
+  `version 3.4.4 (2026-12-28)` → **3.5.0 / release date**~~ — done; the two
+  remaining `3.4.4` mentions in the how-to are the "VisualTalk 3.4.4+"
+  feature floor for the tunnel address, which is correct and was left alone.
+- ~~**Server stack zip** → `visualtalk-server-3.5.0.zip`, how-to links, downloads
+  page `--tag v3.5.0`, remove the 3.4.4 zip, `pnpm cf:site`, verify the live
+  hash~~ — done: `site/downloads/visualtalk-server-3.5.0.zip` (54,691 B,
+  `cad300bab95120b66d17099222ec22056ae5781fe8127d2dc8a466c602e7ef1c`, 14 entries),
+  `site/downloads/visualtalk-server-3.4.4.zip` deleted, downloads page
+  regenerated for `v3.5.0` (9 desktop assets + the server zip; its
+  `aarch64.dmg` digest `08ea85b8…` is the recovered CI asset from §3.1), live
+  zip SHA-256 = page row = `SHA256SUMS.txt`.
+- **Play production release** → still pending: the "Android is in closed testing
+  on Google Play and is not public yet" claim stays until production access is
+  granted.
+- The how-to's "Settings → **Servers**" instructions now match the app on sale
+  (3.5.0; 3.4.4 showed "LiveKit") — nothing to change there.
 
 ## 6. Sequencing gate — the Apple organisation migration
 
-The rule stands: do **not** start the individual→Miradata membership migration
-while a version is in review. Today nothing is in review (3.4.4 released
-2026-12-28T23:19:25Z), so there are two orders:
-
-- **3.5.0 first, then migrate** — submit, let it release (~1–2 days, the
-  3.4.x rhythm), then send `docs/apple-org-migration.md` §4c and run the
-  migration with nothing pending. The membership is partially deactivated
-  during the migration window, so any hotfix must be shipped before starting.
-- **Migrate first, then 3.5.0** — needs the two pre-flight checks (2FA on the
-  Apple Account, the `visualtalk.app` domain registrant naming Miradata SASU)
-  and expects the EU27 to go dark again while the company DSA declaration is
-  reviewed (~18-day precedent); 3.5.0 would then ship under the company.
+**The gate is satisfied.** submit → release → migrate is complete: 3.5.0 is
+live (2026-12-31T05:22:57Z), nothing is in review and no upload is in flight,
+so `docs/apple-org-migration.md` §4c may be sent as soon as the two owner
+pre-flight checks are done (2FA on the Apple Account; the `visualtalk.app`
+domain registrant naming Miradata SASU). The rule stands for the future: do
+**not** start the individual→Miradata membership migration while a version is
+in review — the membership is partially deactivated during the window, so any
+hotfix must be shipped before starting. Expect the EU27 to go dark again while
+the **company** DSA declaration is reviewed (~18-day precedent,
+2026-11-23 → 2026-12-11).

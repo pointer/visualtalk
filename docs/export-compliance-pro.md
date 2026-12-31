@@ -379,6 +379,41 @@ cf:site` still owed" item of the 2026-12-17 block, and it means Apple's website
 pre-condition is satisfied on the **site** side; only the domain-registrant
 question remains open (`apple-org-migration.md` §1).
 
+**Status 2026-12-31 — iOS 3.5.0 is live, so "nothing pending" holds and the
+migration window can be booked.** Not a compliance change; recorded here
+because this section owns *what is actually on sale*. Apple's review-outcome
+mail (2026-12-31) accepted **App Version 3.5.0 for iOS** under ASC submission
+`b6390024-cb8a-4d76-a8a3-53f34a4e341d` and says "eligible for distribution";
+its only clock is the **submission** (Dec 30, 2026 12:59 PM PST), and an
+approval is not a release, so the table below comes from the public storefront
+lookup:
+
+| Field | Value |
+| --- | --- |
+| `version` | **3.5.0** — es, it, be, ch, jp, de, us, gb, ca at the first check (05:00Z); **fr still answered 3.4.4** at 09:02Z, settled to 3.5.0 on fr/de/us/gb by ~09:10Z. Propagation is per storefront and the lookup is CDN-served — one mid-way `de` reply answered 3.4.4 again, so a single reply can be stale |
+| `currentVersionReleaseDate` | **2026-12-31T05:22:57Z** (every storefront that answers 3.5.0) |
+| `releaseDate` | 2026-12-11 in fr/de (first availability there), 2026-11-23 elsewhere — never a version date |
+| `sellerName` | **AHMED KATEB GHEMARI** — unchanged, still the individual; `apple-org-migration.md` path B stays the plan |
+
+1. **The migration gate is satisfied again.** submit → release → migrate: 3.5.0
+   released 2026-12-31, no version in review, no upload in flight.
+2. **Export-control position unchanged.** 3.5.0 adds no cryptography (server
+   profiles, a connection probe, clipboard paste, dialog/shortcut polish,
+   FR/ES Settings translations, floating bars). `ITSAppUsesNonExemptEncryption`
+   stays `false`; **ANSSI attestation 34842510 stays valid**.
+3. **The §5 copy triggers ran and were published the same day.**
+   `site/how-to/index.html` and `site/how-to/fr/index.html` (visible prose **and**
+   JSON-LD step 1) plus `site/llms.txt` §iOS now say 3.5.0 / 2026-12-31; the
+   how-to links `visualtalk-server-3.5.0.zip` (`cad300bab951…`), the 3.4.4 zip is
+   gone, and the downloads page was regenerated for the tag
+   (`build-downloads-page.py --tag v3.5.0`, 9 desktop assets + the server zip).
+   `pnpm cf:site` ran; the **live** pages were fetched afterwards (how-to EN+FR
+   prose + JSON-LD, `llms.txt`, `/downloads/`, and the live zip's SHA-256 =
+   `SHA256SUMS.txt`).
+4. **Play unchanged.** The public listing still returns **HTTP 404**: 3.5.0
+   (`3050000`) sits on closed testing (Alpha), and the production-access
+   application filed 2026-12-23 is still in review.
+
 **Status 2026-12-28 — iOS 3.4.4 is live (uploaded, approved and released the
 same UTC day), so the migration's "nothing pending" pre-condition holds again.** Not
 a compliance change; recorded here because this section owns the *what is

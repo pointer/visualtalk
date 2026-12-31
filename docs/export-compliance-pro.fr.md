@@ -426,6 +426,43 @@ condition d'Apple sur le site de l'organisation est satisfaite du côté **site*
 seule reste ouverte la question du titulaire du domaine
 (`apple-org-migration.md` §1).
 
+**État au 2026-12-31 — iOS 3.5.0 est en ligne, donc « rien en cours » est
+rempli et la fenêtre de migration peut être fixée.** Ce n'est pas un changement
+de conformité ; consigné ici parce que cette section porte *ce qui est
+réellement en vente*. L'e-mail d'Apple (2026-12-31) accepte **App Version 3.5.0
+for iOS** sous la soumission ASC `b6390024-cb8a-4d76-a8a3-53f34a4e341d` et dit
+« eligible for distribution » ; sa seule horloge est la **soumission** (30 déc.
+2026 12:59 PST), et une approbation n'est pas une publication : le tableau
+ci-dessous vient de la recherche publique sur les boutiques.
+
+| Champ | Valeur |
+| --- | --- |
+| `version` | **3.5.0** — es, it, be, ch, jp, de, us, gb, ca à la première vérification (05:00Z) ; **fr répondait encore 3.4.4** à 09:02Z, passé à 3.5.0 sur fr/de/us/gb vers 09:10Z. La propagation est par boutique et la recherche passe par un CDN — une réponse `de` intermédiaire a répondu 3.4.4 à nouveau, donc une réponse isolée peut être périmée |
+| `currentVersionReleaseDate` | **2026-12-31T05:22:57Z** (toutes les boutiques qui répondent 3.5.0) |
+| `releaseDate` | 2026-12-11 pour fr/de (première disponibilité là-bas), 2026-11-23 ailleurs — jamais une date de version |
+| `sellerName` | **AHMED KATEB GHEMARI** — inchangé, toujours la personne physique ; la voie B de `apple-org-migration.md` reste le plan |
+
+1. **La condition de la migration est à nouveau remplie.** soumettre → publier →
+   migrer : 3.5.0 publiée le 2026-12-31, aucune version en examen, aucun
+   téléversement en cours.
+2. **Position de contrôle des exportations inchangée.** 3.5.0 n'ajoute aucune
+   cryptographie (profils de serveurs, sonde de connexion, collage du
+   presse-papiers, dialogues et raccourcis, traductions FR/ES des Paramètres,
+   barres flottantes). `ITSAppUsesNonExemptEncryption` reste `false` ;
+   **l'attestation ANSSI 34842510 reste valable**.
+3. **Les déclencheurs de copie du §5 ont tourné et ont été publiés le jour
+   même.** `site/how-to/index.html` et `site/how-to/fr/index.html` (texte
+   visible **et** étape 1 du JSON-LD) ainsi que `site/llms.txt` §iOS indiquent
+   3.5.0 / 2026-12-31 ; le how-to pointe vers `visualtalk-server-3.5.0.zip`
+   (`cad300bab951…`), le zip 3.4.4 a disparu, et la page Téléchargements a été
+   régénérée pour le tag (`build-downloads-page.py --tag v3.5.0`, 9 actifs
+   bureau + le zip serveur). `pnpm cf:site` a tourné ; les pages **en ligne**
+   ont été récupérées ensuite (how-to EN+FR texte + JSON-LD, `llms.txt`,
+   `/downloads/`, et le SHA-256 du zip en ligne = `SHA256SUMS.txt`).
+4. **Play inchangé.** La fiche publique renvoie toujours **HTTP 404** :
+   3.5.0 (`3050000`) est sur le canal de test fermé (Alpha) et la demande
+   d'accès à la production déposée le 2026-12-23 est toujours en cours d'examen.
+
 **État au 2026-12-28 — iOS 3.4.4 est en ligne (téléversée, approuvée et publiée
 le même jour), donc la condition préalable « rien en cours » de la migration est
 à nouveau remplie.** Ce n'est pas un changement de conformité ; consigné ici
