@@ -1,12 +1,20 @@
 # Feature gap vs MiroTalk LK — can we add the same features?
 
-**Status 2026-12-31: items 1, 2 and 3 are shipped** (per-guest invite modes
+**Status 2027-01-01: item 1 (webinar mode) is VERIFIED LIVE** on a three-device
+run — macOS desktop as organizer, iPhone and Moto G67 (Android) as view-only
+attendees: invite → View only room → all three devices show all three tiles →
+organizer mute → **Let them speak** → invitation → mic opens → mute/unmute again
+(run log + the two bugs found on the way: `docs/handover/2027-01-01-webinar-modes-field-test.md`).
+Items 2 and 3 are shipped but have **not** had their device pass yet (waiting
+room admit, whiteboard on touch). Captions (4) still need the ADR; 5–8 stay
+refused for the reasons below. The verdicts and costs are kept as written before
+the work started.
+
+**Shipped 2026-12-31: items 1, 2 and 3** (per-guest invite modes
 `InviteMode::{Open,Webinar,Lobby}` minted into the guest's token in
 `token.rs`; `hostcontrols::set_participant_can_publish` and
 `hostcontrols::admit_participant`; the `vt-whiteboard` data-channel board with
 `lib/whiteboard.js`, `lib/useWhiteboard.js`, `components/Whiteboard.jsx`).
-Captions (4) still need the ADR; 5–8 stay refused for the reasons below. The
-verdicts and costs are kept as written before the work started.
 
 Date: 2026-12-31. Question: a closed-test tester pointed at
 [MiroTalk LK](https://github.com/miroslavpejic85/mirotalk-lk) (see
