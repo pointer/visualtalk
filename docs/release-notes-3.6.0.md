@@ -1,3 +1,7 @@
+> ⚠️ **Superseded 2027-01-01 by [3.6.1](release-notes-3.6.1.md)**: 3.6.0's
+> whiteboard rule let any admitted guest draw in an open/waiting-room meeting.
+> The 3.6.0 desktop release stays published; the stores must ship 3.6.1.
+
 # VisualTalk 3.6.0 — per-channel release notes
 
 Status: **desktop release `v3.6.0` PUBLISHED 2027-01-01T20:11:35Z (9 assets);

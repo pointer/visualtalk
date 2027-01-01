@@ -1,6 +1,6 @@
 # VisualTalk — Third-Party Software Notices
 
-Product version: 3.6.0  
+Product version: 3.6.1  
 Generated: 2027-01-01  
 Regenerate with: `pnpm notices` (runs `scripts/generate-notices.py`)
 

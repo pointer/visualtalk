@@ -1,0 +1,125 @@
+# VisualTalk 3.6.1 — per-channel release notes
+
+Status: **prepared 2027-01-01 — bump + notes. Tag, CI release, site files and
+uploads are recorded below as they happen.**
+
+## 0. What is in 3.6.1
+
+One fix, decided by the owner the same evening 3.6.0 shipped:
+
+- **Only the organizer draws on the whiteboard.** 3.6.0 limited drawing by the
+  token's `canPublish`, which blocked webinar attendees but let everybody draw
+  in an open or waiting-room meeting — every admitted guest there is a full
+  participant. Now: the **organizer** always, and in a webinar a **speaker after
+  “Let them speak”**; everyone else watches in every mode. Clients learn both
+  facts over the board topic (`WB_HOST` / `WB_SPEAKERS` from the organizer's
+  client, attributed to the packet sender) and ignore strokes or clears from
+  anyone else on receipt (`canDrawFor`). Commits `d1103f5` (fix) and `9ab556a`
+  (run-log note). Everything else is 3.6.0 —
+  see `docs/release-notes-3.6.0.md`.
+
+### Bump applied 2027-01-01
+
+Version **3.6.1** in `package.json`, `src-tauri/Cargo.toml`,
+`src-tauri/tauri.conf.json`; `Cargo.lock` moved by `cargo metadata --offline`.
+Notices regenerated — header only (`Product version: 3.6.1`, `Generated:
+2027-01-01`), `pnpm license:check` green. iOS `project.yml` synced via
+`fix-ios-project.py` + xcodegen (3.6.0 → 3.6.1, `--check` exit 0). Android:
+`fix-android-project.py` refreshed the versionCode patch to **3060100**
+(`3060000` is the CI-built 3.6.0 AAB, never uploaded). CHANGELOG gains
+`## [3.6.1] - 2027-01-01` and 3.6.0's whiteboard bullet is restored to what
+actually shipped.
+
+### Verification (2027-01-01, pre-build)
+
+`pnpm test` 91/91, `pnpm i18n:check` OK (484 keys), `check_jsx_refs.py` OK
+(43 files), `pnpm license:check` up to date, `pnpm build` OK, both
+`fix-*-project.py --check` exit 0. No crypto change: ANSSI 34842510 and
+`ITSAppUsesNonExemptEncryption=false` stand.
+
+## 1. Google Play — "What's new" (limit 500 characters per language)
+
+**en-US** (241 chars):
+
+> Whiteboard drawing is now the organizer's: attendees watch the board live, and in a webinar a speaker gets the pen once you let them speak. Also in this release: webinar mode, waiting room, shared whiteboard and light/dark themes from 3.6.0.
+
+**fr-FR** (305 chars):
+
+> Le tableau blanc est désormais réservé à l'organisateur : les participants suivent le dessin en direct, et en mode webinaire un intervenant reçoit le crayon dès que vous lui donnez la parole. Aussi dans cette version : mode webinaire, salle d'attente, tableau blanc partagé et thèmes clair/sombre (3.6.0).
+
+## 2. App Store — "What's New"
+
+**en-US** (295 chars):
+
+```
+What's new in 3.6.1
+
+- Whiteboard drawing is now the organizer's only: attendees follow the board live. In webinar mode a speaker gets the pen as soon as you let them speak.
+- 3.6.0 included: webinar mode, waiting room, the shared whiteboard, and light and dark appearance following your device.
+```
+
+**fr-FR** (367 chars):
+
+```
+Nouveautés de la 3.6.1
+
+- Le dessin sur le tableau blanc est désormais réservé à l'organisateur : les participants suivent le tableau en direct. En mode webinaire, un intervenant reçoit le crayon dès que vous lui donnez la parole.
+- La 3.6.0 apportait : le mode webinaire, la salle d'attente, le tableau blanc partagé et l'apparence claire ou sombre selon l'appareil.
+```
+
+**es-ES** (313 chars):
+
+```
+Novedades de la 3.6.1
+
+- Dibujar en la pizarra es ahora solo del organizador: los asistentes siguen la pizarra en directo. En modo webinar, un orador recibe el lápiz en cuanto le das la palabra.
+- La 3.6.0 incluía: modo webinar, sala de espera, pizarra compartida y apariencia clara u oscura según el dispositivo.
+```
+
+## 3. GitHub release body
+
+```
+VisualTalk 3.6.1
+
+One fix on top of 3.6.0: the whiteboard pen belongs to the organizer.
+
+3.6.0 restricted drawing by the LiveKit publish right, which blocked webinar
+attendees but let everyone draw in an open or waiting-room meeting. Now the
+organizer draws, and in a webinar a speaker gets the pen as soon as you press
+Let them speak; everybody else follows the board without a pen, in every mode.
+
+Everything from 3.6.0 is included: webinar mode, waiting room, the shared
+whiteboard, light/dark following the system, and the Windows/macOS/Linux fixes.
+
+Checksums: see SHA256SUMS.txt / the downloads page.
+```
+
+## 4. Upload steps (owner)
+
+1. **Android** — either the CI artifact from the 3.6.1 tag run
+   (`gh run download <id> -n android-build`, versionCode **3060100**) or a local
+   `pnpm android:build:aab`. Upload to **closed testing (Alpha)** with §1 copy;
+   production stays gated on the access application unless it was approved (then
+   promote the artifact instead).
+2. **iOS** — `pnpm ios:build:store` → Transporter → attach to the 3.6.1 record →
+   paste §2 en-US → submit.
+3. **Desktop** — tag `v3.6.1` on the bump commit (the owner of this step is the
+   agent; see the status block once the run is green and the release published).
+
+## 5. Site copy triggers (after iOS 3.6.1 is live)
+
+- `site/how-to/index.html` + `site/how-to/fr/index.html`: **prose and JSON-LD
+  step 1** → 3.6.1 + release date; `site/llms.txt` §iOS line.
+- `python3 scripts/package-server-stack.py --out-dir site/downloads` →
+  `visualtalk-server-3.6.1.zip`, delete the previous zip, update both how-to
+  links, `python3 scripts/build-downloads-page.py --tag v3.6.1`, `pnpm cf:site`,
+  then fetch the live pages (cache-buster).
+- The App Store version claim stays at whatever is live until this release
+  actually ships.
+
+## 6. Sequencing gate
+
+Do not start the Apple organisation migration while 3.6.1 is in review; the
+quiet window is right after it releases. Play: closed testing only, production
+gated on the access application.
+
