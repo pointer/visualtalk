@@ -61,8 +61,15 @@ system light/dark theme were confirmed in the same session.
 - [x] **Whiteboard on touch**: drawing with a finger, colours, clear.
 - [x] **Late joiner** opening the board to receive an existing drawing (owner,
       same evening: "late joiner can see all what's drawn on the board").
-- **Speakers-only drawing** (`82812f7`): shipped with the restriction described
-  below; confirm it was in the build you tested (it is `82812f7`, the tag).
+- [x] **Attendee's board is view-only** (owner, same evening, screenshot: the
+      board shows the organizer's drawing, **no pen swatches, no Clear**, and the
+      line *"View only — speakers can draw. You can still follow the board."*).
+      That is the `whiteboard.viewOnly` path added in `82812f7`.
+      ⚠️ The **tightened rule** (`d1103f5`: organizer-only in *every* mode, not
+      `canPublish`-based) is only proven by that screenshot if the build came
+      from `d1103f5`. The distinguishing check is one ordinary guest in a
+      **waiting-room** meeting opening the board: they must now be view-only —
+      before `d1103f5` they could draw.
 
 With that, all three features of the 3.6.0 gap list (webinar, waiting room,
 whiteboard) have a live pass.
