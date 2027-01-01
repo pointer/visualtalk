@@ -294,7 +294,7 @@ export function VideoGrid(props) {
   });
 
   return (
-    <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] p-3 flex flex-col overflow-hidden relative">
+    <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] px-3 pt-3 pb-[var(--vt-bar-lift)] flex flex-col overflow-hidden relative">
       <Show
         when={featuredParticipant()}
         fallback={
@@ -427,14 +427,7 @@ export function VideoGrid(props) {
             <div
               class={`vt-thumbstrip ${stripPosition() === "right" || stripPosition() === "left"
                   ? "w-56 shrink-0 flex flex-col gap-2.5 overflow-y-auto pr-0.5"
-                  : `h-28 shrink-0 flex flex-row gap-2.5 overflow-x-auto pb-0.5 ${
-                      // Only a BOTTOM strip sits in the floating bar's footprint —
-                      // it is held above it instead of half-hidden behind it.
-                      // ("top" shares this branch but is laid out column-reverse.)
-                      stripPosition() === "bottom"
-                        ? "mb-[calc(5rem+env(safe-area-inset-bottom))] sm:mb-[calc(6rem+env(safe-area-inset-bottom))]"
-                        : ""
-                    }`
+                  : "h-28 shrink-0 flex flex-row gap-2.5 overflow-x-auto pb-0.5"
                 }`}
             >
               <For each={thumbnailParticipants()}>

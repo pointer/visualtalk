@@ -55,6 +55,13 @@ Pro; unmarked items ship in every edition.
   connection is now detached and closed *before* the new one connects, and a
   disconnect from a connection that has been superseded is ignored.
 
+- **The bottom toolbar no longer covers the last row of video tiles.** The
+  action bar floats over the meeting stage, and the video grid used to fill the
+  whole stage underneath it — in a 3-person call the bar sat on top of the
+  bottom tile on iPhone, Android and desktop alike (only the name chips were
+  lifted clear of it). The grid now reserves the bar's height, so every tile is
+  fully visible and the bar floats over the stage's background instead.
+
 ## [3.5.0] - 2026-12-30
 
 ### Added

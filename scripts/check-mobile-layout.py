@@ -35,11 +35,14 @@ What it checks
 * `meeting`   — 370x768 with system-bar insets: the footer is fully inside the
   viewport, labels sit above the navigation bar, the 6 cells fill the bar, the
   bar is a floating translucent pill (inset from the screen edges, above the
-  navigation bar, `backdrop-filter: blur()`, translucent background), AND the
-  stage runs behind it while the tile name chip is lifted clear of it.
+  navigation bar, `backdrop-filter: blur()`, translucent background), the
+  stage backdrop still runs behind it, AND the **last row of tiles ends above
+  the pill** — the bar must not hide any video (reported 2027-01-01: it covered
+  half of the bottom tile on iPhone and Android in a 3-person call).
 * `dashboard` — same geometry: the floating mobile tab pill does not overflow
   and is inset/blurred the same way.
-* `desktop`   — 1280x700: the 7-button Community bar fills its pill.
+* `desktop`   — 1280x700: the 7-button Community bar fills its pill, and its
+  tiles clear the bar too (the reserved height grows from `sm` up).
 * `--before`  — renders the pre-fix rules and asserts they DO overflow, so the
   reproducer cannot rot into a passing no-op.
 
@@ -151,9 +154,18 @@ MEASURE = """
     const buttons = [...document.querySelectorAll("footer button")];
     const pr = rect(pill);
     const main = document.querySelector("main");
-    // The stage must run behind the bar, not stop above it: a translucent bar
-    // over a flat dark band reads as opaque, which is the bug being prevented.
+    // The stage backdrop still runs behind the bar (the pill floats over the
+    // stage, not over a band of page background).
     if (main) out.stage_behind_pill = Math.round(rect(main).bottom) >= Math.round(pr.bottom);
+    // The tiles, however, must NOT: the grid reserves the bar's footprint so no
+    // video is hidden behind it. A tile that ends below the pill's top edge is
+    // being covered (the reported bug: half of the bottom tile).
+    const tiles = [...document.querySelectorAll("main .grid > div")];
+    if (tiles.length) {
+      out.tiles_bottom_max = Math.max(...tiles.map(bottom));
+      out.tile_bottom_clears_pill = out.tiles_bottom_max <= Math.round(pr.top);
+      out.tile_gap_to_pill = Math.round(pr.top) - out.tiles_bottom_max;
+    }
     // And the tile name chip must still be readable — i.e. above the bar.
     const chip = document.querySelector(".tilechip");
     if (chip) out.tile_label_clears_pill = Math.round(rect(chip).bottom) <= Math.round(pr.top);
@@ -214,10 +226,25 @@ def meeting_page(
     extra_css,
     footer_class=None,
     toolbar_class=None,
+    tile_grid_class="grid-cols-1",
+    tiles=2,
 ):
-    """The in-meeting shell: header, two tiles, footer toolbar."""
+    """The in-meeting shell: header, tiles, footer toolbar."""
     footer_class = footer_class or FOOTER_CLASS
     toolbar_class = toolbar_class or TOOLBAR_CLASS
+    tile_markup = []
+    for index in range(tiles):
+        chip = (
+            '<div class="tilechip vt-tile-chip absolute left-2 bg-slate-900/85 px-2.5 py-0.5 '
+            'rounded-md text-[11px] text-slate-200">Joe</div>'
+            if index == tiles - 1
+            else ""
+        )
+        tile_markup.append(
+            '<div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 '
+            f'aspect-video w-full h-full">{chip}</div>'
+        )
+    tiles_html = "\n            ".join(tile_markup)
     return f"""<!doctype html>
 <html lang="en" data-case="{name}">
 <head><meta charset="utf-8">
@@ -236,12 +263,9 @@ def meeting_page(
         <span class="text-sm text-gray-400">Joined as: Joe</span>
       </header>
       <main class="flex-1 overflow-hidden">
-        <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] p-3 flex flex-col overflow-hidden relative">
-          <div class="grid gap-3 w-full h-full grid-cols-1">
-            <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video w-full h-full"></div>
-            <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video w-full h-full">
-              <div class="tilechip vt-tile-chip absolute left-2 bg-slate-900/85 px-2.5 py-0.5 rounded-md text-[11px] text-slate-200">Joe</div>
-            </div>
+        <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] px-3 pt-3 pb-[var(--vt-bar-lift)] flex flex-col overflow-hidden relative">
+          <div class="grid gap-3 w-full h-full {tile_grid_class}">
+            {tiles_html}
           </div>
         </div>
       </main>
@@ -356,9 +380,10 @@ def build_cases(css_url, include_before):
     after_insets = (
         f"  #root {{ padding-top: {INSET_TOP}px; }}\n"
         # env() is 0 in desktop Chrome, so the system-bar inset is written out
-        # for the things that read it: the bar's own padding, and the tile-chip
-        # lift (`--vt-bar-lift`, App.css) that keeps names clear of the bar.
-        f"  .vt-meeting-stage {{ --vt-bar-lift: calc(4.5rem + {INSET_BOTTOM}px); }}\n"
+        # for the things that read it: the bar's own padding, and the height the
+        # tile grid reserves for the bar (`--vt-bar-lift`, App.css) — the stage's
+        # bottom padding — so no video sits behind the pill.
+        f"  .vt-meeting-stage {{ --vt-bar-lift: calc(6rem + {INSET_BOTTOM}px); }}\n"
     )
     # The pre-fix rules: insets as body padding, 100vh child, pb-[4rem].
     before_insets = (
@@ -399,10 +424,38 @@ def build_cases(css_url, include_before):
                 ("pill_radius", "ge", 20, "bar is a rounded pill"),
                 ("pill_blur", "contains", "blur", "bar blurs what is behind it"),
                 ("pill_bg_alpha", "lt", 1, "bar background is translucent"),
-                # The stage runs BEHIND the bar (that is what the blur blurs),
-                # and the bottom row's name chip is lifted clear of it.
-                ("stage_behind_pill", "is", True, "video runs behind the floating bar"),
+                # The stage backdrop still runs behind the bar, but the tiles
+                # stop above it: the bar must not hide any video (2027-01-01).
+                ("stage_behind_pill", "is", True, "stage runs behind the floating bar"),
+                ("tile_bottom_clears_pill", "is", True, "tiles end above the bar"),
+                ("tile_gap_to_pill", "ge", 8, "gap between the tiles and the bar"),
                 ("tile_label_clears_pill", "is", True, "tile name chip above the bar"),
+            ],
+        },
+        {
+            # The layout from the 2027-01-01 report: three people on a phone =
+            # two columns, two rows, and the bar sat on top of the last row.
+            "name": "meeting3",
+            "file": "meeting3.html",
+            "w": 370,
+            "h": phone_h,
+            "html": meeting_page(
+                "meeting3", css_url,
+                grid_class="grid-cols-6",
+                labels=MOBILE_LABELS,
+                footer_style=after_footer,
+                shell_style="h-full",
+                extra_css=after_insets,
+                tile_grid_class="grid-cols-2",
+                tiles=3,
+            ),
+            "expect": [
+                ("footer_overflow_px", "eq", 0, "footer inside the viewport"),
+                ("labels_clipped", "is", False, "labels not cut by the viewport"),
+                ("stage_behind_pill", "is", True, "stage runs behind the floating bar"),
+                ("tile_bottom_clears_pill", "is", True, "3-tile grid ends above the bar"),
+                ("tile_gap_to_pill", "ge", 8, "gap between the last row and the bar"),
+                ("tile_label_clears_pill", "is", True, "last row's name chip above the bar"),
             ],
         },
         {
@@ -441,7 +494,9 @@ def build_cases(css_url, include_before):
                 ("labels_clipped", "is", False, "labels not cut by the viewport"),
                 ("pill_left_gap", "ge", 8, "desktop bar floats inside the window"),
                 ("pill_blur", "contains", "blur", "desktop bar blurs what is behind it"),
-                ("stage_behind_pill", "is", True, "video runs behind the desktop bar"),
+                ("stage_behind_pill", "is", True, "stage runs behind the desktop bar"),
+                ("tile_bottom_clears_pill", "is", True, "desktop tiles end above the bar"),
+                ("tile_gap_to_pill", "ge", 8, "desktop gap between tiles and bar"),
                 ("tile_label_clears_pill", "is", True, "desktop tile name chip above the bar"),
             ],
         },
@@ -498,12 +553,16 @@ def check_mirror():
             r"\.vt-floating-bar\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(",
             r"\.vt-floating-bar\s*\{[^}]*backdrop-filter:\s*blur\(",
             r"\.vt-floating-bar\s*\{[^}]*background-color:\s*rgba\(",
-            # the stage lift the tile name chips read
+            # the height the stage reserves for the floating bar, and the tile
+            # name chip back in the tile's own corner (the tile is no longer
+            # behind the bar)
             r"\.vt-meeting-stage\s*\{[^}]*--vt-bar-lift:",
-            r"\.vt-tile-chip\s*\{[^}]*var\(--vt-tile-lift",
+            r"\.vt-tile-chip\s*\{[^}]*bottom:\s*0\.5rem",
         ],
         "src/components/VideoGrid.jsx": [
             r"vt-meeting-stage",
+            # the stage reserves the bar's footprint: the grid stops above it
+            r"pb-\[var\(--vt-bar-lift\)\]",
             r"vt-tile-chip",
             r"vt-thumbstrip",
         ],

@@ -249,30 +249,36 @@ h1 {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* The meeting stage: the video now runs BEHIND the floating bar (that is where
-   the blur comes from — a translucent bar over a flat dark band looks opaque),
-   so the tile name chips are lifted by the room the bar takes.
-   `--vt-bar-lift` is the bar's footprint above the screen bottom; it grows from
-   `sm` up because the chips and padding are larger there. VideoGrid's tile
-   chips read `--vt-tile-lift`; the thumbnail strip resets it to 0 so small
-   thumbnails keep their chip in the corner. */
+/* The meeting stage: the tile grid RESERVES the floating bar's footprint
+   instead of running underneath it.
+
+   Before 2027-01-01 the video ran behind the bar (for the blur) and only the
+   tile name chips were lifted clear of it — which left the bottom row of tiles
+   half-covered by the bar on every device (reported on iPhone and on Android
+   in a 3-person call: the bar sat on top of the last tile). The stage keeps its
+   dark background full-bleed behind the pill, so the pill still floats over the
+   stage and keeps its blur, but the grid inside the stage stops above it
+   (`pb-[var(--vt-bar-lift)]` on `.vt-meeting-stage`).
+
+   `--vt-bar-lift` is that reserved height: the footer's bottom padding plus the
+   pill's own height plus a small breathing gap. It is measured, not guessed —
+   `pnpm check:mobile-layout` renders the real markup in headless Chrome and
+   asserts the last row of tiles ends above the pill (15 px at 370x768, 14 px at
+   1280x700). It grows from `sm` up because the pill and its padding are larger
+   there. */
 .vt-meeting-stage {
-  --vt-bar-lift: calc(4.5rem + env(safe-area-inset-bottom));
-  --vt-tile-lift: var(--vt-bar-lift);
+  --vt-bar-lift: calc(6rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 640px) {
   .vt-meeting-stage {
-    --vt-bar-lift: calc(6rem + env(safe-area-inset-bottom));
+    --vt-bar-lift: calc(7.25rem + env(safe-area-inset-bottom));
   }
 }
-.vt-thumbstrip {
-  --vt-tile-lift: 0px;
-}
 
-/* Name / status chips inside a video tile: anchored to the tile's bottom
-   corner, lifted when the tile sits behind the floating bar. */
+/* Name / status chips inside a video tile: back in the tile's bottom corner,
+   because the tile is no longer behind the bar. */
 .vt-tile-chip {
-  bottom: calc(0.5rem + var(--vt-tile-lift, 0px));
+  bottom: 0.5rem;
 }
 
 /* Hide the scrollbar of horizontally scrollable strips (e.g. the mobile

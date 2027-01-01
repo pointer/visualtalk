@@ -621,15 +621,17 @@ export function MeetingView(props) {
             </Show>
 
             {/* Action Bar — a floating translucent pill, like the bottom bars of
-                the YouTube and WhatsApp mobile apps. It OVERLAYS the stage (the
-                footer is out of flow and paints nothing; the visible surface is
-                `.vt-floating-bar` on the bar inside `MeetingToolbar`), so the
-                video runs behind it and the blur has real content to work on —
-                a translucent bar over a flat dark band just reads as opaque.
-                The bottom padding is the safe-area inset, not a magic 4rem: the
-                bar has to be lifted above the Android navigation bar / iOS home
-                indicator by hand. Tiles lift their name chips by the same
-                amount (`--vt-bar-lift`, App.css). */}
+                the YouTube and WhatsApp mobile apps. The footer is out of flow
+                and paints nothing; the visible surface is `.vt-floating-bar` on
+                the bar inside `MeetingToolbar`. The bottom padding is the
+                safe-area inset, not a magic 4rem: the bar has to be lifted above
+                the Android navigation bar / iOS home indicator by hand.
+                The bar FLOATS OVER the stage, but the tile grid reserves its
+                footprint (`.vt-meeting-stage`'s bottom padding =
+                `--vt-bar-lift`) so no video is hidden behind it — the stage's
+                dark background is what runs behind the pill. `pnpm
+                check:mobile-layout` asserts the last row of tiles ends above the
+                bar. */}
             <footer class="absolute inset-x-0 bottom-0 w-full px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))] z-10">
               <MeetingToolbar
                 isMuted={room.isMuted}
