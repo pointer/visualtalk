@@ -1,8 +1,21 @@
 # VisualTalk 3.6.0 — per-channel release notes
 
-Status: **version bumped 2027-01-01 — NOT built, NOT uploaded.** Nothing has
-left the machine: no AAB, no IPA, no tag, no GitHub release, no site deploy.
-The owner is field-testing the feature set first (two clients against `docker/`).
+Status: **version bumped 2027-01-01, tag `v3.6.0` pushed (signed at `82812f7`),
+GitHub Release run `53190969512` queued — draft release only. NOT built
+locally, NOT uploaded to either store, site NOT updated.**
+
+- **Tag + desktop release (2027-01-01 19:53Z)**: `git tag -s v3.6.0 -m
+  "VisualTalk 3.6.0"` (GPG good, EDDSA key 19D71B…FC9D) on `82812f7`, pushed.
+  `release.yml` run **53190969512** — draft release "App v3.6.0" with the 9
+  desktop assets, and the same workflow builds an **Android AAB** in CI (signing
+  key from repo secrets). The draft body is `/tmp/vt_gh_body_3.6.0.md`, extracted
+  from §3 below: `gh release edit v3.6.0 --draft=false --notes-file …` publishes
+  it once the run is green and the assets are present. A previous
+  `workflow_dispatch` run on `main` (52851103061) is an unrelated failure — it
+  builds without creating a release.
+- **Local artifacts / stores / site**: still to do — the owner builds the AAB +
+  IPA (§4), uploads (§1/§2), and the site copy + server zip wait until the
+  stores are actually live (§5).
 
 ## 0. What is in 3.6.0
 
