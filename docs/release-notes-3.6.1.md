@@ -1,7 +1,25 @@
 # VisualTalk 3.6.1 — per-channel release notes
 
-Status: **prepared 2027-01-01 — bump + notes. Tag, CI release, site files and
-uploads are recorded below as they happen.**
+Status: **desktop release `v3.6.1` PUBLISHED 2027-01-01T21:47:03Z (9 assets);
+CI Android AAB validated; site files updated in the repo (deploy owed). STORES
+NOT UPLOADED — Play upload + iOS build/submission are the owner's steps (§4).
+Site: the App Store version line still reads 3.5.0 until iOS 3.6.1 is live.**
+
+- **Tag + desktop release (2027-01-01)**: `git tag -s v3.6.1 -m "VisualTalk
+  3.6.1"` on `68b4966` (GPG good, EDDSA 19D71B…FC9D). `release.yml` run
+  **53202949760** finished **success** (9 desktop assets + a CI-built Android
+  AAB); draft published with the §3 body at **2027-01-01T21:47:03Z** →
+  <https://github.com/pointer/visualtalk/releases/tag/v3.6.1>.
+- **CI Android AAB**: artifact `android-build` → `app-universal-release.aab`,
+  **42,115,050 B**, SHA-256
+  `971fbc7cd18e9bcdd9a0de4ba872d0ecca12137ae5ed14ce645c8f9fdfa3fe51`; manifest
+  `com.katebg.visualtalk` / **3060100** / **3.6.1**, `jarsigner -verify` → jar
+  verified. `gh run download 53202949760 -n android-build` — upload it to the
+  Play closed track, or build locally with `pnpm android:build:aab`.
+- **Site (repo only, `pnpm cf:site` owed)**:
+  `site/downloads/visualtalk-server-3.6.1.zip` built, the 3.6.0 zip removed,
+  both how-to pages link it, `build-downloads-page.py --tag v3.6.1` regenerated
+  `site/downloads/index.html` + `SHA256SUMS.txt`.
 
 ## 0. What is in 3.6.1
 
