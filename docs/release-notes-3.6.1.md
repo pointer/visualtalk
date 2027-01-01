@@ -1,9 +1,9 @@
 # VisualTalk 3.6.1 — per-channel release notes
 
 Status: **desktop release `v3.6.1` PUBLISHED 2027-01-01T21:47:03Z (9 assets);
-CI Android AAB validated; site files updated in the repo (deploy owed). STORES
-NOT UPLOADED — Play upload + iOS build/submission are the owner's steps (§4).
-Site: the App Store version line still reads 3.5.0 until iOS 3.6.1 is live.**
+CI Android AAB validated; site DEPLOYED and verified live. STORES NOT UPLOADED —
+Play upload + iOS build/submission are the owner's steps (§4). Site: the App
+Store version line still reads 3.5.0 until iOS 3.6.1 is live.**
 
 - **Tag + desktop release (2027-01-01)**: `git tag -s v3.6.1 -m "VisualTalk
   3.6.1"` on `68b4966` (GPG good, EDDSA 19D71B…FC9D). `release.yml` run
@@ -16,10 +16,15 @@ Site: the App Store version line still reads 3.5.0 until iOS 3.6.1 is live.**
   `com.katebg.visualtalk` / **3060100** / **3.6.1**, `jarsigner -verify` → jar
   verified. `gh run download 53202949760 -n android-build` — upload it to the
   Play closed track, or build locally with `pnpm android:build:aab`.
-- **Site (repo only, `pnpm cf:site` owed)**:
-  `site/downloads/visualtalk-server-3.6.1.zip` built, the 3.6.0 zip removed,
-  both how-to pages link it, `build-downloads-page.py --tag v3.6.1` regenerated
-  `site/downloads/index.html` + `SHA256SUMS.txt`.
+- **Site (repo + deployed)**: `site/downloads/visualtalk-server-3.6.1.zip`
+  built, the 3.6.0 zip removed, both how-to pages link it,
+  `build-downloads-page.py --tag v3.6.1` regenerated `site/downloads/index.html`
+  + `SHA256SUMS.txt`. `pnpm cf:site` ran (deploy `29b976f6…`, 5 assets uploaded:
+  the downloads page, `SHA256SUMS.txt`, the 3.6.1 server zip and both how-to
+  pages) and the **live** site was fetched with a cache-buster: `/downloads/`
+  lists `visualtalk-server-3.6.1.zip`, `SHA256SUMS.txt` carries
+  `c3cb0831…`, the zip answers **200 / 62,928 B / application/zip** with the same
+  SHA-256, and both how-to pages link it.
 
 ## 0. What is in 3.6.1
 
