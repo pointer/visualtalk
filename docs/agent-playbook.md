@@ -55,10 +55,11 @@ shipped bug class — see §3.
 | Rules, conventions, build commands | `Guidance.md` |
 | Durable "why" decisions | `docs/decisions/NNNN-*.md` |
 | Desktop release procedure + signing status | `docs/desktop-release-runbook.md` |
+| Mobile store artifacts (AAB + IPA): steps, verification, failure catalogue | `docs/mobile-release-runbook.md` (+ `scripts/cut-mobile-release.py`) |
 | Google Play procedure, DSA/trader gate, versionCode | `docs/play-store-submission.md` |
 | Export compliance (ANSSI done, EAR/SBDU) | `docs/export-compliance-pro.md` (+ `.fr.md`) |
 | Store listing copy drafts | `docs/store-listing-drafts.md` |
-| Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-<version>.md` — newest: `3.5.0` |
+| Per-channel release notes (Play / App Store / GitHub) | `docs/release-notes-<version>.md` — newest: `3.6.1` |
 | Closed-test tester feedback (form, cadence, log) | `docs/play-tester-feedback-kit.md` |
 | Asking people to join the closed test (EN/FR/AR/ES messages) | `docs/play-tester-recruitment-campaign.md` |
 | Cloudflare publishing (cannot build here) | `docs/cloudflare-deploy.md` |

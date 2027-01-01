@@ -25,6 +25,8 @@
     "win:build:arm": "tauri build --target aarch64-pc-windows-msvc",
     "linux:build": "tauri build --target x86_64-unknown-linux-gnu",
     "linux:build:arm": "tauri build --target aarch64-unknown-linux-gnu",
+    "release:mobile": "python3 scripts/cut-mobile-release.py",
+    "release:mobile:verify": "python3 scripts/cut-mobile-release.py --skip-build",
     "release:mac": "python3 scripts/build_release.py mac:build",
     "release:mac:intel": "python3 scripts/build_release.py mac:build:intel",
     "release:mac:universal": "python3 scripts/build_release.py mac:build:universal",

@@ -164,6 +164,11 @@ product-release/play/
 # provenance lives in docs/release-notes-<ver>.md (§4) with its SHA-256.
 product-release/ios/
 
+# Mobile artifact manifest written by scripts/cut-mobile-release.py: sizes,
+# SHA-256s and the verification results — the committed provenance is the
+# §Artifacts block of docs/release-notes-<ver>.md.
+product-release/release-*-artifacts.json
+
 # Owner's Play working folder (policy copy + HTML render): local-only. The
 # hosted policy at visualtalk.app/privacy is rendered from the canonical
 # PRIVACY.md at deploy time, so a second copy here can only drift.
