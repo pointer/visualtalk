@@ -115,6 +115,16 @@ export function useLiveKitRoom() {
   // from the toolbar) and to tell our own tile apart in the hand queue.
   let localIdentity = null;
 
+  // The Room object that owns this session. A waiting-room guest reconnects
+  // with a fresh token after being admitted, which builds a *new* Room while
+  // the lobby connection is still open. LiveKit keeps one connection per
+  // identity, so it drops the earlier one — and that drop arrives as
+  // RoomEvent.Disconnected on the superseded Room. Unguarded it wrote the
+  // "duplicate identity" banner into the session that had just joined fine,
+  // and wiped its audio, raised hands and recording notices on the way. Events
+  // from any Room other than this one are stale and must be ignored.
+  let liveRoom = null;
+
   /** The tile id VideoGrid uses for a given LiveKit identity. */
   const tileIdForIdentity = (identity) =>
     identity && identity === localIdentity ? "local" : identity;
@@ -505,8 +515,32 @@ export function useLiveKitRoom() {
       throw new Error(msg);
     }
 
+    // One connection per identity. Reconnecting (waiting-room admission) must
+    // close the connection we are replacing *before* the new one joins:
+    // LiveKit disconnects the earlier of two connections presenting the same
+    // identity, so leaving the lobby connection up got this very session kicked
+    // with DUPLICATE_IDENTITY right after a successful admission, and its
+    // teardown events landed in the room that had just joined. Detach its
+    // listeners first so nothing it still emits can touch the new session.
+    const previous = lkRoom();
+    if (previous) {
+      liveRoom = null;
+      detachAllAudio();
+      try {
+        previous.removeAllListeners();
+      } catch (err) {
+        console.warn("[connectToMeeting] could not detach the previous room:", err);
+      }
+      try {
+        await previous.disconnect();
+      } catch (err) {
+        console.warn("[connectToMeeting] could not close the previous connection:", err);
+      }
+    }
+
     // Create Room and wire event handlers
     const newRoom = new Room();
+    liveRoom = newRoom;
     setLkRoom(newRoom);
     const getRemoteParticipantName = (participant) =>
       remoteDisplayNames.get(participant.identity) ||
@@ -836,6 +870,11 @@ export function useLiveKitRoom() {
 
     // ---- Connection lost (kick / network drop) must be visible ----
     newRoom.on(RoomEvent.Disconnected, (reason) => {
+      // A superseded connection disconnecting is expected (the lobby Room is
+      // closed on purpose when we reconnect after admission). It must neither
+      // raise the duplicate-identity banner nor wipe the live session's audio,
+      // hands and recording notices.
+      if (newRoom !== liveRoom) return;
       // No room, no remote voices: drop every attached <audio> element.
       detachAllAudio();
       // And no meeting, no recording to announce or be warned about.

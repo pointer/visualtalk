@@ -42,6 +42,19 @@ Pro; unmarked items ship in every edition.
   strokes answers privately. Incoming strokes are validated and capped before
   they are drawn, and the board is bounded in memory.
 
+### Fixed
+
+- **A red "another participant joined with the same identity" banner no longer
+  appears after being admitted from the waiting room.** Admitting a guest sends
+  them a fresh token and the app reconnected with it while the waiting-room
+  connection was still open; a LiveKit server keeps one connection per identity
+  and drops the earlier one, so the guest's own meeting was working while their
+  previous connection was being kicked with `DUPLICATE_IDENTITY` — and that kick
+  was shown in the meeting that had just joined fine (it also cleared its
+  raised hands, recording notices and remote audio on the way). The old
+  connection is now detached and closed *before* the new one connects, and a
+  disconnect from a connection that has been superseded is ignored.
+
 ## [3.5.0] - 2026-12-30
 
 ### Added
