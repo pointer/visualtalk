@@ -12,6 +12,7 @@ import {
   encodeWhiteboardMessage,
   mergeStrokes,
   normaliseStroke,
+  participantCanDraw,
   strokeForWire,
 } from "./whiteboard.js";
 
@@ -23,21 +24,28 @@ import {
  * the current board (`WB_STATE_REQUEST`) and the first participant who has
  * strokes answers them privately (`WB_STATE` to that identity).
  *
- * Anonymous by design — anyone in the room may draw and anyone may clear it,
- * which matches how a shared physical board works and avoids a second
- * permission model on top of LiveKit's. A participant who should not draw
- * should not be in the room (or arrives as a webinar attendee, whose token has
- * `canPublishData` for hands and chat but is not given the board in the UI).
+ * **Drawing is limited to speakers** — a participant with `canPublish: false`
+ * (a webinar attendee, until the organizer lets them speak) may watch the board
+ * but not draw or clear it. That is enforced twice: our own strokes are refused
+ * here, and strokes/clears arriving from a sender whose LiveKit permission says
+ * they cannot publish are ignored (`participantCanDraw`), because a view-only
+ * token still carries `canPublishData: true` for hands and chat.
  *
  * @param {Object} options
  * @param {Function} options.lkRoom accessor for the live `Room` (null before join)
+ * @param {Function} [options.canDraw] accessor: may *this* user draw? Pass the
+ *   `canPublishNow` signal from `useLiveKitRoom` (it follows the token and the
+ *   organizer's grant). Absent = allowed.
  */
 export function useWhiteboard(options = {}) {
-  const { lkRoom } = options;
+  const { lkRoom, canDraw } = options;
 
   const [open, setOpen] = createSignal(false);
   const [strokes, setStrokes] = createSignal([]);
   const [color, setColor] = createSignal(COLOR_PALETTE[0]);
+
+  /** May the local user draw right now? */
+  const drawingAllowed = () => (typeof canDraw === "function" ? !!canDraw() : true);
 
   /** Send one message; `destinationIdentities` limits it to those people. */
   const publish = async (message, destinationIdentities) => {
@@ -64,10 +72,12 @@ export function useWhiteboard(options = {}) {
     const message = decodeWhiteboardMessage(payload);
     if (!message) return;
     if (message.type === WB_STROKE) {
+      if (!participantCanDraw(participant)) return;
       setStrokes((prev) => addStroke(prev, message.stroke));
       return;
     }
     if (message.type === WB_CLEAR) {
+      if (!participantCanDraw(participant)) return;
       setStrokes([]);
       return;
     }
@@ -111,6 +121,9 @@ export function useWhiteboard(options = {}) {
 
   /** Add our own stroke locally and tell the room about it. */
   const commitStroke = (raw) => {
+    // Speakers only: a view-only participant may open the board and watch it,
+    // but their strokes never reach the room.
+    if (!drawingAllowed()) return null;
     const stroke = normaliseStroke(raw);
     if (!stroke) return null;
     setStrokes((prev) => addStroke(prev, stroke));
@@ -120,6 +133,7 @@ export function useWhiteboard(options = {}) {
 
   /** Wipe the board for everybody. */
   const clearBoard = () => {
+    if (!drawingAllowed()) return;
     setStrokes([]);
     void publish({ type: WB_CLEAR });
   };
@@ -138,6 +152,8 @@ export function useWhiteboard(options = {}) {
     strokes,
     color,
     setColor,
+    /** May the local user draw? (Speakers only — a webinar attendee watches.) */
+    canDraw: drawingAllowed,
     commitStroke,
     clearBoard,
     requestState,

@@ -59,8 +59,14 @@ system light/dark theme were confirmed in the same session.
   deny path. Needs the two-client pass (`docker/`).
 - **Whiteboard** on touch: drawing with a finger, colours, clear, and a
   **late joiner** opening the board to receive the drawing.
-- Design question left open: a view-only attendee can open the whiteboard and
-  draw (the board is open to everyone). Should it be limited to speakers?
+- ~~Design question left open: a view-only attendee can open the whiteboard and
+  draw (the board is open to everyone). Should it be limited to speakers?~~
+  **Decided 2027-01-01: drawing is for speakers only.** A view-only attendee can
+  open the board and watch it, but the canvas ignores the pointer, the pen and
+  Clear controls are hidden, and strokes/clears arriving from a participant whose
+  LiveKit permission says `canPublish: false` are ignored on receipt
+  (`participantCanDraw`) — a view-only token still carries `canPublishData` for
+  hands and chat, so a UI-only rule would not have been a rule.
 - Known limits, by design: the organizer's device is the authority (closing
   the app leaves no one able to promote, mute or admit), and an invite is one
   mode — there is no webinar + waiting-room combination.

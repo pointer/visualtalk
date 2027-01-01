@@ -10,6 +10,7 @@ import {
   encodeWhiteboardMessage,
   mergeStrokes,
   normaliseStroke,
+  participantCanDraw,
   strokeForWire,
 } from "./whiteboard.js";
 
@@ -101,6 +102,20 @@ test("mergeStrokes folds a received board in without duplicating ids", () => {
     ["a", "b"]
   );
   assert.deepEqual(mergeStrokes([stroke("a")], null).map((s) => s.id), ["a"]);
+});
+
+test("drawing is restricted to speakers (canPublish), not to view-only attendees", () => {
+  // A webinar attendee: token cannot publish → may watch, may not draw.
+  assert.equal(participantCanDraw({ permissions: { canPublish: false } }), false);
+  // A speaker (organizer, or an attendee the organizer let speak).
+  assert.equal(participantCanDraw({ permissions: { canPublish: true } }), true);
+  // Unknown / missing permission block (our own echo, older servers): allowed.
+  assert.equal(participantCanDraw({}), true);
+  assert.equal(participantCanDraw(null), true);
+  assert.equal(participantCanDraw(undefined), true);
+  // Only an explicit `false` blocks — a numeric 0 or a string is not a LiveKit
+  // permission and must not silently freeze the board.
+  assert.equal(participantCanDraw({ permissions: { canPublish: 0 } }), true);
 });
 
 test("the decoder ignores every other topic's packets", () => {

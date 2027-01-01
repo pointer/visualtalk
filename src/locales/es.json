@@ -115,6 +115,7 @@
   "whiteboard.close": "Cerrar la pizarra",
   "whiteboard.colors": "Color del lápiz",
   "whiteboard.hint": "Cualquiera en la reunión puede dibujar. La pizarra se vacía al terminar la reunión.",
+  "whiteboard.viewOnly": "Solo lectura — solo los oradores pueden dibujar. Puedes seguir la pizarra.",
   "meeting.viewOnly": "Solo lectura",
   "lobby.waiting": "Esperando a que te admitan",
   "lobby.hint": "El organizador tiene que admitirte antes de que entres. Quédate en esta pantalla — se abre sola.",

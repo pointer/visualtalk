@@ -115,6 +115,7 @@
   "whiteboard.close": "Close the whiteboard",
   "whiteboard.colors": "Pen colour",
   "whiteboard.hint": "Anyone in the meeting can draw. The board is empty again when the meeting ends.",
+  "whiteboard.viewOnly": "View only — speakers can draw. You can still follow the board.",
   "meeting.viewOnly": "View only",
   "lobby.waiting": "Waiting to be let in",
   "lobby.hint": "The organizer has to admit you before you can join. Stay on this screen — it opens by itself.",

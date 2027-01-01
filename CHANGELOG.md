@@ -40,7 +40,11 @@ Pro; unmarked items ship in every edition.
   0..1 space sent as `vt-whiteboard` data-channel messages (no backend, nothing
   stored); a late joiner asks for the board and the first participant who has
   strokes answers privately. Incoming strokes are validated and capped before
-  they are drawn, and the board is bounded in memory.
+  they are drawn, and the board is bounded in memory. **Drawing is for speakers
+  only**: a view-only webinar attendee can open the board and follow it, but not
+  draw or clear it — refused in their own UI and ignored when it arrives from
+  them, since a view-only token still carries `canPublishData` for hands and
+  chat (`participantCanDraw`).
 
 ### Changed
 

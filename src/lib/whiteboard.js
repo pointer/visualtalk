@@ -110,6 +110,26 @@ export function mergeStrokes(strokes, incoming) {
   return out;
 }
 
+/**
+ * Whether a participant is allowed to draw on the board.
+ *
+ * Drawing is limited to **speakers**: a participant whose LiveKit permissions
+ * say `canPublish: false` — a webinar attendee, until the organizer lets them
+ * speak — can still *watch* the board but neither draws nor clears it.
+ *
+ * The check runs on the receiving side as well as in our own UI, because a
+ * view-only attendee's token still carries `canPublishData: true` (hands, chat,
+ * whiteboard state requests): ignoring their strokes is what makes the rule
+ * real rather than a UI convention. `participant` is the `RemoteParticipant`
+ * LiveKit hands to `DataReceived`; a missing permission block is treated as
+ * allowed (our own echo, and servers that do not report permissions).
+ */
+export function participantCanDraw(participant) {
+  const permissions = participant && participant.permissions;
+  if (!permissions) return true;
+  return permissions.canPublish !== false;
+}
+
 /** Encode a whiteboard message for `publishData`. */
 export function encodeWhiteboardMessage(message) {
   return new TextEncoder().encode(JSON.stringify(message));

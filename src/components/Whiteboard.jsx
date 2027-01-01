@@ -1,4 +1,4 @@
-import { For, createEffect, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createEffect, createSignal, onCleanup, onMount } from "solid-js";
 import { useI18n } from "../i18n/I18nProvider";
 import { COLOR_PALETTE, makeStrokeId } from "../lib/whiteboard.js";
 
@@ -10,8 +10,14 @@ import { COLOR_PALETTE, makeStrokeId } from "../lib/whiteboard.js";
  * phone and on a desktop. The transport is `useWhiteboard` — this component
  * only draws and reports.
  *
+ * **Drawing is for speakers only**: with `canDraw` false (a view-only webinar
+ * attendee, until the organizer lets them speak) the board still *displays*
+ * what the speakers drew, but the canvas ignores the pointer and the colour /
+ * clear controls are gone.
+ *
  * @param {Function} props.strokes accessor, the board as it stands
  * @param {Function} props.color   accessor, the selected pen colour
+ * @param {Function} [props.canDraw] accessor: may this user draw?
  * @param {Function} props.onColor (hex) => void
  * @param {Function} props.onStroke (stroke) => void — commit one finished stroke
  * @param {Function} props.onClear () => void
@@ -24,6 +30,7 @@ export function Whiteboard(props) {
   // Mirrors the signal synchronously for the pointer handlers: a signal read
   // inside a burst of pointermove events can lag behind the event stream.
   let isDrawing = false;
+  const canDraw = () => (props.canDraw ? !!props.canDraw() : true);
 
   const paint = (ctx, canvas, stroke) => {
     if (!stroke || !stroke.points || stroke.points.length === 0) return;
@@ -91,6 +98,7 @@ export function Whiteboard(props) {
   };
 
   const onPointerDown = (event) => {
+    if (!canDraw()) return;
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
     isDrawing = true;
@@ -141,31 +149,37 @@ export function Whiteboard(props) {
       <div class="flex h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-vt-border bg-vt-surface-2 shadow-2xl">
         <div class="flex items-center gap-2 border-b border-vt-border px-3 py-2">
           <h2 class="text-sm font-semibold text-vt-text">{t("whiteboard.title")}</h2>
-          <div class="ml-2 flex items-center gap-1.5" role="group" aria-label={t("whiteboard.colors")}>
-            <For each={COLOR_PALETTE}>
-              {(hex) => (
-                <button
-                  type="button"
-                  onClick={() => props.onColor(hex)}
-                  aria-label={`${t("whiteboard.colors")} ${hex}`}
-                  aria-pressed={props.color() === hex}
-                  class="h-6 w-6 rounded-full border-2 transition"
-                  style={{
-                    "background-color": hex,
-                    "border-color": props.color() === hex ? "#60a5fa" : "transparent",
-                  }}
-                />
-              )}
-            </For>
-          </div>
+          {/* Pen and clear belong to speakers only: a view-only attendee can
+              open the board and follow what is drawn, nothing else. */}
+          <Show when={canDraw()}>
+            <div class="ml-2 flex items-center gap-1.5" role="group" aria-label={t("whiteboard.colors")}>
+              <For each={COLOR_PALETTE}>
+                {(hex) => (
+                  <button
+                    type="button"
+                    onClick={() => props.onColor(hex)}
+                    aria-label={`${t("whiteboard.colors")} ${hex}`}
+                    aria-pressed={props.color() === hex}
+                    class="h-6 w-6 rounded-full border-2 transition"
+                    style={{
+                      "background-color": hex,
+                      "border-color": props.color() === hex ? "var(--vt-accent)" : "transparent",
+                    }}
+                  />
+                )}
+              </For>
+            </div>
+          </Show>
           <div class="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => props.onClear()}
-              class="rounded-lg border border-vt-border-strong bg-vt-inset px-2.5 py-1 text-xs text-vt-text-2 transition hover:bg-vt-inset-3"
-            >
-              {t("whiteboard.clear")}
-            </button>
+            <Show when={canDraw()}>
+              <button
+                type="button"
+                onClick={() => props.onClear()}
+                class="rounded-lg border border-vt-border-strong bg-vt-inset px-2.5 py-1 text-xs text-vt-text-2 transition hover:bg-vt-inset-3"
+              >
+                {t("whiteboard.clear")}
+              </button>
+            </Show>
             <button
               type="button"
               onClick={() => props.onClose()}
@@ -181,14 +195,14 @@ export function Whiteboard(props) {
         <div class="relative flex-1 bg-white">
           <canvas
             ref={canvasRef}
-            class="absolute inset-0 h-full w-full touch-none cursor-crosshair"
+            class={`absolute inset-0 h-full w-full touch-none ${canDraw() ? "cursor-crosshair" : "cursor-default"}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={finishStroke}
             onPointerCancel={finishStroke}
           />
           <p class="pointer-events-none absolute bottom-2 left-3 text-[11px] text-vt-text-4">
-            {t("whiteboard.hint")}
+            {canDraw() ? t("whiteboard.hint") : t("whiteboard.viewOnly")}
           </p>
         </div>
       </div>

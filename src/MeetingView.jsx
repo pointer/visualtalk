@@ -98,7 +98,7 @@ export function MeetingView(props) {
   const host = useHostControls({ roomName, url, selfIdentity: identity, displayName, room });
   // Shared whiteboard (`vt-whiteboard` data channel): no backend, empty again
   // when the meeting ends.
-  const board = useWhiteboard({ lkRoom: room.lkRoom });
+  const board = useWhiteboard({ lkRoom: room.lkRoom, canDraw: room.canPublishNow });
 
   // Keep the organizer's roster in step with the room while the panel is open.
   // `size` is only read to subscribe this effect to membership changes — joins,
@@ -613,6 +613,7 @@ export function MeetingView(props) {
               <Whiteboard
                 strokes={board.strokes}
                 color={board.color}
+                canDraw={board.canDraw}
                 onColor={board.setColor}
                 onStroke={board.commitStroke}
                 onClear={board.clearBoard}
