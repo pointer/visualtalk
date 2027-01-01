@@ -418,9 +418,9 @@ export default function SchedulePanel({ onClose }) {
                             </legend>
                             <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 <For each={MODE_OPTIONS}>
-                                    {(option) => (
+                                    {(option, index) => (
                                         <label
-                                            class={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 transition ${
+                                            class={`group relative flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 transition ${
                                                 inviteMode() === option.value
                                                     ? "border-vt-accent bg-vt-info-bg"
                                                     : "border-vt-border bg-vt-surface-2 hover:border-vt-border-hover"
@@ -432,16 +432,32 @@ export default function SchedulePanel({ onClose }) {
                                                 value={option.value}
                                                 checked={inviteMode() === option.value}
                                                 onChange={() => setInviteMode(option.value)}
-                                                class="mt-0.5 h-4 w-4 shrink-0 accent-vt-accent"
+                                                class="h-4 w-4 shrink-0 accent-vt-accent"
                                             />
-                                            <span class="min-w-0">
-                                                <span class="block text-sm font-medium text-vt-text">
-                                                    {t(option.label)}
-                                                </span>
-                                                <span class="mt-0.5 block text-xs text-vt-text-3">
-                                                    {t(option.hint)}
-                                                </span>
+                                            <span class="min-w-0 text-sm font-medium text-vt-text">
+                                                {t(option.label)}
                                             </span>
+                                            {/* The help text is a tooltip: it only
+                                                appears while the pointer is over the
+                                                option (or it has keyboard focus), so
+                                                the three buttons stay compact on one
+                                                row. Aligned per column so the bubble
+                                                cannot be clipped by the dialog edge. */}
+                                            <span
+                                                aria-hidden="true"
+                                                class={`pointer-events-none absolute top-full z-20 mt-1.5 hidden w-60 rounded-lg border border-vt-border-strong bg-vt-surface-3 px-2.5 py-2 text-xs font-normal leading-snug text-vt-text-2 shadow-xl group-hover:block group-focus-within:block ${
+                                                    index() === 0
+                                                        ? "left-0"
+                                                        : index() === MODE_OPTIONS.length - 1
+                                                            ? "right-0"
+                                                            : "left-1/2 -translate-x-1/2"
+                                                }`}
+                                            >
+                                                {t(option.hint)}
+                                            </span>
+                                            {/* Screen readers still get the sentence
+                                                without a pointer. */}
+                                            <span class="sr-only">{t(option.hint)}</span>
                                         </label>
                                     )}
                                 </For>
