@@ -55,8 +55,24 @@ export function ParticipantsPanel(props) {
     const entry = serverEntry(identity);
     if (!entry) return false;
     const mic = entry.tracks.find((track) => track.kind === "audio" && !track.is_screen);
-    // No microphone track at all — they joined muted and never published one.
-    return mic ? mic.muted : false;
+    // No microphone track at all: they joined muted and never published one, or
+    // they cannot publish (a webinar attendee). Either way nobody hears them —
+    // showing "unmuted" here is what made an organizer press Mute on somebody
+    // who was already silent.
+    return mic ? mic.muted : true;
+  };
+
+  /**
+   * Whether the server says this participant may publish at all.
+   *
+   * A webinar attendee arrives with `canPublish:false`: "muted" is the wrong
+   * word for them and the mute toggle is the wrong action — the organizer has
+   * to open the floor (Let them speak), which grants the right.
+   */
+  const canPublishOnServer = (identity) => {
+    const entry = serverEntry(identity);
+    if (!entry) return true; // unknown (self, or a roster we could not read)
+    return entry.can_publish !== false;
   };
 
   const rows = createMemo(() =>
@@ -75,6 +91,7 @@ export function ParticipantsPanel(props) {
           isGuest: typeof identity === "string" && identity.startsWith("guest-"),
           handUp: props.hands.some((hand) => hand.identity === identity),
           muted: () => mutedState(isSelf, identity),
+          canSpeak: () => canPublishOnServer(identity),
         };
       })
       // Our own row first, then raised hands, then everybody else — the order a
@@ -273,18 +290,42 @@ export function ParticipantsPanel(props) {
                       {t("host.guest")}
                     </span>
                   </Show>
+                  {/* Cannot publish at all (webinar attendee): say so instead of
+                      showing a microphone state the organizer cannot change. */}
+                  <Show when={!row.isSelf && !row.canSpeak()}>
+                    <span class={`${chip} bg-vt-info-bg text-vt-info-text border-vt-info-border`}>
+                      {t("meeting.viewOnly")}
+                    </span>
+                  </Show>
                 </div>
               </div>
 
               <Show when={props.isOrganizer && !row.isSelf}>
-                <button
-                  onClick={() => props.onToggleMute?.(row.identity, !row.muted())}
-                  disabled={props.busy?.()}
-                  title={row.muted() ? t("host.unmute") : t("host.mute")}
-                  class={`${action} bg-vt-inset hover:bg-vt-inset-3 border-vt-border-strong text-vt-text-2`}
+                {/* A participant who cannot publish has no microphone to mute:
+                    the action that makes sense is opening the floor, which is
+                    what grants the right (and then invites them). */}
+                <Show
+                  when={row.canSpeak()}
+                  fallback={
+                    <button
+                      onClick={() => props.onLetSpeak?.(row.identity)}
+                      disabled={props.busy?.()}
+                      title={t("host.letThemSpeak")}
+                      class="shrink-0 px-2 py-1 rounded-lg border border-vt-info-border bg-vt-info-bg hover:bg-vt-info-bg/80 text-[11px] font-medium text-vt-info-text transition disabled:opacity-50"
+                    >
+                      {t("host.letThemSpeak")}
+                    </button>
+                  }
                 >
-                  <MicIcon class="w-3.5 h-3.5" muted={row.muted()} />
-                </button>
+                  <button
+                    onClick={() => props.onToggleMute?.(row.identity, !row.muted())}
+                    disabled={props.busy?.()}
+                    title={row.muted() ? t("host.unmute") : t("host.mute")}
+                    class={`${action} bg-vt-inset hover:bg-vt-inset-3 border-vt-border-strong text-vt-text-2`}
+                  >
+                    <MicIcon class="w-3.5 h-3.5" muted={row.muted()} />
+                  </button>
+                </Show>
                 <button
                   onClick={() => props.onRemove?.(row.identity, row.name)}
                   disabled={props.busy?.()}

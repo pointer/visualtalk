@@ -58,6 +58,18 @@ Pro; unmarked items ship in every edition.
 
 ### Fixed
 
+- **Unmuting a webinar attendee works.** A webinar attendee's token cannot
+  publish, and the People panel's Unmute only sent the data-channel invitation
+  — the guest accepted and their microphone still could not start, while Mute
+  (which only needed the message) appeared to work. Unmuting now goes through
+  the same path as **Let them speak** (grant publishing server-side, then
+  invite), the guest waits briefly for the grant before enabling the mic, and
+  the People panel stops offering a mute toggle to someone who cannot publish at
+  all: their row reads **View only**, shows the microphone as off (a
+  participant with no microphone track is no longer shown as "unmuted" — that
+  was true for every guest who joined muted) and offers **Let them speak**
+  instead.
+
 - **A participant who was already in the room now always gets a tile.** LiveKit
   only emits `ParticipantConnected` for people who join *after* you, and the grid
   was built from that event alone — so a client that joined after somebody who

@@ -1280,6 +1280,22 @@ export function useLiveKitRoom() {
     if (!accept) return false;
     const room = lkRoom();
     if (!room) return false;
+    // A webinar attendee's token cannot publish until the organizer grants it
+    // (`set_participant_can_publish`). That grant is a separate server message
+    // and can land a moment after the invitation, so give it a short grace
+    // window instead of failing on the first attempt.
+    if (!canPublishNow()) {
+      const deadline = Date.now() + 1500;
+      while (Date.now() < deadline && !canPublishNow()) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      if (!canPublishNow()) {
+        setConnectionError(
+          "The organizer has not opened the floor to you yet — ask them to press “Let them speak” again."
+        );
+        return false;
+      }
+    }
     try {
       await room.localParticipant.setMicrophoneEnabled(true);
       setIsMuted(false);

@@ -119,6 +119,13 @@ export function useHostControls(options = {}) {
   /** Mute or unmute one participant (server first, then tell their client). */
   const setMuted = async (identity, muted) => {
     if (!isOrganizer() || !identity) return null;
+    if (!muted) {
+      // Unmuting *is* "let them speak": a webinar attendee's token cannot
+      // publish, so an invitation on its own left them unable to open their
+      // microphone — the organizer pressed Unmute, the guest accepted, and
+      // nothing happened. `letThemSpeak` grants publishing first, then invites.
+      return letThemSpeak(identity);
+    }
     setBusy(true);
     try {
       const result = absorb(
@@ -126,14 +133,10 @@ export function useHostControls(options = {}) {
           room: roomName,
           url: url || null,
           identity,
-          muted,
+          muted: true,
         })
       );
-      if (muted) {
-        await room?.notifyMuted?.({ to: [identity], by: selfIdentity, byName: displayName });
-      } else {
-        await room?.inviteToSpeak?.(identity, { by: selfIdentity, byName: displayName });
-      }
+      await room?.notifyMuted?.({ to: [identity], by: selfIdentity, byName: displayName });
       await refreshRoster();
       return result;
     } catch (err) {
