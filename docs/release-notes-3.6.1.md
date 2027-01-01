@@ -158,7 +158,9 @@ copied and renamed:
    application unless it was approved (then **promote** the artifact instead of
    uploading).
 2. **iOS** — `pnpm ios:build:store` → Transporter → attach to the 3.6.1 record →
-   paste §2 en-US → submit.
+   paste §2 **en-US only** → submit. The listing has a single localisation
+   (English), so ASC shows one *What's New* field; the fr-FR / es-ES blocks in
+   §2 are not pasted anywhere until the listing itself is localised.
 3. **Desktop** — tag `v3.6.1` on the bump commit (the owner of this step is the
    agent; see the status block once the run is green and the release published).
 

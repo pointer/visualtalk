@@ -149,9 +149,13 @@ Nothing is uploaded by the script. See the release-notes file for that version:
   paste *What's new* (§1, en-US / fr-FR) → 100 % rollout. If production access
   has been granted, **promote** the existing artifact instead of uploading.
 - **iOS** — Transporter.app → *Deliver* → App Store Connect → create the
-  version record → attach the processed build → paste *What's New* (§2,
-  en-US / fr-FR / es-ES) → submit for review. `altool` can do it once an App
-  Store Connect API key exists (`~/.appstoreconnect/private_keys/`).
+  version record → attach the processed build → paste *What's New* (§2) →
+  submit for review. **Paste en-US only:** the App Store listing has a single
+  localisation (English, `languageCodesISO2A: ["EN"]` as last read 2026-12-11),
+  so ASC shows one *What's New* field; the fr-FR and es-ES blocks in §2 are for
+  the day the listing is localised, not for this submission. `altool` can do it
+  once an App Store Connect API key exists
+  (`~/.appstoreconnect/private_keys/`).
 
 ## Step 5 — after the stores go live
 
