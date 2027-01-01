@@ -9,6 +9,17 @@ import { IS_MOBILE } from '../lib/platform';
 
 const pad = (n) => String(n).padStart(2, "0");
 
+// Who the invitation lets in, as a radio group: all three options stay visible
+// with their one-line explanation, because the difference between them (can
+// this guest talk? do I have to admit them?) is the whole decision. Fixed when
+// the links are minted — Rust signs the mode into each guest's token.
+// `value` is the wire value of `InviteMode` (src-tauri/src/commands/invites.rs).
+const MODE_OPTIONS = [
+    { value: "open", label: "schedule.modeOpen", hint: "schedule.modeOpenHint" },
+    { value: "webinar", label: "schedule.modeWebinar", hint: "schedule.modeWebinarHint" },
+    { value: "lobby", label: "schedule.modeLobby", hint: "schedule.modeLobbyHint" },
+];
+
 export default function SchedulePanel({ onClose }) {
     const { t } = useI18n();
     const [loading, setLoading] = createSignal(false);
@@ -398,32 +409,44 @@ export default function SchedulePanel({ onClose }) {
                         </div>
 
                         {/* Who the invitation lets in. Fixed when the links are
-                            minted: the mode is signed into each guest's token. */}
-                        <div class="md:col-span-2 bg-vt-surface rounded-lg p-4">
-                            <label
-                                for="meeting-access-mode"
-                                class="block text-sm font-medium text-vt-text-2 mb-2"
-                            >
+                            minted: the mode is signed into each guest's token.
+                            A radio group, not a dropdown: the three options and
+                            what each one means for the guest stay on screen. */}
+                        <fieldset class="md:col-span-2 bg-vt-surface rounded-lg p-4 border-0 m-0">
+                            <legend class="block text-sm font-medium text-vt-text-2 mb-2 p-0">
                                 {t("schedule.mode")}
-                            </label>
-                            <select
-                                id="meeting-access-mode"
-                                value={inviteMode()}
-                                onChange={(e) => setInviteMode(e.currentTarget.value)}
-                                class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
-                            >
-                                <option value="open">{t("schedule.modeOpen")}</option>
-                                <option value="webinar">{t("schedule.modeWebinar")}</option>
-                                <option value="lobby">{t("schedule.modeLobby")}</option>
-                            </select>
-                            <p class="mt-2 text-xs text-vt-text-4">
-                                {inviteMode() === "webinar"
-                                    ? t("schedule.modeWebinarHint")
-                                    : inviteMode() === "lobby"
-                                        ? t("schedule.modeLobbyHint")
-                                        : t("schedule.modeOpenHint")}
-                            </p>
-                        </div>
+                            </legend>
+                            <div class="space-y-2">
+                                <For each={MODE_OPTIONS}>
+                                    {(option) => (
+                                        <label
+                                            class={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 transition ${
+                                                inviteMode() === option.value
+                                                    ? "border-vt-accent bg-vt-info-bg"
+                                                    : "border-vt-border bg-vt-surface-2 hover:border-vt-border-hover"
+                                            }`}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="meeting-access-mode"
+                                                value={option.value}
+                                                checked={inviteMode() === option.value}
+                                                onChange={() => setInviteMode(option.value)}
+                                                class="mt-0.5 h-4 w-4 shrink-0 accent-vt-accent"
+                                            />
+                                            <span class="min-w-0">
+                                                <span class="block text-sm font-medium text-vt-text">
+                                                    {t(option.label)}
+                                                </span>
+                                                <span class="mt-0.5 block text-xs text-vt-text-3">
+                                                    {t(option.hint)}
+                                                </span>
+                                            </span>
+                                        </label>
+                                    )}
+                                </For>
+                            </div>
+                        </fieldset>
 
                         <div class="md:col-span-2">
                             <SavedContacts
