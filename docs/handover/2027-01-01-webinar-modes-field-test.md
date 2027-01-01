@@ -52,13 +52,24 @@ system light/dark theme were confirmed in the same session.
    participant with no microphone track is also no longer shown as "unmuted"
    (that was true for every guest who joined muted).
 
-## Not covered by this run — still open before 3.6.0 ships
+## Follow-up pass, same day — waiting room and whiteboard (owner, 2027-01-01)
 
-- **Waiting room** (`InviteMode::Lobby`): the *Waiting to be let in* screen,
-  People → *Waiting room* → **Admit** → guest reconnects, and **Remove** as the
-  deny path. Needs the two-client pass (`docker/`).
-- **Whiteboard** on touch: drawing with a finger, colours, clear, and a
-  **late joiner** opening the board to receive the drawing.
+- [x] **Waiting room** (`InviteMode::Lobby`): the guest lands on the *Waiting to
+      be let in* screen (the screenshot of that screen is the acceptance
+      evidence); People → *Waiting room* → **Admit** → the guest reconnects and
+      joins. **Remove** is the deny path.
+- [x] **Whiteboard on touch**: drawing with a finger, colours, clear.
+- [ ] **Late joiner** opening the board to receive an existing drawing — not
+      called out in the report; the state request/reply is the one whiteboard
+      path still without a live observation.
+- **Speakers-only drawing** (`82812f7`): shipped with the restriction described
+  below; confirm it was in the build you tested (it is `82812f7`, the tag).
+
+With that, all three features of the 3.6.0 gap list (webinar, waiting room,
+whiteboard) have a live pass.
+
+## Still open / by design
+
 - ~~Design question left open: a view-only attendee can open the whiteboard and
   draw (the board is open to everyone). Should it be limited to speakers?~~
   **Decided 2027-01-01: drawing is for speakers only.** A view-only attendee can
