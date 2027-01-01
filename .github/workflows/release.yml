@@ -152,7 +152,10 @@ jobs:
     # Play-ready signed AAB. Upload-key signing and the WebView media
     # permissions are injected into the generated project by
     # scripts/fix-android-project.py (the stock Tauri template ships neither a
-    # signingConfig nor CAMERA/RECORD_AUDIO, so getUserMedia would be denied).
+    # signingConfig nor CAMERA/RECORD_AUDIO, so getUserMedia would be denied),
+    # and the same script calls scripts/sync-android-icons.py — without it a
+    # build ships Tauri's *template* launcher icon (observed 2027-01-01 on a
+    # Moto G67), exactly like the iOS AppIcon placeholder the iOS job guards.
     steps:
       - uses: actions/checkout@v4
 
@@ -206,11 +209,13 @@ jobs:
       - name: Init Android project (if not present)
         run: test -d src-tauri/gen/android || pnpm tauri android init
 
-      - name: Apply Android project fixes (signing + media permissions)
+      - name: Apply Android project fixes (signing + media permissions + icons)
         run: python3 scripts/fix-android-project.py
 
       - name: Verify Android fixes applied (--check)
-        run: python3 scripts/fix-android-project.py --check
+        run: |
+          python3 scripts/fix-android-project.py --check
+          python3 scripts/sync-android-icons.py --check
 
       - name: Decode Android signing key
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'

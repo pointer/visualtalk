@@ -7,11 +7,16 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# Same arrangement as fix-ios-project.py → sync-ios-icons.py: the generated
+# project's launcher icons come from src-tauri/icons/android, not from Tauri's
+# template (which is what `tauri android init` writes and would otherwise ship).
+SYNC_ICONS = ROOT / "scripts/sync-android-icons.py"
 SIGNING_VALUES = """\
 // Google Play upload-key signing — added by scripts/fix-android-project.py.
 // CI writes ../keystore.properties from repo secrets on tag pushes / manual
@@ -272,6 +277,16 @@ def main() -> int:
         )
         failed |= not patch_version_code(gradle, args.check)
         failed |= not patch_root_dir(gradle, args.check)
+        # Icons last: replaces Tauri's template launcher icon set with the app's
+        # own (fix-ios-project.py does the same for the AppIcon catalog). Its
+        # `--check` exits 1 on drift, which marks this run as failed.
+        try:
+            subprocess.run(
+                [sys.executable, str(SYNC_ICONS), *(["--check"] if args.check else [])],
+                check=True,
+            )
+        except subprocess.CalledProcessError:
+            failed = True
     except (OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 1

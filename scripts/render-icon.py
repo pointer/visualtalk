@@ -36,7 +36,9 @@ Full icon regeneration workflow:
     cp /tmp/icon-regen/ios/*.png src-tauri/icons/ios/
     # App Store icon: opaque 1024x1024, overwrites the alpha copy above
     python3 scripts/render-icon.py src-tauri/icons/ios/AppIcon-512@2x.png --bg '#fff'
+    cp -r /tmp/icon-regen/android/. src-tauri/icons/android/
     python3 scripts/sync-ios-icons.py
+    python3 scripts/sync-android-icons.py
 
 (If resvg is installed -- it preserves alpha, unlike qlmanage -- the first
 line can be replaced with:

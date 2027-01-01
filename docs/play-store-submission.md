@@ -61,7 +61,7 @@ bundletool (AAB) and record it in the table below.
 ```bash
 python3 scripts/android-toolchain-env.py --check   # NDK ranlib wiring
 pnpm android:build:aab                             # signed when keystore.properties exists
-python3 scripts/fix-android-project.py --check     # signing + perms + versionCode
+python3 scripts/fix-android-project.py --check     # signing + perms + versionCode + launcher icons
 ```
 
 Never build/upload from Android Studio (dev-mode APK, poisoned cargo target —

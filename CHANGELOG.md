@@ -44,6 +44,16 @@ Pro; unmarked items ship in every edition.
 
 ### Fixed
 
+- **The Android launcher icon is VisualTalk's icon again.** The generated Android
+  project still carried the placeholder icon from Tauri's project template, so
+  every Android build installed Tauri's glyph on the home screen while iOS and
+  desktop showed the real one (`tauri android init` writes the template icon and
+  nothing replaced it — iOS had a sync script, Android did not).
+  `scripts/sync-android-icons.py` now copies `src-tauri/icons/android/` into the
+  generated project, `pnpm android:fix` and `pnpm android:init` run it, and
+  `pnpm android:fix:check` (plus the CI Android job) fails if the icons drift
+  again.
+
 - **A red "another participant joined with the same identity" banner no longer
   appears after being admitted from the waiting room.** Admitting a guest sends
   them a fresh token and the app reconnected with it while the waiting-room
