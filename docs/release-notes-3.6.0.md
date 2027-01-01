@@ -1,21 +1,32 @@
 # VisualTalk 3.6.0 — per-channel release notes
 
-Status: **version bumped 2027-01-01, tag `v3.6.0` pushed (signed at `82812f7`),
-GitHub Release run `53190969512` queued — draft release only. NOT built
-locally, NOT uploaded to either store, site NOT updated.**
+Status: **desktop release `v3.6.0` PUBLISHED 2027-01-01T20:11:35Z (9 assets);
+the CI-built Android AAB is validated and available; site files updated in the
+repo and awaiting `pnpm cf:site`. STORES NOT UPLOADED YET — the Play upload and
+the iOS build + submission are the owner's steps (§4). The App Store version
+claim on the site is still 3.5.0 until iOS 3.6.0 is live.**
 
-- **Tag + desktop release (2027-01-01 19:53Z)**: `git tag -s v3.6.0 -m
-  "VisualTalk 3.6.0"` (GPG good, EDDSA key 19D71B…FC9D) on `82812f7`, pushed.
-  `release.yml` run **53190969512** — draft release "App v3.6.0" with the 9
-  desktop assets, and the same workflow builds an **Android AAB** in CI (signing
-  key from repo secrets). The draft body is `/tmp/vt_gh_body_3.6.0.md`, extracted
-  from §3 below: `gh release edit v3.6.0 --draft=false --notes-file …` publishes
-  it once the run is green and the assets are present. A previous
-  `workflow_dispatch` run on `main` (52851103061) is an unrelated failure — it
-  builds without creating a release.
-- **Local artifacts / stores / site**: still to do — the owner builds the AAB +
-  IPA (§4), uploads (§1/§2), and the site copy + server zip wait until the
-  stores are actually live (§5).
+- **Tag + desktop release (2027-01-01)**: `git tag -s v3.6.0 -m "VisualTalk
+  3.6.0"` (GPG good, EDDSA key 19D71B…FC9D) on `82812f7`, pushed 19:53Z.
+  `release.yml` run **53190969512** finished **success** — 9 desktop assets built
+  (linux deb/rpm/AppImage, windows msi/exe, macOS dmg ×2 + updater tarballs) and
+  an **Android AAB built in CI**. Draft published with the §3 body at
+  **2027-01-01T20:11:35Z** → <https://github.com/pointer/visualtalk/releases/tag/v3.6.0>.
+- **CI Android AAB (validated)**: workflow artifact `android-build`,
+  `app-universal-release.aab`, **42,114,551 B**, SHA-256
+  `e84874ef1eecae7ae11698c2c8f9ffc0c3ae2c256838361cf8736144a9320ad7`;
+  `bundletool validate` OK, manifest `com.katebg.visualtalk` / **3060000** /
+  **3.6.0**, `jarsigner -verify` → "jar verified." Download with
+  `gh run download 53190969512 -n android-build` — it can go straight to the
+  Play closed track, or rebuild locally with `pnpm android:build:aab` (same
+  versionCode while nothing was uploaded).
+- **Site (repo only, deploy owed)**: `site/downloads/visualtalk-server-3.6.0.zip`
+  built (62,925 B), the 3.5.0 zip removed, both how-to pages link the new zip,
+  `build-downloads-page.py --tag v3.6.0` regenerated
+  `site/downloads/index.html` + `SHA256SUMS.txt`. JSON-LD parses on all three
+  pages. **`pnpm cf:site` still to run** — the desktop download page can go live
+  now (the release is out); the **App Store version line stays 3.5.0** and
+  flips with the iOS release (§5).
 
 ## 0. What is in 3.6.0
 
