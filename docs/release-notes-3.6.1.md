@@ -1,9 +1,10 @@
 # VisualTalk 3.6.1 — per-channel release notes
 
 Status: **desktop release `v3.6.1` PUBLISHED 2027-01-01T21:47:03Z (9 assets);
-CI Android AAB validated; site DEPLOYED and verified live. STORES NOT UPLOADED —
-Play upload + iOS build/submission are the owner's steps (§4). Site: the App
-Store version line still reads 3.5.0 until iOS 3.6.1 is live.**
+Android AAB + iOS IPA built, verified and copied to `product-release/` (§4);
+site DEPLOYED and verified live. STORES NOT UPLOADED — the Play upload, the
+Transporter delivery and the App Review submission are the owner's steps. Site:
+the App Store version line still reads 3.5.0 until iOS 3.6.1 is live.**
 
 - **Tag + desktop release (2027-01-01)**: `git tag -s v3.6.1 -m "VisualTalk
   3.6.1"` on `68b4966` (GPG good, EDDSA 19D71B…FC9D). `release.yml` run
@@ -135,6 +136,22 @@ copied and renamed:
 - The tag's **CI-built** AAB is a second valid option for the same versionCode:
   42,115,050 B, SHA-256 `971fbc7c…fe51` (`gh run download 53202949760 -n
   android-build`). Upload either one — not both.
+
+### Artifact — iOS IPA built 2027-01-01, ready for Transporter
+
+`pnpm ios:build:store` (owner, 22:54) → `src-tauri/gen/apple/build/arm64/visualtalk.ipa`,
+copied and renamed:
+
+- **`product-release/ios/VisualTalk-3.6.1-com.katebg.visualtalk.ipa`**
+  (also `~/Backups/VisualTalk-3.6.1-com.katebg.visualtalk.ipa`)
+- **7,961,771 B**, SHA-256
+  `0543f1e9178625fa4dee8c69e1bffc9e81b84d87a9c0c4f2dd866366dcc98975`
+- `Payload/visualtalk.app/Info.plist`: `com.katebg.visualtalk` /
+  **CFBundleShortVersionString 3.6.1** / **CFBundleVersion 3.6.1** /
+  MinimumOSVersion 15.0 / `ITSAppUsesNonExemptEncryption = false`
+- `codesign`: **Apple Distribution: AHMED KATEB GHEMARI (DYH963CSCN)**,
+  TeamIdentifier `DYH963CSCN`, entitlements `get-task-allow = false` (a real
+  distribution build, CE bundle id).
 
 1. **Android** — upload the AAB above to **closed testing (Alpha)** with the §1
    copy. `3060100` is consumed on upload. Production stays gated on the access
