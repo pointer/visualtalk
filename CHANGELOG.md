@@ -58,6 +58,17 @@ Pro; unmarked items ship in every edition.
 
 ### Fixed
 
+- **A participant who was already in the room now always gets a tile.** LiveKit
+  only emits `ParticipantConnected` for people who join *after* you, and the grid
+  was built from that event alone — so a client that joined after somebody who
+  publishes nothing (a view-only webinar attendee, a guest with camera and mic
+  off) never saw them: their tile only ever appeared if they published a track.
+  Seen in a three-device webinar run: the Android attendee saw itself and the
+  organizer but not the iPhone attendee, and the desktop (joining last) saw only
+  itself. `connectToMeeting` now seeds the grid from `room.remoteParticipants`
+  after connecting, through the same helper `ParticipantConnected` uses, and
+  `src/lib/meetingTiles.test.js` fails if the seed loop disappears.
+
 - **The Android launcher icon is VisualTalk's icon again.** The generated Android
   project still carried the placeholder icon from Tauri's project template, so
   every Android build installed Tauri's glyph on the home screen while iOS and

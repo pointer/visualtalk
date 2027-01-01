@@ -628,8 +628,17 @@ export function useLiveKitRoom() {
       }
     });
 
-    // ---- Participant connected ----
-    newRoom.on(RoomEvent.ParticipantConnected, (participant) => {
+    /**
+     * Give a remote participant a tile, and bring them up to date on the state
+     * that is otherwise only sent when somebody joins.
+     *
+     * Called from `ParticipantConnected` **and** from the seed loop after
+     * `connect()` — see the comment there for why the seed is mandatory:
+     * livekit-client documents that `ParticipantConnected` "will not emit events
+     * for participants that are already in the room".
+     */
+    const registerRemoteParticipant = (participant, { announce = true } = {}) => {
+      if (!participant || !participant.identity) return;
       updateParticipants((prev) => {
         if (prev.find((p) => p.id === participant.identity)) return prev;
         return [
@@ -647,14 +656,19 @@ export function useLiveKitRoom() {
       // are recorded from the first second without ever seeing a notice.
       replayRecordingNoticesTo(participant);
       // Re-send our display label so a late joiner learns it immediately.
-      void announceDisplayName();
+      if (announce) void announceDisplayName();
       // Same for a raised hand: hands are fire-and-forget broadcasts, so an
       // organizer joining *after* somebody raised theirs would never learn about
       // it. Re-announcing to the newcomer covers both directions — a guest whose
       // hand went up before the organizer arrived, and our own hand being seen
       // by whoever just walked in.
       if (isHandRaised()) void publishHand(true, [participant.identity]);
-    });
+    };
+
+    // ---- Participant connected ----
+    newRoom.on(RoomEvent.ParticipantConnected, (participant) =>
+      registerRemoteParticipant(participant)
+    );
 
     // ---- Participant disconnected ----
     newRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
@@ -901,6 +915,18 @@ export function useLiveKitRoom() {
       // LiveKit's own value so the hand queue maps to the right tile.
       localIdentity = newRoom.localParticipant?.identity || localIdentity;
       await announceDisplayName();
+      // Everyone who was already in the room. livekit-client only emits
+      // `ParticipantConnected` for people who join *after* us — its own docs:
+      // "It will not emit events for participants that are already in the room".
+      // Without this loop a client that joins after somebody who publishes
+      // nothing (a view-only webinar attendee, a guest with camera and mic off)
+      // never gets a tile for them, because the only other thing that creates a
+      // tile is a published track arriving. Reported from a three-device webinar
+      // test: the Android attendee saw only itself and the organizer, the iPhone
+      // attendee saw all three.
+      for (const participant of newRoom.remoteParticipants.values()) {
+        registerRemoteParticipant(participant, { announce: false });
+      }
     } catch (err) {
       const msg = `Failed to connect to the LiveKit server (${LIVEKIT_URL}): ${err && err.message ? err.message : err}`;
       console.error("[connectToMeeting]", msg);
