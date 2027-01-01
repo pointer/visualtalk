@@ -416,7 +416,7 @@ export default function SchedulePanel({ onClose }) {
                             <legend class="block text-sm font-medium text-vt-text-2 mb-2 p-0">
                                 {t("schedule.mode")}
                             </legend>
-                            <div class="space-y-2">
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 <For each={MODE_OPTIONS}>
                                     {(option) => (
                                         <label
