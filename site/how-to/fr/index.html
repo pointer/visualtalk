@@ -109,8 +109,11 @@ il tourne ? Zoom, Meet ou Jitsi seront plus rapides.</em></p>
 
 <h3>Option A &mdash; votre propre serveur (gratuit, sur votre ordinateur)</h3>
 <p><strong>Deux choses doivent déjà être installées sur cet ordinateur :</strong>
-Docker Desktop (macOS/Windows) ou docker.io avec le greffon Compose v2 (Linux),
-et <strong>Python 3.9 ou ultérieur</strong>. Les scripts n'utilisent que les
+<a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a>
+(macOS/Windows) ou <a href="https://docs.docker.com/engine/install/">docker.io</a>
+avec le <a href="https://docs.docker.com/compose/install/linux/">greffon Compose v2</a>
+(Linux), et <strong><a href="https://www.python.org/downloads/">Python 3.9 ou
+ultérieur</a></strong>. Les scripts n'utilisent que les
 modules intégrés à Python : rien à installer avec pip et aucun environnement
 virtuel n'est nécessaire. Sous Windows, tapez <code>python</code> là où ce guide
 dit <code>python3</code>.</p>
@@ -213,9 +216,10 @@ routeur.</p>
   autorisez <code>10.44.0.0/24</code> dans le pare-feu.</li>
   <li><strong>Routeur :</strong> redirigez <code>51820/udp</code> vers
   l'ordinateur (WireGuard n'a pas de traversée de NAT).</li>
-  <li><strong>Téléphone :</strong> installez l'application WireGuard, importez
-  son propre profil (QR code ou <code>.conf</code>), activez-le. Un profil = un
-  téléphone.</li>
+  <li><strong>Téléphone :</strong> installez l'application WireGuard
+  (<a href="https://www.wireguard.com/install/">wireguard.com/install</a> liste
+  aussi les applications pour téléphone), importez son propre profil (QR code ou
+  <code>.conf</code>), activez-le. Un profil = un téléphone.</li>
   <li>Dans <code>docker/.env</code> : <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> et
   <code>LIVEKIT_NODE_IP=10.44.0.1</code> ; redémarrez le serveur.
   <code>python3 scripts/livekit-local.py creds</code> affiche alors
@@ -244,7 +248,8 @@ mobiles et grand public) : une redirection n'atteindrait jamais l'ordinateur.</p
   <code>LIVEKIT_NODE_IP=&lt;l'adresse 100.x&gt;</code> ; puis
   <code>python3 scripts/livekit-local.py restart</code>
   (<code>creds</code> affiche alors cette adresse comme URL).</li>
-  <li><strong>Téléphone de l'invité :</strong> installez Tailscale,
+  <li><strong>Téléphone de l'invité :</strong> installez Tailscale
+  (<a href="https://tailscale.com/download">tailscale.com/download</a>),
   <strong>connectez-vous avec le même compte</strong>, activez-le.</li>
   <li><strong>Invitez :</strong> utilisez <code>ws://&lt;l'adresse 100.x&gt;:7880</code>
   dans VisualTalk et créez une <em>nouvelle</em> invitation (les anciens liens

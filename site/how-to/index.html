@@ -290,11 +290,15 @@
     </p>
 
     <h3>Option A &mdash; your own server (free, on your computer)</h3>
-    <p><strong>Two things must already be on this computer:</strong> Docker Desktop
-      (macOS/Windows) or docker.io with the Compose v2 plugin (Linux), and <strong>Python
-        3.9 or later</strong>. The scripts use only Python's built-in modules, so there is
-      nothing to install with pip and no virtual environment is needed. On Windows type
-      <code>python</code> where this guide says <code>python3</code>.
+    <p><strong>Two things must already be on this computer:</strong>
+      <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a>
+      (macOS/Windows) or <a href="https://docs.docker.com/engine/install/">docker.io</a>
+      with the <a href="https://docs.docker.com/compose/install/linux/">Compose v2
+        plugin</a> (Linux), and <strong><a
+          href="https://www.python.org/downloads/">Python 3.9 or later</a></strong>. The
+      scripts use only Python's built-in modules, so there is nothing to install with pip
+      and no virtual environment is needed. On Windows type <code>python</code> where this
+      guide says <code>python3</code>.
     </p>
     <ol>
       <li>Download the <a href="../downloads/visualtalk-server-3.6.1.zip"><em>self-hosted
@@ -393,8 +397,10 @@ LIVEKIT_API_SECRET=not-a-real-secret-example</pre>
       </li>
       <li><strong>Router:</strong> forward <code>51820/udp</code> to the computer
         (WireGuard has no NAT traversal).</li>
-      <li><strong>Phone:</strong> install the WireGuard app, import its own profile
-        (QR code or <code>.conf</code>), switch it on. One profile = one phone.</li>
+      <li><strong>Phone:</strong> install the WireGuard app
+        (<a href="https://www.wireguard.com/install/">wireguard.com/install</a> lists the
+        phone apps), import its own profile (QR code or <code>.conf</code>), switch it on.
+        One profile = one phone.</li>
       <li>In <code>docker/.env</code>: <code>LIVEKIT_BIND_ADDR=0.0.0.0</code> and
         <code>LIVEKIT_NODE_IP=10.44.0.1</code>; restart the server.
         <code>python3 scripts/livekit-local.py creds</code> then prints
@@ -426,8 +432,9 @@ LIVEKIT_API_SECRET=not-a-real-secret-example</pre>
         <code>python3 scripts/livekit-local.py restart</code>
         (<code>creds</code> now prints that address as the URL).
       </li>
-      <li><strong>Guest's phone:</strong> install Tailscale, <strong>sign in with the
-          same account</strong>, switch it on.</li>
+      <li><strong>Guest's phone:</strong> install Tailscale
+        (<a href="https://tailscale.com/download">tailscale.com/download</a>),
+        <strong>sign in with the same account</strong>, switch it on.</li>
       <li><strong>Invite:</strong> use <code>ws://&lt;the 100.x address&gt;:7880</code>
         in VisualTalk and create a <em>new</em> invitation (old links keep the old
         address).</li>
