@@ -148,18 +148,18 @@ export function MeetingsTab(props) {
 
   return (
     <>
-      <header class="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-800/40 shrink-0 bg-[#111111]">
-        <h1 class="text-lg font-semibold text-white shrink-0">{t("sidebar.meetings")}</h1>
+      <header class="flex items-center justify-between gap-3 px-6 py-4 border-b border-vt-border-soft/40 shrink-0 bg-vt-bg">
+        <h1 class="text-lg font-semibold text-vt-text shrink-0">{t("sidebar.meetings")}</h1>
         <input
           value={query()}
           onInput={(e) => setQuery(e.currentTarget.value)}
           placeholder={t("meetings.searchPlaceholder")}
-          class="flex-1 max-w-xs px-3 py-2 rounded-lg bg-[#242424] border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
+          class="flex-1 max-w-xs px-3 py-2 rounded-lg bg-vt-surface-3 border border-vt-border-strong text-sm text-vt-text placeholder-vt-text-4 focus:outline-none focus:border-blue-500 transition-colors"
         />
         <Show when={PRO_DESKTOP}>
           <button
             onClick={exportCsv}
-            class="px-4 py-2 rounded-lg border border-gray-700 text-gray-200 hover:bg-[#242424] text-sm font-semibold transition-colors shrink-0"
+            class="px-4 py-2 rounded-lg border border-vt-border-strong text-vt-text-2 hover:bg-vt-surface-3 text-sm font-semibold transition-colors shrink-0"
           >
             {t("meetings.exportCsv")}
           </button>

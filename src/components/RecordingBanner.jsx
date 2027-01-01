@@ -20,7 +20,7 @@ export function RecordingBanner(props) {
     <div
       role="status"
       aria-live="polite"
-      class="shrink-0 flex items-center gap-2.5 px-3 sm:px-4 py-2 bg-red-950/90 border-b border-red-600/50"
+      class="shrink-0 flex items-center gap-2.5 px-3 sm:px-4 py-2 bg-vt-danger-bg border-b border-red-600/50"
     >
       <span class="relative flex w-2.5 h-2.5 shrink-0">
         <span class="absolute inline-flex w-full h-full rounded-full bg-red-500 opacity-75 animate-ping" />
@@ -28,14 +28,14 @@ export function RecordingBanner(props) {
       </span>
 
       <div class="flex-1 min-w-0 leading-tight">
-        <div class="text-xs sm:text-sm font-semibold text-red-100 truncate">
+        <div class="text-xs sm:text-sm font-semibold text-vt-danger-text truncate">
             {props.mode === "stream"
                 ? t("recording.streamingBanner")
                 : props.mode === "both"
                     ? t("recording.bothBanner")
                     : t("recording.banner")}
         </div>
-        <div class="text-[10px] sm:text-xs text-red-300/90 truncate">
+        <div class="text-[10px] sm:text-xs text-vt-danger-text/90 truncate">
           <Show
             when={props.isSelf}
             fallback={t(props.mode === "stream" ? "recording.streamStartedBy" : "recording.startedBy", { name: props.startedBy || "" })}
@@ -47,7 +47,7 @@ export function RecordingBanner(props) {
 
       {/* Only render the timer while *this* user is the one recording. */}
       <Show when={props.duration && props.duration()}>
-        <span class="shrink-0 text-xs font-medium text-red-200 tabular-nums bg-red-900/60 px-2 py-0.5 rounded-md">
+        <span class="shrink-0 text-xs font-medium text-vt-danger-text tabular-nums bg-vt-danger-bg px-2 py-0.5 rounded-md">
           {props.duration()}
         </span>
       </Show>

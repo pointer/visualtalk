@@ -50,8 +50,8 @@ export function EditMeetingModal(props) {
   };
 
   const field =
-    "w-full px-3 py-2 rounded-lg bg-[#242424] border border-gray-700 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors";
-  const label = "text-xs font-medium text-gray-400 mb-1 block";
+    "w-full px-3 py-2 rounded-lg bg-vt-surface-3 border border-vt-border-strong text-sm text-vt-text focus:outline-none focus:border-blue-500 transition-colors";
+  const label = "text-xs font-medium text-vt-text-3 mb-1 block";
 
   return (
     <div
@@ -59,12 +59,12 @@ export function EditMeetingModal(props) {
       onClick={props.onClose}
     >
       <div
-        class="bg-[#1c1c1c] w-full max-w-sm rounded-2xl border border-gray-800 shadow-2xl overflow-hidden"
+        class="bg-vt-surface-2 w-full max-w-sm rounded-2xl border border-vt-border-soft shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div class="px-6 py-4 border-b border-gray-800 flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-white">{t("meetings.editMeeting")}</h3>
-          <button onClick={props.onClose} class="text-gray-400 hover:text-white transition shrink-0">
+        <div class="px-6 py-4 border-b border-vt-border-soft flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-vt-text">{t("meetings.editMeeting")}</h3>
+          <button onClick={props.onClose} class="text-vt-text-3 hover:text-vt-text transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -90,8 +90,8 @@ export function EditMeetingModal(props) {
           </div>
         </div>
 
-        <div class="px-6 py-4 bg-[#181818] border-t border-gray-800 flex justify-end gap-2">
-          <button onClick={props.onClose} class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition">{t("common.cancel")}</button>
+        <div class="px-6 py-4 bg-vt-surface-2 border-t border-vt-border-soft flex justify-end gap-2">
+          <button onClick={props.onClose} class="px-4 py-2 text-sm font-medium text-vt-text-3 hover:text-vt-text transition">{t("common.cancel")}</button>
           <button onClick={save} class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition shadow-md">{t("meetings.save")}</button>
         </div>
       </div>

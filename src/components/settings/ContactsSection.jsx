@@ -11,7 +11,7 @@ export function ContactsSection() {
     const { t } = useI18n();
     return (
         <section class="space-y-4">
-            <p class="text-sm text-gray-400">{t("settings.contacts.intro")}</p>
+            <p class="text-sm text-vt-text-3">{t("settings.contacts.intro")}</p>
             <SavedContacts mode="manage" deliveryMethod="email" />
         </section>
     );

@@ -73,12 +73,12 @@ export function AiSection() {
     <div class="space-y-6">
       <div>
         <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.ai.title")}</h3>
-        <p class="text-sm text-gray-400 mb-4">{t("settings.ai.description")}</p>
+        <p class="text-sm text-vt-text-3 mb-4">{t("settings.ai.description")}</p>
 
-        <div class="bg-[#1a1a1a] rounded-lg p-6 space-y-4">
+        <div class="bg-vt-surface rounded-lg p-6 space-y-4">
           {/* Enable toggle */}
           <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-sm text-gray-300">{t("settings.ai.enable")}</span>
+            <span class="text-sm text-vt-text-2">{t("settings.ai.enable")}</span>
             <input
               type="checkbox"
               checked={aiCfg().enabled}
@@ -89,34 +89,34 @@ export function AiSection() {
 
           {/* Base URL */}
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-400">{t("settings.ai.baseUrl")}</label>
+            <label class="text-sm text-vt-text-3">{t("settings.ai.baseUrl")}</label>
             <input
               type="url"
               value={aiCfg().base_url}
               onInput={(e) => setAiCfg({ ...aiCfg(), base_url: e.currentTarget.value })}
-              class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
+              class="bg-vt-well border border-vt-border rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
               placeholder="http://localhost:11434/v1"
             />
           </div>
 
           {/* API key */}
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-400">{t("settings.ai.apiKey")}</label>
+            <label class="text-sm text-vt-text-3">{t("settings.ai.apiKey")}</label>
             <input
               type="password"
               value={aiCfg().api_key}
               onInput={(e) => setAiCfg({ ...aiCfg(), api_key: e.currentTarget.value })}
-              class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
+              class="bg-vt-well border border-vt-border rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
               placeholder="••••••••••••"
             />
-            <span class="text-xs text-gray-500">{t("settings.ai.apiKeyHint")}</span>
+            <span class="text-xs text-vt-text-4">{t("settings.ai.apiKeyHint")}</span>
           </div>
   <div class="flex flex-col gap-1">
-    <label class="text-sm text-gray-400">{t("settings.ai.availableModels")}</label>
+    <label class="text-sm text-vt-text-3">{t("settings.ai.availableModels")}</label>
     <select
       value={aiCfg().model}
       onChange={(e) => setAiCfg({ ...aiCfg(), model: e.currentTarget.value })}
-      class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
+      class="bg-vt-well border border-vt-border rounded-lg p-3 outline-none focus:border-blue-500 transition-colors font-mono text-sm"
     >
       <option value="" disabled selected>{t("settings.ai.selectModel")}</option>
       <For each={availableModels()}>
@@ -133,19 +133,19 @@ export function AiSection() {
 
           {/* System prompt */}
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-400">{t("settings.ai.systemPrompt")}</label>
+            <label class="text-sm text-vt-text-3">{t("settings.ai.systemPrompt")}</label>
             <textarea
               rows={3}
               value={aiCfg().system_prompt}
               onInput={(e) => setAiCfg({ ...aiCfg(), system_prompt: e.currentTarget.value })}
-              class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors text-sm resize-y"
+              class="bg-vt-well border border-vt-border rounded-lg p-3 outline-none focus:border-blue-500 transition-colors text-sm resize-y"
               placeholder={t("settings.ai.systemPromptPlaceholder")}
             />
           </div>
 
           {/* Status */}
           <Show when={aiStatus()}>
-            <div class={`text-sm text-center mt-2 ${aiStatus().startsWith("❌") ? "text-red-400" : "text-green-400"}`}>
+            <div class={`text-sm text-center mt-2 ${aiStatus().startsWith("❌") ? "text-vt-danger" : "text-vt-success"}`}>
               {aiStatus()}
             </div>
           </Show>
@@ -164,7 +164,7 @@ export function AiSection() {
               type="button"
               onClick={testAiConnection}
               disabled={aiTesting()}
-              class="flex-1 bg-[#2a2a2a] hover:bg-[#333333] disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all active:scale-95"
+              class="flex-1 bg-vt-inset hover:bg-vt-inset-3 disabled:opacity-50 text-vt-text font-semibold py-3 rounded-xl transition-all active:scale-95"
             >
               {aiTesting() ? t("settings.ai.testing") : t("settings.ai.test")}
             </button>

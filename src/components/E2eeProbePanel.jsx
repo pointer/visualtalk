@@ -143,11 +143,11 @@ export function E2eeProbePanel() {
   };
 
   return (
-    <div class="w-full h-full overflow-y-auto bg-[#111111] text-white p-4 md:p-6">
+    <div class="w-full h-full overflow-y-auto bg-vt-bg text-vt-text p-4 md:p-6">
       <div class="max-w-3xl mx-auto space-y-4">
         <div>
           <h2 class="text-lg font-semibold">Media-E2EE feasibility probe (dev only)</h2>
-          <p class="text-xs text-gray-400 mt-1">
+          <p class="text-xs text-vt-text-3 mt-1">
             Phase 0 of the media-E2EE evaluation: 0a detects the WebRTC Encoded
             Transform surface of this webview; 0b round-trips encrypted frames
             through the loopback LiveKit server with synthetic media. Results
@@ -155,45 +155,45 @@ export function E2eeProbePanel() {
           </p>
         </div>
 
-        <div class="bg-[#1a1a1a] rounded-lg p-4 space-y-1 font-mono text-xs">
-          <p class="text-gray-400 mb-2">0a — Encoded Transform surface</p>
+        <div class="bg-vt-surface rounded-lg p-4 space-y-1 font-mono text-xs">
+          <p class="text-vt-text-3 mb-2">0a — Encoded Transform surface</p>
           <For each={detectionRows()}>
             {([label, value]) => (
               <div class="flex justify-between gap-4">
-                <span class="text-gray-300">{label}</span>
-                <span class={value === true ? "text-emerald-400" : value === false ? "text-red-400" : "text-gray-500"}>
+                <span class="text-vt-text-2">{label}</span>
+                <span class={value === true ? "text-vt-success" : value === false ? "text-vt-danger" : "text-vt-text-4"}>
                   {value === null ? "…" : String(value)}
                 </span>
               </div>
             )}
           </For>
           <Show when={detection()}>
-            <p class="text-gray-500 pt-2 break-all">{detection().userAgent}</p>
+            <p class="text-vt-text-4 pt-2 break-all">{detection().userAgent}</p>
           </Show>
         </div>
 
-        <div class="bg-[#1a1a1a] rounded-lg p-4 space-y-3">
-          <p class="text-gray-400 text-xs font-mono">0b — loopback round trip (synthetic media)</p>
+        <div class="bg-vt-surface rounded-lg p-4 space-y-3">
+          <p class="text-vt-text-3 text-xs font-mono">0b — loopback round trip (synthetic media)</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <label class="flex flex-col gap-1 text-gray-400">
+            <label class="flex flex-col gap-1 text-vt-text-3">
               LiveKit URL
               <input value={url()} onInput={(e) => setUrl(e.currentTarget.value)}
-                class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg px-2 py-1.5 font-mono text-gray-200 outline-none focus:border-blue-500" />
+                class="bg-vt-well border border-vt-border rounded-lg px-2 py-1.5 font-mono text-vt-text-2 outline-none focus:border-blue-500" />
             </label>
-            <label class="flex flex-col gap-1 text-gray-400">
+            <label class="flex flex-col gap-1 text-vt-text-3">
               Room
               <input value={room()} onInput={(e) => setRoom(e.currentTarget.value)}
-                class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg px-2 py-1.5 font-mono text-gray-200 outline-none focus:border-blue-500" />
+                class="bg-vt-well border border-vt-border rounded-lg px-2 py-1.5 font-mono text-vt-text-2 outline-none focus:border-blue-500" />
             </label>
-            <label class="flex flex-col gap-1 text-gray-400">
+            <label class="flex flex-col gap-1 text-vt-text-3">
               API key (docker/.env)
               <input value={apiKey()} onInput={(e) => setApiKey(e.currentTarget.value)}
-                class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg px-2 py-1.5 font-mono text-gray-200 outline-none focus:border-blue-500" />
+                class="bg-vt-well border border-vt-border rounded-lg px-2 py-1.5 font-mono text-vt-text-2 outline-none focus:border-blue-500" />
             </label>
-            <label class="flex flex-col gap-1 text-gray-400">
+            <label class="flex flex-col gap-1 text-vt-text-3">
               API secret (loopback only)
               <input type="password" value={apiSecret()} onInput={(e) => setApiSecret(e.currentTarget.value)}
-                class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg px-2 py-1.5 font-mono text-gray-200 outline-none focus:border-blue-500" />
+                class="bg-vt-well border border-vt-border rounded-lg px-2 py-1.5 font-mono text-vt-text-2 outline-none focus:border-blue-500" />
             </label>
           </div>
 
@@ -203,28 +203,28 @@ export function E2eeProbePanel() {
               {running() ? "Running spike…" : "Run round-trip spike"}
             </button>
             <button onClick={runDetection}
-              class="px-4 py-2 rounded-lg text-gray-300 hover:bg-[#2a2a2a] text-xs font-medium">
+              class="px-4 py-2 rounded-lg text-vt-text-2 hover:bg-vt-inset text-xs font-medium">
               Re-run detection
             </button>
             <button onClick={copyJson}
-              class="px-4 py-2 rounded-lg text-gray-300 hover:bg-[#2a2a2a] text-xs font-medium">
+              class="px-4 py-2 rounded-lg text-vt-text-2 hover:bg-vt-inset text-xs font-medium">
               {copied() ? "Copied!" : "Copy JSON result"}
             </button>
           </div>
           <Show when={spike()}>
-            <div class="font-mono text-xs space-y-1 pt-2 border-t border-[#2a2a2a]">
-              <p>verdict: <span class={spike().verdict === "GO" ? "text-emerald-400" : "text-red-400"}>{spike().verdict}</span></p>
+            <div class="font-mono text-xs space-y-1 pt-2 border-t border-vt-border">
+              <p>verdict: <span class={spike().verdict === "GO" ? "text-vt-success" : "text-vt-danger"}>{spike().verdict}</span></p>
               <p>camera frames/5s: {spike().camera.renderedFrames} ({spike().camera.videoWidth}px wide)</p>
               <p>screen frames/5s: {spike().screen.renderedFrames} ({spike().screen.videoWidth}px wide)</p>
               <p>local recorder bytes: {spike().recorderBytes}</p>
               <For each={spike().errors}>
-                {(error) => <p class="text-red-400">! {error}</p>}
+                {(error) => <p class="text-vt-danger">! {error}</p>}
               </For>
             </div>
           </Show>
         </div>
 
-        <div class="bg-[#0f0f0f] rounded-lg p-3 font-mono text-[11px] text-gray-400 max-h-48 overflow-y-auto">
+        <div class="bg-vt-well rounded-lg p-3 font-mono text-[11px] text-vt-text-3 max-h-48 overflow-y-auto">
           <For each={logs()}>{(line) => <p>{line}</p>}</For>
         </div>
       </div>

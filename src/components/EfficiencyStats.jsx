@@ -23,8 +23,8 @@ export default function EfficiencyStats() {
 
   return (
     <Show when={stats() && !error()}>
-      <div class="fixed bottom-4 right-4 p-3 bg-black/80 text-green-400 rounded-lg text-[10px] font-mono shadow-lg border border-green-900/50">
-        <h3 class="font-bold mb-1 uppercase tracking-wider text-green-600">VisualTalk Pro Engine</h3>
+      <div class="fixed bottom-4 right-4 p-3 bg-black/80 text-green-400 rounded-lg text-[10px] font-mono shadow-lg border border-vt-success-border">
+        <h3 class="font-bold mb-1 uppercase tracking-wider text-vt-success">VisualTalk Pro Engine</h3>
         <div class="flex gap-4">
           <span>CPU: {stats()?.cpu_usage.toFixed(1)}%</span>
           <span>RAM: {(stats()?.memory_usage_bytes / 1024 / 1024).toFixed(0)} MB</span>

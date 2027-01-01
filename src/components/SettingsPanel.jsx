@@ -287,11 +287,11 @@ export function SettingsPanel(props) {
   };
 
   return (
-    <div class="w-full h-full bg-[#111111] text-white overflow-hidden flex flex-col md:flex-row">
+    <div class="w-full h-full bg-vt-bg text-vt-text overflow-hidden flex flex-col md:flex-row">
       {/* Sidebar Navigation: vertical sidebar on desktop, horizontal tab strip on mobile */}
-      <aside class="shrink-0 w-full md:w-56 md:h-full border-b md:border-b-0 md:border-r border-gray-800/40 bg-[#1a1a1a] md:overflow-y-auto">
+      <aside class="shrink-0 w-full md:w-56 md:h-full border-b md:border-b-0 md:border-r border-vt-border-soft/40 bg-vt-surface md:overflow-y-auto">
         <div class="p-2 md:p-4 md:flex md:h-full md:flex-col">
-          <h2 class="hidden md:block text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
+          <h2 class="hidden md:block text-sm font-semibold text-vt-text-2 uppercase tracking-wider mb-4">
             {t("sidebar.settings")}
           </h2>
 
@@ -322,8 +322,8 @@ export function SettingsPanel(props) {
                 ref={(el) => (sectionNavRefs[section.id] = el)}
                 onClick={() => selectSection(section.id)}
                 class={`shrink-0 whitespace-nowrap flex items-center gap-2 md:gap-3 px-3 py-2 md:w-full md:px-4 md:py-3 rounded-lg text-sm font-medium transition ${activeSection() === section.id
-                  ? "bg-blue-600/20 text-blue-400 md:border-l-2 md:border-blue-600"
-                  : "text-gray-400 hover:text-white hover:bg-gray-800/40"
+                  ? "bg-blue-600/20 text-vt-accent md:border-l-2 md:border-blue-600"
+                  : "text-vt-text-3 hover:text-vt-text hover:bg-vt-inset/40"
                   }`}
               >
                 <span>{section.icon}</span>
@@ -335,7 +335,7 @@ export function SettingsPanel(props) {
           {/* Version at the foot of the settings menu (desktop sidebar; the
               horizontal mobile strip has no bottom). */}
           <Show when={appVersion()}>
-            <p class="hidden md:block mt-auto pt-4 px-1 text-[11px] text-gray-500">
+            <p class="hidden md:block mt-auto pt-4 px-1 text-[11px] text-vt-text-4">
               {appVersion()}
             </p>
           </Show>
@@ -347,9 +347,9 @@ export function SettingsPanel(props) {
         <div class="max-w-3xl mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
           {/* Community builds: say plainly what the paid edition adds (ADR 0008). */}
           <Show when={!IS_PRO_EDITION}>
-            <div class="rounded-lg border border-blue-900/60 bg-blue-950/30 px-4 py-3">
-              <p class="text-sm font-medium text-blue-300">{t("settings.pro.upsellTitle")}</p>
-              <p class="mt-1 text-xs leading-5 text-gray-400">{t("settings.pro.upsellBody")}</p>
+            <div class="rounded-lg border border-vt-info-border bg-vt-info-bg px-4 py-3">
+              <p class="text-sm font-medium text-vt-accent">{t("settings.pro.upsellTitle")}</p>
+              <p class="mt-1 text-xs leading-5 text-vt-text-3">{t("settings.pro.upsellBody")}</p>
             </div>
           </Show>
           {/* Audio & Video Settings */}
@@ -359,11 +359,11 @@ export function SettingsPanel(props) {
                 <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.audioVideo")}</h3>
 
                 <Show when={deviceError()}>
-                  <div class="mb-4 bg-red-950/60 border border-red-800/60 text-red-200 text-xs rounded-lg px-3 py-2.5 flex items-start justify-between gap-2">
+                  <div class="mb-4 bg-vt-danger-bg border border-red-800/60 text-vt-danger-text text-xs rounded-lg px-3 py-2.5 flex items-start justify-between gap-2">
                     <span class="flex-1 leading-5">{deviceError()}</span>
                     <button
                       onClick={() => loadDevicesFromBrowser()}
-                      class="shrink-0 underline hover:text-white"
+                      class="shrink-0 underline hover:text-vt-text"
                     >
                       Retry
                     </button>
@@ -371,15 +371,15 @@ export function SettingsPanel(props) {
                 </Show>
 
                 {/* Microphone Selection */}
-                <div class="bg-[#1a1a1a] rounded-lg p-4 mb-4">
-                  <label class="block text-sm font-medium text-gray-300 mb-2">
+                <div class="bg-vt-surface rounded-lg p-4 mb-4">
+                  <label class="block text-sm font-medium text-vt-text-2 mb-2">
                     📋 Microphone
                   </label>
-                  <Show when={audioInputs().length > 0} fallback={<p class="text-gray-500">{t("settings.noMicrophones")}</p>}>
+                  <Show when={audioInputs().length > 0} fallback={<p class="text-vt-text-4">{t("settings.noMicrophones")}</p>}>
                     <select
                       value={selectedMic()}
                       onChange={(e) => setSelectedMic(e.target.value)}
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                     >
                       <For each={audioInputs()}>
                         {(mic) => <option value={mic.id}>{mic.label}</option>}
@@ -389,15 +389,15 @@ export function SettingsPanel(props) {
                 </div>
 
                 {/* Camera Selection */}
-                <div class="bg-[#1a1a1a] rounded-lg p-4 mb-4">
-                  <label class="block text-sm font-medium text-gray-300 mb-2">
+                <div class="bg-vt-surface rounded-lg p-4 mb-4">
+                  <label class="block text-sm font-medium text-vt-text-2 mb-2">
                     📷 Camera
                   </label>
-                  <Show when={videoInputs().length > 0} fallback={<p class="text-gray-500">{t("settings.noCameras")}</p>}>
+                  <Show when={videoInputs().length > 0} fallback={<p class="text-vt-text-4">{t("settings.noCameras")}</p>}>
                     <select
                       value={selectedCamera()}
                       onChange={(e) => setSelectedCamera(e.target.value)}
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                     >
                       <For each={videoInputs()}>
                         {(cam) => <option value={cam.id}>{cam.label}</option>}
@@ -407,15 +407,15 @@ export function SettingsPanel(props) {
                 </div>
 
                 {/* Speaker Selection */}
-                <div class="bg-[#1a1a1a] rounded-lg p-4 mb-4">
-                  <label class="block text-sm font-medium text-gray-300 mb-2">
+                <div class="bg-vt-surface rounded-lg p-4 mb-4">
+                  <label class="block text-sm font-medium text-vt-text-2 mb-2">
                     🔊 Speaker
                   </label>
-                  <Show when={audioOutputs().length > 0} fallback={<p class="text-gray-500">{t("settings.noSpeakers")}</p>}>
+                  <Show when={audioOutputs().length > 0} fallback={<p class="text-vt-text-4">{t("settings.noSpeakers")}</p>}>
                     <select
                       value={selectedSpeaker()}
                       onChange={(e) => setSelectedSpeaker(e.target.value)}
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                     >
                       <For each={audioOutputs()}>
                         {(speaker) => <option value={speaker.id}>{speaker.label}</option>}
@@ -442,16 +442,16 @@ export function SettingsPanel(props) {
 
                 <div class="space-y-3">
                   {/* Start with Video */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
+                  <div class="bg-vt-surface rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
                       <p class="font-medium">{t("settings.startWithVideoLabel")}</p>
-                      <p class="text-sm text-gray-400">{t("settings.startWithVideoHint")}</p>
+                      <p class="text-sm text-vt-text-3">{t("settings.startWithVideoHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("start_with_video")}
                       class={`relative shrink-0 w-12 h-7 rounded-full transition ${settings().start_with_video
                         ? "bg-blue-600"
-                        : "bg-gray-700"
+                        : "bg-vt-inset-3"
                         }`}
                     >
                       <div
@@ -462,16 +462,16 @@ export function SettingsPanel(props) {
                   </div>
 
                   {/* Use PMI */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
+                  <div class="bg-vt-surface rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
                       <p class="font-medium">{t("settings.usePmiLabel")}</p>
-                      <p class="text-sm text-gray-400">{t("settings.usePmiHint")}</p>
+                      <p class="text-sm text-vt-text-3">{t("settings.usePmiHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("use_pmi")}
                       class={`relative shrink-0 w-12 h-7 rounded-full transition ${settings().use_pmi
                         ? "bg-blue-600"
-                        : "bg-gray-700"
+                        : "bg-vt-inset-3"
                         }`}
                     >
                       <div
@@ -482,16 +482,16 @@ export function SettingsPanel(props) {
                   </div>
 
                   {/* Mute on Join */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
+                  <div class="bg-vt-surface rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
                       <p class="font-medium">{t("settings.muteOnJoin")}</p>
-                      <p class="text-sm text-gray-400">{t("settings.muteOnJoinHint")}</p>
+                      <p class="text-sm text-vt-text-3">{t("settings.muteOnJoinHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("mute_on_join")}
                       class={`relative shrink-0 w-12 h-7 rounded-full transition ${settings().mute_on_join
                         ? "bg-blue-600"
-                        : "bg-gray-700"
+                        : "bg-vt-inset-3"
                         }`}
                     >
                       <div
@@ -502,16 +502,16 @@ export function SettingsPanel(props) {
                   </div>
 
                   {/* Always Show Preview */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4 flex items-center justify-between gap-4">
+                  <div class="bg-vt-surface rounded-lg p-4 flex items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
                       <p class="font-medium">{t("settings.showPreviewLabel")}</p>
-                      <p class="text-sm text-gray-400">{t("settings.showPreviewHint")}</p>
+                      <p class="text-sm text-vt-text-3">{t("settings.showPreviewHint")}</p>
                     </div>
                     <button
                       onClick={() => toggleSetting("always_show_preview")}
                       class={`relative shrink-0 w-12 h-7 rounded-full transition ${settings().always_show_preview
                         ? "bg-blue-600"
-                        : "bg-gray-700"
+                        : "bg-vt-inset-3"
                         }`}
                     >
                       <div
@@ -540,8 +540,8 @@ export function SettingsPanel(props) {
 
                 <div class="space-y-4">
                   {/* Display Name */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4">
-                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                  <div class="bg-vt-surface rounded-lg p-4">
+                    <label class="block text-sm font-medium text-vt-text-2 mb-2">
                       {t("settings.displayName")}
                     </label>
                     <input
@@ -550,14 +550,14 @@ export function SettingsPanel(props) {
                       onInput={(e) =>
                         setProfile({ ...profile(), display_name: e.target.value })
                       }
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                       placeholder={t("settings.displayNamePlaceholder")}
                     />
                   </div>
 
                   {/* Email */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4">
-                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                  <div class="bg-vt-surface rounded-lg p-4">
+                    <label class="block text-sm font-medium text-vt-text-2 mb-2">
                       {t("settings.email")}
                     </label>
                     <input
@@ -566,14 +566,14 @@ export function SettingsPanel(props) {
                       onInput={(e) =>
                         setProfile({ ...profile(), email: e.target.value })
                       }
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                       placeholder={t("settings.emailPlaceholder")}
                     />
                   </div>
 
                   {/* PMI */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4">
-                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                  <div class="bg-vt-surface rounded-lg p-4">
+                    <label class="block text-sm font-medium text-vt-text-2 mb-2">
                       {t("settings.pmiLabel")}
                     </label>
                     <input
@@ -582,14 +582,14 @@ export function SettingsPanel(props) {
                       onInput={(e) =>
                         setProfile({ ...profile(), pmi: e.target.value })
                       }
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                       placeholder={t("settings.pmiPlaceholder")}
                     />
                   </div>
 
                   {/* Identity */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4">
-                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                  <div class="bg-vt-surface rounded-lg p-4">
+                    <label class="block text-sm font-medium text-vt-text-2 mb-2">
                       {t("settings.identityLabel")}
                     </label>
                     <input
@@ -598,7 +598,7 @@ export function SettingsPanel(props) {
                       onInput={(e) =>
                         setProfile({ ...profile(), identity: e.target.value })
                       }
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                       placeholder={t("settings.identityPlaceholder")}
                     />
                   </div>
@@ -610,8 +610,8 @@ export function SettingsPanel(props) {
                       content and cannot moderate it). Blank means "use my Email
                       above"; set it to redirect reports to a moderation alias.
                       Required for UGC apps under App Store Review Guideline 1.2. */}
-                  <div class="bg-[#1a1a1a] rounded-lg p-4">
-                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                  <div class="bg-vt-surface rounded-lg p-4">
+                    <label class="block text-sm font-medium text-vt-text-2 mb-2">
                       {t("settings.reportEmailLabel")}
                     </label>
                     <input
@@ -620,16 +620,16 @@ export function SettingsPanel(props) {
                       onInput={(e) =>
                         setProfile({ ...profile(), report_email: e.target.value })
                       }
-                      class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                      class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                       placeholder={profile().email || "you@example.com"}
                     />
-                    <p class="mt-2 text-xs text-gray-500">
+                    <p class="mt-2 text-xs text-vt-text-4">
                       {t("settings.reportEmailHint")}{" "}
                       <Show when={organizerEmail()}>
-                        <span class="text-gray-400">{organizerEmail()}</span>
+                        <span class="text-vt-text-3">{organizerEmail()}</span>
                       </Show>
                       <Show when={!organizerEmail()}>
-                        <span class="text-amber-400">{t("settings.reportEmailUnset")}</span>
+                        <span class="text-vt-warn">{t("settings.reportEmailUnset")}</span>
                       </Show>
                     </p>
                   </div>
@@ -639,19 +639,19 @@ export function SettingsPanel(props) {
                       video for you, and cannot remove them from the room (only
                       the organizer can do that on the LiveKit server). */}
                   <Show when={blocked().length > 0}>
-                    <div class="bg-[#1a1a1a] rounded-lg p-4">
-                      <label class="block text-sm font-medium text-gray-300 mb-2">
+                    <div class="bg-vt-surface rounded-lg p-4">
+                      <label class="block text-sm font-medium text-vt-text-2 mb-2">
                         {t("settings.blockedTitle")}
                       </label>
-                      <p class="mb-3 text-xs text-gray-500">{t("settings.blockedHint")}</p>
+                      <p class="mb-3 text-xs text-vt-text-4">{t("settings.blockedHint")}</p>
                       <div class="space-y-2">
                         <For each={blocked()}>
                           {(identity) => (
-                            <div class="flex items-center justify-between gap-2 bg-[#0f0f0f] rounded px-3 py-2">
-                              <span class="text-sm text-gray-300 truncate">{identity}</span>
+                            <div class="flex items-center justify-between gap-2 bg-vt-well rounded px-3 py-2">
+                              <span class="text-sm text-vt-text-2 truncate">{identity}</span>
                               <button
                                 onClick={() => unblockParticipant(identity)}
-                                class="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition"
+                                class="shrink-0 text-xs text-vt-accent hover:text-vt-accent transition"
                               >
                                 {t("settings.unblock")}
                               </button>
@@ -688,7 +688,7 @@ export function SettingsPanel(props) {
                   with no server configured — see src-tauri/src/demo.rs for why
                   those credentials must be rotated after review. */}
               <Show when={demoAvailable()}>
-                <div class="w-full max-w-2xl rounded-2xl border border-[#2a2a2a] bg-[#1c1c1c] p-4">
+                <div class="w-full max-w-2xl rounded-2xl border border-vt-border bg-vt-surface-2 p-4">
                   <label class="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
@@ -707,8 +707,8 @@ export function SettingsPanel(props) {
                       class="mt-1 w-4 h-4 accent-blue-600"
                     />
                     <span>
-                      <span class="block text-sm text-gray-200">{t("settings.demoMode")}</span>
-                      <span class="block text-xs text-gray-500 mt-0.5">
+                      <span class="block text-sm text-vt-text-2">{t("settings.demoMode")}</span>
+                      <span class="block text-xs text-vt-text-4 mt-0.5">
                         {t("settings.demoModeHint")}
                       </span>
                     </span>
@@ -740,9 +740,9 @@ export function SettingsPanel(props) {
               <div>
                 <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.aboutTitle")}</h3>
 
-                <div class="bg-[#1a1a1a] rounded-lg p-6 space-y-4">
+                <div class="bg-vt-surface rounded-lg p-6 space-y-4">
                   <div>
-                    <p class="text-sm text-gray-400">{t("settings.appVersion")}</p>
+                    <p class="text-sm text-vt-text-3">{t("settings.appVersion")}</p>
                     <p class="text-lg font-medium">{appVersion() || "—"}</p>
                   </div>
 
@@ -750,17 +750,17 @@ export function SettingsPanel(props) {
                       EULA/PRIVACY "Licensor" and the site footer; the store
                       seller name is a console field until the org migration. */}
                   <div>
-                    <p class="text-sm text-gray-400">{t("settings.publisher")}</p>
+                    <p class="text-sm text-vt-text-3">{t("settings.publisher")}</p>
                     <p class="text-lg font-medium">{t("settings.publisherValue")}</p>
                   </div>
 
                   {/* Language Selector */}
                   <div class="space-y-2">
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t("settings.language")}</p>
+                    <p class="text-xs font-semibold text-vt-text-4 uppercase tracking-wider">{t("settings.language")}</p>
                     <select
                       value={locale()}
                       onChange={(e) => changeLocale(e.currentTarget.value)}
-                      class="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                      class="w-full bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500 transition-colors cursor-pointer"
                     >
                       <For each={availableLocales}>
                         {(loc) => (
@@ -776,26 +776,26 @@ export function SettingsPanel(props) {
                       public site. A fresh install has no meeting server and
                       says so only under Settings → Servers, so the setup guide
                       has to be one tap away from the About box too. */}
-                  <div class="pt-4 border-t border-gray-700">
+                  <div class="pt-4 border-t border-vt-border-strong">
                     <button
                       onClick={openWebsite}
-                      class="w-full flex items-center justify-between px-4 py-3 bg-[#0f0f0f] hover:bg-[#252525] border border-[#2a2a2a] rounded-lg transition-colors"
+                      class="w-full flex items-center justify-between px-4 py-3 bg-vt-well hover:bg-vt-surface-hover border border-vt-border rounded-lg transition-colors"
                     >
                       <div class="flex items-center gap-3 min-w-0">
-                        <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 shrink-0 text-vt-text-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <circle cx="12" cy="12" r="9" stroke-width="2" />
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h18M12 3c2.4 2.4 3.75 5.4 3.75 9s-1.35 6.6-3.75 9c-2.4-2.4-3.75-5.4-3.75-9S9.6 5.4 12 3z" />
                         </svg>
                         <div class="text-left min-w-0">
-                          <p class="text-sm font-medium text-white">{t("settings.website")}</p>
-                          <p class="text-xs text-gray-500 truncate">visualtalk.app</p>
+                          <p class="text-sm font-medium text-vt-text">{t("settings.website")}</p>
+                          <p class="text-xs text-vt-text-4 truncate">visualtalk.app</p>
                         </div>
                       </div>
-                      <svg class="w-4 h-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-4 h-4 shrink-0 text-vt-text-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
-                    <p class="mt-2 text-xs text-gray-600">{t("settings.websiteHint")}</p>
+                    <p class="mt-2 text-xs text-vt-text-disabled">{t("settings.websiteHint")}</p>
                   </div>
 
                   {/* Contact Support — the publisher's address, so users can
@@ -806,42 +806,42 @@ export function SettingsPanel(props) {
                   <div class="pt-2">
                     <button
                       onClick={openSupportEmail}
-                      class="w-full flex items-center justify-between px-4 py-3 bg-[#0f0f0f] hover:bg-[#252525] border border-[#2a2a2a] rounded-lg transition-colors"
+                      class="w-full flex items-center justify-between px-4 py-3 bg-vt-well hover:bg-vt-surface-hover border border-vt-border rounded-lg transition-colors"
                     >
                       <div class="flex items-center gap-3 min-w-0">
-                        <svg class="w-5 h-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 shrink-0 text-vt-text-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                         <div class="text-left min-w-0">
-                          <p class="text-sm font-medium text-white">{t("settings.contactSupport")}</p>
-                          <p class="text-xs text-gray-500 truncate">
+                          <p class="text-sm font-medium text-vt-text">{t("settings.contactSupport")}</p>
+                          <p class="text-xs text-vt-text-4 truncate">
                             {supportEmail() || t("settings.reportEmailMissing")}
                           </p>
                         </div>
                       </div>
-                      <svg class="w-4 h-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-4 h-4 shrink-0 text-vt-text-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
-                    <p class="mt-2 text-xs text-gray-600">{t("settings.supportVsReport")}</p>
+                    <p class="mt-2 text-xs text-vt-text-disabled">{t("settings.supportVsReport")}</p>
                   </div>
 
                   {/* License Button */}
-                  <div class="pt-4 border-t border-gray-700">
+                  <div class="pt-4 border-t border-vt-border-strong">
                     <button
                       onClick={() => setShowLicenseModal(true)}
-                      class="w-full flex items-center justify-between px-4 py-3 bg-[#0f0f0f] hover:bg-[#252525] border border-[#2a2a2a] rounded-lg transition-colors"
+                      class="w-full flex items-center justify-between px-4 py-3 bg-vt-well hover:bg-vt-surface-hover border border-vt-border rounded-lg transition-colors"
                     >
                       <div class="flex items-center gap-3">
-                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 text-vt-text-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                         <div class="text-left">
-                          <p class="text-sm font-medium text-white">{t("settings.licenseAgreement")}</p>
-                          <p class="text-xs text-gray-500">{t("settings.licenseDesc")}</p>
+                          <p class="text-sm font-medium text-vt-text">{t("settings.licenseAgreement")}</p>
+                          <p class="text-xs text-vt-text-4">{t("settings.licenseDesc")}</p>
                         </div>
                       </div>
-                      <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-4 h-4 text-vt-text-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
@@ -853,14 +853,14 @@ export function SettingsPanel(props) {
             {/* License Modal */}
             <Show when={showLicenseModal()}>
               <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                <div class="bg-[#1c1c1c] border border-[#2a2a2a] rounded-2xl w-full max-w-2xl mx-4 max-h-[80vh] overflow-hidden shadow-2xl">
-                  <div class="flex items-center justify-between px-6 py-4 border-b border-[#2a2a2a]">
+                <div class="bg-vt-surface-2 border border-vt-border rounded-2xl w-full max-w-2xl mx-4 max-h-[80vh] overflow-hidden shadow-2xl">
+                  <div class="flex items-center justify-between px-6 py-4 border-b border-vt-border">
                     <h2 class="text-lg font-semibold">{t("settings.licenseModalTitle")}</h2>
                     <button
                       onClick={() => setShowLicenseModal(false)}
-                      class="p-1.5 hover:bg-[#2a2a2a] rounded-lg transition-colors"
+                      class="p-1.5 hover:bg-vt-inset rounded-lg transition-colors"
                     >
-                      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-vt-text-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>

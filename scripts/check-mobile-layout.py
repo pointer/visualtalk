@@ -206,10 +206,10 @@ def toolbar_buttons(labels):
             '<button class="flex flex-col items-center w-full !bg-transparent group '
             'border-none outline-none shadow-none p-0 select-none">'
             '<div class="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] '
-            'bg-white/10 text-gray-100 group-hover:bg-white/20 flex items-center '
+            'bg-vt-chip text-vt-text group-hover:bg-vt-chip-hover flex items-center '
             'justify-center mb-1 shadow-md"></div>'
             f'<span class="lbl text-[9px] sm:text-[10px] font-medium tracking-wide truncate '
-            f'w-full text-center text-gray-400">{label}</span>'
+            f'w-full text-center text-vt-text-3">{label}</span>'
             "</button>"
         )
     return "\n        ".join(cells)
@@ -256,14 +256,14 @@ def meeting_page(
 </style></head>
 <body>
   <div id="root">
-    <div class="flex flex-col {shell_style} w-full bg-[#1a1a1a] text-white select-none overflow-hidden relative">
-      <header class="px-3 sm:px-4 py-2 sm:py-4 border-b border-[#2a2a2a] flex justify-between items-center bg-[#1a1a1a]/80 shrink-0">
+    <div class="flex flex-col {shell_style} w-full bg-vt-surface text-vt-text select-none overflow-hidden relative">
+      <header class="px-3 sm:px-4 py-2 sm:py-4 border-b border-vt-border flex justify-between items-center bg-vt-surface/80 shrink-0">
         <h1 class="text-base sm:text-lg font-semibold tracking-wide">VisualTalk Meeting</h1>
-        <div class="text-xs sm:text-sm text-gray-400">#room-3302</div>
-        <span class="text-sm text-gray-400">Joined as: Joe</span>
+        <div class="text-xs sm:text-sm text-vt-text-3">#room-3302</div>
+        <span class="text-sm text-vt-text-3">Joined as: Joe</span>
       </header>
       <main class="flex-1 overflow-hidden">
-        <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] px-3 pt-3 pb-[var(--vt-bar-lift)] flex flex-col overflow-hidden relative">
+        <div class="vt-meeting-stage w-full h-full bg-vt-stage px-3 pt-3 pb-[var(--vt-bar-lift)] flex flex-col overflow-hidden relative">
           <div class="grid gap-3 w-full h-full {tile_grid_class}">
             {tiles_html}
           </div>
@@ -286,7 +286,7 @@ def dashboard_page(name, css_url, extra_css):
     """MainWindow's mobile shell: scrollable main + floating bottom tab pill."""
     tab = (
         '<button class="flex flex-1 flex-col items-center justify-center gap-0.5 '
-        'px-3 py-1.5 rounded-full text-gray-400">'
+        'px-3 py-1.5 rounded-full text-vt-text-3">'
         '<svg class="w-5 h-5"></svg>'
         '<span class="tlabel text-[10px] font-medium leading-none">{}</span></button>'
     )
@@ -304,8 +304,8 @@ def dashboard_page(name, css_url, extra_css):
 </style></head>
 <body>
   <div id="root">
-    <div class="flex h-full bg-[#111111] text-white select-none overflow-hidden">
-      <main class="scroll flex-1 flex flex-col overflow-y-auto bg-[#111111]">
+    <div class="flex h-full bg-vt-bg text-vt-text select-none overflow-hidden">
+      <main class="scroll flex-1 flex flex-col overflow-y-auto bg-vt-bg">
         <div style="height:2000px" class="shrink-0">tall content</div>
       </main>
       <div class="tabbar md:hidden fixed inset-x-0 bottom-0 z-50 px-4 pointer-events-none">
@@ -552,7 +552,12 @@ def check_mirror():
             # the floating-bar surface, incl. the -webkit- prefix iOS 15 needs
             r"\.vt-floating-bar\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(",
             r"\.vt-floating-bar\s*\{[^}]*backdrop-filter:\s*blur\(",
-            r"\.vt-floating-bar\s*\{[^}]*background-color:\s*rgba\(",
+            # the pill is theme-aware since 2027-01-01 (var → light/dark pair)
+            r"\.vt-floating-bar\s*\{[^}]*background-color:\s*var\(--vt-bar-bg\)",
+            # the theme system itself: light palette, dark override, Tailwind map
+            r":root\s*\{[^}]*--vt-bar-bg:",
+            r"@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{[^}]*--vt-surface:",
+            r"@theme inline\s*\{[^}]*--color-vt-surface:",
             # the height the stage reserves for the floating bar, and the tile
             # name chip back in the tile's own corner (the tile is no longer
             # behind the bar)

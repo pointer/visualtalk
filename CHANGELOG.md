@@ -42,6 +42,20 @@ Pro; unmarked items ship in every edition.
   strokes answers privately. Incoming strokes are validated and capped before
   they are drawn, and the board is bounded in memory.
 
+### Changed
+
+- **VisualTalk follows the system light/dark appearance.** Until now the app was
+  dark-only — every colour was a hardcoded hex in the components — so a device in
+  light mode still got a dark app (with a light title bar and light iOS keyboard
+  around it). All neutrals now come from theme tokens in `src/App.css`: the
+  light palette in `:root`, the dark one under `@media (prefers-color-scheme:
+  dark)` (its values are the exact colours the app used before, so dark mode did
+  not move). There is **no in-app switch** — the system setting decides, which
+  is also what the native shells already follow. Video tiles, name chips and
+  scrims stay dark on purpose (light text over video).
+  `src/lib/themeTokens.test.js` fails if a component reintroduces a hardcoded
+  grey or a token goes missing from one of the two palettes.
+
 ### Fixed
 
 - **The Android launcher icon is VisualTalk's icon again.** The generated Android

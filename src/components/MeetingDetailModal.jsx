@@ -51,7 +51,7 @@ export function MeetingDetailModal(props) {
   const isUpcoming = () => new Date(m().start_time).getTime() >= Date.now();
 
   const action =
-    "px-3 py-1.5 text-xs font-semibold rounded-md border border-gray-700 text-gray-200 hover:bg-[#2c2c2c] transition";
+    "px-3 py-1.5 text-xs font-semibold rounded-md border border-vt-border-strong text-vt-text-2 hover:bg-vt-inset-hover transition";
 
   return (
     <div
@@ -59,62 +59,62 @@ export function MeetingDetailModal(props) {
       onClick={props.onClose}
     >
       <div
-        class="bg-[#1c1c1c] w-full max-w-md rounded-2xl border border-gray-800 shadow-2xl overflow-hidden"
+        class="bg-vt-surface-2 w-full max-w-md rounded-2xl border border-vt-border-soft shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div class="px-6 py-4 border-b border-gray-800 flex items-center justify-between gap-3">
+        <div class="px-6 py-4 border-b border-vt-border-soft flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <h3 class="text-lg font-semibold text-white truncate">{m().title}</h3>
+            <h3 class="text-lg font-semibold text-vt-text truncate">{m().title}</h3>
             <span
-              class={`text-[11px] font-semibold ${isUpcoming() ? "text-blue-400" : "text-gray-500"}`}
+              class={`text-[11px] font-semibold ${isUpcoming() ? "text-vt-accent" : "text-vt-text-4"}`}
             >
               {isUpcoming() ? t("meetings.upcoming") : t("meetings.past")}
             </span>
           </div>
-          <button onClick={props.onClose} class="text-gray-400 hover:text-white transition shrink-0">
+          <button onClick={props.onClose} class="text-vt-text-3 hover:text-vt-text transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
         <div class="p-6 flex flex-col space-y-3 text-sm">
           <div class="flex justify-between gap-4">
-            <span class="text-gray-400 shrink-0">{t("meetings.when")}</span>
-            <span class="text-white text-right">{fullWhen()}</span>
+            <span class="text-vt-text-3 shrink-0">{t("meetings.when")}</span>
+            <span class="text-vt-text text-right">{fullWhen()}</span>
           </div>
           <div class="flex justify-between gap-4">
-            <span class="text-gray-400 shrink-0">{t("meetings.room")}</span>
-            <span class="text-white font-mono">#{m().room_id}</span>
+            <span class="text-vt-text-3 shrink-0">{t("meetings.room")}</span>
+            <span class="text-vt-text font-mono">#{m().room_id}</span>
           </div>
           <div class="flex justify-between gap-4">
-            <span class="text-gray-400 shrink-0">{t("meetings.duration")}</span>
-            <span class="text-white">{m().duration_minutes} min</span>
+            <span class="text-vt-text-3 shrink-0">{t("meetings.duration")}</span>
+            <span class="text-vt-text">{m().duration_minutes} min</span>
           </div>
           <Show when={m().server_name}>
             <div class="flex justify-between gap-4">
-              <span class="text-gray-400 shrink-0">{t("meetings.server")}</span>
-              <span class="text-white text-right">{m().server_name}</span>
+              <span class="text-vt-text-3 shrink-0">{t("meetings.server")}</span>
+              <span class="text-vt-text text-right">{m().server_name}</span>
             </div>
           </Show>
           <Show when={m().invite_link}>
             <div class="flex justify-between gap-4">
-              <span class="text-gray-400 shrink-0">{t("meetings.inviteLink")}</span>
-              <span class="text-white text-right break-all font-mono text-xs">{m().invite_link}</span>
+              <span class="text-vt-text-3 shrink-0">{t("meetings.inviteLink")}</span>
+              <span class="text-vt-text text-right break-all font-mono text-xs">{m().invite_link}</span>
             </div>
           </Show>
           <div class="flex justify-between gap-4">
-            <span class="text-gray-400 shrink-0">{t("meetings.created")}</span>
-            <span class="text-white text-right">{created()}</span>
+            <span class="text-vt-text-3 shrink-0">{t("meetings.created")}</span>
+            <span class="text-vt-text text-right">{created()}</span>
           </div>
         </div>
 
-        <div class="px-6 py-4 bg-[#181818] border-t border-gray-800 flex flex-wrap justify-end gap-2">
+        <div class="px-6 py-4 bg-vt-surface-2 border-t border-vt-border-soft flex flex-wrap justify-end gap-2">
           <button onClick={() => props.onEdit(m())} class={action}>{t("meetings.edit")}</button>
           <button onClick={() => props.onAddToCalendar(m())} class={action}>{t("meetings.addToCalendar")}</button>
           <button onClick={() => props.onCopyRoom(m())} class={action}>{t("meetings.copyRoomCode")}</button>
           <button onClick={() => props.onCopyInvite(m())} class={action}>{t("meetings.copyInvite")}</button>
           <button onClick={() => setShowQr(true)} class={action}>{t("qr.show")}</button>
           <button onClick={() => props.onStart(m())} class="px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white transition">{t("common.start")}</button>
-          <button onClick={() => props.onDelete(m())} class="px-3 py-1.5 text-xs font-semibold rounded-md text-red-400 border border-red-900/50 hover:bg-red-500/20 transition">{t("meetings.delete")}</button>
+          <button onClick={() => props.onDelete(m())} class="px-3 py-1.5 text-xs font-semibold rounded-md text-vt-danger border border-vt-danger-border hover:bg-red-500/20 transition">{t("meetings.delete")}</button>
         </div>
       </div>
 

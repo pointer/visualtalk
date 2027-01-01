@@ -297,17 +297,17 @@ export default function SchedulePanel({ onClose }) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="schedule-meeting-title"
-                class="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#1c1c1c] shadow-2xl"
+                class="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-vt-border bg-vt-surface-2 shadow-2xl"
             >
                 {/* Header */}
-                <header class="flex shrink-0 items-center justify-between border-b border-[#2a2a2a] px-5 py-4 sm:px-6">
-                    <h2 id="schedule-meeting-title" class="text-xl font-semibold text-white">
+                <header class="flex shrink-0 items-center justify-between border-b border-vt-border px-5 py-4 sm:px-6">
+                    <h2 id="schedule-meeting-title" class="text-xl font-semibold text-vt-text">
                         {t("schedule.title")}
                     </h2>
                     <button
                         type="button"
                         aria-label="Close dialog"
-                        class="rounded-md p-2 text-gray-400 transition hover:bg-[#2a2a2a] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                        class="rounded-md p-2 text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
                         onClick={onClose}
                     >
                         <span aria-hidden="true">✕</span>
@@ -353,16 +353,16 @@ export default function SchedulePanel({ onClose }) {
                             onInput={(value) => updateScheduleField("meeting_room", value)}
                         />
 
-                        <div class="md:col-span-2 bg-[#1a1a1a] rounded-lg p-4">
+                        <div class="md:col-span-2 bg-vt-surface rounded-lg p-4">
                             <label
                                 for="meeting-server"
-                                class="block text-sm font-medium text-gray-300 mb-2"
+                                class="block text-sm font-medium text-vt-text-2 mb-2"
                             >
                                 ⏚ {t("schedule.server")}
                             </label>
                             <Show
                                 when={servers().length > 0}
-                                fallback={<p class="text-gray-500">{t("schedule.serverMissing")}</p>}
+                                fallback={<p class="text-vt-text-4">{t("schedule.serverMissing")}</p>}
                             >
                                 {/* With one configured server there is nothing to
                                     choose — show it as a plain line; the picker
@@ -370,14 +370,14 @@ export default function SchedulePanel({ onClose }) {
                                 <Show
                                     when={servers().length > 1}
                                     fallback={
-                                        <p class="text-sm text-white">{selectedServer()?.name}</p>
+                                        <p class="text-sm text-vt-text">{selectedServer()?.name}</p>
                                     }
                                 >
                                     <select
                                         id="meeting-server"
                                         value={serverId()}
                                         onChange={(e) => setServerId(e.currentTarget.value)}
-                                        class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                                        class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                                     >
                                         <For each={servers()}>
                                             {(server) => <option value={server.id}>{server.name}</option>}
@@ -385,12 +385,12 @@ export default function SchedulePanel({ onClose }) {
                                     </select>
                                 </Show>
                                 <Show when={selectedServer()}>
-                                    <p class="mt-2 break-all font-mono text-xs text-gray-500">
+                                    <p class="mt-2 break-all font-mono text-xs text-vt-text-4">
                                         {selectedServer().url}
                                     </p>
                                 </Show>
                                 <Show when={selectedServer()?.local_network_only}>
-                                    <p class="mt-1 text-xs text-amber-300">
+                                    <p class="mt-1 text-xs text-vt-warn">
                                         {t("schedule.serverLocalOnly")}
                                     </p>
                                 </Show>
@@ -399,10 +399,10 @@ export default function SchedulePanel({ onClose }) {
 
                         {/* Who the invitation lets in. Fixed when the links are
                             minted: the mode is signed into each guest's token. */}
-                        <div class="md:col-span-2 bg-[#1a1a1a] rounded-lg p-4">
+                        <div class="md:col-span-2 bg-vt-surface rounded-lg p-4">
                             <label
                                 for="meeting-access-mode"
-                                class="block text-sm font-medium text-gray-300 mb-2"
+                                class="block text-sm font-medium text-vt-text-2 mb-2"
                             >
                                 {t("schedule.mode")}
                             </label>
@@ -410,13 +410,13 @@ export default function SchedulePanel({ onClose }) {
                                 id="meeting-access-mode"
                                 value={inviteMode()}
                                 onChange={(e) => setInviteMode(e.currentTarget.value)}
-                                class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+                                class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
                             >
                                 <option value="open">{t("schedule.modeOpen")}</option>
                                 <option value="webinar">{t("schedule.modeWebinar")}</option>
                                 <option value="lobby">{t("schedule.modeLobby")}</option>
                             </select>
-                            <p class="mt-2 text-xs text-gray-500">
+                            <p class="mt-2 text-xs text-vt-text-4">
                                 {inviteMode() === "webinar"
                                     ? t("schedule.modeWebinarHint")
                                     : inviteMode() === "lobby"
@@ -462,7 +462,7 @@ export default function SchedulePanel({ onClose }) {
                         <button
                             type="button"
                             onClick={handleDownloadIcs}
-                            class="mt-3 flex items-center gap-2 rounded-md border border-[#404040] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                            class="mt-3 flex items-center gap-2 rounded-md border border-vt-border-strong px-4 py-2 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
                         >
                             <span aria-hidden="true">📅</span>
                             {t("schedule.downloadIcs")}
@@ -473,23 +473,23 @@ export default function SchedulePanel({ onClose }) {
                         the meeting — and therefore the links — exist. */}
                     <Show when={inviteData()}>
                         <Show when={inviteData().local_network_only}>
-                            <p class="mt-3 text-xs text-amber-300 bg-amber-500/10 p-2 rounded-lg">
+                            <p class="mt-3 text-xs text-vt-warn bg-amber-500/10 p-2 rounded-lg">
                                 {t("invite.localOnly")}
                             </p>
                         </Show>
-                        <p class="mt-3 text-xs text-gray-500">
+                        <p class="mt-3 text-xs text-vt-text-4">
                             {t(inviteData().shared_link ? "schedule.sharedLinkNote" : "schedule.linkNote")}
                         </p>
                     </Show>
                 </div>
 
                 {/* Footer: the actions stay pinned while the form scrolls. */}
-                <footer class="shrink-0 border-t border-[#2a2a2a] px-5 py-4 sm:px-6">
+                <footer class="shrink-0 border-t border-vt-border px-5 py-4 sm:px-6">
                     {/* Bulk-send rejection. Without this the IPC error is
                         swallowed and the command looks "not called". Kept above
                         the button row so it never becomes a flex item inside it. */}
                     <Show when={sendError()}>
-                        <p role="alert" class="mb-2 text-xs text-red-400">
+                        <p role="alert" class="mb-2 text-xs text-vt-danger">
                             {sendError()}
                         </p>
                     </Show>
@@ -497,7 +497,7 @@ export default function SchedulePanel({ onClose }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            class="mr-auto rounded-md px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-[#2a2a2a] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                            class="mr-auto rounded-md px-4 py-2 text-sm font-medium text-vt-text-2 transition hover:bg-vt-inset hover:text-vt-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
                         >
                             {t("common.cancel")}
                         </button>
@@ -506,7 +506,7 @@ export default function SchedulePanel({ onClose }) {
                             onClick={handleSendInvitations}
                             disabled={sending() || (inviteData()?.attendee_invites?.length ?? 0) === 0}
                             aria-busy={sending()}
-                            class="rounded-md border border-[#404040] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                            class="rounded-md border border-vt-border-strong px-3 py-2 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
                         >
                             {sending() ? t("schedule.sending") : t("schedule.sendInvite")}
                         </button>
@@ -540,11 +540,11 @@ export default function SchedulePanel({ onClose }) {
                             role="dialog"
                             aria-modal="true"
                             aria-live="polite"
-                            class="w-full max-w-md rounded-lg border border-gray-700 bg-gray-900 p-4 text-gray-100 shadow-2xl"
+                            class="w-full max-w-md rounded-lg border border-vt-border-strong bg-vt-inset p-4 text-vt-text shadow-2xl"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div class="mb-2.5 flex items-center justify-between border-b border-gray-800 pb-2">
-                                <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                            <div class="mb-2.5 flex items-center justify-between border-b border-vt-border-soft pb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-vt-text-3">
                                     {t("schedule.sendResultsTitle")}
                                 </span>
                                 <button
@@ -554,7 +554,7 @@ export default function SchedulePanel({ onClose }) {
                                         setSendResults([]);
                                     }}
                                     aria-label={t("common.close")}
-                                    class="rounded p-1 text-gray-400 transition-colors hover:bg-gray-800 hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-600"
+                                    class="rounded p-1 text-vt-text-3 transition-colors hover:bg-vt-inset hover:text-vt-text-2 focus:outline-none focus:ring-2 focus:ring-vt-border-hover"
                                 >
                                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
@@ -566,12 +566,12 @@ export default function SchedulePanel({ onClose }) {
                                 <For each={sendResults()}>
                                     {(result) => (
                                         <li
-                                            class={`whitespace-pre-line break-words leading-relaxed ${result.accepted ? "text-emerald-400" : "text-red-400"
+                                            class={`whitespace-pre-line break-words leading-relaxed ${result.accepted ? "text-vt-success" : "text-vt-danger"
                                                 }`}
                                         >
                                             {result.recipient || t("schedule.unknownRecipient")}
                                             <Show when={result.channel}>
-                                                <span class="text-gray-500"> ({result.channel})</span>
+                                                <span class="text-vt-text-4"> ({result.channel})</span>
                                             </Show>
                                             {" — "}
                                             {result.accepted

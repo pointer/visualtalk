@@ -27,10 +27,10 @@ export function RaisedHandsBar(props) {
       <div
         role="status"
         aria-live="polite"
-        class="shrink-0 flex items-center gap-2.5 px-3 sm:px-4 py-2 bg-yellow-950/70 border-b border-yellow-600/40"
+        class="shrink-0 flex items-center gap-2.5 px-3 sm:px-4 py-2 bg-vt-warn-bg border-b border-yellow-600/40"
       >
         <span class="shrink-0 text-sm" aria-hidden="true">✋</span>
-        <span class="shrink-0 text-xs sm:text-sm font-semibold text-yellow-100">
+        <span class="shrink-0 text-xs sm:text-sm font-semibold text-vt-warn-text">
           {t("host.handsRaised", { count: props.hands.length })}
         </span>
 
@@ -39,13 +39,13 @@ export function RaisedHandsBar(props) {
         <div class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto">
           <For each={props.hands}>
             {(hand) => (
-              <span class="shrink-0 flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-lg bg-[#2a2a2a] border border-gray-700">
-                <span class="text-xs text-gray-200 max-w-[9rem] truncate">{hand.name}</span>
+              <span class="shrink-0 flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-lg bg-vt-inset border border-vt-border-strong">
+                <span class="text-xs text-vt-text-2 max-w-[9rem] truncate">{hand.name}</span>
                 <Show when={props.isOrganizer}>
                   <button
                     onClick={() => props.onLetSpeak(hand.identity)}
                     disabled={props.busy?.()}
-                    class="shrink-0 px-2 py-0.5 rounded-md bg-yellow-600/90 hover:bg-yellow-500 disabled:opacity-50 text-[11px] font-medium text-white transition whitespace-nowrap"
+                    class="shrink-0 px-2 py-0.5 rounded-md bg-yellow-600/90 hover:bg-yellow-500 disabled:opacity-50 text-[11px] font-medium text-vt-text transition whitespace-nowrap"
                   >
                     {t("host.letThemSpeak")}
                   </button>

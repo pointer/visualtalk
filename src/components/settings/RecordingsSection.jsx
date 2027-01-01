@@ -111,21 +111,21 @@ export function RecordingsSection() {
   };
 
   return (
-    <div class="w-full max-w-2xl bg-[#1c1c1c] rounded-2xl p-4 sm:p-6 shadow-xl border border-[#2a2a2a]">
+    <div class="w-full max-w-2xl bg-vt-surface-2 rounded-2xl p-4 sm:p-6 shadow-xl border border-vt-border">
       <h3 class="text-lg font-semibold mb-4">{t("settings.recordings.title")}</h3>
 
-      <div class="bg-[#1a1a1a] rounded-lg p-4 mb-4">
-        <label class="block text-sm font-medium text-gray-300 mb-2">
+      <div class="bg-vt-surface rounded-lg p-4 mb-4">
+        <label class="block text-sm font-medium text-vt-text-2 mb-2">
           {t("settings.recordings.folder")}
         </label>
-        <p class="font-mono text-xs text-gray-400 break-all bg-[#0f0f0f] rounded px-3 py-2 border border-[#2a2a2a]">
+        <p class="font-mono text-xs text-vt-text-3 break-all bg-vt-well rounded px-3 py-2 border border-vt-border">
           {recDir().path || "…"}
         </p>
         {/* defaultHint invites the user to relocate the folder, but the
             Change button below is desktop-only — so don't advertise an
             action this platform cannot perform. */}
         <Show when={recDir().is_default && !IS_MOBILE}>
-          <p class="mt-2 text-xs text-gray-500">{t("settings.recordings.defaultHint")}</p>
+          <p class="mt-2 text-xs text-vt-text-4">{t("settings.recordings.defaultHint")}</p>
         </Show>
         {/* Local recording needs MediaRecorder, which WKWebView does not
             implement, so no iOS build can write a recording yet. Say so
@@ -133,10 +133,10 @@ export function RecordingsSection() {
             (the Documents/Recordings default and the file-sharing plist
             keys are provisioned ahead of that feature — see lib.rs). */}
         <Show when={IS_MOBILE}>
-          <p class="mt-2 text-xs text-gray-500">{t("settings.recordings.mobileHint")}</p>
+          <p class="mt-2 text-xs text-vt-text-4">{t("settings.recordings.mobileHint")}</p>
         </Show>
         <Show when={recDir().path && !recDir().exists}>
-          <p class="mt-2 text-xs text-amber-400">{t("settings.recordings.missing")}</p>
+          <p class="mt-2 text-xs text-vt-warn">{t("settings.recordings.missing")}</p>
         </Show>
 
         <div class="mt-3 flex flex-wrap gap-2">
@@ -150,7 +150,7 @@ export function RecordingsSection() {
             <button
               onClick={chooseRecordingsDir}
               disabled={recBusy()}
-              class="px-3 py-2 text-sm bg-[#2a2a2a] hover:bg-[#333] border border-[#3a3a3a] rounded-lg transition disabled:opacity-50"
+              class="px-3 py-2 text-sm bg-vt-inset hover:bg-vt-inset-3 border border-vt-border-strong rounded-lg transition disabled:opacity-50"
             >
               {t("settings.recordings.change")}
             </button>
@@ -158,7 +158,7 @@ export function RecordingsSection() {
               <button
                 onClick={resetRecordingsDir}
                 disabled={recBusy()}
-                class="px-3 py-2 text-sm text-gray-400 hover:text-white bg-[#2a2a2a] hover:bg-[#333] border border-[#3a3a3a] rounded-lg transition disabled:opacity-50"
+                class="px-3 py-2 text-sm text-vt-text-3 hover:text-vt-text bg-vt-inset hover:bg-vt-inset-3 border border-vt-border-strong rounded-lg transition disabled:opacity-50"
               >
                 {t("settings.recordings.reset")}
               </button>
@@ -169,16 +169,16 @@ export function RecordingsSection() {
       {/* Existing recordings, newest first. Listed here because a file
           the user cannot find is indistinguishable from a recording
           that was never saved. */}
-      <div class="bg-[#1a1a1a] rounded-lg p-4">
+      <div class="bg-vt-surface rounded-lg p-4">
         <div class="flex items-center justify-between mb-3">
-          <label class="block text-sm font-medium text-gray-300">
+          <label class="block text-sm font-medium text-vt-text-2">
             {t("settings.recordings.files")}
           </label>
-          <span class="text-xs text-gray-500">{recFiles().length}</span>
+          <span class="text-xs text-vt-text-4">{recFiles().length}</span>
         </div>
 
         <Show when={recFiles().length === 0}>
-          <p class="text-sm text-gray-500 py-4 text-center">
+          <p class="text-sm text-vt-text-4 py-4 text-center">
             {t(IS_MOBILE ? "settings.recordings.noneMobile" : "settings.recordings.none")}
           </p>
         </Show>
@@ -186,10 +186,10 @@ export function RecordingsSection() {
         <div class="space-y-2">
           <For each={recFiles()}>
             {(file) => (
-              <div class="flex items-center gap-2 bg-[#0f0f0f] rounded px-3 py-2">
+              <div class="flex items-center gap-2 bg-vt-well rounded px-3 py-2">
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm text-gray-200 truncate">{file.name}</p>
-                  <p class="text-xs text-gray-500">
+                  <p class="text-sm text-vt-text-2 truncate">{file.name}</p>
+                  <p class="text-xs text-vt-text-4">
                     {formatBytes(file.size_bytes)}
                     <Show when={file.created}>
                       {" · "}
@@ -199,13 +199,13 @@ export function RecordingsSection() {
                 </div>
                 <button
                   onClick={() => revealRecording(file.path)}
-                  class="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition"
+                  class="shrink-0 text-xs text-vt-accent hover:text-vt-accent transition"
                 >
                   {t("settings.recordings.reveal")}
                 </button>
                 <button
                   onClick={() => deleteRecording(file.path)}
-                  class="shrink-0 text-xs text-red-400 hover:text-red-300 transition"
+                  class="shrink-0 text-xs text-vt-danger hover:text-vt-danger-text transition"
                 >
                   {t("settings.recordings.delete")}
                 </button>

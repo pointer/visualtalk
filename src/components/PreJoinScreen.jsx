@@ -81,21 +81,21 @@ export function PreJoinScreen(props) {
   });
 
   return (
-    <div class="flex flex-col h-full w-full bg-[#1a1a1a] overflow-hidden">
+    <div class="flex flex-col h-full w-full bg-vt-surface overflow-hidden">
       {/* Video Preview Area */}
       <div class="relative flex-1 w-full px-2 sm:px-4 py-2 overflow-hidden flex items-center justify-center" style="max-height: 65vh;">
 
         {/* Video Preview Container */}
         <div class="relative w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl max-w-3xl">
           <Show when={props.previewVideoEnabled()} fallback={
-            <div class="w-full h-full flex items-center justify-center bg-[#2a2a2a]">
+            <div class="w-full h-full flex items-center justify-center bg-vt-inset">
               <div class="flex flex-col items-center">
-                <div class="w-16 h-16 rounded-full bg-[#3a3a3a] flex items-center justify-center mb-2">
-                  <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-16 h-16 rounded-full bg-vt-inset-3 flex items-center justify-center mb-2">
+                  <svg class="w-8 h-8 text-vt-text-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
                 </div>
-                <span class="text-gray-400 text-sm">{t("preJoin.cameraOff")}</span>
+                <span class="text-vt-text-3 text-sm">{t("preJoin.cameraOff")}</span>
               </div>
             </div>
           }>
@@ -128,7 +128,7 @@ export function PreJoinScreen(props) {
               background panel closes as soon as a swatch is picked, so a
               message inside it would never be read. */}
           <Show when={blurError()}>
-            <div class="absolute top-3 left-3 z-30 rounded-lg bg-red-600/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg">
+            <div class="absolute top-3 left-3 z-30 rounded-lg bg-red-600/90 px-2.5 py-1 text-[11px] font-medium text-vt-text shadow-lg">
               {t("preJoin.backgroundUnavailable")}
             </div>
           </Show>
@@ -140,48 +140,48 @@ export function PreJoinScreen(props) {
             <button
               onClick={props.onTogglePreviewAudio}
               class={`flex flex-col items-center justify-center w-14 h-14 rounded-xl transition border-none bg-transparent !bg-transparent outline-none p-0 ${
-                props.previewAudioEnabled() ? "text-white" : "text-red-500"
+                props.previewAudioEnabled() ? "text-vt-text" : "text-vt-danger"
               }`}
             >
               <div class={`w-10 h-10 rounded-full flex items-center justify-center mb-0.5 shadow-md ${
                 props.previewAudioEnabled() ? 'bg-black/60 backdrop-blur-md' : 'bg-red-500'
               }`}>
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-vt-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                 </svg>
               </div>
-              <span class="text-[9px] font-semibold text-white drop-shadow-md">{t("preJoin.audio")}</span>
+              <span class="text-[9px] font-semibold text-vt-text drop-shadow-md">{t("preJoin.audio")}</span>
             </button>
 
             {/* Video Toggle */}
             <button
               onClick={props.onTogglePreviewVideo}
               class={`flex flex-col items-center justify-center w-14 h-14 rounded-xl transition border-none bg-transparent !bg-transparent outline-none p-0 ${
-                props.previewVideoEnabled() ? "text-white" : "text-red-500"
+                props.previewVideoEnabled() ? "text-vt-text" : "text-vt-danger"
               }`}
             >
               <div class={`w-10 h-10 rounded-full flex items-center justify-center mb-0.5 shadow-md ${
                 props.previewVideoEnabled() ? 'bg-black/60 backdrop-blur-md' : 'bg-red-500'
               }`}>
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-vt-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
               </div>
-              <span class="text-[9px] font-semibold text-white drop-shadow-md">{t("preJoin.video")}</span>
+              <span class="text-[9px] font-semibold text-vt-text drop-shadow-md">{t("preJoin.video")}</span>
             </button>
 
             <Show when={IS_PRO_EDITION}>
               {/* Background Button */}
               <button
                 onClick={props.onToggleBackgrounds}
-                class="flex flex-col items-center justify-center w-14 h-14 rounded-xl transition border-none bg-transparent !bg-transparent outline-none p-0 text-white"
+                class="flex flex-col items-center justify-center w-14 h-14 rounded-xl transition border-none bg-transparent !bg-transparent outline-none p-0 text-vt-text"
               >
                 <div class="w-10 h-10 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center mb-0.5 shadow-md">
-                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="w-5 h-5 text-vt-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <span class="text-[9px] font-semibold text-white drop-shadow-md">BG</span>
+                <span class="text-[9px] font-semibold text-vt-text drop-shadow-md">BG</span>
               </button>
             </Show>
 
@@ -191,14 +191,14 @@ export function PreJoinScreen(props) {
             {/* Background Panel */}
             <Show when={props.backgroundsOpen()}>
               <div class="absolute bottom-0 left-0 right-0 bg-black/80 backdrop-blur-md p-4 rounded-b-2xl">
-                <h3 class="text-sm font-semibold text-white mb-3">{t("preJoin.background")}</h3>
+                <h3 class="text-sm font-semibold text-vt-text mb-3">{t("preJoin.background")}</h3>
                 <div class="grid grid-cols-3 gap-3">
                   <button
                     onClick={() => props.onSelectBackground({ enabled: false, kind: { type: "none" } })}
                     class="flex flex-col items-center"
                   >
-                    <div class="aspect-video w-full rounded-lg bg-[#3a3a3a] flex items-center justify-center border-2 border-transparent hover:border-blue-500 transition">
-                      <span class="text-xs text-gray-300">{t("preJoin.none")}</span>
+                    <div class="aspect-video w-full rounded-lg bg-vt-inset-3 flex items-center justify-center border-2 border-transparent hover:border-blue-500 transition">
+                      <span class="text-xs text-vt-text-2">{t("preJoin.none")}</span>
                     </div>
                   </button>
                   <button
@@ -206,7 +206,7 @@ export function PreJoinScreen(props) {
                     class="flex flex-col items-center"
                   >
                     <div class="aspect-video w-full rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center border-2 border-transparent hover:border-blue-500 transition">
-                      <span class="text-xs text-white">{t("preJoin.blur")}</span>
+                      <span class="text-xs text-vt-text">{t("preJoin.blur")}</span>
                     </div>
                   </button>
                   <button
@@ -214,7 +214,7 @@ export function PreJoinScreen(props) {
                     class="flex flex-col items-center"
                   >
                     <div class="aspect-video w-full rounded-lg bg-blue-600 flex items-center justify-center border-2 border-transparent hover:border-blue-500 transition">
-                      <span class="text-xs text-white">{t("preJoin.blue")}</span>
+                      <span class="text-xs text-vt-text">{t("preJoin.blue")}</span>
                     </div>
                   </button>
                 </div>
@@ -231,7 +231,7 @@ export function PreJoinScreen(props) {
 
           {/* Microphone Select */}
           <div class="relative w-full">
-            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10 pointer-events-none">
+            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-vt-text-3 z-10 pointer-events-none">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
               </svg>
@@ -239,20 +239,20 @@ export function PreJoinScreen(props) {
             <select
               value={props.selectedMic()}
               onChange={(e) => props.onDeviceChange('audio', e.currentTarget.value)}
-              class="w-full bg-[#2a2a2a] text-white rounded-xl pl-10 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm border border-[#3a3a3a] outline-none appearance-none cursor-pointer"
+              class="w-full bg-vt-inset text-vt-text rounded-xl pl-10 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm border border-vt-border-strong outline-none appearance-none cursor-pointer"
             >
               <For each={props.devices().audio}>
                 {(device) => <option value={device.deviceId}>{device.label || device.deviceId}</option>}
               </For>
             </select>
-            <div class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none z-10">
+            <div class="absolute right-3 top-1/2 -translate-y-1/2 text-vt-text-3 pointer-events-none z-10">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
             </div>
           </div>
 
           {/* Camera Select */}
           <div class="relative w-full">
-            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10 pointer-events-none">
+            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-vt-text-3 z-10 pointer-events-none">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
@@ -260,13 +260,13 @@ export function PreJoinScreen(props) {
             <select
               value={props.selectedCam()}
               onChange={(e) => props.onDeviceChange('video', e.currentTarget.value)}
-              class="w-full bg-[#2a2a2a] text-white rounded-xl pl-10 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm border border-[#3a3a3a] outline-none appearance-none cursor-pointer"
+              class="w-full bg-vt-inset text-vt-text rounded-xl pl-10 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm border border-vt-border-strong outline-none appearance-none cursor-pointer"
             >
               <For each={props.devices().video}>
                 {(device) => <option value={device.deviceId}>{device.label || device.deviceId}</option>}
               </For>
             </select>
-            <div class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none z-10">
+            <div class="absolute right-3 top-1/2 -translate-y-1/2 text-vt-text-3 pointer-events-none z-10">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
             </div>
           </div>
@@ -281,15 +281,15 @@ export function PreJoinScreen(props) {
                   onChange={props.onToggleAlwaysShow}
                   class="peer sr-only"
                 />
-                <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded border border-gray-500 bg-transparent peer-checked:bg-blue-600 peer-checked:border-blue-600 transition flex items-center justify-center">
+                <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded border border-vt-border-hover bg-transparent peer-checked:bg-blue-600 peer-checked:border-blue-600 transition flex items-center justify-center">
                   <Show when={props.alwaysShowPreview()}>
-                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-vt-text" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                   </Show>
                 </div>
               </div>
-              <span class="text-xs sm:text-sm text-gray-300 group-hover:text-white transition">{t("preJoin.alwaysShowPreview")}</span>
+              <span class="text-xs sm:text-sm text-vt-text-2 group-hover:text-vt-text transition">{t("preJoin.alwaysShowPreview")}</span>
             </label>
 
             {/* Join Button */}

@@ -184,7 +184,7 @@ function VideoTile(props) {
         when={!isSelfShare()}
         fallback={
           <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-300 bg-slate-950">
-            <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+            <svg class="w-10 h-10 text-vt-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
             <span class="text-sm font-medium">{t("meeting.sharingScreen")}</span>
             <span class="text-xs text-slate-500">{t("meeting.presentingHint")}</span>
           </div>
@@ -243,14 +243,14 @@ function VideoTile(props) {
       </Show>
       {/* Frame-level diagnostic badge (track ended / no frames / stalled). */}
       <Show when={frameIssue()}>
-        <div class="absolute top-2 left-2 z-10 bg-red-950/90 border border-red-700/60 text-red-100 px-2 py-0.5 rounded-md text-[10px]">
+        <div class="absolute top-2 left-2 z-10 bg-vt-danger-bg border border-red-700/60 text-vt-danger-text px-2 py-0.5 rounded-md text-[10px]">
           ⚠ {frameIssue()}
         </div>
       </Show>
       <div class="vt-tile-chip absolute left-2 bg-slate-900/85 backdrop-blur-md px-2.5 py-0.5 rounded-md text-[11px] text-slate-200 flex items-center gap-1.5 shadow">
-        {isScreen() && <span class="text-blue-400 text-xs">🖥</span>}
+        {isScreen() && <span class="text-vt-accent text-xs">🖥</span>}
         <span>{props.participant.name}</span>
-        {props.participant.isMuted && <span class="text-red-400">🔇</span>}
+        {props.participant.isMuted && <span class="text-vt-danger">🔇</span>}
       </div>
     </div>
   );
@@ -294,7 +294,7 @@ export function VideoGrid(props) {
   });
 
   return (
-    <div class="vt-meeting-stage w-full h-full bg-[#0d0d0d] px-3 pt-3 pb-[var(--vt-bar-lift)] flex flex-col overflow-hidden relative">
+    <div class="vt-meeting-stage w-full h-full bg-vt-stage px-3 pt-3 pb-[var(--vt-bar-lift)] flex flex-col overflow-hidden relative">
       <Show
         when={featuredParticipant()}
         fallback={
@@ -361,23 +361,23 @@ export function VideoGrid(props) {
                   class="bg-black/75 hover:bg-black/90 backdrop-blur-md px-3 py-1.5 rounded-xl text-xs font-medium text-gray-200 hover:text-white transition border border-gray-700 shadow flex items-center space-x-1.5 cursor-pointer"
                   title="Change participant strip position"
                 >
-                  <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="w-3.5 h-3.5 text-vt-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
                   </svg>
                   <span class="capitalize">Layout: {stripPosition()}</span>
-                  <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="w-3 h-3 text-vt-text-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
 
                 {showLayoutMenu() && (
-                  <div class="absolute right-0 mt-1.5 w-44 bg-[#1e1e1e] rounded-xl shadow-2xl border border-gray-700 py-1.5 z-30 text-xs text-gray-200">
-                    <div class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-gray-400">
+                  <div class="absolute right-0 mt-1.5 w-44 bg-vt-surface-3 rounded-xl shadow-2xl border border-vt-border-strong py-1.5 z-30 text-xs text-vt-text-2">
+                    <div class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-vt-text-3">
                       Participants Position
                     </div>
                     <button
                       onClick={() => setPosition("right")}
-                      class={`w-full text-left px-3 py-2 hover:bg-[#2c2c2c] flex items-center justify-between transition ${stripPosition() === "right" ? "text-blue-400 font-semibold" : ""
+                      class={`w-full text-left px-3 py-2 hover:bg-vt-inset-hover flex items-center justify-between transition ${stripPosition() === "right" ? "text-vt-accent font-semibold" : ""
                         }`}
                     >
                       <span>Side (Right)</span>
@@ -385,7 +385,7 @@ export function VideoGrid(props) {
                     </button>
                     <button
                       onClick={() => setPosition("left")}
-                      class={`w-full text-left px-3 py-2 hover:bg-[#2c2c2c] flex items-center justify-between transition ${stripPosition() === "left" ? "text-blue-400 font-semibold" : ""
+                      class={`w-full text-left px-3 py-2 hover:bg-vt-inset-hover flex items-center justify-between transition ${stripPosition() === "left" ? "text-vt-accent font-semibold" : ""
                         }`}
                     >
                       <span>Side (Left)</span>
@@ -393,7 +393,7 @@ export function VideoGrid(props) {
                     </button>
                     <button
                       onClick={() => setPosition("top")}
-                      class={`w-full text-left px-3 py-2 hover:bg-[#2c2c2c] flex items-center justify-between transition ${stripPosition() === "top" ? "text-blue-400 font-semibold" : ""
+                      class={`w-full text-left px-3 py-2 hover:bg-vt-inset-hover flex items-center justify-between transition ${stripPosition() === "top" ? "text-vt-accent font-semibold" : ""
                         }`}
                     >
                       <span>Top Strip</span>
@@ -401,16 +401,16 @@ export function VideoGrid(props) {
                     </button>
                     <button
                       onClick={() => setPosition("bottom")}
-                      class={`w-full text-left px-3 py-2 hover:bg-[#2c2c2c] flex items-center justify-between transition ${stripPosition() === "bottom" ? "text-blue-400 font-semibold" : ""
+                      class={`w-full text-left px-3 py-2 hover:bg-vt-inset-hover flex items-center justify-between transition ${stripPosition() === "bottom" ? "text-vt-accent font-semibold" : ""
                         }`}
                     >
                       <span>Bottom Strip</span>
                       {stripPosition() === "bottom" && <span>✓</span>}
                     </button>
-                    <div class="h-[1px] bg-gray-700/60 my-1"></div>
+                    <div class="h-[1px] bg-vt-inset-3/60 my-1"></div>
                     <button
                       onClick={() => setPosition("hide")}
-                      class={`w-full text-left px-3 py-2 hover:bg-[#2c2c2c] flex items-center justify-between transition ${stripPosition() === "hide" ? "text-blue-400 font-semibold" : ""
+                      class={`w-full text-left px-3 py-2 hover:bg-vt-inset-hover flex items-center justify-between transition ${stripPosition() === "hide" ? "text-vt-accent font-semibold" : ""
                         }`}
                     >
                       <span>Hide Participants</span>

@@ -132,15 +132,15 @@ export function ParticipantsPanel(props) {
   );
 
   return (
-    <div class="flex flex-col w-80 h-full bg-[#1a1a1a] border-l border-[#2a2a2a] shrink-0 animate-in slide-in-from-right duration-200">
+    <div class="flex flex-col w-80 h-full bg-vt-surface border-l border-vt-border shrink-0 animate-in slide-in-from-right duration-200">
       {/* Header */}
-      <div class="px-4 py-3 border-b border-[#2a2a2a] flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-white">
-          {t("host.title")} <span class="text-gray-500 font-normal">({rows().length})</span>
+      <div class="px-4 py-3 border-b border-vt-border flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-vt-text">
+          {t("host.title")} <span class="text-vt-text-4 font-normal">({rows().length})</span>
         </h3>
         <button
           onClick={props.onClose}
-          class="text-gray-400 hover:text-white transition p-1 rounded hover:bg-[#2a2a2a]"
+          class="text-vt-text-3 hover:text-vt-text transition p-1 rounded hover:bg-vt-inset"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -151,14 +151,14 @@ export function ParticipantsPanel(props) {
       {/* Organizer-only bulk action. Guests get a read-only roster: knowing who is
           in the meeting is useful, administering it is not theirs. */}
       <Show when={props.isOrganizer}>
-        <div class="px-3 py-2 border-b border-[#2a2a2a] flex items-center gap-2">
-          <span class="flex-1 text-[10px] uppercase font-bold tracking-wider text-gray-500">
+        <div class="px-3 py-2 border-b border-vt-border flex items-center gap-2">
+          <span class="flex-1 text-[10px] uppercase font-bold tracking-wider text-vt-text-4">
             {t("host.organizerTools")}
           </span>
           <button
             onClick={props.onMuteAll}
             disabled={props.busy?.()}
-            class="px-2.5 py-1 rounded-lg bg-[#2a2a2a] hover:bg-[#3a3a3a] border border-gray-700 text-xs text-gray-200 transition disabled:opacity-50"
+            class="px-2.5 py-1 rounded-lg bg-vt-inset hover:bg-vt-inset-3 border border-vt-border-strong text-xs text-vt-text-2 transition disabled:opacity-50"
           >
             {t("host.muteAll")}
           </button>
@@ -168,7 +168,7 @@ export function ParticipantsPanel(props) {
       <Show when={props.error}>
         <div
           role="alert"
-          class="px-3 py-2 bg-red-950/60 border-b border-red-700/40 text-xs text-red-200 leading-snug"
+          class="px-3 py-2 bg-vt-danger-bg border-b border-red-700/40 text-xs text-vt-danger-text leading-snug"
         >
           {props.error}
         </div>
@@ -179,18 +179,18 @@ export function ParticipantsPanel(props) {
             in `rows()` (a hidden participant is invisible to the room) — the
             server roster is the only place they appear. */}
         <Show when={props.isOrganizer && waitingGuests().length > 0}>
-          <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-sky-400">
+          <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-vt-info-text">
             {t("host.waitingRoom")} ({waitingGuests().length})
           </div>
           <For each={waitingGuests()}>
             {(guest) => (
-              <div class="flex items-center gap-2 px-3 py-2 hover:bg-[#202020]">
+              <div class="flex items-center gap-2 px-3 py-2 hover:bg-vt-surface-hover">
                 <span class="shrink-0 text-sm" aria-hidden="true">🚪</span>
-                <span class="flex-1 min-w-0 text-sm text-gray-100 truncate">{guest.name}</span>
+                <span class="flex-1 min-w-0 text-sm text-vt-text truncate">{guest.name}</span>
                 <button
                   onClick={() => props.onAdmit?.(guest.identity)}
                   disabled={props.busy?.()}
-                  class="shrink-0 px-2 py-1 rounded-lg border border-sky-500/50 bg-sky-600/90 hover:bg-sky-500 text-[11px] font-medium text-white transition disabled:opacity-50"
+                  class="shrink-0 px-2 py-1 rounded-lg border border-sky-500/50 bg-sky-600/90 hover:bg-sky-500 text-[11px] font-medium text-vt-text transition disabled:opacity-50"
                 >
                   {t("host.admit")}
                 </button>
@@ -198,7 +198,7 @@ export function ParticipantsPanel(props) {
                   onClick={() => props.onRemove?.(guest.identity, guest.name)}
                   disabled={props.busy?.()}
                   title={t("host.remove")}
-                  class={`${action} bg-red-950/60 hover:bg-red-900/70 border-red-700/50 text-red-300`}
+                  class={`${action} bg-vt-danger-bg hover:bg-vt-danger-bg border-red-700/50 text-vt-danger-text`}
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -212,19 +212,19 @@ export function ParticipantsPanel(props) {
         {/* Raised hands: the queue the organizer actually came here for. FIFO, so
             whoever asked first is answered first. */}
         <Show when={handQueue().length > 0}>
-          <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-yellow-500">
+          <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-vt-warn">
             {t("host.raisedHands")} ({handQueue().length})
           </div>
           <For each={handQueue()}>
             {(hand) => (
-              <div class="flex items-center gap-2 px-3 py-2 hover:bg-[#202020]">
+              <div class="flex items-center gap-2 px-3 py-2 hover:bg-vt-surface-hover">
                 <span class="shrink-0 text-sm" aria-hidden="true">✋</span>
-                <span class="flex-1 min-w-0 text-sm text-gray-100 truncate">{hand.name}</span>
+                <span class="flex-1 min-w-0 text-sm text-vt-text truncate">{hand.name}</span>
                 <Show when={props.isOrganizer}>
                   <button
                     onClick={() => props.onLetSpeak?.(hand.identity)}
                     disabled={props.busy?.()}
-                    class="shrink-0 px-2 py-1 rounded-lg border border-yellow-500/50 bg-yellow-600/90 hover:bg-yellow-500 text-[11px] font-medium text-white transition disabled:opacity-50"
+                    class="shrink-0 px-2 py-1 rounded-lg border border-yellow-500/50 bg-yellow-600/90 hover:bg-yellow-500 text-[11px] font-medium text-vt-text transition disabled:opacity-50"
                   >
                     {t("host.letThemSpeak")}
                   </button>
@@ -234,24 +234,24 @@ export function ParticipantsPanel(props) {
           </For>
         </Show>
 
-        <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-gray-500">
+        <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold tracking-wider text-vt-text-4">
           {t("host.everyone")}
         </div>
 
         <For each={rows()}>
           {(row) => (
-            <div class="flex items-center gap-2 px-3 py-2 hover:bg-[#202020]">
+            <div class="flex items-center gap-2 px-3 py-2 hover:bg-vt-surface-hover">
               {/* Mic state: ours from the local track, everybody else's from the
                   server roster — the client list does not track remote mute. */}
               <span
-                class={`shrink-0 ${row.muted() ? "text-red-400" : "text-emerald-400"}`}
+                class={`shrink-0 ${row.muted() ? "text-vt-danger" : "text-vt-success"}`}
                 title={row.muted() ? t("host.muted") : t("host.unmuted")}
               >
                 <MicIcon class="w-4 h-4" muted={row.muted()} />
               </span>
 
               <div class="flex-1 min-w-0">
-                <div class="text-sm text-gray-100 flex items-center gap-1.5">
+                <div class="text-sm text-vt-text flex items-center gap-1.5">
                   <span class="truncate">{row.name}</span>
                   <Show when={row.handUp}>
                     <span class="shrink-0 text-xs" aria-hidden="true">✋</span>
@@ -259,17 +259,17 @@ export function ParticipantsPanel(props) {
                 </div>
                 <div class="flex items-center gap-1 mt-0.5">
                   <Show when={row.isSelf}>
-                    <span class={`${chip} bg-blue-600/20 text-blue-300 border-blue-500/30`}>
+                    <span class={`${chip} bg-blue-600/20 text-vt-accent border-blue-500/30`}>
                       {t("host.you")}
                     </span>
                     <Show when={props.isOrganizer}>
-                      <span class={`${chip} bg-emerald-600/20 text-emerald-300 border-emerald-500/30`}>
+                      <span class={`${chip} bg-emerald-600/20 text-vt-success-text border-emerald-500/30`}>
                         {t("host.organizer")}
                       </span>
                     </Show>
                   </Show>
                   <Show when={!row.isSelf && row.isGuest}>
-                    <span class={`${chip} bg-gray-700/40 text-gray-400 border-gray-600/40`}>
+                    <span class={`${chip} bg-vt-inset-3/40 text-vt-text-3 border-vt-border-hover/40`}>
                       {t("host.guest")}
                     </span>
                   </Show>
@@ -281,7 +281,7 @@ export function ParticipantsPanel(props) {
                   onClick={() => props.onToggleMute?.(row.identity, !row.muted())}
                   disabled={props.busy?.()}
                   title={row.muted() ? t("host.unmute") : t("host.mute")}
-                  class={`${action} bg-[#2a2a2a] hover:bg-[#3a3a3a] border-gray-700 text-gray-300`}
+                  class={`${action} bg-vt-inset hover:bg-vt-inset-3 border-vt-border-strong text-vt-text-2`}
                 >
                   <MicIcon class="w-3.5 h-3.5" muted={row.muted()} />
                 </button>
@@ -289,7 +289,7 @@ export function ParticipantsPanel(props) {
                   onClick={() => props.onRemove?.(row.identity, row.name)}
                   disabled={props.busy?.()}
                   title={t("host.remove")}
-                  class={`${action} bg-red-950/60 hover:bg-red-900/70 border-red-700/50 text-red-300`}
+                  class={`${action} bg-vt-danger-bg hover:bg-vt-danger-bg border-red-700/50 text-vt-danger-text`}
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -301,7 +301,7 @@ export function ParticipantsPanel(props) {
         </For>
 
         <Show when={rows().length === 0}>
-          <p class="px-3 py-4 text-xs text-gray-500">{t("host.noParticipants")}</p>
+          <p class="px-3 py-4 text-xs text-vt-text-4">{t("host.noParticipants")}</p>
         </Show>
       </div>
     </div>

@@ -138,9 +138,9 @@ export function Whiteboard(props) {
 
   return (
     <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-2 sm:p-6">
-      <div class="flex h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#2a2a2a] bg-[#141414] shadow-2xl">
-        <div class="flex items-center gap-2 border-b border-[#2a2a2a] px-3 py-2">
-          <h2 class="text-sm font-semibold text-white">{t("whiteboard.title")}</h2>
+      <div class="flex h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-vt-border bg-vt-surface-2 shadow-2xl">
+        <div class="flex items-center gap-2 border-b border-vt-border px-3 py-2">
+          <h2 class="text-sm font-semibold text-vt-text">{t("whiteboard.title")}</h2>
           <div class="ml-2 flex items-center gap-1.5" role="group" aria-label={t("whiteboard.colors")}>
             <For each={COLOR_PALETTE}>
               {(hex) => (
@@ -162,7 +162,7 @@ export function Whiteboard(props) {
             <button
               type="button"
               onClick={() => props.onClear()}
-              class="rounded-lg border border-gray-700 bg-[#2a2a2a] px-2.5 py-1 text-xs text-gray-200 transition hover:bg-[#3a3a3a]"
+              class="rounded-lg border border-vt-border-strong bg-vt-inset px-2.5 py-1 text-xs text-vt-text-2 transition hover:bg-vt-inset-3"
             >
               {t("whiteboard.clear")}
             </button>
@@ -170,7 +170,7 @@ export function Whiteboard(props) {
               type="button"
               onClick={() => props.onClose()}
               title={t("whiteboard.close")}
-              class="rounded-lg p-1.5 text-gray-400 transition hover:bg-[#2a2a2a] hover:text-white"
+              class="rounded-lg p-1.5 text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-text"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -187,7 +187,7 @@ export function Whiteboard(props) {
             onPointerUp={finishStroke}
             onPointerCancel={finishStroke}
           />
-          <p class="pointer-events-none absolute bottom-2 left-3 text-[11px] text-gray-500">
+          <p class="pointer-events-none absolute bottom-2 left-3 text-[11px] text-vt-text-4">
             {t("whiteboard.hint")}
           </p>
         </div>

@@ -13,12 +13,12 @@ export function Modal(props) {
 
   return (
     <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div class="bg-[#1c1c1c] w-full max-w-md rounded-2xl border border-gray-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div class="px-6 py-4 border-b border-gray-800 flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-white">{props.title}</h3>
+      <div class="bg-vt-surface-2 w-full max-w-md rounded-2xl border border-vt-border-soft shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+        <div class="px-6 py-4 border-b border-vt-border-soft flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-vt-text">{props.title}</h3>
           <button
             onClick={props.onClose}
-            class="text-gray-400 hover:text-white transition"
+            class="text-vt-text-3 hover:text-vt-text transition"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -28,10 +28,10 @@ export function Modal(props) {
         <div class="p-6">
           {props.children}
         </div>
-        <div class="px-6 py-4 bg-[#181818] border-t border-gray-800 flex justify-end space-x-3">
+        <div class="px-6 py-4 bg-vt-surface-2 border-t border-vt-border-soft flex justify-end space-x-3">
           <button
             onClick={props.onClose}
-            class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition"
+            class="px-4 py-2 text-sm font-medium text-vt-text-3 hover:text-vt-text transition"
           >
             {t("common.cancel")}
           </button>

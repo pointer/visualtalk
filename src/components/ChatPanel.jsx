@@ -644,13 +644,13 @@ export function ChatPanel(props) {
   };
 
   return (
-    <div class="flex flex-col w-80 h-full bg-[#1a1a1a] border-l border-[#2a2a2a] shrink-0 animate-in slide-in-from-right duration-200">
+    <div class="flex flex-col w-80 h-full bg-vt-surface border-l border-vt-border shrink-0 animate-in slide-in-from-right duration-200">
       {/* Header */}
-      <div class="px-4 py-3 border-b border-[#2a2a2a] flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-white">{t("chat.title")}</h3>
+      <div class="px-4 py-3 border-b border-vt-border flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-vt-text">{t("chat.title")}</h3>
         <button
           onClick={props.onClose}
-          class="text-gray-400 hover:text-white transition p-1 rounded hover:bg-[#2a2a2a]"
+          class="text-vt-text-3 hover:text-vt-text transition p-1 rounded hover:bg-vt-inset"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -661,45 +661,45 @@ export function ChatPanel(props) {
       {/* E2EE Banner — the info toggle opens the "what is encrypted" scope
           panel and the per-peer safety numbers (key-verification UX). */}
       <Show when={e2eeActive()}>
-        <div class="px-4 py-1.5 bg-emerald-900/30 border-b border-emerald-800/40 flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="px-4 py-1.5 bg-vt-success-bg border-b border-emerald-800/40 flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-vt-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          <span class="text-[10px] text-emerald-300 font-medium">{t("e2ee.bannerActive")}</span>
+          <span class="text-[10px] text-vt-success-text font-medium">{t("e2ee.bannerActive")}</span>
           <button
             onClick={() => setShowScope(!showScope())}
             title={t("e2ee.whatTitle")}
-            class="ml-auto p-0.5 rounded text-emerald-300 hover:text-white transition-colors"
+            class="ml-auto p-0.5 rounded text-vt-success-text hover:text-vt-text transition-colors"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </button>
         </div>
       </Show>
       <Show when={IS_E2EE_ENABLED && !e2eeActive()}>
-        <div class="px-4 py-1.5 bg-amber-900/20 border-b border-amber-800/30 flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="px-4 py-1.5 bg-vt-warn-bg border-b border-amber-800/30 flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-vt-warn" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
           </svg>
-          <span class="text-[10px] text-amber-300 font-medium">{t("chat.notEncrypted")}</span>
+          <span class="text-[10px] text-vt-warn font-medium">{t("chat.notEncrypted")}</span>
           <button
             onClick={() => setShowScope(!showScope())}
             title={t("e2ee.whatTitle")}
-            class="ml-auto p-0.5 rounded text-amber-300 hover:text-white transition-colors"
+            class="ml-auto p-0.5 rounded text-vt-warn hover:text-vt-text transition-colors"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </button>
         </div>
       </Show>
       <Show when={!IS_E2EE_ENABLED}>
-        <div class="px-4 py-1.5 bg-[#1d1d1d] border-b border-[#2a2a2a] flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="px-4 py-1.5 bg-vt-surface-2 border-b border-vt-border flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-vt-text-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          <span class="text-[10px] text-gray-400 font-medium">{t("e2ee.bannerCe")}</span>
+          <span class="text-[10px] text-vt-text-3 font-medium">{t("e2ee.bannerCe")}</span>
           <button
             onClick={() => setShowScope(!showScope())}
             title={t("e2ee.whatTitle")}
-            class="ml-auto p-0.5 rounded text-gray-400 hover:text-white transition-colors"
+            class="ml-auto p-0.5 rounded text-vt-text-3 hover:text-vt-text transition-colors"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </button>
@@ -708,10 +708,10 @@ export function ChatPanel(props) {
 
       {/* Scope & key-verification section */}
       <Show when={showScope()}>
-        <div class="px-4 py-3 bg-[#161616] border-b border-[#2a2a2a] space-y-3">
+        <div class="px-4 py-3 bg-vt-surface-2 border-b border-vt-border space-y-3">
           <div>
-            <p class="text-[11px] font-semibold text-gray-200 mb-1">{t("e2ee.whatTitle")}</p>
-            <ul class="space-y-1 text-[11px] text-gray-400 list-disc pl-4">
+            <p class="text-[11px] font-semibold text-vt-text-2 mb-1">{t("e2ee.whatTitle")}</p>
+            <ul class="space-y-1 text-[11px] text-vt-text-3 list-disc pl-4">
               <li>{e2eeActive() ? t("e2ee.whatChatE2ee") : t("e2ee.whatChatCe")}</li>
               <li>{t("e2ee.whatMedia")}</li>
               <li>{t("e2ee.whatControl")}</li>
@@ -719,11 +719,11 @@ export function ChatPanel(props) {
           </div>
           <Show when={e2eeActive()}>
             <div>
-              <p class="text-[11px] font-semibold text-gray-200 mb-1">{t("e2ee.safetyTitle")}</p>
-              <p class="text-[11px] text-gray-500 mb-2">{t("e2ee.safetyHint")}</p>
+              <p class="text-[11px] font-semibold text-vt-text-2 mb-1">{t("e2ee.safetyTitle")}</p>
+              <p class="text-[11px] text-vt-text-4 mb-2">{t("e2ee.safetyHint")}</p>
               <Show
                 when={peerIdentities().length > 0}
-                fallback={<p class="text-[11px] text-gray-500">{t("e2ee.noPeersYet")}</p>}
+                fallback={<p class="text-[11px] text-vt-text-4">{t("e2ee.noPeersYet")}</p>}
               >
                 <For each={peerIdentities()}>
                   {(identity) => (
@@ -741,11 +741,11 @@ export function ChatPanel(props) {
         </div>
       </Show>
       <Show when={aiSettings()?.enabled}>
-        <div class="px-4 py-1.5 bg-purple-900/20 border-b border-purple-800/30 flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="px-4 py-1.5 bg-vt-purple-bg border-b border-purple-800/30 flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-vt-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
           </svg>
-          <span class="text-[10px] text-purple-300 font-medium">{t("chat.ai.hint")}</span>
+          <span class="text-[10px] text-vt-purple-text font-medium">{t("chat.ai.hint")}</span>
         </div>
       </Show>
 
@@ -759,36 +759,36 @@ export function ChatPanel(props) {
                   msg.isLocal
                     ? "bg-blue-600/90"
                     : msg.kind === "ai" || msg.kind === "ai-error"
-                    ? "bg-purple-900/30 border border-purple-700/40"
-                    : "bg-[#2a2a2a]"
+                    ? "bg-vt-purple-bg border border-purple-700/40"
+                    : "bg-vt-inset"
                 }`}
               >
                 <div class="flex items-center gap-2 mb-1">
                   <Show when={msg.kind === "ai" || msg.kind === "ai-error"}>
-                    <svg class="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3 h-3 text-vt-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                     </svg>
                   </Show>
-                  <span class={`text-[10px] font-medium ${msg.kind === "ai" || msg.kind === "ai-error" ? "text-purple-300" : "text-gray-300"}`}>
+                  <span class={`text-[10px] font-medium ${msg.kind === "ai" || msg.kind === "ai-error" ? "text-vt-purple-text" : "text-vt-text-2"}`}>
                     {msg.senderName}
                   </span>
-                  <span class="text-[9px] text-gray-500">{formatTime(msg.timestamp)}</span>
+                  <span class="text-[9px] text-vt-text-4">{formatTime(msg.timestamp)}</span>
                 </div>
 
                 <Show when={msg.kind === "chat" || msg.kind === "ai-request"}>
-                  <p class="text-sm text-white whitespace-pre-wrap break-words">
+                  <p class="text-sm text-vt-text whitespace-pre-wrap break-words">
                     {msg.text}
                   </p>
                 </Show>
 
                 <Show when={msg.kind === "ai"}>
-                  <p class="text-sm text-white whitespace-pre-wrap break-words">
+                  <p class="text-sm text-vt-text whitespace-pre-wrap break-words">
                     {msg.text}
                   </p>
                   <Show when={!msg.shared}>
                     <button
                       onClick={() => shareAiMessage(msg)}
-                      class="mt-1.5 text-[10px] text-purple-400 hover:text-purple-300 transition flex items-center gap-1"
+                      class="mt-1.5 text-[10px] text-vt-purple hover:text-vt-purple-text transition flex items-center gap-1"
                     >
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -797,7 +797,7 @@ export function ChatPanel(props) {
                     </button>
                   </Show>
                   <Show when={msg.shared}>
-                    <span class="mt-1.5 text-[10px] text-gray-500 flex items-center gap-1">
+                    <span class="mt-1.5 text-[10px] text-vt-text-4 flex items-center gap-1">
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                       </svg>
@@ -807,12 +807,12 @@ export function ChatPanel(props) {
                 </Show>
 
                 <Show when={msg.kind === "ai-error"}>
-                  <p class="text-sm text-red-300 whitespace-pre-wrap break-words">
+                  <p class="text-sm text-vt-danger-text whitespace-pre-wrap break-words">
                     {msg.text}
                   </p>
                   <button
                     onClick={() => askAi(msg.question)}
-                    class="mt-1.5 text-[10px] text-purple-400 hover:text-purple-300 transition flex items-center gap-1"
+                    class="mt-1.5 text-[10px] text-vt-purple hover:text-vt-purple-text transition flex items-center gap-1"
                   >
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -829,30 +829,30 @@ export function ChatPanel(props) {
                   }
                 >
                   <div class="mt-1">
-                    <div class="flex items-center gap-1.5 text-xs text-gray-200">
-                      <svg class="w-3.5 h-3.5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="flex items-center gap-1.5 text-xs text-vt-text-2">
+                      <svg class="w-3.5 h-3.5 text-vt-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                       </svg>
                       <span class="truncate max-w-[140px]">{msg.fileName}</span>
-                      <span class="text-[9px] text-gray-400 shrink-0">{formatFileSize(msg.fileSize)}</span>
+                      <span class="text-[9px] text-vt-text-3 shrink-0">{formatFileSize(msg.fileSize)}</span>
                     </div>
 
                     {/* Progress bar for in-progress transfers */}
                     <Show when={msg.progress != null && msg.progress < 100}>
-                      <div class="w-full bg-gray-700 rounded-full h-1.5 mt-1.5">
+                      <div class="w-full bg-vt-inset-3 rounded-full h-1.5 mt-1.5">
                         <div
                           class="bg-blue-500 h-1.5 rounded-full transition-all duration-200"
                           style={{ width: `${msg.progress}%` }}
                         />
                       </div>
-                      <span class="text-[9px] text-gray-400 mt-0.5">{msg.progress}%</span>
+                      <span class="text-[9px] text-vt-text-3 mt-0.5">{msg.progress}%</span>
                     </Show>
 
                     {/* Completed file: show open button */}
                     <Show when={msg.status === "completed"}>
                       <button
                         onClick={() => msg.savedPath && openSavedFile(msg.savedPath)}
-                        class="mt-1.5 text-[10px] text-blue-400 hover:text-blue-300 transition flex items-center gap-1"
+                        class="mt-1.5 text-[10px] text-vt-accent hover:text-vt-accent transition flex items-center gap-1"
                       >
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -873,14 +873,14 @@ export function ChatPanel(props) {
                   <button
                     onClick={() => reportMessage(msg)}
                     disabled={!!msg.id && reported().includes(msg.id)}
-                    class="text-[10px] text-gray-500 hover:text-amber-400 disabled:text-gray-600 disabled:cursor-default transition"
+                    class="text-[10px] text-vt-text-4 hover:text-vt-warn disabled:text-vt-text-disabled disabled:cursor-default transition"
                     title={t("chat.report")}
                   >
                     {msg.id && reported().includes(msg.id) ? t("chat.reported") : t("chat.report")}
                   </button>
                   <button
                     onClick={() => blockSender(msg)}
-                    class="text-[10px] text-gray-500 hover:text-red-400 transition"
+                    class="text-[10px] text-vt-text-4 hover:text-vt-danger transition"
                     title={t("chat.block")}
                   >
                     {t("chat.block")}
@@ -892,12 +892,12 @@ export function ChatPanel(props) {
         </For>
         <Show when={aiThinking()}>
           <div class="flex flex-col items-start">
-            <div class="max-w-[92%] rounded-xl px-3 py-2 bg-purple-900/30 border border-purple-700/40">
+            <div class="max-w-[92%] rounded-xl px-3 py-2 bg-vt-purple-bg border border-purple-700/40">
               <div class="flex items-center gap-2">
-                <svg class="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3 h-3 text-vt-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                 </svg>
-                <span class="text-[10px] font-medium text-purple-300">{t("chat.ai.assistantName")}</span>
+                <span class="text-[10px] font-medium text-vt-purple-text">{t("chat.ai.assistantName")}</span>
                 <span class="flex items-center gap-1 ml-1">
                   <span class="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 0ms" />
                   <span class="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 150ms" />
@@ -908,18 +908,18 @@ export function ChatPanel(props) {
           </div>
         </Show>
         {visibleMessages().length === 0 && (
-          <div class="text-center text-gray-500 text-sm mt-10">{t("chat.noMessages")}</div>
+          <div class="text-center text-vt-text-4 text-sm mt-10">{t("chat.noMessages")}</div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
       {/* Input Area */}
-      <div class="px-3 py-3 border-t border-[#2a2a2a] bg-[#1c1c1c]">
+      <div class="px-3 py-3 border-t border-vt-border bg-vt-surface-2">
         <div class="flex items-end gap-2">
           <button
             onClick={handleFileSelect}
             disabled={isUploading()}
-            class="shrink-0 p-2 text-gray-400 hover:text-blue-400 disabled:text-gray-600 transition rounded-lg hover:bg-[#2a2a2a]"
+            class="shrink-0 p-2 text-vt-text-3 hover:text-vt-accent disabled:text-vt-text-disabled transition rounded-lg hover:bg-vt-inset"
             title={t("chat.sendFile")}
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -934,7 +934,7 @@ export function ChatPanel(props) {
             value={inputText()}
             onInput={(e) => setInputText(e.currentTarget.value)}
             onKeyDown={handleKeyDown}
-            class="flex-1 resize-none bg-[#2a2a2a] text-white rounded-xl px-3 py-2 text-sm leading-5 border border-[#3a3a3a] focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-gray-500 overflow-y-auto"
+            class="flex-1 resize-none bg-vt-inset text-vt-text rounded-xl px-3 py-2 text-sm leading-5 border border-vt-border-strong focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-vt-text-4 overflow-y-auto"
           />
           <button
             onClick={handleSend}
@@ -948,11 +948,11 @@ export function ChatPanel(props) {
         </div>
         <Show when={isUploading()}>
           <div class="mt-2">
-            <div class="flex items-center gap-2 text-[10px] text-gray-400">
+            <div class="flex items-center gap-2 text-[10px] text-vt-text-3">
               <span>{t("chat.uploading")}</span>
               <span>{uploadProgress()}%</span>
             </div>
-            <div class="w-full bg-gray-700 rounded-full h-1 mt-1">
+            <div class="w-full bg-vt-inset-3 rounded-full h-1 mt-1">
               <div
                 class="bg-blue-500 h-1 rounded-full transition-all duration-200"
                 style={{ width: `${uploadProgress()}%` }}
@@ -1008,18 +1008,18 @@ function SafetyRow(props) {
   };
 
   return (
-    <div class="mb-2 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-2">
+    <div class="mb-2 bg-vt-well border border-vt-border rounded-lg p-2">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] text-gray-300 truncate">{props.name}</span>
-        <span class="text-[10px] text-gray-500 font-mono truncate">{props.identity}</span>
+        <span class="text-[11px] text-vt-text-2 truncate">{props.name}</span>
+        <span class="text-[10px] text-vt-text-4 font-mono truncate">{props.identity}</span>
       </div>
-      <p class="font-mono text-[12px] text-emerald-300 tracking-wider my-1">
+      <p class="font-mono text-[12px] text-vt-success-text tracking-wider my-1">
         {number() || "…"}
       </p>
       <div class="flex items-center gap-2 flex-wrap">
         <button
           onClick={copy}
-          class="text-[10px] px-2 py-1 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-gray-200 transition-colors"
+          class="text-[10px] px-2 py-1 rounded bg-vt-inset hover:bg-vt-inset-3 text-vt-text-2 transition-colors"
         >
           {copied() ? t("common.copied") : t("common.copy")}
         </button>
@@ -1029,13 +1029,13 @@ function SafetyRow(props) {
           class={`text-[10px] px-2 py-1 rounded transition-colors disabled:opacity-50 ${
             state() === "ok"
               ? "bg-emerald-700 hover:bg-emerald-600 text-white"
-              : "bg-[#2a2a2a] hover:bg-[#3a3a3a] text-gray-200"
+              : "bg-vt-inset hover:bg-vt-inset-3 text-vt-text-2"
           }`}
         >
           {state() === "ok" ? t("e2ee.verified") : t("e2ee.markVerified")}
         </button>
         <Show when={state() === "changed"}>
-          <span class="text-[10px] text-red-400">{t("e2ee.verifiedChanged")}</span>
+          <span class="text-[10px] text-vt-danger">{t("e2ee.verifiedChanged")}</span>
         </Show>
       </div>
     </div>

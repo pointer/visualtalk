@@ -149,6 +149,7 @@ State lives in Solid signals/stores owned by `App.jsx` / `MainWindow.jsx` / `Mee
   e67a64d). `MeetingView` now exports both; keep it that way.
 - This is plain JSX: there is no `tsconfig.json` and no type-check step. Don't introduce TypeScript — the lone `components/Permissions.ts` predates this rule. Document non-obvious prop shapes with JSDoc comments.
 - Style with Tailwind v4 utilities (configured through `@tailwindcss/vite`; no `tailwind.config.js`). There is no CSS-modules setup — don't add one per component.
+- **Colours come from the theme tokens, never from literals.** The app follows the system light/dark appearance via `prefers-color-scheme` (`src/App.css`: light in `:root`, dark in the media query, both bridged to Tailwind by `@theme inline`). Use `bg-vt-surface`, `text-vt-text-3`, `border-vt-border` … — a hardcoded `bg-[#1a1a1a]` / `text-gray-400` ignores the theme. Deliberate exceptions: video tiles/chips/scrims stay dark (light text over video) and brand accents (`bg-blue-600`, `#0E71EB`). `src/lib/themeTokens.test.js` fails on a reintroduced literal or a token missing from one palette.
 - Wrap LiveKit SDK usage in `src/lib/` hooks; components should not import `livekit-client` directly.
 
 **Backend (Rust / Tauri)**

@@ -163,12 +163,12 @@ export default function JoinMeetingModal(props) {
         // z-[100] (same as Modal.jsx) so the dialog + footer stay above the
         // mobile bottom tab bar (z-50), which otherwise covers the buttons.
         <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-            <div class="bg-[#1c1c1c] w-full max-w-md rounded-2xl border border-[#2a2a2a] shadow-2xl overflow-hidden flex flex-col">
+            <div class="bg-vt-surface-2 w-full max-w-md rounded-2xl border border-vt-border shadow-2xl overflow-hidden flex flex-col">
 
                 {/* Header */}
-                <div class="flex justify-between items-center p-5 border-b border-[#2a2a2a]">
-                    <h2 class="text-xl font-bold text-white">{t("joinMeeting.title")}</h2>
-                    <button onClick={onClose} class="text-gray-400 hover:text-white transition-colors">
+                <div class="flex justify-between items-center p-5 border-b border-vt-border">
+                    <h2 class="text-xl font-bold text-vt-text">{t("joinMeeting.title")}</h2>
+                    <button onClick={onClose} class="text-vt-text-3 hover:text-vt-text transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
@@ -176,54 +176,54 @@ export default function JoinMeetingModal(props) {
                 {/* Body — one form: invite link, decoded room, display name */}
                 <div class="p-6 flex flex-col gap-4">
                     <div class="flex flex-col gap-2">
-                        <label class="text-sm text-gray-400 font-medium">{t("joinMeeting.pasteInvite")}</label>
+                        <label class="text-sm text-vt-text-3 font-medium">{t("joinMeeting.pasteInvite")}</label>
                         <textarea
                             value={inviteLink()}
                             onInput={(e) => handleLinkInput(e.currentTarget.value)}
-                            class="w-full h-20 bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-sm text-gray-200 font-mono outline-none focus:border-blue-500 transition-colors resize-none"
+                            class="w-full h-20 bg-vt-well border border-vt-border rounded-xl p-3 text-sm text-vt-text-2 font-mono outline-none focus:border-blue-500 transition-colors resize-none"
                             placeholder="visualtalk://join?room=..."
                             autofocus
                         />
                         <Show when={parsing()}>
-                            <p class="text-xs text-gray-500">{t("joinMeeting.validating")}</p>
+                            <p class="text-xs text-vt-text-4">{t("joinMeeting.validating")}</p>
                         </Show>
                         <Show when={linkError()}>
-                            <p class="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg">{linkError()}</p>
+                            <p class="text-xs text-vt-danger bg-red-500/10 p-2 rounded-lg">{linkError()}</p>
                         </Show>
                     </div>
 
                     {/* The decoded room, visible before anything connects. */}
                     <Show when={linkUpToDate()}>
-                        <div class="bg-[#0f0f0f] p-4 rounded-xl border border-[#2a2a2a] flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 uppercase tracking-wider font-semibold">{t("joinMeeting.room")}</span>
-                            <span class="text-white font-mono text-lg">{parsedData()?.room}</span>
+                        <div class="bg-vt-well p-4 rounded-xl border border-vt-border flex flex-col gap-1">
+                            <span class="text-xs text-vt-text-4 uppercase tracking-wider font-semibold">{t("joinMeeting.room")}</span>
+                            <span class="text-vt-text font-mono text-lg">{parsedData()?.room}</span>
                             <Show when={parsedData()?.issuer_url}>
-                                <span class="text-xs text-gray-500">{t("joinMeeting.sharedInviteNote")}</span>
+                                <span class="text-xs text-vt-text-4">{t("joinMeeting.sharedInviteNote")}</span>
                             </Show>
                         </div>
                     </Show>
 
                     <div class="flex flex-col gap-2">
-                        <label class="text-sm text-gray-400 font-medium">{t("joinMeeting.displayName")}</label>
+                        <label class="text-sm text-vt-text-3 font-medium">{t("joinMeeting.displayName")}</label>
                         <input
                             type="text"
                             value={guestName()}
                             onInput={(e) => { setGuestName(e.currentTarget.value); setError(''); }}
                             maxlength="80"
-                            class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-3 text-white outline-none focus:border-blue-500 transition-colors"
+                            class="bg-vt-well border border-vt-border rounded-xl p-3 text-vt-text outline-none focus:border-blue-500 transition-colors"
                             placeholder="e.g. Jane Doe"
                             onKeyDown={(e) => e.key === 'Enter' && handleFinalJoin()}
                         />
                     </div>
 
                     <Show when={error()}>
-                        <p class="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg">{error()}</p>
+                        <p class="text-xs text-vt-danger bg-red-500/10 p-2 rounded-lg">{error()}</p>
                     </Show>
                 </div>
 
                 {/* Footer */}
-                <div class="p-5 border-t border-[#2a2a2a] flex justify-end gap-3 bg-[#151515]">
-                    <button onClick={onClose} class="px-5 py-2.5 rounded-xl text-gray-300 hover:bg-[#2a2a2a] transition-colors font-medium">
+                <div class="p-5 border-t border-vt-border flex justify-end gap-3 bg-vt-surface-2">
+                    <button onClick={onClose} class="px-5 py-2.5 rounded-xl text-vt-text-2 hover:bg-vt-inset transition-colors font-medium">
                         {t("common.cancel")}
                     </button>
                     <button

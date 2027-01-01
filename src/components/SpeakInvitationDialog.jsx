@@ -26,26 +26,26 @@ export function SpeakInvitationDialog(props) {
       <div
         role="alertdialog"
         aria-live="assertive"
-        class="bg-[#2a2a2a] rounded-2xl shadow-2xl p-6 max-w-sm w-full border border-[#3a3a3a]"
+        class="bg-vt-inset rounded-2xl shadow-2xl p-6 max-w-sm w-full border border-vt-border-strong"
       >
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 shrink-0 rounded-full bg-yellow-600/20 border border-yellow-500/40 flex items-center justify-center text-lg">
             ✋
           </div>
-          <h3 class="text-lg font-semibold text-white">{t("host.speakInviteTitle")}</h3>
+          <h3 class="text-lg font-semibold text-vt-text">{t("host.speakInviteTitle")}</h3>
         </div>
 
-        <p class="text-sm text-gray-300 mt-4">
+        <p class="text-sm text-vt-text-2 mt-4">
           {props.by
             ? t("host.speakInviteMessageNamed", { name: props.by })
             : t("host.speakInviteMessage")}
         </p>
-        <p class="text-xs text-gray-500 mt-2">{t("host.speakInviteHint")}</p>
+        <p class="text-xs text-vt-text-4 mt-2">{t("host.speakInviteHint")}</p>
 
         <div class="flex justify-end space-x-3 mt-6">
           <button
             onClick={props.onDecline}
-            class="px-4 py-2 bg-[#3a3a3a] hover:bg-[#4a4a4a] rounded-xl text-sm text-white transition"
+            class="px-4 py-2 bg-vt-inset-3 hover:bg-vt-inset-4 rounded-xl text-sm text-vt-text transition"
           >
             {t("host.speakInviteDecline")}
           </button>

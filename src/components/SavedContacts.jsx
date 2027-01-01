@@ -418,18 +418,18 @@ export function SavedContacts(props) {
     return (
         <div class="space-y-3">
             <Show when={!manage()}>
-                <p class="text-xs text-gray-500">{t("contacts.pickHint")}</p>
+                <p class="text-xs text-vt-text-4">{t("contacts.pickHint")}</p>
             </Show>
 
             <Show
                 when={contacts().length > 0}
-                fallback={<p class="text-sm text-gray-500">{t("contacts.empty")}</p>}
+                fallback={<p class="text-sm text-vt-text-4">{t("contacts.empty")}</p>}
             >
                 <button
                     type="button"
                     onClick={() => setFolded(!isFolded())}
                     aria-expanded={!isFolded()}
-                    class="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left text-xs font-semibold uppercase tracking-wider text-gray-400 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                    class="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left text-xs font-semibold uppercase tracking-wider text-vt-text-3 transition hover:text-vt-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
                 >
                     <span aria-hidden="true">{isFolded() ? "▸" : "▾"}</span>
                     {t("contacts.listTitle", { count: rows().length })}
@@ -445,22 +445,22 @@ export function SavedContacts(props) {
                         onInput={(event) => setQuery(event.currentTarget.value)}
                         placeholder={t("contacts.search")}
                         aria-label={t("contacts.search")}
-                        class="min-w-0 flex-1 rounded-md border border-[#404040] bg-[#191919] px-3 py-1.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                        class="min-w-0 flex-1 rounded-md border border-vt-border-strong bg-vt-well px-3 py-1.5 text-sm text-vt-text placeholder-vt-text-4 focus:border-blue-500 focus:outline-none"
                     />
                     <Show when={selectedCount() > 0}>
-                        <span class="text-xs text-gray-400">
+                        <span class="text-xs text-vt-text-3">
                             {t("contacts.selectedCount", { count: selectedCount() })}
                         </span>
                         <button
                             type="button"
                             onClick={clearSelection}
-                            class="rounded-md px-2 py-1 text-xs font-medium text-gray-400 transition hover:bg-[#2a2a2a] hover:text-white"
+                            class="rounded-md px-2 py-1 text-xs font-medium text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-text"
                         >
                             {t("contacts.clearSelection")}
                         </button>
                     </Show>
                 </div>
-                <label class="mt-1.5 flex cursor-pointer items-center gap-2 px-3 text-xs font-medium text-gray-400">
+                <label class="mt-1.5 flex cursor-pointer items-center gap-2 px-3 text-xs font-medium text-vt-text-3">
                     <input
                         ref={selectAllBox}
                         type="checkbox"
@@ -474,7 +474,7 @@ export function SavedContacts(props) {
                 <ul class="mt-1.5 space-y-1.5">
                     <For each={visibleRows()}>
                         {(contact) => (
-                            <li class="flex items-center gap-2 rounded-md border border-[#2a2a2a] bg-[#191919] px-3 py-2 text-sm text-gray-200">
+                            <li class="flex items-center gap-2 rounded-md border border-vt-border bg-vt-well px-3 py-2 text-sm text-vt-text-2">
                                 <input
                                     type="checkbox"
                                     class="h-4 w-4 shrink-0 accent-blue-600 disabled:opacity-40"
@@ -494,7 +494,7 @@ export function SavedContacts(props) {
                                     <span class="font-medium">
                                         {contact.name || addressFor(contact) || contact.email || contact.phone}
                                     </span>
-                                    <span class="ml-2 text-xs text-gray-500">
+                                    <span class="ml-2 text-xs text-vt-text-4">
                                         {addressFor(contact) || missingLabel()}
                                         <Show when={manage()}>
                                             {" · "}{contact.email || "—"}{" · "}{contact.phone || "—"}
@@ -502,7 +502,7 @@ export function SavedContacts(props) {
                                     </span>
                                 </span>
                                 <Show when={!contact.saved}>
-                                    <span class="shrink-0 rounded bg-[#2a2a2a] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-gray-400">
+                                    <span class="shrink-0 rounded bg-vt-inset px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-vt-text-3">
                                         {t("contacts.notSaved")}
                                     </span>
                                     <button
@@ -510,7 +510,7 @@ export function SavedContacts(props) {
                                         onClick={() => saveAdhoc(contact)}
                                         aria-label={t("contacts.saveToContacts")}
                                         title={t("contacts.saveToContacts")}
-                                        class="shrink-0 rounded px-2 py-1 text-xs text-gray-400 transition hover:bg-[#2a2a2a] hover:text-white"
+                                        class="shrink-0 rounded px-2 py-1 text-xs text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-text"
                                     >
                                         ★
                                     </button>
@@ -518,7 +518,7 @@ export function SavedContacts(props) {
                                         type="button"
                                         onClick={() => removeAdhoc(contact.id)}
                                         aria-label={t("contacts.delete")}
-                                        class="shrink-0 rounded px-2 py-1 text-xs text-gray-400 transition hover:bg-[#2a2a2a] hover:text-red-400"
+                                        class="shrink-0 rounded px-2 py-1 text-xs text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-danger"
                                     >
                                         ✕
                                     </button>
@@ -527,14 +527,14 @@ export function SavedContacts(props) {
                                     <button
                                         type="button"
                                         onClick={() => startEdit(contact)}
-                                        class="shrink-0 rounded px-2 py-1 text-xs text-gray-400 transition hover:bg-[#2a2a2a] hover:text-white"
+                                        class="shrink-0 rounded px-2 py-1 text-xs text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-text"
                                     >
                                         {t("contacts.edit")}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => remove(contact.id)}
-                                        class="shrink-0 rounded px-2 py-1 text-xs text-gray-400 transition hover:bg-[#2a2a2a] hover:text-red-400"
+                                        class="shrink-0 rounded px-2 py-1 text-xs text-vt-text-3 transition hover:bg-vt-inset hover:text-vt-danger"
                                     >
                                         {t("contacts.delete")}
                                     </button>
@@ -544,7 +544,7 @@ export function SavedContacts(props) {
                     </For>
                 </ul>
                 <Show when={visibleRows().length === 0}>
-                    <p role="status" class="px-3 py-2 text-sm text-gray-500">
+                    <p role="status" class="px-3 py-2 text-sm text-vt-text-4">
                         {t("contacts.noMatches", { query: query().trim() })}
                     </p>
                 </Show>
@@ -555,7 +555,7 @@ export function SavedContacts(props) {
                 <button
                     type="button"
                     onClick={openAdd}
-                    class="rounded-md border border-[#404040] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#292929]"
+                    class="rounded-md border border-vt-border-strong px-3 py-1.5 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover"
                 >
                     {t("contacts.add")}
                 </button>
@@ -563,22 +563,22 @@ export function SavedContacts(props) {
                     <button
                         type="button"
                         onClick={handleChooseContacts}
-                        class="rounded-md border border-[#404040] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#292929]"
+                        class="rounded-md border border-vt-border-strong px-3 py-1.5 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover"
                     >
                         {t("schedule.chooseContacts")}
                     </button>
                 </Show>
                 <Show when={error()}>
-                    <p role="alert" class="text-xs text-amber-300">{error()}</p>
+                    <p role="alert" class="text-xs text-vt-warn">{error()}</p>
                 </Show>
                 <Show when={undoContact()}>
-                    <span class="flex items-center gap-2 text-xs text-gray-400">
+                    <span class="flex items-center gap-2 text-xs text-vt-text-3">
                         {t("contacts.deleted")}
                         <button
                             type="button"
                             onClick={undoRemove}
                             disabled={busy()}
-                            class="rounded-md border border-[#404040] px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#292929] disabled:opacity-50"
+                            class="rounded-md border border-vt-border-strong px-2.5 py-1 text-xs font-medium text-vt-text transition hover:bg-vt-inset-hover disabled:opacity-50"
                         >
                             {t("contacts.undo")}
                         </button>
@@ -596,18 +596,18 @@ export function SavedContacts(props) {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="contact-dialog-title"
-                        class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-gray-800 bg-[#1c1c1c] shadow-2xl"
+                        class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-vt-border-soft bg-vt-surface-2 shadow-2xl"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <div class="flex shrink-0 items-center justify-between border-b border-gray-800 px-6 py-4">
-                            <h3 id="contact-dialog-title" class="text-lg font-semibold text-white">
+                        <div class="flex shrink-0 items-center justify-between border-b border-vt-border-soft px-6 py-4">
+                            <h3 id="contact-dialog-title" class="text-lg font-semibold text-vt-text">
                                 {dialog().mode === "edit" ? t("contacts.editTitle") : t("contacts.add")}
                             </h3>
                             <button
                                 type="button"
                                 aria-label={t("common.close")}
                                 onClick={closeDialog}
-                                class="shrink-0 text-gray-400 transition hover:text-white"
+                                class="shrink-0 text-vt-text-3 transition hover:text-vt-text"
                             >
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -627,14 +627,14 @@ export function SavedContacts(props) {
                                 <FloatingField id="contact-dialog-email" label={t("contacts.email")} type="email" value={draft().email} onInput={field("email")} />
                                 <FloatingField id="contact-dialog-phone" label={t("contacts.phone")} type="tel" value={draft().phone} onInput={field("phone")} />
                                 <Show when={dialogError()}>
-                                    <p role="alert" class="text-xs text-amber-300">{dialogError()}</p>
+                                    <p role="alert" class="text-xs text-vt-warn">{dialogError()}</p>
                                 </Show>
                             </div>
-                            <div class="flex shrink-0 items-center justify-end gap-2 border-t border-gray-800 bg-[#181818] px-6 py-4">
+                            <div class="flex shrink-0 items-center justify-end gap-2 border-t border-vt-border-soft bg-vt-surface-2 px-6 py-4">
                                 <button
                                     type="button"
                                     onClick={closeDialog}
-                                    class="px-4 py-2 text-sm font-medium text-gray-400 transition hover:text-white"
+                                    class="px-4 py-2 text-sm font-medium text-vt-text-3 transition hover:text-vt-text"
                                 >
                                     {t("common.cancel")}
                                 </button>
@@ -656,8 +656,8 @@ export function SavedContacts(props) {
             </Show>
 
             <Show when={manage()}>
-                <div class="flex flex-wrap items-center gap-3 border-t border-[#2a2a2a] pt-3">
-                    <label class="cursor-pointer rounded-md border border-[#404040] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#292929]">
+                <div class="flex flex-wrap items-center gap-3 border-t border-vt-border pt-3">
+                    <label class="cursor-pointer rounded-md border border-vt-border-strong px-3 py-1.5 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover">
                         {t("contacts.import")}
                         <input
                             type="file"
@@ -673,7 +673,7 @@ export function SavedContacts(props) {
                         type="button"
                         onClick={exportCsv}
                         disabled={contacts().length === 0}
-                        class="rounded-md border border-[#404040] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#292929] disabled:opacity-40 disabled:hover:bg-transparent"
+                        class="rounded-md border border-vt-border-strong px-3 py-1.5 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover disabled:opacity-40 disabled:hover:bg-transparent"
                     >
                         {t("contacts.export")}
                     </button>
@@ -681,7 +681,7 @@ export function SavedContacts(props) {
                         <button
                             type="button"
                             onClick={requestDeleteSelected}
-                            class="rounded-md border border-red-500/50 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-500/10"
+                            class="rounded-md border border-red-500/50 px-3 py-1.5 text-sm font-medium text-vt-danger-text transition hover:bg-red-500/10"
                         >
                             {t("contacts.deleteSelected", { count: selectedCount() })}
                         </button>
@@ -690,19 +690,19 @@ export function SavedContacts(props) {
                         <button
                             type="button"
                             onClick={requestDeleteAll}
-                            class="rounded-md px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-500/10 hover:text-red-200"
+                            class="rounded-md px-3 py-1.5 text-sm font-medium text-vt-danger-text transition hover:bg-red-500/10 hover:text-vt-danger-text"
                         >
                             {t("contacts.deleteAll")}
                         </button>
                     </Show>
                 </div>
                 <Show when={exported()}>
-                    <p role="status" class="text-xs text-gray-400">
+                    <p role="status" class="text-xs text-vt-text-3">
                         {t("contacts.exported", { path: exported() })}
                     </p>
                 </Show>
                 <Show when={report()}>
-                    <p role="status" class="text-xs text-gray-400">
+                    <p role="status" class="text-xs text-vt-text-3">
                         {t("contacts.importSummary", {
                             added: report().added,
                             duplicates: report().duplicates,
@@ -711,7 +711,7 @@ export function SavedContacts(props) {
                     </p>
                 </Show>
                 <Show when={report()?.invalid?.length > 0}>
-                    <ul class="max-h-24 space-y-0.5 overflow-y-auto text-xs text-amber-300">
+                    <ul class="max-h-24 space-y-0.5 overflow-y-auto text-xs text-vt-warn">
                         <For each={report().invalid}>
                             {(line) => <li>{line}</li>}
                         </For>
@@ -733,12 +733,12 @@ export function SavedContacts(props) {
                     onClose={() => setPending(null)}
                     onConfirm={confirmDelete}
                 >
-                    <p class="text-sm text-gray-300">
+                    <p class="text-sm text-vt-text-2">
                         {pending().kind === "all"
                             ? t("contacts.deleteAllMessage", { count: pending().count })
                             : t("contacts.deleteSelectedMessage", { count: pending().count })}
                     </p>
-                    <p class="mt-3 text-xs text-gray-500">{t("contacts.deleteHint")}</p>
+                    <p class="mt-3 text-xs text-vt-text-4">{t("contacts.deleteHint")}</p>
                 </Modal>
             </Show>
         </div>

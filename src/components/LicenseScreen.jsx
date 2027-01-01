@@ -66,8 +66,8 @@ export function LicenseScreen(props) {
 
   const editionLabel = IS_PRO ? "Pro Edition (E2EE)" : "Community Edition";
   const badgeClass = IS_PRO
-    ? "bg-emerald-600/20 text-emerald-400 border-emerald-600/30"
-    : "bg-blue-600/20 text-blue-400 border-blue-600/30";
+    ? "bg-emerald-600/20 text-vt-success border-emerald-600/30"
+    : "bg-blue-600/20 text-vt-accent border-blue-600/30";
 
   const docs = [
     { key: "eula", label: IS_PRO ? "Pro EULA" : "EULA" },
@@ -109,8 +109,8 @@ export function LicenseScreen(props) {
             class={
               "px-3 py-1.5 text-xs font-medium rounded-lg border transition-all " +
               (activeDoc() === doc.key
-                ? "bg-blue-600/20 text-blue-400 border-blue-600/40"
-                : "bg-[#1a1a1a] text-gray-400 border-[#2a2a2a] hover:border-gray-600")
+                ? "bg-blue-600/20 text-vt-accent border-blue-600/40"
+                : "bg-vt-surface text-vt-text-3 border-vt-border hover:border-vt-border-hover")
             }
           >
             {doc.label}
@@ -118,13 +118,13 @@ export function LicenseScreen(props) {
         ))}
       </div>
 
-      <div class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-4 max-h-[50vh] overflow-y-auto">
-        <pre class="text-xs text-gray-300 whitespace-pre-wrap font-sans leading-relaxed">
+      <div class="bg-vt-well border border-vt-border rounded-lg p-4 max-h-[50vh] overflow-y-auto">
+        <pre class="text-xs text-vt-text-2 whitespace-pre-wrap font-sans leading-relaxed">
           {currentText()}
         </pre>
       </div>
 
-      <div class="flex items-center justify-between text-[10px] text-gray-500 pt-2 border-t border-[#2a2a2a]">
+      <div class="flex items-center justify-between text-[10px] text-vt-text-4 pt-2 border-t border-vt-border">
         <span>{"\u00A9 2026 Miradata \u00B7 Published by Miradata, France."}</span>
         <span>v{props.version || "3.3.42"}</span>
       </div>

@@ -152,9 +152,9 @@ export function HomeTab(props) {
   return (
     <>
       {/* Top Bar */}
-      <header class="flex items-center justify-end px-6 py-2 border-b border-gray-800/40 shrink-0 bg-[#111111]">
+      <header class="flex items-center justify-end px-6 py-2 border-b border-vt-border-soft/40 shrink-0 bg-vt-bg">
         <div class="flex items-center space-x-4">
-          <button class="text-gray-400 hover:text-white transition">
+          <button class="text-vt-text-3 hover:text-vt-text transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z" />
             </svg>
@@ -167,10 +167,10 @@ export function HomeTab(props) {
 
       {/* Clock & Date */}
       <div class="flex flex-col items-center justify-center my-3">
-        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-0.5">
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-vt-text mb-0.5">
           {getFormattedTime(currentTime())}
         </h1>
-        <p class="text-xs font-medium text-gray-400">
+        <p class="text-xs font-medium text-vt-text-3">
           {getFormattedDate(currentTime())}
         </p>
       </div>
@@ -194,11 +194,11 @@ export function HomeTab(props) {
             class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0"
           >
             <div class="w-13 h-13 sm:w-16 sm:h-16 bg-[#0E71EB] rounded-[20px] sm:rounded-[22px] flex items-center justify-center mb-1.5 shadow-md group-hover:scale-105 group-hover:-translate-y-1.5 transition-transform duration-200 ease-out">
-              <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-6 h-6 sm:w-7 sm:h-7 text-vt-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
             </div>
-            <span class="text-[10px] sm:text-[11px] font-medium text-gray-300 text-center truncate w-full">{t("common.join")}</span>
+            <span class="text-[10px] sm:text-[11px] font-medium text-vt-text-2 text-center truncate w-full">{t("common.join")}</span>
           </button>
 
           {/* 3. Schedule */}
@@ -207,9 +207,9 @@ export function HomeTab(props) {
             class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0"
           >
             <div class="w-13 h-13 sm:w-16 sm:h-16 bg-[#0E71EB] rounded-[20px] sm:rounded-[22px] flex items-center justify-center mb-1.5 shadow-md group-hover:scale-105 group-hover:-translate-y-1.5 transition-transform duration-200 ease-out">
-              <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+              <svg class="w-6 h-6 sm:w-7 sm:h-7 text-vt-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </div>
-            <span class="text-[10px] sm:text-[11px] font-medium text-gray-300 text-center truncate w-full">{t("mainWindow.schedule")}</span>
+            <span class="text-[10px] sm:text-[11px] font-medium text-vt-text-2 text-center truncate w-full">{t("mainWindow.schedule")}</span>
           </button>
 
           {/* 4. My Notes */}
@@ -218,9 +218,9 @@ export function HomeTab(props) {
             class="flex flex-col items-center w-full !bg-transparent group border-none outline-none shadow-none p-0"
           >
             <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-[20px] sm:rounded-[22px] flex items-center justify-center mb-1.5 shadow-md group-hover:scale-105 group-hover:-translate-y-1.5 transition-transform duration-200 ease-out bg-[#0E71EB]">
-              <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+              <svg class="w-6 h-6 sm:w-7 sm:h-7 text-vt-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
             </div>
-            <span class="text-[10px] sm:text-[11px] font-medium text-gray-300 text-center truncate w-full">{t("sidebar.notes")}</span>
+            <span class="text-[10px] sm:text-[11px] font-medium text-vt-text-2 text-center truncate w-full">{t("sidebar.notes")}</span>
           </button>
 
         </div>

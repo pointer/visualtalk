@@ -14,17 +14,19 @@ export function FloatingField(props) {
     const floated = () => focused() || (props.value ?? "") !== "";
 
     const controlClasses =
-        "w-full rounded-lg border-b border-[#2a2a2a] bg-[#111] px-3 pt-5 pb-2 text-white " +
-        "outline-none placeholder:text-transparent [color-scheme:dark] " +
+        "w-full rounded-lg border-b border-vt-border bg-vt-bg px-3 pt-5 pb-2 text-vt-text " +
+        // `light dark` (not `dark`): native pickers/scrollbars follow the same
+        // system theme the tokens do.
+        "outline-none placeholder:text-transparent [color-scheme:light_dark] " +
         "focus:border-blue-500 " +
         (props.class ?? "");
 
     const labelClasses = () =>
-        "pointer-events-none absolute left-0 top-0 ml-1 bg-[#111] px-1 " +
+        "pointer-events-none absolute left-0 top-0 ml-1 bg-vt-bg px-1 " +
         "transition-all duration-100 ease-linear " +
         (floated()
-            ? "-translate-y-3 text-sm text-gray-200"
-            : "translate-y-3 text-base text-gray-500");
+            ? "-translate-y-3 text-sm text-vt-text-2"
+            : "translate-y-3 text-base text-vt-text-4");
 
     const handleInput = (event) => props.onInput?.(event.currentTarget.value);
 

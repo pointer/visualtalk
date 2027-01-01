@@ -79,25 +79,25 @@ export function InviteQrDialog(props) {
       }}
     >
       <div
-        class="bg-[#1c1c1c] w-full max-w-sm rounded-2xl border border-gray-800 shadow-2xl overflow-hidden flex flex-col"
+        class="bg-vt-surface-2 w-full max-w-sm rounded-2xl border border-vt-border-soft shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div class="px-5 py-3 border-b border-gray-800 flex items-center justify-between gap-3">
-          <h3 class="text-base font-semibold text-white">{t("qr.title")}</h3>
-          <button onClick={props.onClose} class="text-gray-400 hover:text-white transition">
+        <div class="px-5 py-3 border-b border-vt-border-soft flex items-center justify-between gap-3">
+          <h3 class="text-base font-semibold text-vt-text">{t("qr.title")}</h3>
+          <button onClick={props.onClose} class="text-vt-text-3 hover:text-vt-text transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
         <div class="p-5 flex flex-col items-center gap-3">
           <Show when={loading()}>
-            <div class="h-56 flex items-center justify-center text-sm text-gray-400">
+            <div class="h-56 flex items-center justify-center text-sm text-vt-text-3">
               {t("joinMeeting.validating")}
             </div>
           </Show>
 
           <Show when={error()}>
-            <p class="text-xs text-red-400 bg-red-500/10 p-2 rounded-lg w-full">{error()}</p>
+            <p class="text-xs text-vt-danger bg-red-500/10 p-2 rounded-lg w-full">{error()}</p>
           </Show>
 
           <Show when={qr()}>
@@ -108,25 +108,25 @@ export function InviteQrDialog(props) {
               height="256"
               class="w-56 h-56 rounded-lg bg-white p-1 [image-rendering:pixelated]"
             />
-            <p class="text-xs text-gray-400 text-center">
+            <p class="text-xs text-vt-text-3 text-center">
               {t("qr.hint", { minutes: Math.round(qr().expires_in_seconds / 60) })}
             </p>
             <Show when={qr().shared_link}>
-              <p class="text-xs text-gray-500 text-center">{t("qr.shared")}</p>
+              <p class="text-xs text-vt-text-4 text-center">{t("qr.shared")}</p>
             </Show>
             <Show when={qr().local_network_only}>
-              <p class="text-xs text-amber-300 bg-amber-500/10 p-2 rounded-lg text-center">
+              <p class="text-xs text-vt-warn bg-amber-500/10 p-2 rounded-lg text-center">
                 {t("invite.localOnly")}
               </p>
             </Show>
           </Show>
         </div>
 
-        <div class="px-5 py-3 bg-[#181818] border-t border-gray-800 flex justify-end gap-2">
+        <div class="px-5 py-3 bg-vt-surface-2 border-t border-vt-border-soft flex justify-end gap-2">
           <button
             onClick={copyLink}
             disabled={!qr()}
-            class="px-3 py-1.5 text-xs font-semibold rounded-md border border-gray-700 text-gray-200 hover:bg-[#2c2c2c] disabled:opacity-50 transition"
+            class="px-3 py-1.5 text-xs font-semibold rounded-md border border-vt-border-strong text-vt-text-2 hover:bg-vt-inset-hover disabled:opacity-50 transition"
           >
             {copied() ? t("common.copied") : t("qr.copyLink")}
           </button>

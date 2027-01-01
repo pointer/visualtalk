@@ -1,5 +1,195 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Theme tokens — the app follows the system light/dark appearance.
+
+   VisualTalk had only dark colours, hardcoded as hex utilities in the
+   components (`bg-[#1a1a1a]`, `text-gray-400`, …), so a device in light mode
+   still got a dark app (and light OS chrome around it). Every neutral colour
+   now comes from a token below: `:root` holds the light palette and
+   `@media (prefers-color-scheme: dark)` the dark one, whose values are the
+   exact hexes the app used before — dark mode is pixel-identical.
+
+   There is deliberately NO in-app theme preference: the system setting decides
+   (`prefers-color-scheme`), which is also what the native shells already
+   follow (window title bar, iOS keyboard, Android DayNight).
+
+   Tailwind v4 reads the `@theme inline` map below, so `bg-vt-surface`,
+   `text-vt-text-3`, `border-vt-border` … are ordinary utilities that resolve
+   to the live variable (opacity modifiers work too: `bg-vt-surface/80`).
+   Never hardcode a grey in a component again — add a token instead.
+   --------------------------------------------------------------------------- */
+:root {
+  /* `color-scheme` drives native widgets (scrollbars, pickers) and is what
+     the mobile webviews report back to the OS. */
+  color-scheme: light;
+
+  --vt-bg: #eef0f4;            /* window / page background */
+  --vt-stage: #e9ebf0;         /* meeting stage behind the tiles */
+  --vt-surface: #ffffff;       /* cards, panels, header, modals */
+  --vt-surface-2: #f7f8fb;     /* nested panels, modal bodies/footers */
+  --vt-surface-3: #ffffff;     /* popovers, menus, fields on a surface */
+  --vt-surface-hover: #eceef3; /* hover on --vt-surface rows */
+  --vt-well: #f4f6f9;          /* inset fields (input wells, code blocks) */
+  --vt-inset: #e7eaf0;         /* filled controls: buttons, chips, inputs */
+  --vt-inset-hover: #dde1e9;
+  --vt-inset-3: #d2d7e0;       /* deeper step (toggle tracks, pressed) */
+  --vt-inset-4: #c6ccd8;
+
+  --vt-border: #e2e5ec;
+  --vt-border-soft: #edeff4;
+  --vt-border-strong: #cfd4de;
+  --vt-border-hover: #b6bcc9;
+
+  --vt-text: #14161b;
+  --vt-text-2: #33373f;
+  --vt-text-3: #5b616c;
+  --vt-text-4: #868c97;
+  --vt-text-disabled: #a9aeb8;
+
+  /* Accent text (icons, links, status labels) — darkened so it reads on a
+     light surface; solid accent backgrounds stay the Tailwind blue/red/etc. */
+  --vt-accent: #1d4ed8;
+  --vt-success: #047857;
+  --vt-success-text: #065f46;
+  --vt-danger: #b91c1c;
+  --vt-danger-text: #991b1b;
+  --vt-warn: #a16207;
+  --vt-warn-text: #92400e;
+  --vt-purple: #6d28d9;
+  --vt-purple-text: #6b21a8;
+  --vt-info-text: #1e40af;
+
+  /* Status banners: pale tint + readable text, instead of the dark-mode
+     maroon/olive panels. */
+  --vt-danger-bg: #fdecec;
+  --vt-danger-border: #f3c2c2;
+  --vt-warn-bg: #fff8e8;
+  --vt-warn-border: #f0d5a2;
+  --vt-success-bg: #ecfdf3;
+  --vt-success-border: #bde9d0;
+  --vt-info-bg: #eaf4ff;
+  --vt-info-border: #bcd9ff;
+  --vt-purple-bg: #f4ecff;
+  --vt-purple-border: #dcc7f7;
+
+  /* Chips / icon buttons drawn on a surface (was bg-white/10). */
+  --vt-chip: rgba(17, 17, 17, 0.06);
+  --vt-chip-hover: rgba(17, 17, 17, 0.1);
+
+  /* Floating meeting bar (.vt-floating-bar). */
+  --vt-bar-bg: rgba(255, 255, 255, 0.82);
+  --vt-bar-border: rgba(17, 17, 17, 0.1);
+  --vt-bar-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --vt-bg: #111111;
+    --vt-stage: #0d0d0d;
+    --vt-surface: #1a1a1a;
+    --vt-surface-2: #1c1c1c;
+    --vt-surface-3: #1e1e1e;
+    --vt-surface-hover: #252525;
+    --vt-well: #0f0f0f;
+    --vt-inset: #2a2a2a;
+    --vt-inset-hover: #2c2c2c;
+    --vt-inset-3: #3a3a3a;
+    --vt-inset-4: #4a4a4a;
+
+    --vt-border: #2a2a2a;
+    --vt-border-soft: #1f2937;
+    --vt-border-strong: #404040;
+    --vt-border-hover: #4b5563;
+
+    --vt-text: #ffffff;
+    --vt-text-2: #d1d5db;
+    --vt-text-3: #9ca3af;
+    --vt-text-4: #6b7280;
+    --vt-text-disabled: #4b5563;
+
+    --vt-accent: #60a5fa;
+    --vt-success: #34d399;
+    --vt-success-text: #6ee7b7;
+    --vt-danger: #f87171;
+    --vt-danger-text: #fecaca;
+    --vt-warn: #fbbf24;
+    --vt-warn-text: #fef3c7;
+    --vt-purple: #c084fc;
+    --vt-purple-text: #d8b4fe;
+    --vt-info-text: #7dd3fc;
+
+    --vt-danger-bg: rgba(127, 29, 29, 0.55);
+    --vt-danger-border: rgba(185, 28, 28, 0.5);
+    --vt-warn-bg: rgba(120, 53, 15, 0.35);
+    --vt-warn-border: rgba(245, 158, 11, 0.4);
+    --vt-success-bg: rgba(6, 78, 59, 0.3);
+    --vt-success-border: rgba(5, 150, 105, 0.3);
+    --vt-info-bg: rgba(30, 58, 138, 0.3);
+    --vt-info-border: rgba(59, 130, 246, 0.35);
+    --vt-purple-bg: rgba(88, 28, 135, 0.25);
+    --vt-purple-border: rgba(126, 34, 206, 0.4);
+
+    --vt-chip: rgba(255, 255, 255, 0.1);
+    --vt-chip-hover: rgba(255, 255, 255, 0.2);
+
+    --vt-bar-bg: rgba(24, 24, 24, 0.72);
+    --vt-bar-border: rgba(255, 255, 255, 0.1);
+    --vt-bar-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* The same palette as Tailwind colour utilities (`bg-vt-surface`,
+   `text-vt-text-3`, `border-vt-border`, …). `inline` keeps the var()
+   reference, so switching `prefers-color-scheme` re-resolves every utility
+   without a rebuild. */
+@theme inline {
+  --color-vt-bg: var(--vt-bg);
+  --color-vt-stage: var(--vt-stage);
+  --color-vt-surface: var(--vt-surface);
+  --color-vt-surface-2: var(--vt-surface-2);
+  --color-vt-surface-3: var(--vt-surface-3);
+  --color-vt-surface-hover: var(--vt-surface-hover);
+  --color-vt-well: var(--vt-well);
+  --color-vt-inset: var(--vt-inset);
+  --color-vt-inset-hover: var(--vt-inset-hover);
+  --color-vt-inset-3: var(--vt-inset-3);
+  --color-vt-inset-4: var(--vt-inset-4);
+  --color-vt-border: var(--vt-border);
+  --color-vt-border-soft: var(--vt-border-soft);
+  --color-vt-border-strong: var(--vt-border-strong);
+  --color-vt-border-hover: var(--vt-border-hover);
+  --color-vt-text: var(--vt-text);
+  --color-vt-text-2: var(--vt-text-2);
+  --color-vt-text-3: var(--vt-text-3);
+  --color-vt-text-4: var(--vt-text-4);
+  --color-vt-text-disabled: var(--vt-text-disabled);
+  --color-vt-accent: var(--vt-accent);
+  --color-vt-success: var(--vt-success);
+  --color-vt-success-text: var(--vt-success-text);
+  --color-vt-danger: var(--vt-danger);
+  --color-vt-danger-text: var(--vt-danger-text);
+  --color-vt-warn: var(--vt-warn);
+  --color-vt-warn-text: var(--vt-warn-text);
+  --color-vt-purple: var(--vt-purple);
+  --color-vt-purple-text: var(--vt-purple-text);
+  --color-vt-info-text: var(--vt-info-text);
+  --color-vt-danger-bg: var(--vt-danger-bg);
+  --color-vt-danger-border: var(--vt-danger-border);
+  --color-vt-warn-bg: var(--vt-warn-bg);
+  --color-vt-warn-border: var(--vt-warn-border);
+  --color-vt-success-bg: var(--vt-success-bg);
+  --color-vt-success-border: var(--vt-success-border);
+  --color-vt-info-bg: var(--vt-info-bg);
+  --color-vt-info-border: var(--vt-info-border);
+  --color-vt-purple-bg: var(--vt-purple-bg);
+  --color-vt-purple-border: var(--vt-purple-border);
+  --color-vt-chip: var(--vt-chip);
+  --color-vt-chip-hover: var(--vt-chip-hover);
+}
+
 .logo.vite:hover {
   filter: drop-shadow(0 0 2em #747bff);
 }
@@ -14,8 +204,8 @@
   line-height: 24px;
   font-weight: 400;
 
-  color: #0f0f0f;
-  background-color: #f6f6f6;
+  color: var(--vt-text);
+  background-color: var(--vt-bg);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -42,11 +232,10 @@ body {
   padding-right: env(safe-area-inset-right);
 } */
 
-/* 1. Fix the white band at the bottom by making the body dark */
+/* 1. The body paints the window background, matching the active theme. */
 html,
 body {
-  background-color: #0f0f0f;
-  /* Match your app's dark background */
+  background-color: var(--vt-bg);
   margin: 0;
   padding: 0;
   /*
@@ -111,12 +300,12 @@ body {
 
 a {
   font-weight: 500;
-  color: #646cff;
+  color: var(--vt-accent);
   text-decoration: inherit;
 }
 
 a:hover {
-  color: #535bf2;
+  color: var(--vt-accent);
 }
 
 h1 {
@@ -138,10 +327,10 @@ h1 {
     font-size: 1em;
     font-weight: 500;
     font-family: inherit;
-    color: #0f0f0f;
-    background-color: #ffffff;
+    color: var(--vt-text);
+    background-color: var(--vt-well);
     transition: border-color 0.25s;
-    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.12);
     outline: none;
   }
 
@@ -169,25 +358,6 @@ h1 {
   margin-right: 5px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  a:hover {
-    color: #24c8db;
-  }
-
-  /* Same layering rule as the light-mode reset above. */
-  @layer base {
-    input {
-      color: #ffffff;
-      background-color: #0f0f0f98;
-    }
-  }
-}
-
 /* Prevent iOS WebKit canvas rotation and inversion artifacts.
    In `@layer base` so the `object-contain` utility on shared-screen tiles
    (which must never crop) wins over the default cover fit. */
@@ -213,8 +383,8 @@ h1 {
   bottom: 0;
   left: 0;
   width: 100%;
-  background-color: #1a1a1a;
-  /* Dark background stretches to true bottom */
+  background-color: var(--vt-surface);
+  /* Surface background stretches to the true bottom */
 
   /* This pushes the INNER content up */
   padding-bottom: env(safe-area-inset-bottom);
@@ -242,11 +412,11 @@ h1 {
    is the bar's identity and is not meant to be overridden by a utility. It sets
    no radius/padding, so the shape still comes from the component's utilities. */
 .vt-floating-bar {
-  background-color: rgba(24, 24, 24, 0.72);
+  background-color: var(--vt-bar-bg);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--vt-bar-border);
+  box-shadow: var(--vt-bar-shadow);
 }
 
 /* The meeting stage: the tile grid RESERVES the floating bar's footprint

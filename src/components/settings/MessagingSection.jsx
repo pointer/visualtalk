@@ -74,17 +74,17 @@ export function MessagingSection() {
     <div class="space-y-6">
       <div>
         <h3 class="text-lg font-semibold mb-3 md:mb-4">{t("settings.messaging.title")}</h3>
-        <p class="text-sm text-gray-400 mb-4">{t("settings.messaging.description")}</p>
+        <p class="text-sm text-vt-text-3 mb-4">{t("settings.messaging.description")}</p>
 
         <form onSubmit={saveSettings} class="space-y-5">
-          <section class="bg-[#1a1a1a] rounded-lg p-5 space-y-4">
+          <section class="bg-vt-surface rounded-lg p-5 space-y-4">
             <div>
               <h4 class="font-medium">{t("settings.messaging.smtpTitle")}</h4>
-              <p class="text-xs text-gray-500 mt-1">{t("settings.messaging.smtpHint")}</p>
+              <p class="text-xs text-vt-text-4 mt-1">{t("settings.messaging.smtpHint")}</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.smtpHost")}
                 <input
                   type="text"
@@ -92,10 +92,10 @@ export function MessagingSection() {
                   value={settings().smtp_host}
                   onInput={(event) => updateSetting("smtp_host", event.currentTarget.value)}
                   placeholder="smtp.example.com"
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.smtpPort")}
                 <input
                   type="number"
@@ -103,50 +103,50 @@ export function MessagingSection() {
                   max="65535"
                   value={settings().smtp_port}
                   onInput={(event) => updateSetting("smtp_port", Number(event.currentTarget.value))}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.smtpSecurity")}
                 <select
                   value={settings().smtp_security}
                   onChange={(event) => updateSetting("smtp_security", event.currentTarget.value)}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 >
                   <option value="startTls">{t("settings.messaging.startTls")}</option>
                   <option value="tls">{t("settings.messaging.implicitTls")}</option>
                 </select>
               </label>
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.smtpUsername")}
                 <input
                   type="text"
                   autoComplete="username"
                   value={settings().smtp_username}
                   onInput={(event) => updateSetting("smtp_username", event.currentTarget.value)}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.senderName")}
                 <input
                   type="text"
                   value={settings().smtp_from_name}
                   onInput={(event) => updateSetting("smtp_from_name", event.currentTarget.value)}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.senderEmail")}
                 <input
                   type="email"
                   autoComplete="email"
                   value={settings().smtp_from_email}
                   onInput={(event) => updateSetting("smtp_from_email", event.currentTarget.value)}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
-              <label class="flex flex-col gap-1 text-sm text-gray-400 sm:col-span-2">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3 sm:col-span-2">
                 {t("settings.messaging.smtpPassword")}
                 <input
                   type="password"
@@ -161,10 +161,10 @@ export function MessagingSection() {
                     if (value) setClearSmtpPassword(false);
                   }}
                   placeholder={smtpPasswordConfigured() ? t("settings.messaging.secretSaved") : ""}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 text-vt-text outline-none focus:border-blue-500"
                 />
                 <Show when={smtpPasswordConfigured()}>
-                  <span class="flex items-center gap-2 text-xs text-gray-500">
+                  <span class="flex items-center gap-2 text-xs text-vt-text-4">
                     <input
                       type="checkbox"
                       checked={clearSmtpPassword()}
@@ -178,20 +178,20 @@ export function MessagingSection() {
               {/* Where the mistake actually happens: Gmail (and Microsoft 365)
                   refuse the account password, so the fix belongs next to the
                   field rather than only in the delivery error. */}
-              <p class="text-xs text-gray-500 sm:col-span-2">
+              <p class="text-xs text-vt-text-4 sm:col-span-2">
                 {t("settings.messaging.appPasswordHint")}
               </p>
             </div>
           </section>
 
           <Show when={IS_MOBILE}>
-            <section class="bg-[#1a1a1a] rounded-lg p-5 space-y-4">
+            <section class="bg-vt-surface rounded-lg p-5 space-y-4">
               <div>
                 <h4 class="font-medium">{t("settings.messaging.smsTitle")}</h4>
-                <p class="text-xs text-gray-500 mt-1">{t("settings.messaging.smsHint")}</p>
+                <p class="text-xs text-vt-text-4 mt-1">{t("settings.messaging.smsHint")}</p>
               </div>
 
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.twilioAccountSid")}
                 <input
                   type="text"
@@ -199,11 +199,11 @@ export function MessagingSection() {
                   value={settings().twilio_account_sid}
                   onInput={(event) => updateSetting("twilio_account_sid", event.currentTarget.value)}
                   placeholder="AC..."
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 font-mono text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 font-mono text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
 
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.twilioFromPhone")}
                 <input
                   type="tel"
@@ -212,11 +212,11 @@ export function MessagingSection() {
                   value={settings().twilio_from_phone}
                   onInput={(event) => updateSetting("twilio_from_phone", event.currentTarget.value)}
                   placeholder="+14155550100"
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 font-mono text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 font-mono text-vt-text outline-none focus:border-blue-500"
                 />
               </label>
 
-              <label class="flex flex-col gap-1 text-sm text-gray-400">
+              <label class="flex flex-col gap-1 text-sm text-vt-text-3">
                 {t("settings.messaging.twilioAuthToken")}
                 <input
                   type="password"
@@ -228,10 +228,10 @@ export function MessagingSection() {
                     if (value) setClearTwilioAuthToken(false);
                   }}
                   placeholder={twilioAuthTokenConfigured() ? t("settings.messaging.secretSaved") : ""}
-                  class="bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 font-mono text-white outline-none focus:border-blue-500"
+                  class="bg-vt-well border border-vt-border rounded-lg p-3 font-mono text-vt-text outline-none focus:border-blue-500"
                 />
                 <Show when={twilioAuthTokenConfigured()}>
-                  <span class="flex items-center gap-2 text-xs text-gray-500">
+                  <span class="flex items-center gap-2 text-xs text-vt-text-4">
                     <input
                       type="checkbox"
                       checked={clearTwilioAuthToken()}
@@ -246,7 +246,7 @@ export function MessagingSection() {
           </Show>
 
           <Show when={status()}>
-            <p role="status" class={`text-sm ${status().startsWith("❌") ? "text-red-400" : "text-green-400"}`}>
+            <p role="status" class={`text-sm ${status().startsWith("❌") ? "text-vt-danger" : "text-vt-success"}`}>
               {status()}
             </p>
           </Show>

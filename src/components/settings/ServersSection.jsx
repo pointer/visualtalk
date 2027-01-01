@@ -273,36 +273,36 @@ export function ServersSection() {
   };
 
   const field =
-    "bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-3 outline-none focus:border-blue-500 transition-colors";
+    "bg-vt-well border border-vt-border rounded-lg p-3 outline-none focus:border-blue-500 transition-colors";
   const actionButton =
-    "rounded-md border border-[#404040] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-50";
+    "rounded-md border border-vt-border-strong px-3 py-1.5 text-xs font-medium text-vt-text transition hover:bg-vt-inset-hover disabled:cursor-not-allowed disabled:opacity-50";
   // `ml-auto` pins Delete to the right end of the action row, away from
   // Add Server and Edit.
   const deleteButton =
-    "ml-auto rounded-md border border-red-900/50 px-3 py-1.5 text-xs font-medium text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50";
+    "ml-auto rounded-md border border-vt-danger-border px-3 py-1.5 text-xs font-medium text-vt-danger transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
-    <div class="w-full max-w-2xl bg-[#1c1c1c] rounded-2xl p-4 sm:p-6 shadow-xl border border-[#2a2a2a]">
+    <div class="w-full max-w-2xl bg-vt-surface-2 rounded-2xl p-4 sm:p-6 shadow-xl border border-vt-border">
       <h2 class="text-2xl font-bold mb-2 text-center">{t("settings.servers.title")}</h2>
-      <p class="text-xs text-gray-500 text-center mb-6">{t("settings.servers.intro")}</p>
+      <p class="text-xs text-vt-text-4 text-center mb-6">{t("settings.servers.intro")}</p>
 
       {/* Selected server — the same native <select> the Audio & Video pickers
           use, so choosing a server looks like choosing a microphone. Choosing
           one makes it the default; Edit and Delete act on it. */}
-      <div class="bg-[#1a1a1a] rounded-lg p-4 mb-3">
-        <label for="default-meeting-server" class="block text-sm font-medium text-gray-300 mb-2">
+      <div class="bg-vt-surface rounded-lg p-4 mb-3">
+        <label for="default-meeting-server" class="block text-sm font-medium text-vt-text-2 mb-2">
           ⏚ {t("settings.servers.picker")}
         </label>
         <Show
           when={servers().length > 0}
-          fallback={<p class="text-gray-500">{t("settings.servers.none")}</p>}
+          fallback={<p class="text-vt-text-4">{t("settings.servers.none")}</p>}
         >
           <select
             id="default-meeting-server"
             value={book()?.default_server_id || ""}
             onChange={(e) => makeDefault(e.currentTarget.value)}
             disabled={busy()}
-            class="w-full bg-[#2a2a2a] text-white px-4 py-2 rounded border border-gray-700 hover:border-gray-600 focus:outline-none focus:border-blue-600 transition"
+            class="w-full bg-vt-inset text-vt-text px-4 py-2 rounded border border-vt-border-strong hover:border-vt-border-hover focus:outline-none focus:border-blue-600 transition"
           >
             <For each={servers()}>
               {(server) => <option value={server.id}>{server.name}</option>}
@@ -346,18 +346,18 @@ export function ServersSection() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="server-dialog-title"
-            class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-gray-800 bg-[#1c1c1c] shadow-2xl"
+            class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-vt-border-soft bg-vt-surface-2 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div class="flex shrink-0 items-center justify-between border-b border-gray-800 px-6 py-4">
-              <h3 id="server-dialog-title" class="text-lg font-semibold text-white">
+            <div class="flex shrink-0 items-center justify-between border-b border-vt-border-soft px-6 py-4">
+              <h3 id="server-dialog-title" class="text-lg font-semibold text-vt-text">
                 {draft().id ? t("settings.servers.editTitle") : t("settings.servers.addTitle")}
               </h3>
               <button
                 type="button"
                 aria-label={t("common.close")}
                 onClick={closeDraft}
-                class="shrink-0 text-gray-400 transition hover:text-white"
+                class="shrink-0 text-vt-text-3 transition hover:text-vt-text"
               >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -368,7 +368,7 @@ export function ServersSection() {
             <form onSubmit={saveServer} onPaste={onDialogPaste} class="flex min-h-0 flex-1 flex-col">
               <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.servers.name")}</label>
+                  <label class="text-sm text-vt-text-3">{t("settings.servers.name")}</label>
                   <input
                     type="text"
                     autofocus
@@ -380,7 +380,7 @@ export function ServersSection() {
                 </div>
 
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.livekitUrl")}</label>
+                  <label class="text-sm text-vt-text-3">{t("settings.livekitUrl")}</label>
                   <input
                     type="url"
                     value={draft().url}
@@ -392,7 +392,7 @@ export function ServersSection() {
                 </div>
 
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.apiKey")}</label>
+                  <label class="text-sm text-vt-text-3">{t("settings.apiKey")}</label>
                   <input
                     type="text"
                     value={draft().api_key}
@@ -404,7 +404,7 @@ export function ServersSection() {
                 </div>
 
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.apiSecret")}</label>
+                  <label class="text-sm text-vt-text-3">{t("settings.apiSecret")}</label>
                   <input
                     type="password"
                     value={draft().api_secret}
@@ -418,12 +418,12 @@ export function ServersSection() {
                     required={!draft().api_secret_configured}
                   />
                   <Show when={draft().api_secret_configured}>
-                    <p class="text-xs text-gray-500">{t("settings.apiSecretStoredHint")}</p>
+                    <p class="text-xs text-vt-text-4">{t("settings.apiSecretStoredHint")}</p>
                   </Show>
                 </div>
 
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm text-gray-400">{t("settings.tokenIssuerUrl")}</label>
+                  <label class="text-sm text-vt-text-3">{t("settings.tokenIssuerUrl")}</label>
                   <input
                     type="url"
                     value={draft().token_issuer_url}
@@ -431,11 +431,11 @@ export function ServersSection() {
                     class={`${field} font-mono text-sm`}
                     placeholder="https://meetings.example.com/v1/token"
                   />
-                  <p class="text-xs text-gray-500">{t("settings.tokenIssuerHint")}</p>
+                  <p class="text-xs text-vt-text-4">{t("settings.tokenIssuerHint")}</p>
                 </div>
 
                 <Show when={pastedFromClipboard()}>
-                  <p role="status" class="text-xs text-gray-400">
+                  <p role="status" class="text-xs text-vt-text-3">
                     {t("settings.servers.pastedFromClipboard")}
                   </p>
                 </Show>
@@ -443,25 +443,25 @@ export function ServersSection() {
                 <Show when={testResult()}>
                   <p
                     role="status"
-                    class={`text-xs ${testResult().ok ? "text-emerald-400" : "text-red-400"}`}
+                    class={`text-xs ${testResult().ok ? "text-vt-success" : "text-vt-danger"}`}
                   >
                     {testResult().message}
                   </p>
                 </Show>
 
                 <Show when={draftError()}>
-                  <p role="alert" class="text-xs text-red-400">
+                  <p role="alert" class="text-xs text-vt-danger">
                     {draftError()}
                   </p>
                 </Show>
               </div>
 
-              <div class="flex shrink-0 items-center justify-between gap-2 border-t border-gray-800 bg-[#181818] px-6 py-4">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-t border-vt-border-soft bg-vt-surface-2 px-6 py-4">
                 <button
                   type="button"
                   onClick={testServer}
                   disabled={busy() || testing()}
-                  class="rounded-md border border-[#404040] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#292929] disabled:opacity-50"
+                  class="rounded-md border border-vt-border-strong px-3 py-2 text-sm font-medium text-vt-text transition hover:bg-vt-inset-hover disabled:opacity-50"
                 >
                   {testing() ? t("settings.servers.testing") : t("settings.servers.test")}
                 </button>
@@ -469,7 +469,7 @@ export function ServersSection() {
                   <button
                     type="button"
                     onClick={closeDraft}
-                    class="px-4 py-2 text-sm font-medium text-gray-400 transition hover:text-white"
+                    class="px-4 py-2 text-sm font-medium text-vt-text-3 transition hover:text-vt-text"
                   >
                     {t("common.cancel")}
                   </button>
@@ -488,8 +488,8 @@ export function ServersSection() {
       </Show>
 
       {/* Host identity: signed into the host token of every meeting you start. */}
-      <form onSubmit={saveIdentity} class="mt-6 flex flex-col gap-2 border-t border-[#2a2a2a] pt-4">
-        <label class="text-sm text-gray-400">{t("settings.yourIdentity")}</label>
+      <form onSubmit={saveIdentity} class="mt-6 flex flex-col gap-2 border-t border-vt-border pt-4">
+        <label class="text-sm text-vt-text-3">{t("settings.yourIdentity")}</label>
         <div class="flex gap-2">
           <input
             type="text"
@@ -506,12 +506,12 @@ export function ServersSection() {
             {t("settings.servers.save")}
           </button>
         </div>
-        <p class="text-xs text-gray-500">{t("settings.servers.identityHint")}</p>
+        <p class="text-xs text-vt-text-4">{t("settings.servers.identityHint")}</p>
       </form>
 
       <Show when={status()}>
         <div
-          class={`mt-4 text-center text-sm ${status().startsWith("❌") ? "text-red-400" : "text-emerald-400"}`}
+          class={`mt-4 text-center text-sm ${status().startsWith("❌") ? "text-vt-danger" : "text-vt-success"}`}
         >
           {status()}
         </div>
@@ -523,7 +523,7 @@ export function ServersSection() {
             type="button"
             onClick={undoDelete}
             disabled={busy()}
-            class="rounded-md border border-[#404040] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#292929] disabled:opacity-50"
+            class="rounded-md border border-vt-border-strong px-3 py-1.5 text-xs font-medium text-vt-text transition hover:bg-vt-inset-hover disabled:opacity-50"
           >
             {t("settings.servers.undo")}
           </button>
@@ -537,8 +537,8 @@ export function ServersSection() {
           onClose={() => setPendingDelete(null)}
           onConfirm={confirmDelete}
         >
-          <p class="text-sm text-gray-300">{t("settings.servers.removeConfirm")}</p>
-          <p class="mt-2 break-all font-mono text-xs text-gray-400">{pendingDelete().name}</p>
+          <p class="text-sm text-vt-text-2">{t("settings.servers.removeConfirm")}</p>
+          <p class="mt-2 break-all font-mono text-xs text-vt-text-3">{pendingDelete().name}</p>
         </Modal>
       </Show>
     </div>

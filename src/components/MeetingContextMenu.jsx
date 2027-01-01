@@ -29,7 +29,7 @@ export function MeetingContextMenu(props) {
     fn(...args);
   };
 
-  const item = "w-full text-left px-3 py-2 hover:bg-[#2c2c2c] text-sm text-gray-200 transition";
+  const item = "w-full text-left px-3 py-2 hover:bg-vt-inset-hover text-sm text-vt-text-2 transition";
 
   return (
     <div
@@ -41,11 +41,11 @@ export function MeetingContextMenu(props) {
       }}
     >
       <div
-        class="fixed w-56 bg-[#1e1e1e] rounded-xl shadow-2xl border border-gray-700 py-1.5 z-[95]"
+        class="fixed w-56 bg-vt-surface-3 rounded-xl shadow-2xl border border-vt-border-strong py-1.5 z-[95]"
         style={{ left: `${props.x}px`, top: `${props.y}px` }}
         onClick={(e) => e.stopPropagation()}
       >
-        <button class={`${item} text-blue-400 font-semibold`} onClick={() => run(props.onStart, props.meeting)}>
+        <button class={`${item} text-vt-accent font-semibold`} onClick={() => run(props.onStart, props.meeting)}>
           {t("common.start")}
         </button>
         <button class={item} onClick={() => run(props.onOpen, props.meeting)}>
@@ -54,7 +54,7 @@ export function MeetingContextMenu(props) {
         <button class={item} onClick={() => run(props.onEdit, props.meeting)}>
           {t("meetings.edit")}
         </button>
-        <div class="h-[1px] bg-gray-700/60 my-1"></div>
+        <div class="h-[1px] bg-vt-inset-3/60 my-1"></div>
         <button class={item} onClick={() => run(props.onCopyInvite, props.meeting)}>
           {t("meetings.copyInvite")}
         </button>
@@ -67,8 +67,8 @@ export function MeetingContextMenu(props) {
         <button class={item} onClick={() => run(props.onCalendar, props.meeting)}>
           {t("meetings.addToCalendar")}
         </button>
-        <div class="h-[1px] bg-gray-700/60 my-1"></div>
-        <button class={`${item} text-red-400`} onClick={() => run(props.onDelete, props.meeting)}>
+        <div class="h-[1px] bg-vt-inset-3/60 my-1"></div>
+        <button class={`${item} text-vt-danger`} onClick={() => run(props.onDelete, props.meeting)}>
           {t("meetings.delete")}
         </button>
       </div>

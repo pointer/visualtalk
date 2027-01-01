@@ -30,23 +30,23 @@ export function MeetingsPanel(props) {
   };
 
   return (
-    <div class="max-w-2xl mx-auto w-full bg-[#1c1c1c] rounded-xl border border-gray-800/60 shadow-lg overflow-hidden mt-3">
-      <div class="px-4 py-3 flex items-center justify-between border-b border-gray-800/40">
+    <div class="max-w-2xl mx-auto w-full bg-vt-surface-2 rounded-xl border border-vt-border-soft/60 shadow-lg overflow-hidden mt-3">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-vt-border-soft/40">
         <div class="flex items-center space-x-2">
           <Show when={props.onScheduleClick}>
             <button
               onClick={() => props.onScheduleClick()}
-              class="w-6 h-6 bg-gray-800 hover:bg-gray-700 rounded-md flex items-center justify-center text-gray-300 transition"
+              class="w-6 h-6 bg-vt-inset hover:bg-vt-inset-3 rounded-md flex items-center justify-center text-vt-text-2 transition"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
             </button>
           </Show>
-          <div class="flex items-center space-x-1 text-xs font-medium text-white cursor-pointer hover:text-gray-300">
+          <div class="flex items-center space-x-1 text-xs font-medium text-vt-text cursor-pointer hover:text-vt-text-2">
             <span>{getFormattedDate(new Date())}</span>
           </div>
         </div>
-        <div class="flex items-center space-x-2 text-gray-400">
-          <span class="text-[11px] font-medium text-gray-400">
+        <div class="flex items-center space-x-2 text-vt-text-3">
+          <span class="text-[11px] font-medium text-vt-text-3">
             {props.meetings.length} scheduled
           </span>
         </div>
@@ -65,14 +65,14 @@ export function MeetingsPanel(props) {
                 <path d="M65 67 Q100 40 135 67 Q100 60 65 67 Z" fill="#cbd5e1" />
               </svg>
             </div>
-            <p class="text-xs text-gray-400 font-medium">{t("mainWindow.noMeetings")}</p>
+            <p class="text-xs text-vt-text-3 font-medium">{t("mainWindow.noMeetings")}</p>
           </div>
         ) : (
           <div class="flex flex-col space-y-2">
             <For each={props.meetings}>
               {(m, i) => (
                 <div
-                  class="flex items-center justify-between gap-2 p-3 rounded-lg bg-[#242424] hover:bg-[#2a2a2a] transition"
+                  class="flex items-center justify-between gap-2 p-3 rounded-lg bg-vt-surface-3 hover:bg-vt-inset transition"
                   onClick={props.onOpen ? () => props.onOpen(m) : undefined}
                   onContextMenu={props.onContext ? (e) => props.onContext(e, m) : undefined}
                 >
@@ -85,7 +85,7 @@ export function MeetingsPanel(props) {
                             props.onMove(m.id, "up");
                           }}
                           disabled={i() === 0}
-                          class="w-6 h-5 flex items-center justify-center rounded text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition"
+                          class="w-6 h-5 flex items-center justify-center rounded text-vt-text-3 hover:text-vt-text disabled:opacity-30 disabled:cursor-not-allowed transition"
                           title={t("meetings.moveUp")}
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
@@ -96,7 +96,7 @@ export function MeetingsPanel(props) {
                             props.onMove(m.id, "down");
                           }}
                           disabled={i() === props.meetings.length - 1}
-                          class="w-6 h-5 flex items-center justify-center rounded text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition"
+                          class="w-6 h-5 flex items-center justify-center rounded text-vt-text-3 hover:text-vt-text disabled:opacity-30 disabled:cursor-not-allowed transition"
                           title={t("meetings.moveDown")}
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
@@ -104,8 +104,8 @@ export function MeetingsPanel(props) {
                       </div>
                     </Show>
                     <div class="flex flex-col min-w-0">
-                      <span class="text-sm font-medium text-white truncate">{m.title}</span>
-                      <span class="text-xs text-gray-400">
+                      <span class="text-sm font-medium text-vt-text truncate">{m.title}</span>
+                      <span class="text-xs text-vt-text-3">
                         {formatMeetingWhen(m) ? `${formatMeetingWhen(m)} • ` : ""}Room: #{m.room_id} • {m.duration_minutes} mins
                         <Show when={m.server_name}>{` • ${m.server_name}`}</Show>
                       </span>
@@ -118,7 +118,7 @@ export function MeetingsPanel(props) {
                           e.stopPropagation();
                           props.onShowQr(m);
                         }}
-                        class="px-3 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] border border-gray-700 text-xs font-semibold rounded-md transition text-gray-200"
+                        class="px-3 py-1 bg-vt-inset hover:bg-vt-inset-3 border border-vt-border-strong text-xs font-semibold rounded-md transition text-vt-text-2"
                         title={t("qr.show")}
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h3m3 0h-1m-5 3h6m-6-6h1m2 0h3" /></svg>
@@ -129,7 +129,7 @@ export function MeetingsPanel(props) {
                         e.stopPropagation();
                         props.onCopy(m);
                       }}
-                      class="px-3 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] border border-gray-700 text-xs font-semibold rounded-md transition text-gray-200"
+                      class="px-3 py-1 bg-vt-inset hover:bg-vt-inset-3 border border-vt-border-strong text-xs font-semibold rounded-md transition text-vt-text-2"
                       title={t("mainWindow.copyInviteLink")}
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
@@ -145,7 +145,7 @@ export function MeetingsPanel(props) {
                     </button>
                     <button
                       onClick={(e) => props.onDelete(e, m.id)}
-                      class="p-1 hover:bg-red-500/20 text-gray-400 hover:text-red-400 rounded transition"
+                      class="p-1 hover:bg-red-500/20 text-vt-text-3 hover:text-vt-danger rounded transition"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>

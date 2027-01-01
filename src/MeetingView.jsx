@@ -550,34 +550,34 @@ export function MeetingView(props) {
 
   // ---- Render ----
   return (
-    <div class="flex flex-col h-full w-full bg-[#1a1a1a] text-white select-none overflow-hidden">
+    <div class="flex flex-col h-full w-full bg-vt-surface text-vt-text select-none overflow-hidden">
       <Show when={preJoin()} fallback={
         <Show when={room.isSharingScreen()} fallback={
         /* ===== In-Meeting View ===== */
         <div class="flex flex-1 overflow-hidden">
           {/* Video Grid + Toolbar. `relative` is what lets the action bar float
               OVER the video instead of sitting in a band below it. */}
-          <div class="flex-1 flex flex-col overflow-hidden bg-[#0f0f0f] relative">
-            <header class="px-3 sm:px-4 py-2 sm:py-4 border-b border-[#2a2a2a] flex justify-between items-center bg-[#1a1a1a]/80 shrink-0">
+          <div class="flex-1 flex flex-col overflow-hidden bg-vt-well relative">
+            <header class="px-3 sm:px-4 py-2 sm:py-4 border-b border-vt-border flex justify-between items-center bg-vt-surface/80 shrink-0">
               <h1 class="text-base sm:text-lg font-semibold tracking-wide">{t("meeting.title")}</h1>
               <div class="flex items-center gap-3">
                 {/* Webinar attendee, until the organizer lets them speak: the
                     token has canPublish=false, so say what that means instead
                     of leaving a dead microphone button to explain itself. */}
                 <Show when={access === "webinar" && !room.canPublishNow()}>
-                  <span class="px-2 py-0.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-[11px] text-sky-300">
+                  <span class="px-2 py-0.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-[11px] text-vt-info-text">
                     {t("meeting.viewOnly")}
                   </span>
                 </Show>
                 <Show when={rec.isRecording()}>
                   <div class="flex items-center gap-1.5 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
                     <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                    <span class="text-xs text-red-400 font-medium tabular-nums">{rec.formatDuration()}</span>
+                    <span class="text-xs text-vt-danger font-medium tabular-nums">{rec.formatDuration()}</span>
                   </div>
                 </Show>
-                <div class="text-xs sm:text-sm text-gray-400">#{roomName}</div>
+                <div class="text-xs sm:text-sm text-vt-text-3">#{roomName}</div>
               </div>
-              <span class="text-sm text-gray-400">{t("meeting.joinedAs")} {displayName}</span>
+              <span class="text-sm text-vt-text-3">{t("meeting.joinedAs")} {displayName}</span>
             </header>
 
             {/* Recording notice. Shown to every participant — including the one
@@ -701,10 +701,10 @@ export function MeetingView(props) {
         </div>
         }>
           {/* ===== Presenting bar (window is collapsed to a floating pill) ===== */}
-          <div class="h-full w-full flex items-center justify-center bg-[#1c1c1c]">
-            <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#242424] border border-gray-700 shadow-lg">
-              <svg class="w-5 h-5 text-green-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-              <span class="text-sm font-medium text-white whitespace-nowrap">{t("meeting.presenting")}</span>
+          <div class="h-full w-full flex items-center justify-center bg-vt-surface-2">
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-vt-surface-3 border border-vt-border-strong shadow-lg">
+              <svg class="w-5 h-5 text-vt-success shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              <span class="text-sm font-medium text-vt-text whitespace-nowrap">{t("meeting.presenting")}</span>
               {/* Raised hands survive the presenter's blind spot. Presenting
                   collapses this window to a 360x72 pill and hides the grid, and
                   screen sharing is exactly when hands go up — so the count stays
@@ -753,16 +753,16 @@ export function MeetingView(props) {
           that time — and offers the way out, because waiting forever with no
           exit is worse than being refused. */}
       <Show when={!preJoin() && access === "lobby" && !lobbyAdmitted()}>
-        <div class="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-4 bg-[#111111] p-6 text-center">
+        <div class="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-4 bg-vt-bg p-6 text-center">
           <div
             class="h-12 w-12 rounded-full border-4 border-sky-500 border-t-transparent animate-spin"
             aria-hidden="true"
           />
-          <h2 class="text-lg font-semibold text-white">{t("lobby.waiting")}</h2>
-          <p class="max-w-sm text-sm text-gray-400">{t("lobby.hint")}</p>
+          <h2 class="text-lg font-semibold text-vt-text">{t("lobby.waiting")}</h2>
+          <p class="max-w-sm text-sm text-vt-text-3">{t("lobby.hint")}</p>
           <button
             onClick={handleCloseClick}
-            class="rounded-lg border border-gray-700 bg-[#2a2a2a] px-4 py-2 text-sm text-gray-200 transition hover:bg-[#3a3a3a]"
+            class="rounded-lg border border-vt-border-strong bg-vt-inset px-4 py-2 text-sm text-vt-text-2 transition hover:bg-vt-inset-3"
           >
             {t("lobby.leave")}
           </button>
@@ -814,10 +814,10 @@ export function MeetingView(props) {
           onClose={() => setRemoveTarget(null)}
           onConfirm={confirmRemoveParticipant}
         >
-          <p class="text-sm text-gray-300">
+          <p class="text-sm text-vt-text-2">
             {t("host.removeMessage", { name: removeTarget()?.name || "" })}
           </p>
-          <p class="text-xs text-gray-500 mt-3">{t("host.removeHint")}</p>
+          <p class="text-xs text-vt-text-4 mt-3">{t("host.removeHint")}</p>
         </Modal>
       </Show>
 
@@ -825,7 +825,7 @@ export function MeetingView(props) {
           and the toolbar already shows the muted state. */}
       <Show when={!preJoin() && room.mutedByOrganizer()}>
         <div class="fixed bottom-32 left-1/2 -translate-x-1/2 z-[65] w-[92%] max-w-sm">
-          <div class="flex items-start gap-2 bg-[#1c1c1c] text-gray-200 text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xl border border-gray-700">
+          <div class="flex items-start gap-2 bg-vt-surface-2 text-vt-text-2 text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xl border border-vt-border-strong">
             <span class="shrink-0 leading-5" aria-hidden="true">🔇</span>
             <div class="flex-1 leading-5">
               {room.mutedByOrganizer()?.all
@@ -834,7 +834,7 @@ export function MeetingView(props) {
             </div>
             <button
               onClick={room.dismissMutedNotice}
-              class="shrink-0 text-gray-400 hover:text-white text-base leading-none px-1"
+              class="shrink-0 text-vt-text-3 hover:text-vt-text text-base leading-none px-1"
             >
               ✕
             </button>
@@ -844,7 +844,7 @@ export function MeetingView(props) {
 
       {/* Permission / Connection Error Banner */}
       <Show when={permissionError() || room.connectionError() || media.deviceError()}>
-        <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-2xl bg-red-950/95 text-red-100 text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xl border border-red-700/60 flex items-start gap-2">
+        <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-2xl bg-vt-danger-bg text-vt-danger-text text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xl border border-red-700/60 flex items-start gap-2">
           <span class="shrink-0 leading-5">⚠️</span>
           <div class="flex-1 leading-5">
             {room.connectionError() || permissionError() || media.deviceError()}
@@ -854,7 +854,7 @@ export function MeetingView(props) {
               setPermissionError("");
               room.clearConnectionError();
             }}
-            class="shrink-0 text-red-300 hover:text-white text-base leading-none px-1"
+            class="shrink-0 text-vt-danger-text hover:text-vt-text text-base leading-none px-1"
           >
             ✕
           </button>
@@ -868,7 +868,7 @@ export function MeetingView(props) {
           <button
             type="button"
             onClick={() => room.resumeAudio()}
-            class="w-full flex items-center justify-center gap-2 bg-amber-600/95 hover:bg-amber-500 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-xl border border-amber-400/60"
+            class="w-full flex items-center justify-center gap-2 bg-amber-600/95 hover:bg-amber-500 text-vt-text text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-xl border border-amber-400/60"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M9 15H5a1 1 0 01-1-1v-4a1 1 0 011-1h4l4-4v14l-4-4z" />
@@ -881,7 +881,7 @@ export function MeetingView(props) {
 
       {/* Recording Error Toast */}
       <Show when={rec.recordingError() || recordingFailed()}>
-        <div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-red-900/90 text-red-200 text-sm px-4 py-2 rounded-lg shadow-lg border border-red-700/50 max-w-sm">
+        <div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-vt-danger-bg text-vt-danger-text text-sm px-4 py-2 rounded-lg shadow-lg border border-red-700/50 max-w-sm">
           <div class="flex items-start gap-2">
             <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -899,15 +899,15 @@ export function MeetingView(props) {
           folder is under ~/Library/Application Support on macOS, which nobody
           browses to, so the toast is actionable rather than informational. */}
       <Show when={recordingSaved()}>
-        <div class="fixed bottom-32 left-1/2 -translate-x-1/2 z-50 bg-[#1c1c1c] text-gray-200 text-xs px-4 py-2.5 rounded-lg shadow-lg border border-emerald-600/40 max-w-md">
+        <div class="fixed bottom-32 left-1/2 -translate-x-1/2 z-50 bg-vt-surface-2 text-vt-text-2 text-xs px-4 py-2.5 rounded-lg shadow-lg border border-emerald-600/40 max-w-md">
           <div class="flex items-start gap-2">
-            <svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-vt-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             <div class="min-w-0">
               <span class="leading-5 break-all">
                 {t("recording.saved")}{" "}
-                <span class="text-emerald-300">{recordingSaved()}</span>
+                <span class="text-vt-success-text">{recordingSaved()}</span>
               </span>
               <button
                 onClick={() =>
@@ -915,7 +915,7 @@ export function MeetingView(props) {
                     console.error("Failed to reveal recording:", err)
                   )
                 }
-                class="mt-1.5 block text-[11px] font-medium text-emerald-300 hover:text-emerald-200 underline underline-offset-2 transition"
+                class="mt-1.5 block text-[11px] font-medium text-vt-success-text hover:text-emerald-200 underline underline-offset-2 transition"
               >
                 {t("recording.showInFolder")}
               </button>
