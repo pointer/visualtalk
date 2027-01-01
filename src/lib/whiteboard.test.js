@@ -10,7 +10,7 @@ import {
   encodeWhiteboardMessage,
   mergeStrokes,
   normaliseStroke,
-  participantCanDraw,
+  canDrawFor,
   strokeForWire,
 } from "./whiteboard.js";
 
@@ -104,18 +104,24 @@ test("mergeStrokes folds a received board in without duplicating ids", () => {
   assert.deepEqual(mergeStrokes([stroke("a")], null).map((s) => s.id), ["a"]);
 });
 
-test("drawing is restricted to speakers (canPublish), not to view-only attendees", () => {
-  // A webinar attendee: token cannot publish → may watch, may not draw.
-  assert.equal(participantCanDraw({ permissions: { canPublish: false } }), false);
-  // A speaker (organizer, or an attendee the organizer let speak).
-  assert.equal(participantCanDraw({ permissions: { canPublish: true } }), true);
-  // Unknown / missing permission block (our own echo, older servers): allowed.
-  assert.equal(participantCanDraw({}), true);
-  assert.equal(participantCanDraw(null), true);
-  assert.equal(participantCanDraw(undefined), true);
-  // Only an explicit `false` blocks — a numeric 0 or a string is not a LiveKit
-  // permission and must not silently freeze the board.
-  assert.equal(participantCanDraw({ permissions: { canPublish: 0 } }), true);
+test("the organizer draws; a granted webinar speaker draws; nobody else does", () => {
+  const state = { hostIdentity: "org-1", speakers: ["guest-speaker"] };
+
+  // The organizer, always.
+  assert.equal(canDrawFor("org-1", state), true);
+  // A speaker the organizer let speak.
+  assert.equal(canDrawFor("guest-speaker", state), true);
+  // An ordinary attendee, an admitted waiting-room guest, a webinar attendee
+  // whose hand is still up: nobody granted them the floor.
+  assert.equal(canDrawFor("guest-plain", state), false);
+  // No organizer in the room yet (nobody announced): only granted speakers draw.
+  assert.equal(canDrawFor("org-1", { hostIdentity: null, speakers: [] }), false);
+  assert.equal(canDrawFor("guest-speaker", { hostIdentity: null, speakers: ["guest-speaker"] }), true);
+  // A missing / empty identity never gets the pen.
+  assert.equal(canDrawFor(null, state), false);
+  assert.equal(canDrawFor("", state), false);
+  // Defensive: a malformed state must not open the board to everyone.
+  assert.equal(canDrawFor("guest-plain", { hostIdentity: "org-1", speakers: "guest-speaker" }), false);
 });
 
 test("the decoder ignores every other topic's packets", () => {

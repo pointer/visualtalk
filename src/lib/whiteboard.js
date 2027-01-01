@@ -20,6 +20,10 @@ export const WB_STROKE = "WB_STROKE";
 export const WB_CLEAR = "WB_CLEAR";
 export const WB_STATE = "WB_STATE";
 export const WB_STATE_REQUEST = "WB_STATE_REQUEST";
+/** Organizer → room: "the organizer is the participant who sent this packet". */
+export const WB_HOST = "WB_HOST";
+/** Organizer → room: the identities whose floor is open (webinar speakers). */
+export const WB_SPEAKERS = "WB_SPEAKERS";
 
 /** Bounds that keep a hostile or enormous board from eating the meeting. */
 export const MAX_STROKES = 400;
@@ -111,23 +115,28 @@ export function mergeStrokes(strokes, incoming) {
 }
 
 /**
- * Whether a participant is allowed to draw on the board.
+ * Who may draw on the board.
  *
- * Drawing is limited to **speakers**: a participant whose LiveKit permissions
- * say `canPublish: false` — a webinar attendee, until the organizer lets them
- * speak — can still *watch* the board but neither draws nor clears it.
+ * **The organizer**, always; and, in a webinar, a speaker the organizer has
+ * granted the floor to (the identities in `speakers`, learned from the
+ * organizer's `WB_SPEAKERS` message — see `useWhiteboard`). Everybody else
+ * watches: an ordinary attendee, a guest admitted from the waiting room, and a
+ * webinar attendee who has not been let speak.
  *
- * The check runs on the receiving side as well as in our own UI, because a
- * view-only attendee's token still carries `canPublishData: true` (hands, chat,
- * whiteboard state requests): ignoring their strokes is what makes the rule
- * real rather than a UI convention. `participant` is the `RemoteParticipant`
- * LiveKit hands to `DataReceived`; a missing permission block is treated as
- * allowed (our own echo, and servers that do not report permissions).
+ * The rule is enforced on the receiving side too: a participant's token still
+ * carries `canPublishData: true` for hands and chat, so ignoring strokes from
+ * anyone not in this set is what makes it a rule rather than a UI convention.
+ * Never attribute the decision to a value inside the payload — the caller
+ * passes the identity LiveKit says sent the packet.
+ *
+ * @param {string} who identity of the candidate
+ * @param {{hostIdentity?: string|null, speakers?: string[]}} [state]
  */
-export function participantCanDraw(participant) {
-  const permissions = participant && participant.permissions;
-  if (!permissions) return true;
-  return permissions.canPublish !== false;
+export function canDrawFor(who, state = {}) {
+  const { hostIdentity = null, speakers = [] } = state;
+  if (!who) return false;
+  if (hostIdentity && who === hostIdentity) return true;
+  return Array.isArray(speakers) && speakers.includes(who);
 }
 
 /** Encode a whiteboard message for `publishData`. */

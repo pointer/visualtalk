@@ -98,7 +98,13 @@ export function MeetingView(props) {
   const host = useHostControls({ roomName, url, selfIdentity: identity, displayName, room });
   // Shared whiteboard (`vt-whiteboard` data channel): no backend, empty again
   // when the meeting ends.
-  const board = useWhiteboard({ lkRoom: room.lkRoom, canDraw: room.canPublishNow });
+  const board = useWhiteboard({
+    lkRoom: room.lkRoom,
+    // The organizer draws; in a webinar a speaker gets the pen when the
+    // organizer lets them speak (see `grantSpeaker` below).
+    identity: room.getLocalIdentity,
+    isHost: host.isOrganizer,
+  });
 
   // Keep the organizer's roster in step with the room while the panel is open.
   // `size` is only read to subscribe this effect to membership changes — joins,
@@ -395,7 +401,10 @@ export function MeetingView(props) {
   };
 
   const handleToggleMute = async (identity_, muted) => {
-    await host.setMuted(identity_, muted);
+    const result = await host.setMuted(identity_, muted);
+    // Unmuting is the same grant as "Let them speak" — the floor, and with it
+    // the whiteboard pen.
+    if (!muted && result) board.grantSpeaker(identity_);
   };
 
   /**
@@ -406,7 +415,9 @@ export function MeetingView(props) {
    * accept the invitation on their side — see SpeakInvitationDialog.
    */
   const handleLetThemSpeak = async (identity_) => {
-    await host.letThemSpeak(identity_);
+    const delivered = await host.letThemSpeak(identity_);
+    // The floor is open: the whiteboard pen follows it (webinar speakers).
+    if (delivered) board.grantSpeaker(identity_);
   };
 
   /** Admit one waiting-room guest (Rust grants the rights, the guest reconnects). */

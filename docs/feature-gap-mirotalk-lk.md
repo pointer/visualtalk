@@ -8,14 +8,15 @@
   opens → mute/unmute again.
 - **2 · Waiting room** — the guest lands on the *Waiting to be let in* screen;
   People → Waiting room → **Admit** reconnects them into the meeting.
-- **3 · Whiteboard** — finger drawing on a phone, colours, clear; drawing
-  restricted to speakers (`82812f7`).
+- **3 · Whiteboard** — finger drawing on a phone, colours, clear, and a late
+  joiner receiving the existing drawing. Drawing rights were tightened after the
+  first pass: **the organizer draws** (attendees watch in every mode); in a
+  webinar a speaker gets the pen once the organizer lets them speak.
 
 Run log + the two bugs found on the way (tile seeding, unmute grants):
-`docs/handover/2027-01-01-webinar-modes-field-test.md`. The whiteboard's
-late-joiner state request/reply is the one path still without a live
-observation. Captions (4) still need the ADR; 5–8 stay refused for the reasons
-below. The verdicts and costs are kept as written before the work started.
+`docs/handover/2027-01-01-webinar-modes-field-test.md`. Captions (4) still need
+the ADR; 5–8 stay refused for the reasons below. The verdicts and costs are kept
+as written before the work started.
 
 **Shipped 2026-12-31: items 1, 2 and 3** (per-guest invite modes
 `InviteMode::{Open,Webinar,Lobby}` minted into the guest's token in

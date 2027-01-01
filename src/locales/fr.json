@@ -114,7 +114,7 @@
   "whiteboard.clear": "Effacer",
   "whiteboard.close": "Fermer le tableau blanc",
   "whiteboard.colors": "Couleur du stylo",
-  "whiteboard.hint": "Tout le monde peut dessiner. Le tableau se vide à la fin de la réunion.",
+  "whiteboard.hint": "L'organisateur dessine, tout le monde suit. Le tableau se vide à la fin de la réunion.",
   "whiteboard.viewOnly": "Lecture seule — seuls les intervenants peuvent dessiner. Vous pouvez suivre le tableau.",
   "meeting.viewOnly": "Lecture seule",
   "lobby.waiting": "En attente d'admission",

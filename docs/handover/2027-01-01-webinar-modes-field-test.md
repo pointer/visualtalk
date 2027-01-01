@@ -59,9 +59,8 @@ system light/dark theme were confirmed in the same session.
       evidence); People → *Waiting room* → **Admit** → the guest reconnects and
       joins. **Remove** is the deny path.
 - [x] **Whiteboard on touch**: drawing with a finger, colours, clear.
-- [ ] **Late joiner** opening the board to receive an existing drawing — not
-      called out in the report; the state request/reply is the one whiteboard
-      path still without a live observation.
+- [x] **Late joiner** opening the board to receive an existing drawing (owner,
+      same evening: "late joiner can see all what's drawn on the board").
 - **Speakers-only drawing** (`82812f7`): shipped with the restriction described
   below; confirm it was in the build you tested (it is `82812f7`, the tag).
 
@@ -72,12 +71,15 @@ whiteboard) have a live pass.
 
 - ~~Design question left open: a view-only attendee can open the whiteboard and
   draw (the board is open to everyone). Should it be limited to speakers?~~
-  **Decided 2027-01-01: drawing is for speakers only.** A view-only attendee can
-  open the board and watch it, but the canvas ignores the pointer, the pen and
-  Clear controls are hidden, and strokes/clears arriving from a participant whose
-  LiveKit permission says `canPublish: false` are ignored on receipt
-  (`participantCanDraw`) — a view-only token still carries `canPublishData` for
-  hands and chat, so a UI-only rule would not have been a rule.
+  **Decided 2027-01-01, then tightened the same evening: only the organizer
+  draws.** First cut was `canPublish: false` (webinar attendees blocked); the
+  owner found that in a waiting-room meeting every admitted guest could draw.
+  Final rule: the **organizer** always, and in a webinar a **speaker after
+  *Let them speak***; everybody else watches in every mode. The organizer's
+  client announces itself (`WB_HOST`) and the granted speakers (`WB_SPEAKERS`)
+  over the board topic — attributed to the packet sender — and strokes or clears
+  from anyone else are ignored on receipt (`canDrawFor`), because a guest token
+  still carries `canPublishData` for hands and chat.
 - Known limits, by design: the organizer's device is the authority (closing
   the app leaves no one able to promote, mute or admit), and an invite is one
   mode — there is no webinar + waiting-room combination.
