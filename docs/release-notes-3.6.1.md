@@ -119,11 +119,27 @@ Checksums: see SHA256SUMS.txt / the downloads page.
 
 ## 4. Upload steps (owner)
 
-1. **Android** — either the CI artifact from the 3.6.1 tag run
-   (`gh run download <id> -n android-build`, versionCode **3060100**) or a local
-   `pnpm android:build:aab`. Upload to **closed testing (Alpha)** with §1 copy;
-   production stays gated on the access application unless it was approved (then
-   promote the artifact instead).
+### Artifacts — Android AAB built locally 2027-01-01, ready to upload
+
+`pnpm android:build:aab` (foreground, exit 0) → `app-universal-release.aab`,
+copied and renamed:
+
+- **`product-release/play/VisualTalk-3.6.1-3060100-universal-signed.aab`**
+  (also `~/Backups/VisualTalk-3.6.1-3060100-universal-signed.aab`)
+- **42,806,605 B**, SHA-256
+  `2a624d5bd6b847f5fcca7cf48948fb127b619b31db39aa67c377f2e0dcfb253f`
+- `bundletool validate` OK; manifest `com.katebg.visualtalk` / **3060100** /
+  **3.6.1**; `jarsigner -verify` → **jar verified.**, signer
+  `CN=VisualTalk Upload Key, OU=Pointer, O=Kateb, C=FR`; CE stub confirmed
+  (`setup-pro.py --check`).
+- The tag's **CI-built** AAB is a second valid option for the same versionCode:
+  42,115,050 B, SHA-256 `971fbc7c…fe51` (`gh run download 53202949760 -n
+  android-build`). Upload either one — not both.
+
+1. **Android** — upload the AAB above to **closed testing (Alpha)** with the §1
+   copy. `3060100` is consumed on upload. Production stays gated on the access
+   application unless it was approved (then **promote** the artifact instead of
+   uploading).
 2. **iOS** — `pnpm ios:build:store` → Transporter → attach to the 3.6.1 record →
    paste §2 en-US → submit.
 3. **Desktop** — tag `v3.6.1` on the bump commit (the owner of this step is the
