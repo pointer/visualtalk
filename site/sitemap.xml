@@ -38,6 +38,20 @@
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
+    <loc>https://visualtalk.app/about/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://visualtalk.app/about/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://visualtalk.app/about/fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://visualtalk.app/about/"/>
+  </url>
+  <url>
+    <loc>https://visualtalk.app/about/fr/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://visualtalk.app/about/fr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://visualtalk.app/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://visualtalk.app/about/"/>
+  </url>
+  <url>
     <loc>https://visualtalk.app/why-tauri/</loc>
     <lastmod>2026-11-18</lastmod>
   </url>
