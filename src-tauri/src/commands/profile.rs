@@ -54,6 +54,22 @@ pub fn update_user_settings(
     Ok(())
 }
 
+/// Whether the first-run screen ("what is this app") has been dismissed.
+///
+/// A missing key in an older `settings.json` reads as `false`, so the screen
+/// shows once after an upgrade rather than never.
+#[tauri::command]
+pub fn get_onboarding_dismissed(state: State<'_, AppState>) -> Result<bool, String> {
+    state.read_data(|data| data.onboarding_dismissed)
+}
+
+/// Dismiss the first-run screen for good. Lives on `AppData` — see the field's
+/// doc comment for why it is not part of `UserSettings`.
+#[tauri::command]
+pub fn dismiss_onboarding(state: State<'_, AppState>) -> Result<(), String> {
+    state.update_data(|data| data.onboarding_dismissed = true)
+}
+
 #[tauri::command]
 pub fn get_user_notes(state: State<'_, AppState>) -> Result<String, String> {
     state.read_data(|data| data.notes.clone())

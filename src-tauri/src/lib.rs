@@ -202,6 +202,8 @@ pub fn run() {
             commands::profile::get_user_settings,
             commands::profile::update_user_settings,
             commands::profile::get_user_notes,
+            commands::profile::get_onboarding_dismissed,
+            commands::profile::dismiss_onboarding,
             commands::profile::update_user_notes,
             // Meetings History & Scheduling
             commands::schedule::get_scheduled_meetings,

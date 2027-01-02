@@ -232,6 +232,15 @@ pub struct AppData {
     /// Settings → Contacts). Local-only; see `SavedContact`.
     #[serde(default)]
     pub contacts: Vec<SavedContact>,
+    /// True once the first-run screen (the "what is this app" card) has been
+    /// dismissed.
+    ///
+    /// Deliberately on `AppData` and not on `UserSettings`: the webview sends
+    /// the whole settings object back through `update_user_settings`, so a flag
+    /// living there would be reset by any Settings save and the screen would
+    /// come back. Only `dismiss_onboarding` writes this.
+    #[serde(default)]
+    pub onboarding_dismissed: bool,
 }
 
 impl AppData {
@@ -411,5 +420,22 @@ mod tests {
         );
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The first-run screen flag lives on `AppData`, not on `UserSettings`: a
+    /// `settings.json` written before it existed must read as `false` (the
+    /// screen shows once after an upgrade), and replacing the settings object —
+    /// what `update_user_settings` does — must not reset it.
+    #[test]
+    fn onboarding_dismissed_defaults_false_and_survives_a_settings_save() {
+        let mut value = serde_json::to_value(AppData::default()).unwrap();
+        value.as_object_mut().unwrap().remove("onboarding_dismissed");
+        let mut data: AppData = serde_json::from_value(value).unwrap();
+        assert!(!data.onboarding_dismissed, "a missing key must read as false");
+
+        data.onboarding_dismissed = true;
+        data.settings.mute_on_join = true; // stands in for update_user_settings
+        let back: AppData = serde_json::from_value(serde_json::to_value(&data).unwrap()).unwrap();
+        assert!(back.onboarding_dismissed, "a settings save must not reset the flag");
     }
 }
