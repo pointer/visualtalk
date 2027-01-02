@@ -23,7 +23,9 @@
   propre serveur », desktop et mobile (Tauri v2 ; backend Rust, frontend
   web).
 - Éditeur : Miradata, RCS Bobigny 849 735 311, TVA FR64849735311,
-  [address], France.
+  205 rue de Paris, 93260 Les Lilas, France. *(Siège social mis à jour le
+  2027-01-02 ; les passages du §5 datés de 2026-12 ci-dessous citent l'ancienne
+  adresse, 12 rue Jacques Catric.)*
 - Fonction cryptographique : **chiffrement de bout en bout des messages de
   conversation et des transferts de fichiers** entre participants d'une
   réunion. L'audio/vidéo est transporté par le serveur LiveKit exploité par

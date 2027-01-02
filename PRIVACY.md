@@ -1,6 +1,6 @@
 VISUALTALK — PRIVACY POLICY
 
-Last Updated: November 30, 2026
+Last Updated: January 2, 2027
 Applies to: VisualTalk Community Edition and VisualTalk Pro Edition
             (macOS, Windows, Linux, iOS and Android)
 
@@ -30,7 +30,7 @@ shareholder (société par actions simplifiée)
 incorporated under the laws of France, with a share capital of
 EUR 1,000.00, registered with the Trade and Companies Register (RCS)
 of Bobigny under number 849 735 311, whose registered office is at
-12 rue Jacques Catric, 93260 Les Lilas, France, VAT identification
+205 rue de Paris, 93260 Les Lilas, France, VAT identification
 number FR64849735311 (the "Licensor", "we", "us").
 
 Contact for any privacy question: support@visualtalk.app

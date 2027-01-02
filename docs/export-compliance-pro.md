@@ -20,7 +20,9 @@
 - Product: VisualTalk Pro — bring-your-own-server video-conferencing desktop
   and mobile application (Tauri v2; Rust backend, web frontend).
 - Publisher: Miradata, RCS Bobigny 849 735 311, VAT FR64849735311,
-  12 rue Jacques Catric, 93260 Les Lilas, France.
+  205 rue de Paris, 93260 Les Lilas, France. *(Registered office updated
+  2027-01-02; the §5 passages dated 2026-12 below quote the former address,
+  12 rue Jacques Catric.)*
 - Cryptographic function: **end-to-end encryption of user chat messages and
   file transfers** between meeting participants. Audio/video is transported
   by the customer-operated LiveKit server using standard WebRTC

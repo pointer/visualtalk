@@ -36,7 +36,7 @@ SHA-256 manifest at /downloads/SHA256SUMS.txt.
 
 ## Legal
 
-- [About / legal notice](https://visualtalk.app/about/): the publisher — Miradata, société par actions simplifiée unipersonnelle (SASU), share capital EUR 1,000, registered office 12 rue Jacques Catric, 93260 Les Lilas, France, RCS Bobigny 849 735 311, VAT FR64849735311, contact support@visualtalk.app, publishing director: the president of Miradata, hosting Cloudflare, Inc.; what is published (Community Edition AGPL-3.0, Pro unreleased, the server stack) and what is not done (no accounts, no telemetry, no server of ours).
+- [About / legal notice](https://visualtalk.app/about/): the publisher — Miradata, société par actions simplifiée unipersonnelle (SASU), share capital EUR 1,000, registered office 205 rue de Paris, 93260 Les Lilas, France, RCS Bobigny 849 735 311, VAT FR64849735311, contact support@visualtalk.app, publishing director: the president of Miradata, hosting Cloudflare, Inc.; what is published (Community Edition AGPL-3.0, Pro unreleased, the server stack) and what is not done (no accounts, no telemetry, no server of ours).
 - [Mentions légales](https://visualtalk.app/about/fr/): the French version of the same page (hreflang alternate) — the LCEN article 6 III publisher information; the English page is the translation.
 - [Privacy policy](https://visualtalk.app/privacy): no accounts, no analytics; what stays on the device and what a server operator can see.
 

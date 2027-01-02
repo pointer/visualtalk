@@ -226,6 +226,17 @@ is usable again, work Phase 5: seller name reads Miradata, Team ID `DYH963CSCN`
 unchanged, tax as the company (W-8BEN-E, agreements, DAC7), DSA resubmitted as the
 company, and then **Phase 5 item 7** (the Developer ID certificate + notarization).
 
+**Address change (2027-01-02, owner): the registered office is 205 rue de Paris,
+93260 Les Lilas — not 12 rue Jacques Catric.** The EULA, EULA-PRO, `PRIVACY.md`,
+`CLA.md`, the site (`/about/`, `/privacy`, `llms.txt`) and the export packet are
+updated (the 2026-12 passages in §4b and §1 still quote the former address). **Before
+the enrolment, make three records agree on the new address:** the **D&B / D-U-N-S
+record** (free update, allow 5–30 days — §1), a **fresh Kbis** from the greffe (the
+copy in `docs/` predates the change and the Kbis is one of the documents the
+enrolment asks for), and the **site notice** (already live). §1's rule is that the
+D&B legal name *and* registered address must match the Kbis exactly; Apple reads the
+public notice as the third check.
+
 Status state: `docs/export-compliance-pro.md` §5 (2026-12-10, 2026-12-11,
 2026-12-17, 2026-12-21, 2026-12-24, 2026-12-28 and 2027-01-02 blocks). This file
 supersedes `docs/apple-dsa-resubmission.md` (deleted): its message assumed we were
