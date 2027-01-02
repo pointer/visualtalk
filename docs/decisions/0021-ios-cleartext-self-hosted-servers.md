@@ -80,6 +80,20 @@ Compensating controls, none of which this weakens:
   key); until it lands, `docs/on-prem-livekit-remote-guests.md` must be read as
   "Path B works from desktop today, from phones once both exceptions ship".
 
+  **Android parity implemented 2027-01-02** — with one correction to the plan
+  above: Android's `network-security-config` cannot express CIDR ranges (a
+  `<domain>` is one hostname or one IP address), so "private + CGNAT ranges" is
+  not expressible and the narrower shape was dropped. Parity is therefore the
+  same blanket permit iOS makes: `scripts/fix-android-project.py` patches
+  Tauri's generated `app/build.gradle.kts` from
+  `manifestPlaceholders["usesCleartextTraffic"] = "false"` to `"true"` in
+  `defaultConfig` (debug already had `"true"`), with the marker comment
+  "Cleartext signalling for self-hosted servers". The compensating controls
+  above apply unchanged. **Still owed at the next Android release:** the two
+  `/how-to/` sentences that say Android tunnel addresses do not work yet, and
+  the cleartext row in `docs/on-prem-livekit-remote-guests.md`, become true only
+  when a build containing this patch reaches Play.
+
 ## Alternatives considered
 
 - `NSAllowsLocalNetworking` only — rejected: leaves Path B (CGNAT) dead, and

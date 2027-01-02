@@ -95,7 +95,7 @@ merely moves from silence to a red banner.
 | --- | --- |
 | **TLS / `wss://`** | Encrypted WebSocket. Mandatory for a public server. |
 | **ATS** (iOS) | App Transport Security: blocks cleartext to any non-localhost host, IPs included. VisualTalk ships `NSAllowsArbitraryLoads` since [ADR 0021](decisions/0021-ios-cleartext-self-hosted-servers.md); iOS builds before it refuse `ws://` LAN and tailnet servers with an opaque "Load failed" — which is exactly what the 2026-12-26 field test hit. |
-| **Cleartext** (Android) | `ws://` / `http://`. Blocked by default for `targetSdk ≥ 28` and **no exception ships yet**, so release Android builds refuse private/tailnet `ws://` just like pre-0021 iOS. Named follow-up in [ADR 0021](decisions/0021-ios-cleartext-self-hosted-servers.md); until it lands, Path B from a Play-build phone needs `wss://`. |
+| **Cleartext** (Android) | `ws://` / `http://`. Blocked by default for `targetSdk ≥ 28`; **the exception is in the tree since 2027-01-02** (ADR 0021's Android follow-up: `scripts/fix-android-project.py` flips `manifestPlaceholders["usesCleartextTraffic"]` to `true` in `defaultConfig` — Android's network-security-config cannot express CIDR ranges, so it is the same blanket permit iOS makes). It reaches phones only with the next Android build: a Play build older than that still refuses private/tailnet `ws://` and needs `wss://`. |
 
 ---
 

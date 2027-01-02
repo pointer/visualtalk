@@ -127,6 +127,39 @@ def patch(path: Path, marker: str, edits: list[tuple[str, str, bool]], descripti
     return True
 
 
+CLEARTEXT_MARKER = "Cleartext signalling for self-hosted servers"
+CLEARTEXT_ANCHOR = '        manifestPlaceholders["usesCleartextTraffic"] = "false"\n'
+CLEARTEXT_PATCH = """\
+        // %s (ADR 0021 follow-up): release builds must reach a ws:// LiveKit on
+        // the user's own LAN or VPN tunnel, exactly as the iOS build reaches it
+        // through NSAllowsArbitraryLoads. Android's network-security-config
+        // cannot express CIDR ranges (a <domain> is one hostname or one IP), so
+        // parity is the same blanket permit the iOS build makes; the server URL
+        // is always typed or invited by the user, media stays DTLS-SRTP and the
+        // invitation token is not a password - the compensating controls in ADR
+        // 0021 apply unchanged. Added by scripts/fix-android-project.py.
+        manifestPlaceholders["usesCleartextTraffic"] = "true"
+""" % CLEARTEXT_MARKER
+
+
+def patch_cleartext(gradle: Path, check_only: bool) -> bool:
+    source = gradle.read_text(encoding="utf-8")
+    if CLEARTEXT_MARKER in source:
+        print("• Android cleartext patch already applied")
+        return True
+    if check_only:
+        print(f"✗ Android cleartext patch NOT applied — {gradle}", file=sys.stderr)
+        return False
+    if source.count(CLEARTEXT_ANCHOR) != 1:
+        raise ValueError(
+            f"✗ anchor {CLEARTEXT_ANCHOR!r} found {source.count(CLEARTEXT_ANCHOR)}× — "
+            "the Tauri android template drifted; update scripts/fix-android-project.py"
+        )
+    gradle.write_text(source.replace(CLEARTEXT_ANCHOR, CLEARTEXT_PATCH, 1), encoding="utf-8")
+    print(f"✓ Android cleartext patch applied to {gradle}")
+    return True
+
+
 VERSIONCODE_MARKER = "Deterministic Play versionCode"
 VERSIONCODE_ANCHOR = '        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()\n'
 
@@ -276,6 +309,7 @@ def main() -> int:
             args.check,
         )
         failed |= not patch_version_code(gradle, args.check)
+        failed |= not patch_cleartext(gradle, args.check)
         failed |= not patch_root_dir(gradle, args.check)
         # Icons last: replaces Tauri's template launcher icon set with the app's
         # own (fix-ios-project.py does the same for the AppIcon catalog). Its
@@ -297,7 +331,7 @@ def main() -> int:
     if args.check:
         print(
             "✓ Android project patches applied (upload-key signing, media permissions, "
-            "Gradle task working directory)"
+            "cleartext signalling, versionCode, Gradle task working directory)"
         )
     return 0
 
