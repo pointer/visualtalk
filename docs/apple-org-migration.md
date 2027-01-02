@@ -291,6 +291,18 @@ step that can darken the EU27, so do it first, the day the account is usable.
    needs it (do not leave this for a real submission).
 6. **Territories** still correct: all EU27 plus worldwide minus CN/RU/BY
    (`export-compliance-pro.md` §5).
+7. **Desktop signing identity — only once the name above reads Miradata.** Issue
+   the **Developer ID Application** certificate plus an app-specific password, fill
+   the six GitHub secrets, run one tag, then verify `spctl --assess --verbose=4`,
+   `codesign -dv --verbose=2` and `xcrun stapler validate` on the app; flip the
+   downloads page to `--macos-signing notarized` and drop the how-to's
+   "right-click → Open" sentence. Procedure: `docs/desktop-release-runbook.md`
+   §"Making macOS notarized". The Team ID is unchanged (`DYH963CSCN`), so
+   `APPLE_SIGNING_IDENTITY` must read
+   `Developer ID Application: Miradata (DYH963CSCN)` — read it from
+   `security find-identity -v -p codesigning`, do not type it from memory.
+   Decide the **Windows** code-signing certificate in the same pass: same identity
+   logic, and it costs money, so buy it once, under the company.
 
 **Phase 6 — Pro**
 Create the **Pro** record fresh under the organisation account from the start
@@ -622,6 +634,17 @@ lesson), so record the new number here next to it rather than replacing it.
 - Do not re-issue certificates, profiles or CI secrets in preparation "for the new
   team" — **the Team ID does not change** (2026-12-21). Re-issuing would be churn on
   a live listing for nothing, and it cannot be done during the window anyway.
+- Do not create the **Developer ID Application** certificate (for notarized macOS
+  dmg downloads) while the account is still the individual — and do not buy the
+  **Windows** code-signing certificate either. A certificate's common name is the
+  account/team name at issue: unlike the App Store distribution certificate, whose
+  name nobody sees (the store shows the *seller* name, which the migration flips to
+  Miradata automatically), a Developer ID is the publisher name Gatekeeper shows to
+  everyone who opens the app and it lands in the notarization ticket. Issued now it
+  would stamp `AHMED KATEB GHEMARI` on a download whose EULA, PRIVACY and site
+  footer read "Published by Miradata" — the mismatch path B exists to remove. Do it
+  after Phase 5 instead: `docs/desktop-release-runbook.md` §"Making macOS
+  notarized" is wired and dormant on the six Apple secrets.
 - Do not cancel the individual membership at any point (2026-12-17) — that
   membership is what gets migrated.
 - Do not expect, budget or pay for a second $99 (2026-12-17). If an enrolment

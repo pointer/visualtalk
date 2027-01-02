@@ -92,16 +92,34 @@ Mac App Store work. Pro Edition never goes through this path — see the
 
 - **macOS: ad-hoc.** CI has no Apple credentials, so Gatekeeper refuses the dmg
   until the user right-clicks → Open. The downloads page says exactly that.
+  Deliberately not before the Apple organisation migration — see *Making macOS
+  notarized* below for why the certificate's name is the reason.
   When a **Developer ID Application** certificate plus an app-specific password
-  exist: build locally with `APPLE_SIGNING_IDENTITY`, `APPLE_ID`,
-  `APPLE_PASSWORD`, `APPLE_TEAM_ID` set, notarize and staple, verify with
-  `spctl --assess --verbose <app>`, then replace the release's dmg assets and
+  exist (after the migration), the switch is six GitHub secrets — see *Making
+  macOS notarized* below. A local build works the same way with
+  `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` set;
+  then notarize and staple, verify with `spctl --assess --verbose <app>`, and
   re-run step 6 with `--macos-signing notarized`.
 - **Windows: unsigned.** SmartScreen warns "unknown publisher"; the page tells
   users to verify the SHA-256 and choose "More info → Run anyway". A code-signing
   certificate removes the warning; until one is bought, this is the disclosed state.
 
 ### Making macOS notarized — one-off setup, then secret-driven
+
+**When: not before the Apple organisation migration completes**
+(`docs/apple-org-migration.md`). A certificate's common name is the account/team
+name at the moment it is issued, and a **Developer ID** is the certificate
+Gatekeeper shows to whoever opens the app (contrast the App Store distribution
+certificate, whose name nobody sees — the store shows the *seller* name, which
+the migration flips to Miradata automatically). Issued now it would read
+`Developer ID Application: AHMED KATEB GHEMARI (DYH963CSCN)` and stamp the
+individual on every macOS download whose EULA, PRIVACY and site footer read
+"Published by Miradata". The Team ID does not change (Apple, 2026-12-21), so
+nothing else about this page changes after the migration — only the identity
+string. The *Certificates, Identifiers & Profiles* portal is offline for the
+whole migration window, so there is no "in between": it is now-under-the-individual
+or later-under-the-company. Do it later; the same reasoning holds for the
+**Windows** signing certificate, which also costs money.
 
 No new cash: the Apple Developer Program membership the iOS releases already use
 issues **Developer ID Application** certificates. What is missing is the
