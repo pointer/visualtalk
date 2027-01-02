@@ -586,6 +586,115 @@ def cmd_creds(args):
         cmd_issuer_creds(args)
 
 
+APP_BUNDLE_ID = "com.katebg.visualtalk"
+APP_BUNDLE_ID_PRO = "com.katebg.visualtalk.pro"
+APP_STORE_FILE = "livekit.json"
+
+
+def app_data_dir(bundle_id):
+    """The app's data directory for this OS — where tauri-plugin-store resolves
+    `livekit.json` to (BaseDirectory::AppData, verified on macOS 2027-01-02)."""
+    if sys.platform == "darwin":
+        return os.path.expanduser(f"~/Library/Application Support/{bundle_id}")
+    if sys.platform.startswith("win"):
+        base = os.environ.get("APPDATA") or os.path.expanduser("~")
+        return os.path.join(base, bundle_id)
+    base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    return os.path.join(base, bundle_id)
+
+
+def app_is_running():
+    """True when a VisualTalk process is up.
+
+    The app owns `livekit.json` and rewrites it wholesale when the Settings
+    dialog saves, so a record written while it runs is lost — and the app's own
+    in-memory book would not contain what we just wrote.
+    """
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.run(["tasklist"], capture_output=True, text=True).stdout
+            return "visualtalk" in out.lower()
+        out = subprocess.run(["pgrep", "-fl", "VisualTalk"], capture_output=True, text=True)
+        return any("visualtalk" in line.lower() and "livekit-local" not in line.lower()
+                   for line in out.stdout.splitlines())
+    except OSError:
+        return False
+
+
+def cmd_connect(args):
+    """Write the local server into the app's server book (Settings → Servers).
+
+    The dialog and the clipboard paste stay the supported route; this is the
+    scripted one, for an agent or a terminal-only session, and it is idempotent:
+    a server with the same URL is updated in place, every other record in
+    `livekit.json` (and any other key in the file) is left alone, and an
+    existing default server stays the default.
+    """
+    ensure_env()
+    vals = read_env()
+    port = vals.get("LIVEKIT_PORT", "7880")
+    url = f"ws://{creds_url_host(vals, port)}:{port}"
+    api_key = (vals.get("LIVEKIT_API_KEY") or "").strip()
+    api_secret = (vals.get("LIVEKIT_API_SECRET") or "").strip()
+    if not api_key or not api_secret:
+        die("docker/.env has no LIVEKIT_API_KEY / LIVEKIT_API_SECRET - run 'up' first")
+
+    bundle = APP_BUNDLE_ID_PRO if getattr(args, "pro", False) else APP_BUNDLE_ID
+    directory = os.path.expanduser(args.app_dir or app_data_dir(bundle))
+    path = os.path.join(directory, APP_STORE_FILE)
+
+    book = {}
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                book = json.load(handle)
+            if not isinstance(book, dict):
+                die(f"{path} is not a JSON object - fix or remove it first")
+        except json.JSONDecodeError as err:
+            die(f"{path} is not valid JSON ({err}) - fix or remove it first")
+
+    servers = book.setdefault("server_book", {}).setdefault("servers", [])
+    existing = next((s for s in servers if isinstance(s, dict) and s.get("url") == url), None)
+    server_id = (existing or {}).get("id") or f"srv-{os.urandom(4).hex()}"
+    record = {
+        "id": server_id,
+        "name": getattr(args, "name", None) or "Local server",
+        "url": url,
+        "api_key": api_key,
+        "api_secret": api_secret,
+        "token_issuer_url": (existing or {}).get("token_issuer_url", ""),
+    }
+    action = "updated" if existing else "added"
+    if getattr(args, "dry_run", False):
+        print(f"would {'update' if existing else 'add'} server {server_id} in {path}")
+        print(f"url: {url}  (api_key set, api_secret stored, never printed)")
+        return
+    if app_is_running():
+        die("VisualTalk is running - quit it and run this again (the app rewrites "
+            f"{os.path.basename(path)} when its Settings dialog saves)")
+    if existing:
+        existing.update(record)
+    else:
+        servers.append(record)
+    book["server_book"].setdefault("identity", "")
+    known = {s.get("id") for s in servers if isinstance(s, dict)}
+    if book["server_book"].get("default_server_id") not in known:
+        book["server_book"]["default_server_id"] = server_id
+
+    os.makedirs(directory, exist_ok=True)
+    os.chmod(directory, 0o700)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(book, handle, indent=2)
+        handle.write("\n")
+    os.chmod(tmp, 0o600)  # it holds the API secret
+    os.replace(tmp, path)
+    print(f"{action} server {server_id} in {path}")
+    print(f"url: {url}   api_key: {api_key}   api_secret: stored, not printed")
+    print("Now open VisualTalk -> Settings -> Servers -> Test connection: it should "
+          "answer Connection OK.")
+
+
 def _docker_capture(args):
     """subprocess.run(['docker'] + args, capture_output=True, text=True).
 
@@ -804,6 +913,10 @@ def main():
                 "needs a clipboard helper (pbcopy, clip, wl-copy, xclip or xsel); without one it\n"
                 "prints a warning and the three lines stay on screen to copy by hand.\n"
                 "\n"
+                "connect writes the same server into the app's own settings file (Settings\n"
+                "-> Servers) instead of the clipboard: for scripts and agents, and it\n"
+                "needs VisualTalk closed. It prints the URL and the key, never the secret.\n"
+                "\n"
                 "--no-color (or NO_COLOR=1) prints the plain text a pipe or a log gets.\n\n"
                 + (STYLE.PUBLISHER_LINE + " · " + STYLE.SUPPORT_EMAIL if STYLE else "")),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -868,6 +981,24 @@ def main():
                               "API_SECRET block to the clipboard — paste it into any field of "
                               "the Add a server dialog and it fills the URL, key and secret; "
                               "warns (exit 0) when no clipboard helper is available")
+    connect_p = subparsers.add_parser(
+        "connect",
+        help="write this server into VisualTalk's own settings (the app must be closed)",
+        description="Add or update the local server in VisualTalk's server book "
+                    "(Settings -> Servers), so the app is configured without the dialog. "
+                    "Idempotent: the same URL is updated in place, other servers and "
+                    "other keys in livekit.json are left alone, an existing default stays "
+                    "the default. The app must be closed - it rewrites livekit.json when "
+                    "its settings save.")
+    connect_p.add_argument("--pro", action="store_true",
+                           help="target a VisualTalk Pro build (com.katebg.visualtalk.pro)")
+    connect_p.add_argument("--app-dir", metavar="DIR",
+                           help="override the app data directory (default: this platform's "
+                                "directory for the app identifier)")
+    connect_p.add_argument("--name",
+                           help='name the server shows in the app (default: "Local server")')
+    connect_p.add_argument("--dry-run", action="store_true",
+                           help="print the file and the record that would be written, change nothing")
 
     args, extra = parser.parse_known_args()
     if args.command == "up": cmd_up(args)
@@ -877,6 +1008,7 @@ def main():
     elif args.command == "status": cmd_status(args)
     elif args.command == "logs": cmd_logs(args)
     elif args.command == "creds": cmd_creds(args)
+    elif args.command == "connect": cmd_connect(args)
     else:
         parser.print_help()
         sys.exit(1)

@@ -4,6 +4,11 @@ The self-hosted real-time stack that VisualTalk connects to: a loopback-only
 LiveKit server, redis and an optional Egress recorder. VisualTalk is
 bring-your-own-server; this bundle is that server, ready to run.
 
+**In a hurry, or using an AI agent?** `visualtalk-agent.md` sits next to this
+file (the same runbook as <https://visualtalk.app/agent/visualtalk-agent.md>).
+Hand it to your agent and it runs the steps end to end; the command it uses to
+configure the app is `python3 scripts/livekit-local.py connect`.
+
 ## Requirements
 
 - Docker with the **Compose v2 plugin** (`docker compose version`). Docker

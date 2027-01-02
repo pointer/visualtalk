@@ -150,7 +150,13 @@ If I am at the machine, tell me to do it here (it takes three clicks):
   fills LiveKit Server URL, API Key and API Secret at once), press Test connection,
   then Save. It must answer "Connection OK".
 
-If I ask you to do it without the UI:
+If I ask you to do it without the UI, the one-command way:
+  python3 scripts/livekit-local.py connect --dry-run   (shows the path and record)
+  python3 scripts/livekit-local.py connect             (writes it; add --pro for Pro)
+It refuses while the app runs, keeps the other servers and keys, and never prints
+the secret.
+
+Only if that command is unavailable, do it by hand:
 1. Quit VisualTalk first. The app owns this file and rewrites it wholesale, so an
    edit made while it runs is lost.
 2. Open livekit.json in the app data directory:

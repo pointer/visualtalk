@@ -1812,6 +1812,25 @@ def cmd_plan(args) -> int:
     return cmd_run(args)
 
 
+def cmd_app(args) -> int:
+    """Install (or confirm) only the VisualTalk desktop app — no VPN, no Docker.
+
+    The full `run` already installs the app as its last step; this is the same
+    step on its own, for a machine whose server is already set up, and for the
+    agent runbook (site/agent/visualtalk-agent.md), which needs the app on disk
+    before it can write the server into the app's settings.
+    """
+    runner = Runner(dry_run=args.dry_run, yes=True)
+    cli_style.banner(
+        "VisualTalk", "desktop app only", version=app_version(),
+        blurb=("Preview — nothing will be changed."
+               if runner.dry_run else
+               "Installs the latest VisualTalk desktop release for this OS. "
+               "No VPN, no Docker, no server changes."))
+    ok = install_desktop_app(runner)
+    return 0 if ok else 1
+
+
 def cmd_selftest(_args) -> int:
     """Offline checks of the installer's own logic — run this on the target OS."""
     failures: list[str] = []
@@ -2275,6 +2294,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("plan", parents=[common], help="print what would happen on this machine (no changes)")
     sub.add_parser("run", parents=[common], help="do it")
     sub.add_parser("selftest", help="offline checks of the installer's own logic (safe to run anywhere)")
+    app_p = sub.add_parser(
+        "app", help="install or update only the VisualTalk desktop app (no VPN, no Docker)")
+    app_p.add_argument("--dry-run", action="store_true",
+                       help="print what would happen, change nothing")
     return parser
 
 
@@ -2288,6 +2311,8 @@ def main() -> int:
         code = cmd_run(args)
     elif args.command == "selftest":
         return cmd_selftest(args)
+    elif args.command == "app":
+        code = cmd_app(args)
     else:
         parser.print_help()
         return 2

@@ -67,6 +67,10 @@ ALLOWLIST = (
 
 # Rendered from this template into the bundle's top-level README.md.
 README_TEMPLATE = "docker/bundle-readme.md"
+# Shipped at the top level of the bundle too: the same file the site serves at
+# /agent/visualtalk-agent.md, so one download carries the stack and the runbook
+# an AI agent executes (the user hands it to the agent unchanged).
+AGENT_RUNBOOK = "site/agent/visualtalk-agent.md"
 
 FORBIDDEN_FRAGMENTS = ("recordings", ".env", "secret", "credential", ".mp4", ".json.sidecar")
 
@@ -113,6 +117,9 @@ def main() -> int:
 
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
         _write_entry(zf, f"{top}/README.md", readme.encode("utf-8"))
+        runbook = ROOT / AGENT_RUNBOOK
+        if runbook.is_file():
+            _write_entry(zf, f"{top}/visualtalk-agent.md", runbook.read_bytes())
         for rel in ALLOWLIST:
             src = ROOT / rel
             if not src.is_file():

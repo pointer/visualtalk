@@ -49,6 +49,23 @@ If Docker is missing, install it and start the daemon:
 
 Then poll `docker info` up to 180 s. If it never succeeds, stop and report.
 
+### 0b — VisualTalk itself must be installed
+
+This runbook configures the VisualTalk desktop app, so it has to be on the
+machine. Check, and install it if missing:
+
+```bash
+python3 scripts/onprem-install.py app --dry-run   # says whether it is installed
+python3 scripts/onprem-install.py app             # installs the latest release asset for this OS
+```
+
+`onprem-install.py` ships with the source repository; the server bundle has
+`livekit-local.py` only. Without it, download the installer for this OS from
+<https://visualtalk.app/downloads/> and install it the normal way (macOS: open
+the `.dmg` and copy VisualTalk to Applications; Windows: run the `.msi`;
+Linux: `sudo dpkg -i <file>.deb`, or run the `.AppImage`). If that needs a GUI
+step or a password you do not have, stop and report — do not skip the app.
+
 ## Step 1 — Get the server files
 
 ```bash
@@ -94,12 +111,27 @@ python3 scripts/livekit-local.py creds       # prints LIVEKIT_URL, LIVEKIT_API_K
 
 Read them from `docker/.env`; the URL for this machine is `ws://localhost:7880`.
 
-## Step 4 — Connect the app (file route)
+## Step 4 — Connect the app
 
-1. Make sure VisualTalk is **not running** (`pgrep -fl VisualTalk` on macOS/Linux,
-   `tasklist | findstr VisualTalk` on Windows). If it runs, quit it — or stop and
-   report that the user must quit it.
-2. The store file is `livekit.json` in the app data directory:
+1. Quit VisualTalk first (`pgrep -fl VisualTalk` on macOS/Linux,
+   `tasklist | findstr VisualTalk` on Windows). The app owns `livekit.json` and
+   rewrites it when its settings save, so a record written while it runs is
+   lost. If you cannot quit it, stop and report.
+
+2. **Preferred route — one command.** It does the merge described below, refuses
+   while the app runs, and leaves the file readable by its owner only:
+
+```bash
+python3 scripts/livekit-local.py connect --dry-run   # shows the path and the record
+python3 scripts/livekit-local.py connect             # writes it
+```
+
+   Add `--pro` for a Pro build (`com.katebg.visualtalk.pro`), `--app-dir DIR` if
+   the app data directory is unusual, `--name "Desk server"` to label it. It
+   prints the URL and the API key; the secret is stored, never printed.
+
+3. **Only if `connect` is unavailable** — do the merge by hand. The store file is
+   `livekit.json` in the app data directory:
 
    | OS | Path |
    | --- | --- |
@@ -107,9 +139,9 @@ Read them from `docker/.env`; the URL for this machine is `ws://localhost:7880`.
    | Windows | `%APPDATA%\com.katebg.visualtalk\livekit.json` |
    | Linux | `~/.local/share/com.katebg.visualtalk/livekit.json` |
 
-   Pro builds use `com.katebg.visualtalk.pro` in the same place.
-3. Merge the server into `server_book`, keeping every other key the file already
-   has (do not touch the legacy `livekit_config`):
+   Pro builds use `com.katebg.visualtalk.pro` in the same place. Merge the server
+   into `server_book`, keeping every other key the file already has (do not touch
+   the legacy `livekit_config`), then `chmod 600` the file:
 
 ```python
 import json, pathlib, secrets, sys
@@ -149,6 +181,24 @@ print("wrote", cfg, "server", sid)
 `python3 scripts/onprem-install.py plan` prints what would happen, then
 `python3 scripts/onprem-install.py run --yes` does it (administrator rights).
 The phone side is always human. If elevation is not available, stop and report.
+
+## Step 5b — Fallback when Docker cannot run on this machine
+
+No Docker, no administrator rights, or `docker info` never comes up: do not fake a
+server and do not skip the app. Record `needs-human` and hand the user the hosted
+path instead — a free LiveKit Cloud project:
+
+1. create a project at <https://cloud.livekit.io> (a browser sign-in: the human's);
+2. copy the **URL** (`wss://…`), **API key** and **API secret** from the project
+   dashboard;
+3. in VisualTalk: **Settings → Servers → Add Server**, paste, **Test connection**,
+   **Save**.
+
+If the user gives you those three values while you are still running, write them
+with the Step 4 merge (the snippet — `connect` reads `docker/.env` only), using
+the `wss://` URL as `url` and any name; then the `next` line points at the app's
+Test connection. Meetings that run on Cloud do not stay on the user's machine —
+say so in the report.
 
 ## Step 6 — Final report
 
