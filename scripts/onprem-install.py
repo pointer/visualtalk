@@ -1540,6 +1540,37 @@ def tailscale_address_warning(address: str | None) -> str | None:
             "URL, use WireGuard (10.44.0.x) or Path A (wss://)")
 
 
+def print_guest_qr(vpn: Vpn | None, out_dir: pathlib.Path, dry_run: bool) -> None:
+    """Print the guest's WireGuard profile as a terminal QR when we can.
+
+    The handout says "import your profile" and names a .conf file; a QR turns
+    that into one scan from the phone. Only WireGuard has a profile to import
+    (Tailscale is a sign-in), ansiutf8 art is only readable on a terminal, and
+    without `qrencode` the handout's own command remains the path.
+    """
+    if vpn is None or vpn.name != "wireguard":
+        return
+    profile = out_dir / "wireguard" / "wg-client.conf"
+    if dry_run:
+        cli_style.note(f"would print the guest QR from {profile} (qrencode -t ansiutf8)")
+        return
+    if not profile.is_file():
+        cli_style.note("no guest profile yet - create one with: "
+                       "python3 scripts/onprem-wireguard.py add --name phone")
+        return
+    qrencode = shutil.which("qrencode")
+    if qrencode is None:
+        cli_style.note("qrencode is not installed - then: qrencode -t ansiutf8 < "
+                       f"{profile}   (brew install qrencode / apt-get install -y qrencode)")
+        return
+    if not cli_style.styled():
+        cli_style.note(f"guest QR skipped on a pipe - run: qrencode -t ansiutf8 < {profile}")
+        return
+    with open(profile, "rb") as handle:
+        subprocess.run([qrencode, "-t", "ansiutf8"], stdin=handle, check=False)
+    say(PASS, "scan the QR above with the WireGuard app (one profile = one phone)")
+
+
 def phone_steps(vpn: Vpn | None, server_url: str, out_dir: pathlib.Path) -> list[str]:
     """The handout a guest needs. Numbered once, so extra VPN steps cannot collide."""
     if vpn is None:
@@ -1787,6 +1818,7 @@ def cmd_run(args) -> int:
     step("6/6 phone")
     phone_lines = phone_steps(vpn, server_url, out_dir)
     print_summary(vpn, address, server_url, phone_lines)
+    print_guest_qr(vpn, out_dir, runner.dry_run)
     if args.handout:
         path = pathlib.Path(args.handout)
         if runner.dry_run:
