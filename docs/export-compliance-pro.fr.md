@@ -426,6 +426,31 @@ condition d'Apple sur le site de l'organisation est satisfaite du côté **site*
 seule reste ouverte la question du titulaire du domaine
 (`apple-org-migration.md` §1).
 
+**État au 2027-01-02 — Apple déclenchera la migration vers l'organisation sur
+demande, et l'application reste en vente pendant l'examen de la déclaration
+commerciale de la société.** Ce n'est pas un changement de contrôle des
+exportations ; consigné ici parce que cette section porte le registre *qui édite /
+ce qui est en vente* (en-tête de `apple-org-migration.md`).
+
+- **L'exigence de site web est satisfaite par la mention sur le site** — Apple :
+  *« your company's legal notice and information publicly visible … is what is
+  required to verify the association with your organization, so the public-facing
+  company information on your site is sufficient. »* Aucun changement sur
+  l'enregistrement de `visualtalk.app` ; le pied de page en ligne « Édité par
+  Miradata, France. » / *"Published by Miradata, France."* en est la preuve.
+- **La disponibilité UE continue pendant le nouvel examen DSA** — Apple : *« your
+  app will remain available on the App Store while your new organization trader
+  declaration is being completed and reviewed. »* La déclaration reste due
+  (2026-12-21) ; la fenêtre noire du 2026-11-23 → 2026-12-11 ne devrait pas se
+  répéter. Vérifier quand même par la recherche storefront.
+- **Déclenchée par Apple, complétée par le titulaire :** le titulaire dit
+  « prêt » → Apple déclenche → le titulaire complète l'inscription de
+  l'organisation (entité Miradata, D-U-N-S, Kbis). Le portail CIP est indisponible
+  pendant toute la fenêtre.
+- **Rien ne change pour les formalités** : l'attestation ANSSI 34842510 et
+  `ITSAppUsesNonExemptEncryption=false` (2026-12-08) sont inchangées — la migration
+  change *qui édite*, pas *ce qui est exporté*.
+
 **État au 2026-12-31 — iOS 3.5.0 est en ligne, donc « rien en cours » est
 rempli et la fenêtre de migration peut être fixée.** Ce n'est pas un changement
 de conformité ; consigné ici parce que cette section porte *ce qui est

@@ -378,6 +378,29 @@ cf:site` still owed" item of the 2026-12-17 block, and it means Apple's website
 pre-condition is satisfied on the **site** side; only the domain-registrant
 question remains open (`apple-org-migration.md` §1).
 
+**Status 2027-01-02 — Apple will initiate the organisation migration on request,
+and the app stays on sale while the company trader declaration is reviewed.** Not
+an export-control change; recorded here because this section owns the *who
+publishes / what is on sale* record (`apple-org-migration.md` header).
+
+- **The website requirement is satisfied by the site notice** — Apple: *"your
+  company's legal notice and information publicly visible … is what is required to
+  verify the association with your organization, so the public-facing company
+  information on your site is sufficient."* No change to the `visualtalk.app`
+  registration; the live footer *"Published by Miradata, France."* / « Édité par
+  Miradata, France. » is the evidence.
+- **EU availability continues during the new DSA review** — Apple: *"your app will
+  remain available on the App Store while your new organization trader declaration
+  is being completed and reviewed."* The declaration is still owed (2026-12-21);
+  the 2026-11-23 → 2026-12-11 dark window is not expected to repeat. Verify with the
+  storefront lookup anyway.
+- **Apple-triggered, owner-completed:** owner says ready → Apple triggers → owner
+  completes the organisation enrollment (Miradata entity, D-U-N-S, Kbis). The CIP
+  portal is down for the whole window.
+- **Nothing changes for the filings**: ANSSI attestation 34842510 and
+  `ITSAppUsesNonExemptEncryption=false` (2026-12-08) are untouched — the migration
+  changes *who publishes*, not *what is exported*.
+
 **Status 2026-12-31 — iOS 3.5.0 is live, so "nothing pending" holds and the
 migration window can be booked.** Not a compliance change; recorded here
 because this section owns *what is actually on sale*. Apple's review-outcome
