@@ -1,0 +1,8 @@
+# Cloudflare Workers static-assets header rules (site/ is the assets directory).
+# Parsed by Workers, never served as an asset itself.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+# The agent runbook is a file the user hands to their AI agent: save it, do not
+# render it in a tab. `curl -fsSLO` ignores this header and still works.
+/agent/visualtalk-agent.md
+  Content-Disposition: attachment; filename="visualtalk-agent.md"
