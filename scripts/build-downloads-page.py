@@ -217,6 +217,10 @@ def render(assets: list[dict], tag: str, macos_signing: str, windows_signing: st
         f"Signing status: macOS={macos_signing}, windows={windows_signing}.",
     )
     sums = "\n".join(f"{a['sha256']}  {a['name']}" for a in assets)
+    server = next((a for a in assets
+                   if a["name"].startswith("visualtalk-server-") and a["name"].endswith(".zip")), None)
+    server_link = (f'<a href="{server["url"]}">{server["name"]}</a> ({human(server["size"])})'
+                   if server else '<a href="SHA256SUMS.txt">the server stack zip</a>')
     version = tag.lstrip("v")
     return f"""<!doctype html>
 <html lang="en">
@@ -262,6 +266,12 @@ def render(assets: list[dict], tag: str, macos_signing: str, windows_signing: st
   @media (prefers-color-scheme: dark) {{ td, th {{ border-color: #3a3a3c; }} }}
   code {{ font-size: .85em; }}
   .warn {{ border-left: 4px solid #ec4899; padding: .75rem 1rem; background: rgba(236,72,153,.08); }}
+  .start {{ border: 1px solid #d1d1d6; border-radius: 12px; padding: .9rem 1.15rem; margin: 1.25rem 0; }}
+  @media (prefers-color-scheme: dark) {{ .start {{ border-color: #3a3a3c; }} }}
+  .start p {{ margin: .35rem 0; }}
+  .start ul {{ margin: .5rem 0 .35rem; padding-left: 1.15rem; }}
+  .start li {{ margin-bottom: .35rem; }}
+  .note {{ font-size: .9rem; opacity: .8; }}
   a {{ color: #7c3aed; }}
   pre {{ overflow-x: auto; font-size: .8rem; }}
 </style>
@@ -273,8 +283,23 @@ def render(assets: list[dict], tag: str, macos_signing: str, windows_signing: st
   <p>Community Edition. Bring your own LiveKit server; recordings stay on your
      device. By downloading you agree to the <a href="/privacy">privacy policy</a>
      and the EULA shown at first launch.</p>
+  <div class="start">
+    <p><strong>Start here &mdash; three things you may need</strong></p>
+    <ul>
+      <li><a href="#installers">VisualTalk for your computer</a> &mdash; pick your
+        platform in the table below.</li>
+      <li>{server_link} &mdash; the self-hosted server stack: the Docker bundle
+        that runs meetings on your own computer.</li>
+      <li><a href="/agent/visualtalk-agent.md"><code>visualtalk-agent.md</code></a> &mdash;
+        one file for your AI agent: it installs the server, connects the app and
+        verifies both.</li>
+    </ul>
+    <p class="note">On a phone: <a href="https://apps.apple.com/app/visualtalk/id6821962299">App
+       Store</a> (iOS 15 or later); Android is in closed testing. First time here?
+       <a href="/how-to/">The five-step guide</a>.</p>
+  </div>
   <p class="warn">{note}</p>
-  <table>
+  <table id="installers">
     <thead>
     <tr><th scope="col">Platform</th><th scope="col">Installer</th><th scope="col">Size</th><th scope="col">SHA-256 (first 16)</th></tr>
     </thead>
