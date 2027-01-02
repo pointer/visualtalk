@@ -101,6 +101,67 @@ Mac App Store work. Pro Edition never goes through this path — see the
   users to verify the SHA-256 and choose "More info → Run anyway". A code-signing
   certificate removes the warning; until one is bought, this is the disclosed state.
 
+### Making macOS notarized — one-off setup, then secret-driven
+
+No new cash: the Apple Developer Program membership the iOS releases already use
+issues **Developer ID Application** certificates. What is missing is the
+certificate and the notary credential, both of which only the account owner can
+create.
+
+1. **Certificate.** developer.apple.com → Certificates → `+` → *Developer ID
+   Application*; download the `.cer`, double-click to add it to the login
+   keychain (the private key is generated with the request).
+2. **`.p12` + base64.** Keychain Access → export the certificate **with its
+   private key** to `Certificates.p12` with a password, then
+   `base64 -i Certificates.p12 -o cert.b64`. The content of `cert.b64` is the
+   `APPLE_CERTIFICATE` secret.
+3. **Notary credential.** Create an **app-specific password** at appleid.apple.com
+   (or an App Store Connect API key). Test locally first:
+   `xcrun notarytool store-credentials visualtalk --apple-id <id> --team-id <TEAM> --password <pw>`.
+4. **Identity name.** `security find-identity -v -p codesigning` prints it, e.g.
+   `Developer ID Application: Miradata (TEAMID)`.
+
+GitHub secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_CERTIFICATE` | base64 of the `.p12` |
+| `APPLE_CERTIFICATE_PASSWORD` | the `.p12` password |
+| `APPLE_SIGNING_IDENTITY` | e.g. `Developer ID Application: Miradata (TEAMID)` |
+| `APPLE_ID` | the Apple ID that owns the developer account |
+| `APPLE_PASSWORD` | the app-specific password |
+| `APPLE_TEAM_ID` | the ten-character team ID |
+
+`.github/workflows/release.yml` exports these into the job **only when
+`APPLE_CERTIFICATE` is set** ("Export macOS signing variables"), so with the
+secrets absent the build is ad-hoc exactly as today, and with them `tauri-action`
+signs and notarizes. Nothing else in the workflow changes.
+
+After the next tag run, verify on a Mac that did not build it:
+
+```bash
+spctl --assess --verbose=4 /Applications/VisualTalk.app   # expect "source=Notarized Developer ID"
+codesign -dv --verbose=2 /Applications/VisualTalk.app     # expect "Authority: Developer ID Application: …"
+xcrun stapler validate /Applications/VisualTalk.app
+```
+
+Then flip the user-facing copy in the same release:
+
+- regenerate the downloads page with `--macos-signing notarized` (step 6): the
+  `SIGNING_NOTES` warning text changes with it, and it is the generated page's
+  only source of that sentence;
+- drop the "macOS may need right-click → Open" sentence from step 1 of
+  `site/how-to/index.html` (EN) — French has no such sentence — and re-run the
+  site checker.
+
+**Revert:** delete the six secrets → the next build is ad-hoc again; regenerate
+the downloads page with `--macos-signing ad-hoc` and put the how-to sentence
+back. Nothing in the app itself depends on the signature.
+
+**Opening the `.dmg` from a third-party app** (Transporter, a download manager)
+does not change anything: Gatekeeper assesses the `.app` inside, so the staple
+must be on the bundle — `tauri-action` staples the bundle it produces.
+
 ## Gotchas recorded from real releases
 
 - **2026-11-09:** the first tag run failed in 12 s because the workflow pinned

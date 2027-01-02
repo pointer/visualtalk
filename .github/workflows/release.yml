@@ -110,6 +110,36 @@ jobs:
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
 
+      # macOS signing + notarization, switched by secrets rather than by a code
+      # change: when APPLE_CERTIFICATE is set (docs/desktop-release-runbook.md
+      # §"Making macOS notarized"), the rest of the Apple variables enter the
+      # job env and tauri-action signs and notarizes. Without it nothing is
+      # exported and the build stays ad-hoc, exactly as before — exporting an
+      # empty APPLE_CERTIFICATE would make the bundler try to import nothing.
+      - name: Export macOS signing variables (only when configured)
+        if: matrix.platform == 'macos-latest'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            {
+              echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+              echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+              echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+              echo "APPLE_ID=$APPLE_ID"
+              echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+              echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            } >> "$GITHUB_ENV"
+            echo "macOS signing secrets present: tauri-action will sign and notarize"
+          else
+            echo "macOS signing secrets absent: building ad-hoc (downloads page must say so)"
+          fi
+
       - name: Build Tauri app and create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: tauri-apps/tauri-action@v1
