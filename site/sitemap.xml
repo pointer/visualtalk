@@ -36,6 +36,16 @@
   <url>
     <loc>https://visualtalk.app/agent/</loc>
     <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://visualtalk.app/agent/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://visualtalk.app/agent/fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://visualtalk.app/agent/"/>
+  </url>
+  <url>
+    <loc>https://visualtalk.app/agent/fr/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://visualtalk.app/agent/fr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://visualtalk.app/agent/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://visualtalk.app/agent/"/>
   </url>
   <url>
     <loc>https://visualtalk.app/why-tauri/</loc>
