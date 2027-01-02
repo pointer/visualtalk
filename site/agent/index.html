@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let an AI agent install it — VisualTalk server and app setup prompts</title>
+<meta name="description" content="Copy-paste prompts for an AI agent: install the self-hosted LiveKit server, connect the VisualTalk app, reach remote guests, and diagnose failures — with the exact files, paths and checks the agent needs, and what still takes a human.">
+<link rel="canonical" href="https://visualtalk.app/agent/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VisualTalk">
+<meta property="og:title" content="Let an AI agent install VisualTalk">
+<meta property="og:description" content="Four paste-ready prompts: the local LiveKit server, the app connection, remote guests, and troubleshooting. Written for a coding agent on your own computer.">
+<meta property="og:url" content="https://visualtalk.app/agent/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Let an AI agent install it — VisualTalk server and app setup prompts",
+  "description": "Copy-paste prompts for an AI agent: install the self-hosted LiveKit server, connect the VisualTalk app, reach remote guests, and diagnose failures.",
+  "inLanguage": "en",
+  "mainEntityOfPage": "https://visualtalk.app/agent/",
+  "publisher": { "@type": "Organization", "name": "VisualTalk", "url": "https://visualtalk.app/" }
+}
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         color: #1c1c1e; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { color: #f2f2f7; background: #101014; } a { color: #c4a5ff; } }
+  body > * { max-width: 46rem; margin-left: auto; margin-right: auto;
+             padding-left: 1.25rem; padding-right: 1.25rem; }
+  header.site { padding-top: 1.5rem; padding-bottom: .75rem; border-bottom: 1px solid #d1d1d6; margin-bottom: 2rem; }
+  @media (prefers-color-scheme: dark) { header.site { border-color: #3a3a3c; } }
+  h1 { font-size: 2rem; letter-spacing: -.02em; margin-bottom: .25rem; }
+  h2 { margin-top: 2.4rem; font-size: 1.35rem; }
+  a { color: #7c3aed; }
+  code { font-size: .88em; }
+  pre { background: #f2f2f7; border: 1px solid #d1d1d6; border-radius: 10px; padding: .85rem 1rem;
+        overflow-x: auto; font-size: .82rem; line-height: 1.5; white-space: pre; }
+  @media (prefers-color-scheme: dark) { pre { background: #1a1a20; border-color: #3a3a3c; } }
+  pre code { font-size: inherit; }
+  .lede { font-size: 1.05rem; }
+  .tip { border-left: 4px solid #7c3aed; padding: .65rem 1rem; background: rgba(124, 58, 237, .08);
+         border-radius: 0 8px 8px 0; }
+  .tip p { margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+  td, th { border: 1px solid #d1d1d6; padding: .45rem .65rem; text-align: left; vertical-align: top; }
+  @media (prefers-color-scheme: dark) { td, th { border-color: #3a3a3c; } }
+  .prompt-label { font-size: .85rem; opacity: .7; margin-bottom: .25rem; }
+  footer.note { margin-top: 3rem; font-size: .9rem; opacity: .82; }
+</style>
+</head>
+<body>
+<header class="site">
+  <p><strong>VisualTalk</strong> &middot; <a href="/how-to/">How to</a> &middot;
+     <a href="/downloads/">Downloads</a> &middot; <a href="/pro/">Pro</a> &middot;
+     <a href="/privacy">Privacy</a></p>
+</header>
+
+<main>
+  <h1>Let an AI agent install it</h1>
+  <p class="lede">If you use a coding agent on your own computer — Claude Code, Cursor,
+    Codex, anything that can run a shell — you do not have to follow the guide click
+    by click. Paste one of the prompts below. They are written to be safe on a machine
+    with real credentials: the agent is told what it may run, what it must ask you
+    first, and what it must never print.</p>
+
+  <p class="tip"><strong>Not an agent, or a chat window without shell access?</strong>
+    Use the human guide instead: <a href="/how-to/">How to use VisualTalk</a> — five
+    steps, no terminal knowledge assumed. A machine-readable index of the whole site is
+    in <a href="/llms.txt">llms.txt</a>.</p>
+
+  <h2>What an agent can do here — and what still needs you</h2>
+  <table>
+    <tr><th>The agent can</th><th>It still needs you for</th></tr>
+    <tr>
+      <td>Install Docker (Homebrew, winget, apt), start the stack, write
+        <code>docker/.env</code>, run the smoke test, read the logs, print the
+        credentials to your clipboard, and write the app's server record.</td>
+      <td>Typing an administrator password; starting Docker Desktop the first time;
+        clicking "Allow" on the camera, microphone and screen-recording prompts.</td>
+    </tr>
+    <tr>
+      <td>Detect whether a VPN is already running, run the on-prem installer unattended,
+        add the firewall rule and the UPnP forward, and hand you the phone instructions.</td>
+      <td>Installing the VPN app on the guest's phone, switching it on there, and
+        tapping the invitation.</td>
+    </tr>
+    <tr>
+      <td>Diagnose a failed connection from the server side: container states, logs,
+        and a throwaway room join.</td>
+      <td>Installing VisualTalk on an iPhone or Android phone (an app store is a
+        human action).</td>
+    </tr>
+  </table>
+
+  <h2>Prompt 1 &mdash; the server on this computer</h2>
+  <p class="prompt-label">Paste this first. It installs nothing it is not asked to,
+    and it reports the API secret as a path rather than a value.</p>
+<pre id="prompt-server"><code>Set up a VisualTalk meeting server (LiveKit) on this computer and verify it.
+
+House rules
+- Never print, echo or paste an API secret into your reply, a commit, or any file
+  other than the one config file named below.
+- Ask me before anything that needs an administrator password. If I am away, stop
+  and give me the exact command to run.
+- Do not use --host on macOS: host networking does nothing there.
+- Do not open port 7880 to the internet. Remote guests go through a VPN tunnel
+  (see the next prompt).
+
+Steps
+1. This needs Python 3.9+ and Docker with the Compose v2 plugin. If Docker is missing:
+     macOS    brew install --cask docker            (I then start Docker Desktop once)
+     Windows  winget install -e --id Docker.DockerDesktop
+     Linux    docker.io plus the docker-compose-v2 plugin
+2. Get the server files. Either the source repository:
+     git clone https://github.com/pointer/visualtalk &amp;&amp; cd visualtalk
+   or the published bundle visualtalk-server-&lt;version&gt;.zip from
+   https://visualtalk.app/downloads/ (it contains docker/ and scripts/livekit-local.py).
+3. Start the stack:   python3 scripts/livekit-local.py up
+   Add --recording for server-side recording, --issuer for shareable invite links,
+   --messaging for a local mail sink.
+4. Verify:   python3 scripts/livekit-local.py status   then
+             python3 scripts/livekit-local.py smoke
+   (smoke joins a throwaway room; smoke --recording also records 20 seconds.)
+5. Run   python3 scripts/livekit-local.py creds --copy
+   It prints the URL, API key and API secret and puts the same block on my clipboard.
+6. Report: the URL, the API key, whether the secret reached my clipboard (not the
+   secret itself), and the smoke result.</code></pre>
+
+  <h2>Prompt 2 &mdash; connect the app</h2>
+  <p>The supported route is three clicks in the app, and the clipboard block from
+    prompt 1 fills all three fields at once. The file route is the fallback for when
+    you want the agent to do it without you at the screen.</p>
+<pre id="prompt-app"><code>Connect the VisualTalk desktop app to that server.
+
+If I am at the machine, tell me to do it here (it takes three clicks):
+  Settings -&gt; Servers -&gt; Add Server, paste the clipboard block into any field (it
+  fills LiveKit Server URL, API Key and API Secret at once), press Test connection,
+  then Save. It must answer "Connection OK".
+
+If I ask you to do it without the UI:
+1. Quit VisualTalk first. The app owns this file and rewrites it wholesale, so an
+   edit made while it runs is lost.
+2. Open livekit.json in the app data directory:
+     macOS    ~/Library/Application Support/com.katebg.visualtalk/livekit.json
+     Windows  %APPDATA%\com.katebg.visualtalk\livekit.json
+     Linux    ~/.local/share/com.katebg.visualtalk/livekit.json
+   (Pro builds use the identifier com.katebg.visualtalk.pro in the same place.)
+3. The file is a JSON object. Add or extend the server_book key, keeping every other
+   key it already has (livekit_config is the legacy single-server record - leave it):
+     {
+       "server_book": {
+         "identity": "",
+         "default_server_id": "srv-1a2b3c4d",
+         "servers": [
+           {
+             "id": "srv-1a2b3c4d",
+             "name": "Local server",
+             "url": "ws://localhost:7880",
+             "api_key": "devkey",
+             "api_secret": "&lt;the LIVEKIT_API_SECRET value from docker/.env&gt;",
+             "token_issuer_url": ""
+           }
+         ]
+       }
+     }
+   id is any unique string; the app generates "srv-" plus 8 hex digits.
+4. chmod 600 livekit.json - it holds the API secret, and a default umask leaves it
+   readable by other accounts on this machine.
+5. Reopen VisualTalk: Settings -&gt; Servers should list the server, and Test
+   connection must answer "Connection OK".</code></pre>
+
+
+  <h2>Prompt 3 &mdash; a guest on a phone away from home</h2>
+  <p>Only needed when someone joins from mobile data. On the same Wi-Fi the server is
+    already reachable; with LiveKit Cloud there is no step here at all.</p>
+<pre id="prompt-guests"><code>Make the VisualTalk server reachable from a guest's phone on mobile data.
+
+Preview first (it changes nothing):  python3 scripts/onprem-install.py plan
+Then run it as administrator:        python3 scripts/onprem-install.py run --yes
+
+It uses a VPN that is already running on this computer (Tailscale, WireGuard or
+OpenVPN) or installs WireGuard, detects the public IP (router UPnP, then STUN, then
+an HTTPS echo), adds the firewall rule and the UPnP forward for 51820/udp, writes
+LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP into docker/.env, restarts the stack
+keeping the profiles that were running, and prints the three values to paste into
+VisualTalk plus the phone handout.
+Flags: --vpn tailscale|wireguard|none   --endpoint &lt;host&gt;   --no-firewall   --port 7880
+It refuses a CGNAT or private public-IP answer instead of writing a placeholder.
+
+The phone is my job: I install the same VPN app there, import the profile or sign in,
+switch it on, then tap the invitation. Tell me which app to install and give me the one
+sentence to send the guest.
+Invitations embed the address they were minted with, so after any address change the
+old links are dead - create new invitations.</code></pre>
+
+  <h2>Prompt 4 &mdash; when it does not connect</h2>
+<pre id="prompt-diagnose"><code>Work out why VisualTalk cannot connect to the server, and tell me what to change.
+
+Run these in order and show me the output (they print no secrets):
+  python3 scripts/livekit-local.py status
+  python3 scripts/livekit-local.py logs          (add a service name to narrow it)
+  python3 scripts/livekit-local.py smoke
+
+Then check, in this order:
+- Docker not running, or the stack started before docker/.env changed
+    -&gt; start it, or python3 scripts/livekit-local.py restart
+- An invitation minted before the address changed
+    -&gt; links embed the URL at creation; re-mint them
+- A guest on another network and the server log shows no attempt at all
+    -&gt; the link carries a private address; the server needs the VPN or TLS + TURN
+- macOS and the stack was started with --host
+    -&gt; host networking is Linux-only; use the default bridge mode
+- A phone on the same Wi-Fi spins on "Connecting..."
+    -&gt; set LIVEKIT_BIND_ADDR=0.0.0.0 and LIVEKIT_NODE_IP=&lt;this computer's Wi-Fi
+       address&gt; in docker/.env, then restart, and use ws://&lt;that address&gt;:7880</code></pre>
+
+
+  <h2>The facts an agent needs</h2>
+  <table>
+    <tr><th>What</th><th>Where / how</th></tr>
+    <tr><td>Server files</td><td><code>docker/</code> and <code>scripts/livekit-local.py</code>, in the
+      source repository or in <code>visualtalk-server-&lt;ver&gt;.zip</code> on the
+      <a href="/downloads/">downloads page</a></td></tr>
+    <tr><td>Server credentials</td><td><code>docker/.env</code>: <code>LIVEKIT_API_KEY</code>,
+      <code>LIVEKIT_API_SECRET</code>. Never committed; <code>chmod 600</code></td></tr>
+    <tr><td>App server record</td><td><code>livekit.json</code> → <code>server_book.servers[]</code>,
+      in the app data directory (paths in prompt 2). Edit only with the app closed</td></tr>
+    <tr><td>Signalling address</td><td><code>ws://localhost:7880</code> on the server itself;
+      <code>ws://&lt;LAN or VPN address&gt;:7880</code> from another device (no TLS, by design)</td></tr>
+    <tr><td>Verify server</td><td><code>livekit-local.py status</code> and <code>smoke</code></td></tr>
+    <tr><td>Verify app</td><td>Settings → Servers → <em>Test connection</em> → "Connection OK"</td></tr>
+    <tr><td>Recordings</td><td><code>docker/recordings/</code> on the server computer</td></tr>
+    <tr><td>Unattended on-prem install</td><td><code>scripts/onprem-install.py run --yes</code>
+      (<code>plan</code> previews, <code>--dry-run</code> prints commands)</td></tr>
+    <tr><td>Hosted trial</td><td>A free LiveKit Cloud project (<code>wss://</code>), added in the
+      same dialog — no VPN step, meetings leave your machine</td></tr>
+  </table>
+
+  <h2>Never do</h2>
+  <ul>
+    <li>Commit <code>docker/.env</code> or <code>livekit.json</code> — both hold the API secret.</li>
+    <li>Paste an API secret into a chat, an issue or a pull request.</li>
+    <li>Start the stack with <code>--host</code> on macOS (and do not reach for it on Windows).</li>
+    <li>Publish port 7880 to the internet — remote guests are a VPN or TURN job, not a port forward
+      of the signalling port.</li>
+    <li>Rewrite <code>livekit.json</code> while the app is running, or drop the keys it already has.</li>
+  </ul>
+
+  <h2>Done when</h2>
+  <ul>
+    <li><code>livekit-local.py smoke</code> passes (signalling and media).</li>
+    <li>The app's <em>Test connection</em> answers "Connection OK".</li>
+    <li>Two devices on the server see each other's tile in a room.</li>
+    <li>For remote guests: a phone with the VPN on joined over
+      <code>ws://&lt;the tunnel address&gt;:7880</code>.</li>
+  </ul>
+
+  <p class="tip"><strong>What the agent is not told to do:</strong> VisualTalk has no
+    accounts, no telemetry and no server of ours — nothing here sends data to the
+    publisher. The Community Edition is free software under AGPL-3.0; the source is
+    <a href="https://github.com/pointer/visualtalk">public</a>.</p>
+
+  <footer class="note">
+    <p>VisualTalk Community Edition is free software under the GNU Affero General Public License v3.0 (AGPL-3.0); its source is public.
+      <a href="/pro/">VisualTalk Pro</a> adds end-to-end encrypted chat and files.</p>
+    <p>Published by <strong>Miradata</strong>, France.</p>
+    <p>&copy; 2026 VisualTalk &middot; <a href="/how-to/">How to</a> &middot;
+      <a href="/privacy">Privacy policy</a> &middot;
+      <a href="mailto:support@visualtalk.app">Support</a></p>
+  </footer>
+</main>
+</body>
+</html>
