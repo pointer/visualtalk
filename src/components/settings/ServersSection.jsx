@@ -170,6 +170,38 @@ export function ServersSection() {
   // single-line inputs drop the line breaks, so the block would arrive
   // concatenated. Text without the block's keys is left to the input's own
   // paste.
+  // One-click version of the paste handler below. `livekit-local.py creds
+  // --copy` puts the LIVEKIT_URL / API_KEY / API_SECRET block on the clipboard,
+  // and a first-time user has no way to know that pasting into "Name" works —
+  // so the dialog offers the read itself. macOS may ask for paste approval the
+  // first time; a refusal is a plain message, not a dead button.
+  const pasteFromClipboard = async () => {
+    const d = draft();
+    if (!d) return;
+    let text = "";
+    try {
+      text = await navigator.clipboard.readText();
+    } catch (err) {
+      console.error("Clipboard read failed:", err);
+      setDraftError(t("settings.servers.clipboardUnavailable"));
+      return;
+    }
+    const parsed = parseServerCredentials(text ?? "");
+    if (!parsed) {
+      setDraftError(t("settings.servers.clipboardNoBlock"));
+      return;
+    }
+    setDraft({
+      ...d,
+      url: parsed.url ?? d.url,
+      api_key: parsed.api_key ?? d.api_key,
+      api_secret: parsed.api_secret ?? d.api_secret,
+    });
+    setDraftError("");
+    setTestResult(null);
+    setPastedFromClipboard(true);
+  };
+
   const onDialogPaste = (event) => {
     const d = draft();
     if (!d) return;
@@ -367,6 +399,14 @@ export function ServersSection() {
 
             <form onSubmit={saveServer} onPaste={onDialogPaste} class="flex min-h-0 flex-1 flex-col">
               <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+                <button
+                  type="button"
+                  onClick={pasteFromClipboard}
+                  class="self-start rounded-lg border border-vt-border-soft px-3 py-1.5 text-sm text-vt-text-3 transition hover:text-vt-text"
+                >
+                  {t("settings.servers.pasteFromClipboard")}
+                </button>
+
                 <div class="flex flex-col gap-1">
                   <label class="text-sm text-vt-text-3">{t("settings.servers.name")}</label>
                   <input

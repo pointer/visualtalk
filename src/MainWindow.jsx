@@ -1,10 +1,13 @@
-import { createEffect, createSignal, Show } from "solid-js";
+import { createEffect, createSignal, onMount, Show } from "solid-js";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { NotesTab } from "./components/NotesTab";
 import { HomeTab } from "./components/HomeTab";
 import { MeetingsTab } from "./components/MeetingsTab";
+import { FirstRunScreen } from "./components/FirstRunScreen";
 import { useI18n } from "./i18n/I18nProvider";
 import { pendingInviteLink } from "./lib/deepLink";
+import { requestJoinDialog } from "./lib/joinIntent";
+import { invoke } from "./lib/ipc";
 
 /**
  * Main-window shell: sidebar + bottom tab bar and tab routing only.
@@ -20,6 +23,29 @@ export function MainWindow(props) {
   createEffect(() => {
     if (pendingInviteLink()) setActiveTab("home");
   });
+
+  // First-run screen (see FirstRunScreen.jsx): shown until dismissed, once.
+  // `onboarding_dismissed` lives on AppData in Rust so a Settings save cannot
+  // reset it; a failed read just leaves the screen hidden rather than blocking
+  // the window.
+  const [showFirstRun, setShowFirstRun] = createSignal(false);
+
+  onMount(async () => {
+    try {
+      if (!(await invoke("get_onboarding_dismissed"))) setShowFirstRun(true);
+    } catch (err) {
+      console.error("Failed to read onboarding state:", err);
+    }
+  });
+
+  const dismissFirstRun = async () => {
+    setShowFirstRun(false);
+    try {
+      await invoke("dismiss_onboarding");
+    } catch (err) {
+      console.error("Failed to save onboarding state:", err);
+    }
+  };
 
   return (
     <div class="flex h-full bg-vt-bg text-vt-text select-none overflow-hidden">
@@ -176,6 +202,21 @@ export function MainWindow(props) {
           </button>
         </div>
       </div>
+
+      <Show when={showFirstRun()}>
+        <FirstRunScreen
+          onJoin={() => {
+            dismissFirstRun();
+            setActiveTab("home");
+            requestJoinDialog();
+          }}
+          onServer={() => {
+            dismissFirstRun();
+            setActiveTab("settings");
+          }}
+          onDismiss={dismissFirstRun}
+        />
+      </Show>
     </div>
   );
 }

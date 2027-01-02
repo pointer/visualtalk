@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/I18nProvider";
 import { useTauriEvents } from "../lib/useTauriEvents";
 import { useScheduledMeetings } from "../lib/useScheduledMeetings";
 import { pendingInviteLink } from "../lib/deepLink";
+import { joinDialogRequested, consumeJoinDialogRequest } from "../lib/joinIntent";
 import { NewMeetingMenu } from "./NewMeetingMenu";
 import { MeetingsPanel } from "./MeetingsPanel";
 import JoinMeetingModal from "./JoinMeeting";
@@ -42,6 +43,16 @@ export function HomeTab(props) {
   // still confirms the room and their name before anything connects.
   createEffect(() => {
     if (pendingInviteLink()) setShowJoinModal(true);
+  });
+
+  // Someone outside this tab asked for the Join dialog (the first-run screen's
+  // "I have an invitation" button — see lib/joinIntent.js). The dialog lives
+  // here because the join hand-off does.
+  createEffect(() => {
+    if (joinDialogRequested()) {
+      setShowJoinModal(true);
+      consumeJoinDialogRequest();
+    }
   });
 
   const [currentTime, setCurrentTime] = createSignal(new Date());
