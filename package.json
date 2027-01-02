@@ -77,7 +77,7 @@
     "cf:r2": "python3 scripts/deploy-cloudflare.py r2",
     "cf:site": "python3 scripts/deploy-cloudflare.py site"
   },
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
     "@tauri-apps/api": "^2.12.3",

@@ -39,7 +39,7 @@ What VisualTalk deliberately does **not** ship today (stated plainly, so no one 
 
 ## Editions
 
-- **Community Edition:** Free, noncommercial (App Stores).
+- **Community Edition:** Free software under AGPL-3.0, commercial use allowed (App Stores).
 - **Pro Edition:** Adds E2EE, recording, backgrounds, AI. Licensed per organization.
 
 ## Roadmap

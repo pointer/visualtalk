@@ -24,16 +24,17 @@ const IS_PRO = IS_PRO_EDITION || IS_E2EE_ENABLED;
 // The publisher's contact address is intentionally not repeated here; it is
 // already reachable in Settings → About.
 const SOURCE_LICENSE_SUMMARY =
-  "POLYFORM NONCOMMERCIAL LICENSE 1.0.0\n\n" +
-  "Source: https://polyformproject.org/licenses/noncommercial/1.0.0/\n\n" +
-  "This license governs the VisualTalk source code published in the community\n" +
-  "repository. The application you are running is licensed to you under the\n" +
-  "EULA shown in the EULA tab.\n\n" +
+  "GNU AFFERO GENERAL PUBLIC LICENSE, VERSION 3\n\n" +
+  "Source: https://www.gnu.org/licenses/agpl-3.0.html\n\n" +
+  "This license governs the VisualTalk Community Edition source code, and the\n" +
+  "application you are running. The EULA tab carries the additional terms and\n" +
+  "notices: warranty disclaimer, limitation of liability, governing law.\n\n" +
   "Summary of the source-code license:\n" +
-  "  \u2705 Free for personal, educational, non-profit, and community use\n" +
-  "  \u2705 Free for evaluation and testing\n" +
-  "  \u274C Commercial use of the source code requires a separate license\n" +
-  "  \u274C No sublicensing or redistribution for commercial purposes\n";
+  "  \u2705 Free to use for any purpose, commercial use included\n" +
+  "  \u2705 Free to study, modify, and share\n" +
+  "  \u2139 If you modify it and let others use it over a network, you must offer\n" +
+  "    them the corresponding source code (AGPL section 13)\n" +
+  "  \u2139 It comes with no warranty\n";
 
 const SOURCE_LICENSE =
   SOURCE_LICENSE_SUMMARY +

@@ -13,17 +13,19 @@ efficiency, mobile-first); everything else in the listings stays as-is.
 - **Google Play:** external links are allowed as long as they don't circumvent
   Play billing; `visualtalk.app` documentation/marketing links are fine.
   Data-safety answers are unaffected (the site collects nothing).
-- **Never write "open source" for the Community Edition.** `LICENSE` is the
-  **PolyForm Noncommercial 1.0.0** — source-available, not OSI-approved. The
-  live listings still say "fully open source" (corrected on the website and in
-  the repo docs on 2026-12-30); fix the store copy at the next listing edit to
-  "free for non-commercial use; source public under the PolyForm Noncommercial
-  1.0.0 licence". Positioning stays: for meetings whose media must stay on a
-  server you run — a hosted LiveKit Cloud project is the trial; if you just
-  need a call, Zoom/Meet/Jitsi are quicker. **Third-party US storefronts mirror
-  this same Play copy** (Play Console → *Third-party app stores*, auto-published
-  when a 30-day notice is ignored — see `docs/play-store-submission.md` §7), so
-  the correction has to be made in Play, not only here.
+- **"Open source" is accurate again — since 2027-01-02.** `LICENSE` is the
+  **GNU Affero General Public License v3.0 (AGPL-3.0)**, which is OSI-approved
+  (ADR 0026), so the live listings' "fully open source" needs no correction.
+  **Never write "free for non-commercial use"** — commercial use is permitted;
+  a commercial licence is only for closed-source or rebranded distribution. The
+  website and repo docs carried the non-commercial wording between 2026-12-30
+  and 2027-01-02 and were switched back in the same sweep as the licence.
+  Positioning stays: for meetings whose media must stay on a server you run — a
+  hosted LiveKit Cloud project is the trial; if you just need a call,
+  Zoom/Meet/Jitsi are quicker. **Third-party US storefronts mirror this same
+  Play copy** (Play Console → *Third-party app stores*, auto-published when a
+  30-day notice is ignored — see `docs/play-store-submission.md` §7), so any
+  listing edit has to be made in Play, not only here.
 - **Claims stay inside the shipped set:** E2EE = chat messages and files only
   (never "encrypted video/audio"); streaming = organizer RTMP from your own
   server. Mirror the wording of <https://visualtalk.app/pro/>.

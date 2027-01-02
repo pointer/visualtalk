@@ -55,10 +55,13 @@ for that second case:
   AES-256-GCM), per-peer safety numbers and trust-on-first-use key pinning.
   **Meeting media is not end-to-end encrypted** — it travels through your SFU
   (DTLS-SRTP in transit) — and we say so plainly rather than overclaim.
-- **A licence that matches the words.** The Community Edition is free for
-  non-commercial use, with its source public under the **PolyForm Noncommercial
-  1.0.0** licence. It is source-available, **not** OSI-approved open source; do
-  not describe it as "open source".
+- **A licence that matches the words.** The Community Edition is free software
+  under the **GNU Affero General Public License, version 3 (AGPL-3.0)** — an
+  OSI-approved open-source licence. Commercial use is permitted; if you modify
+  the code and let others use it over a network, section 13 requires you to
+  offer them your source. `EULA` carries the additional terms and notices
+  (warranty, liability, governing law); a commercial licence remains available
+  for closed-source or rebranded distribution.
 
 **When not to use it.** If you just need a call and do not care where it runs,
 Zoom, Google Meet or Jitsi are quicker: guests join from a browser, there is

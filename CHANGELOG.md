@@ -5,6 +5,23 @@ everything earlier lives in the git history and the `v*` tags
 (`git tag --list 'v*'`). Editions: items marked **Pro** ship only in VisualTalk
 Pro; unmarked items ship in every edition.
 
+## [Unreleased]
+
+### Changed
+
+- **The Community Edition is licensed AGPL-3.0** (GNU Affero General Public
+  License v3.0) instead of PolyForm Noncommercial 1.0.0 — ADR 0026. Commercial
+  use is permitted; if you modify the code and let others use it over a network,
+  section 13 of the licence requires you to offer them your source. The in-app
+  licence dialog, `LICENSE`, the `EULA` (now "additional terms and notices"),
+  `THIRD_PARTY_NOTICES.md` and every page of the website state the new licence.
+  Pro is unchanged: a separate commercial application under `EULA-PRO`, and a
+  commercial licence remains available for closed-source or rebranded
+  distribution.
+- **Contributions now require the CLA in `CLA.md`** — it is what keeps the
+  dual licensing (AGPL for the Community Edition, commercial for Pro) possible.
+  See `CONTRIBUTING.md`.
+
 ## [3.6.1] - 2027-01-01
 
 ### Fixed

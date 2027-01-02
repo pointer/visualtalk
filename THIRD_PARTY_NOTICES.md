@@ -1,18 +1,18 @@
 # VisualTalk — Third-Party Software Notices
 
 Product version: 3.6.1  
-Generated: 2027-01-01  
+Generated: 2027-01-02  
 Regenerate with: `pnpm notices` (runs `scripts/generate-notices.py`)
 
 VisualTalk incorporates the third-party software listed below. This document satisfies the attribution and notice requirements of those licenses (MIT, Apache-2.0 §4, BSD, ISC, Zlib, Unicode-3.0, MPL-2.0 §3, CDLA-Permissive-2.0 and others). The full text of each license is reproduced in section 5.
 
-VisualTalk itself is licensed under the PolyForm Noncommercial License 1.0.0 (Community Edition) or a separate commercial license (Pro Edition); see the `LICENSE`, `EULA` and `EULA-PRO` files. Nothing in this document changes the terms applying to VisualTalk's own code.
+VisualTalk itself is free software: the Community Edition is licensed under the GNU Affero General Public License, version 3 (see the `LICENSE` file, and `EULA` for the additional terms and notices). The Pro Edition is a separate commercial application under `EULA-PRO`, and a commercial license is also available for the Community Edition source. Nothing in this document changes the terms applying to VisualTalk's own code.
 
 ## 1. Summary
 
 - Shipped (statically linked or bundled) components: **799**
 - Build-time-only components (not distributed): **85**
-- No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause component is linked into any distributed binary.
+- No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause third-party component is linked into any distributed binary. (VisualTalk's own Community Edition code is AGPL-3.0; this line is about the components listed below.)
 - Weak copyleft present: MPL-2.0 (file-scoped, see section 6) and CDLA-Permissive-2.0 (root CA certificate data).
 
 **License elections.** Where a component offers a choice of licenses, VisualTalk elects the permissive alternative:

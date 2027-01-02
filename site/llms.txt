@@ -3,9 +3,8 @@
 > VisualTalk is a lightweight video-conferencing client for self-hosted LiveKit
 > servers: bring your own server, keep recordings on your device, chat and
 > share files inside the meeting. No accounts, no analytics, and no conferencing
-> infrastructure operated by the publisher. The Community Edition is free for
-> non-commercial use, source-available under the PolyForm Noncommercial 1.0.0
-> licence (not OSI-approved open source). A separate Pro edition (not yet
+> infrastructure operated by the publisher. The Community Edition is free software under the GNU Affero
+> General Public License v3.0 (AGPL-3.0), open source. A separate Pro edition (not yet
 > released) adds end-to-end encrypted chat and files plus organizer RTMP
 > streaming. Positioning: for meetings whose media must stay on your own server
 > — a hosted LiveKit Cloud project is the quick trial, not the point; if you

@@ -472,18 +472,23 @@ def render(pkgs, version):
              'CDLA-Permissive-2.0 and others). The full text of each license is '
              'reproduced in section 5.' % PRODUCT)
     o.append('')
-    o.append("%s itself is licensed under the PolyForm Noncommercial License 1.0.0 "
-             "(Community Edition) or a separate commercial license (Pro Edition); see "
-             "the `LICENSE`, `EULA` and `EULA-PRO` files. Nothing in this document "
-             "changes the terms applying to VisualTalk's own code." % PRODUCT)
+    o.append("%s itself is free software: the Community Edition is licensed under "
+             "the GNU Affero General Public License, version 3 (see the `LICENSE` "
+             "file, and `EULA` for the additional terms and notices). The Pro Edition "
+             "is a separate commercial application under `EULA-PRO`, and a commercial "
+             "license is also available for the Community Edition source. Nothing in "
+             "this document changes the terms applying to VisualTalk's own code."
+             % PRODUCT)
     o.append('')
 
     o.append('## 1. Summary')
     o.append('')
     o.append('- Shipped (statically linked or bundled) components: **%d**' % len(shipped))
     o.append('- Build-time-only components (not distributed): **%d**' % len(buildtime))
-    o.append('- No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause component '
-             'is linked into any distributed binary.')
+    o.append('- No GPL, AGPL, SSPL, BUSL, Elastic License or Commons Clause '
+             'third-party component is linked into any distributed binary. '
+             "(VisualTalk's own Community Edition code is AGPL-3.0; this line is "
+             'about the components listed below.)')
     o.append('- Weak copyleft present: MPL-2.0 (file-scoped, see section 6) and '
              'CDLA-Permissive-2.0 (root CA certificate data).')
     o.append('')

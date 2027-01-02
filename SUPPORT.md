@@ -1,8 +1,9 @@
 # VisualTalk — Support & Help
 
 VisualTalk Community Edition (the free edition, including the App Store build)
-is free for non-commercial use, with its source code public under the **PolyForm
-Noncommercial 1.0.0** licence — source-available, not OSI-approved open source.
+is free software under the **GNU Affero General Public License v3.0 (AGPL-3.0)**,
+an OSI-approved open-source licence; its source code is public. `EULA` carries
+the additional terms and notices (warranty, liability, governing law).
 Support for it is provided **free of charge, on a best-effort basis**, by the
 maintainers and the community through the channels below.
 
@@ -173,4 +174,6 @@ no account is required to use it.
 
 VisualTalk Pro is a separate application, and commercial licensing of the source
 code (including paid support agreements) is described in the `EULA-PRO` file in
-the repository; contact <support@visualtalk.app>.
+the repository; contact <support@visualtalk.app>. The Community Edition source
+is licensed AGPL-3.0, so commercial *use* needs no licence from us — a commercial
+licence is only for closed-source or rebranded distribution (`EULA` §1).

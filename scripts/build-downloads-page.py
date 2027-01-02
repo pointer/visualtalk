@@ -291,8 +291,7 @@ certutil -hashfile &lt;file&gt; SHA256   # Windows</pre>
      &mdash; we read every message ourselves; there is no mailing list, no account
      and no tracker behind this link, and nothing is stored on this site.</p>
   <footer class="note">
-    <p>VisualTalk Community Edition is free for non-commercial use; its source is
-       public under the PolyForm Noncommercial 1.0.0 licence.
+    <p>VisualTalk Community Edition is free software under the GNU Affero General Public License v3.0 (AGPL-3.0); its source is public.
        <a href="/pro/">VisualTalk Pro</a> adds end-to-end encrypted chat and files.</p>
     <p>Published by <strong>Miradata</strong>, France.</p>
     <p>&copy; 2026 VisualTalk &middot; <a href="/privacy">Privacy policy</a> &middot;

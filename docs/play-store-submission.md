@@ -401,17 +401,15 @@ Console progress log:
   > Calls, chat, file sharing, notes, scheduling with email invites, organizer
   > controls, local recording. Free and open source.
 
-  ⚠️ **"Open source" is the listing's word, not the licence's.** The App Store
-  description (and this answer, which mirrors it) says the Community Edition is
-  "fully open source", but `LICENSE` is the **PolyForm Noncommercial 1.0.0** —
-  source-available, not OSI-approved. Nothing to fix for this application (it is
-  consistent with the shipped store text). **On 2026-12-30 the website and repo
-  docs were corrected** to "free for non-commercial use; source public under the
-  PolyForm Noncommercial 1.0.0 licence" — the live App Store and Play listings
-  still say "fully open source" and must be corrected at their next listing
-  edit (suggested en: "Source public: the Community Edition is free for
-  non-commercial use (PolyForm Noncommercial 1.0.0), with no feature gates or
-  trials. The same source powers the VisualTalk desktop client.").
+  ✅ **"Open source" is accurate — since 2027-01-02.** The App Store description
+  (and this answer, which mirrors it) says the Community Edition is "fully open
+  source", which was wrong while `LICENSE` was PolyForm Noncommercial. `LICENSE`
+  is now the **GNU Affero General Public License v3.0 (AGPL-3.0)** — OSI-approved
+  (ADR 0026) — so the shipped store wording needs no correction, and the website
+  and repo docs (which said "free for non-commercial use" from 2026-12-30) were
+  switched back with it. Do not reintroduce the non-commercial wording:
+  commercial use is permitted under AGPL-3.0, and a commercial licence is only
+  for closed-source or rebranded distribution.
 
   **6. What changes did you make to your app based on what you learned during
   your closed test?** — 260 chars

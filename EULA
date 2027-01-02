@@ -1,71 +1,77 @@
-VISUALTALK COMMUNITY EDITION — END USER LICENSE AGREEMENT
+VISUALTALK COMMUNITY EDITION — ADDITIONAL TERMS AND NOTICES
 
-Last Updated: October 13, 2026
+Last Updated: January 2, 2027
 
-IMPORTANT — READ CAREFULLY: This End User License Agreement ("EULA") is a
-legal agreement between you ("User") and Miradata, a simplified
-joint-stock company with a single shareholder (société par actions
-simplifiée unipersonnelle) incorporated under the laws of France, with a
-share capital of EUR 1,000.00, registered with the Trade and Companies
-Register (RCS) of Bobigny under number 849 735 311, whose registered
-office is at 12 rue Jacques Catric, 93260 Les Lilas, France, VAT
-identification number FR64849735311 ("Licensor"), for the VisualTalk
-Community Edition software application ("Software"). By installing,
-copying, or otherwise using this Software, you agree to be bound by the
-terms of this EULA. If you do not agree, do not install or use the
-Software.
+WHAT THIS DOCUMENT IS. The VisualTalk Community Edition is free software:
+it is licensed to you under the GNU Affero General Public License, version
+3 (AGPL-3.0), whose full text is in the LICENSE file and at
+<https://www.gnu.org/licenses/agpl-3.0.html>. The AGPL-3.0 grants you the
+right to use, study, share and modify the Software for any purpose,
+including commercial purposes. This document does not reduce those rights.
+It records who publishes the Software, the notices that accompany it, and
+the warranty disclaimer, limitation of liability and governing law that a
+licence does not supply. Where this document and the AGPL-3.0 differ on
+your rights, the AGPL-3.0 governs.
+
+This document is between you ("you") and Miradata, a simplified joint-stock
+company with a single shareholder (société par actions simplifiée
+unipersonnelle) incorporated under the laws of France, with a share capital
+of EUR 1,000.00, registered with the Trade and Companies Register (RCS) of
+Bobigny under number 849 735 311, whose registered office is at 12 rue
+Jacques Catric, 93260 Les Lilas, France, VAT identification number
+FR64849735311 ("Licensor"), the publisher of the VisualTalk Community
+Edition application and its source code ("Software").
 
 
-1. LICENSE GRANT
+1. LICENCE
 
-The Licensor grants you a non-exclusive, non-transferable, revocable
-license to install and use the Software on devices you own or control,
-solely for Noncommercial Purposes as defined in Section 3.
+  a) The Software is licensed, not sold, under the AGPL-3.0. You may use,
+     copy, modify, share and redistribute the Software — for commercial and
+     non-commercial purposes alike — on the terms of that licence.
+  b) If you modify the Software and let others use it over a network,
+     section 13 of the AGPL-3.0 requires you to offer those users the
+     corresponding source code of your modified version.
+  c) If you need terms other than the AGPL-3.0 — for example to distribute
+     closed-source modifications or a rebranded product — a commercial
+     licence is available from the Licensor: <support@visualtalk.app>.
 
 
 2. EDITION
 
-This EULA applies to the VisualTalk Community Edition, which provides
+This document applies to the VisualTalk Community Edition, which provides
 video conferencing, chat messaging, screen sharing, and file transfer
 capabilities. The Community Edition does NOT include End-to-End
 Encryption (E2EE) capabilities. For E2EE, see the VisualTalk Pro
-Edition EULA (EULA-PRO).
+Edition EULA (EULA-PRO); Pro is a separate application under its own
+licence.
 
 
-3. PERMITTED USE
+3. SOURCE CODE
 
-You may use the Software for:
+  a) The Software's source code is published at
+     <https://github.com/pointer/visualtalk>.
+  b) When you redistribute the Software or a modified version, the
+     AGPL-3.0 (sections 4 to 6) requires you to accompany it with the
+     corresponding source code and with the licence notices.
+  c) Nothing in this document restricts the rights the AGPL-3.0 gives you.
+     In particular, no clause here may be read as a prohibition on
+     commercial use, on modification, or on redistribution.
 
-  a) Personal, non-commercial communication (family calls, friends);
-  b) Educational and academic purposes;
-  c) Non-profit and charitable organization activities;
-  d) Community group and volunteer organization meetings;
-  e) Evaluation and testing of the Software.
 
+4. TRADEMARKS
 
-4. PROHIBITED USE
-
-You may NOT use the Software for:
-
-  a) Commercial business operations, corporate communications,
-     client meetings, or paid consulting;
-  b) Providing paid services or hosting as a managed service;
-  c) Internal business operations of any for-profit entity;
-  d) Any purpose that generates revenue or is part of a
-     revenue-generating activity;
-  e) Redistributing, selling, or sublicensing the Software;
-  f) Reverse engineering, decompiling, or disassembling the Software;
-  g) Removing or altering any proprietary notices or labels on
-     the Software;
-  h) Using the Software in any way that violates applicable laws.
+The AGPL-3.0 does not grant rights to the name "VisualTalk", to the
+Licensor's trade names, or to its logos. You may state truthfully that your
+work is based on VisualTalk, but you may not present a modified version as
+the Licensor's own product.
 
 
 5. INTELLECTUAL PROPERTY
 
-The Software is licensed, not sold. All rights, title, and interest
-in and to the Software (including all intellectual property rights)
-remain with the Licensor. This EULA does not grant you any rights
-to trademarks, service marks, or logos of the Licensor.
+All rights, title, and interest in and to the Software (including all
+intellectual property rights) remain with the Licensor and its
+contributors. The rights you receive in the Software are those the
+AGPL-3.0 grants you, together with the trademark position in Section 4.
 
 
 6. OPEN SOURCE COMPONENTS
@@ -73,8 +79,9 @@ to trademarks, service marks, or logos of the Licensor.
 The Software may include open-source components governed by their
 respective licenses. A list of open-source components and their
 licenses can be found in the Software's source code repository.
-These open-source licenses take precedence over this EULA for
-those specific components.
+These open-source licenses take precedence over this document for
+those specific components. The notice corpus is in THIRD_PARTY_NOTICES.md,
+also available in the application under License Information.
 
 
 7. DATA AND PRIVACY
@@ -119,13 +126,15 @@ CONNECTION WITH THE SOFTWARE.
 
 10. TERMINATION
 
-This EULA is effective until terminated. It will terminate
-automatically if you fail to comply with any term. Upon
-termination, you must cease all use of the Software and destroy
-all copies.
+  a) Your rights under the AGPL-3.0 terminate only as that licence
+     provides: automatically if you violate it, and reinstated as
+     section 8 of the AGPL-3.0 describes.
+  b) The disclaimer of warranties, the limitation of liability and the
+     governing-law provisions of this document apply for as long as you
+     use the Software.
 
 
-11. NO PAID FEATURES; COMMERCIAL LICENSE
+11. NO PAID FEATURES
 
   a) This Community Edition application is provided free of charge.
      It contains no paid features, no subscriptions, no In-App
@@ -136,23 +145,17 @@ all copies.
      store acting as merchant of record. It is not an upgrade of,
      an entitlement in, or a component of this Software, and nothing
      in this Software changes if you obtain it.
-  c) Commercial use of the underlying source code requires a separate
-     commercial license from the Licensor. That license concerns the
-     source code, not any feature or content of this application.
-
-Contact for commercial licensing of the source code:
-<support@visualtalk.app>
 
 
 12. GOVERNING LAW AND JURISDICTION
 
-  a) This EULA, and any dispute or claim arising out of or in
+  a) This document, and any dispute or claim arising out of or in
      connection with it or the Software, shall be governed by and
      construed in accordance with the laws of France, without
      regard to its conflict-of-law rules.
   b) The United Nations Convention on Contracts for the
      International Sale of Goods (CISG) does not apply to this
-     EULA.
+     document.
   c) Subject to paragraph (d), the courts of Bobigny, France shall
      have exclusive jurisdiction over any such dispute or claim.
   d) Where you are a consumer, nothing in this Section limits the
@@ -165,6 +168,8 @@ Contact for commercial licensing of the source code:
 
 13. ENTIRE AGREEMENT
 
-This EULA constitutes the entire agreement between you and the
-Licensor regarding the Software and supersedes all prior
-communications, proposals, and representations.
+This document and the AGPL-3.0 together state the terms on which the
+Licensor publishes the Software. This document does not modify the
+AGPL-3.0; where the two differ on your rights, the AGPL-3.0 governs. It
+supersedes all prior communications, proposals, and representations about
+the terms of use of the Software.

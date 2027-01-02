@@ -13,7 +13,7 @@
 
 We provide an open, self-hostable video-conferencing platform that organizations can deploy in the environment they control — so data and keys stay inside their own perimeter.
 
-Concretely, VisualTalk is a lightweight desktop video-conferencing client: a SolidJS (plain JSX) UI over a Rust/Tauri v2 core, using a Selective Forwarding Unit (SFU) for media. It ships as a **Community Edition** (PolyForm Noncommercial License) and a **Pro Edition** (commercial license) that adds end-to-end encryption, recording, backgrounds, and an AI assistant.
+Concretely, VisualTalk is a lightweight desktop video-conferencing client: a SolidJS (plain JSX) UI over a Rust/Tauri v2 core, using a Selective Forwarding Unit (SFU) for media. It ships as a **Community Edition** (AGPL-3.0) and a **Pro Edition** (commercial license) that adds end-to-end encryption, recording, backgrounds, and an AI assistant.
 
 ## The problem
 
@@ -40,7 +40,7 @@ We do not target Government/Defense directly (as they are reserved for establish
 
 ## Business model
 
-- **Community Edition** — free, noncommercial, bottom-of-funnel adoption (App Stores).
+- **Community Edition** — free software under AGPL-3.0 (commercial use allowed), bottom-of-funnel adoption (App Stores).
 - **Pro Edition** — paid per-organization license, monetizing E2EE, recording, backgrounds, AI (SMB-focused).
 - **Self-hosted enterprise** — license for on-prem Livekit deployments. Compliance/managed-ops/integrations are roadmap — not offered today.
 
@@ -48,7 +48,7 @@ We do not target Government/Defense directly (as they are reserved for establish
 
 Open source is the **trust and distribution** strategy, not the whole business model.
 
-- **Open core = trust/distribution.** The Community Edition (PolyForm Noncommercial) lets customers verify and self-host the product.
+- **Open core = trust/distribution.** The Community Edition (AGPL-3.0 since 2027-01-02) lets customers verify and self-host the product.
 - **Pro = today's revenue.** The commercial boundary today is E2EE (plus recording, backgrounds, AI).
 - **Everything else = roadmap.** Managed hosting, enterprise support/SLA, compliance packaging (audit logs, retention, certification dossier), and integrations are future, not current, offerings.
 

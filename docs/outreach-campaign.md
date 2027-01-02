@@ -37,7 +37,7 @@ repo, not from memory.
 | Pro features (E2EE chat/files, streaming, recording, backgrounds, AI) | **not as something available today** | Pro is not released and was never submitted. Say "not released yet" / « à paraître » |
 | "Recording" in the free edition | **no** | recording, backgrounds, AI and streaming are Pro (`docs/decisions/0008-pro-feature-gates.md`); CE has no Record button |
 | "No account, no ads, no telemetry" | yes | `PRIVACY.md`, CE `EULA` §7(e) (Pro `EULA-PRO` §6(f)) |
-| "Free for evaluation" | yes, **with the licence sentence** | CE source licence is PolyForm Noncommercial: personal, educational, non-profit, evaluation. **Commercial use needs a licence** — the Pro edition, not released yet. Say it before they discover it |
+| "Free and open source" | yes | since 2027-01-02 CE is **AGPL-3.0** (OSI-approved): commercial use is allowed and the source is public; a modified version operated for others over a network must offer them its source (AGPL §13). Commercial *licensing* is only for closed-source or rebranded distribution; Pro (E2EE, streaming) is a separate paid app, not released yet |
 | "Your own server; we run nothing" | yes | no service operated by the publisher; that is the product |
 | "Works between two sites / from home" | **no for the shipped stack** | the `docker/` stack is LAN-only, no TURN/TLS (`docker/README.md`, `docs/field-trial-runbook.md` §2) |
 | "Encrypted calls / end-to-end encrypted" | never | meeting media is not E2EE in any edition; CE chat and files are not E2EE either |

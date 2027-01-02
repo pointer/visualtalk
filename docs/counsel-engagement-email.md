@@ -55,8 +55,16 @@ formalités applicables — c'est l'objet de cette consultation.
    disposition initiale — Chine continentale exclue (régime OSCCA/loi sur
    la cryptographie, exigence de dépôt ICP depuis 2023) ; décision pour
    Russie/Biélorussie au vu des restrictions ENC depuis 2022.
+6. **Licence AGPL-3.0 et distribution par les stores** : la Community Edition
+   est passée sous **GNU AGPL-3.0** le 2027-01-02 (elle était sous PolyForm
+   Noncommercial). Question : la distribution d'un binaire AGPL-3.0 via
+   l'App Store — DRM et conditions d'utilisation d'Apple — est-elle compatible
+   avec les obligations de l'AGPL (offre du code source correspondant, clause
+   réseau §13) ? Une permission additionnelle au titre de la §7 (« App Store
+   exception ») est-elle la bonne réponse, ou faut-il que les binaires des
+   stores restent sous un autre régime ?
 
-**Trois questions préalables** (pour cadrer rapidement) :
+**Quatre questions préalables** (pour cadrer rapidement) :
 - Pouvez-vous rendre un avis de **compétence EAR** (§734.3) pour un logiciel
   grand public d'origine française construit à partir de cryptographie open
   source publiée ?
@@ -65,6 +73,8 @@ formalités applicables — c'est l'objet de cette consultation.
 - Traitez-vous les questions **SBDU / double usage UE** (Règlement 2021/821)
   pour l'exportation de logiciels de cryptologie grand public ? (La
   déclaration ANSSI est déjà déposée et attestée — dossier n° 34842510.)
+- Quelle est votre position sur la distribution d'applications **AGPL-3.0**
+  via l'App Store (compatibilité des conditions Apple avec l'AGPL, §7) ?
 
 **Échéancier :** formalités engagées **avant fin novembre 2026** ; la date
 de mise à disposition mondiale en dépend directement.
@@ -129,8 +139,15 @@ is the purpose of this consultation.
    list — mainland China excluded (OSCCA / PRC Cryptography Law regime,
    ICP filing requirement since 2023); Russia/Belarus decision in light of
    the post-2022 ENC restrictions.
+6. **AGPL-3.0 licence and store distribution**: the Community Edition moved to
+   **GNU AGPL-3.0** on 2027-01-02 (it was PolyForm Noncommercial). Question:
+   is distributing an AGPL-3.0 binary through the App Store — Apple's DRM and
+   terms of use — compatible with the AGPL's obligations (offering the
+   corresponding source, the §13 network clause)? Is an additional permission
+   under §7 (an "App Store exception") the right answer, or should the store
+   binaries stay under a different regime?
 
-**Three screening questions:**
+**Four screening questions:**
 - Can you issue an **EAR-jurisdiction opinion** (§734.3) for French-origin
   consumer software built from published open-source cryptography?
 - Have you filed BIS mass-market self-classification reports (§740.17) for
@@ -138,6 +155,8 @@ is the purpose of this consultation.
 - Do you handle **SBDU / EU dual-use** matters (Regulation 2021/821) for
   exports of mass-market cryptology software? (The ANSSI declaration is
   already filed and attested — dossier n° 34842510.)
+- What is your position on distributing **AGPL-3.0** applications through the
+  App Store (compatibility of Apple's terms with the AGPL, §7)?
 
 **Timeline:** filings must be in motion **before the end of November 2026**;
 the worldwide availability date depends directly on this.
