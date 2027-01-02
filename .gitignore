@@ -62,6 +62,11 @@ config.json
 Notes.txt
 *.lock
 *.md
+# One markdown file is published on purpose: the agent runbook the user
+# downloads and hands to their AI agent (site/agent/visualtalk-agent.md).
+# MUST stay after the blanket `*.md` above — last match wins (verified with
+# `git check-ignore -v site/agent/visualtalk-agent.md`).
+!site/**/*.md
 ExportOptions copy.plist
 ExportOptions.plist
 # NOTE: tauri.conf.json / package.json / vite.config.js / .gitignore must NOT
