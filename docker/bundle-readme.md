@@ -11,11 +11,14 @@ configure the app is `python3 scripts/livekit-local.py connect`.
 
 ## Requirements
 
-- Docker with the **Compose v2 plugin** (`docker compose version`). Docker
-  Desktop on macOS/Windows, docker.io + compose plugin on Linux. Use a current
+- [Docker](https://www.docker.com/products/docker-desktop/) with the **Compose v2
+  plugin** (`docker compose version`) — [docker.io](https://docs.docker.com/engine/install/)
+  plus the [Compose v2 plugin](https://docs.docker.com/compose/install/linux/) on
+  Linux. Docker Desktop on macOS/Windows. Use a current
   Docker Desktop: LAN mode needs Compose ≥ 2.24.4, and a 2023-era release may
   not start at all on a current Windows.
-- **Python 3.9 or later**, standard library only: there is nothing to
+- [Python 3.9 or later](https://www.python.org/downloads/), standard library only:
+  there is nothing to
   `pip install` and **no virtual environment is needed** (`python3 -m venv` is
   not a step). An older interpreter stops with one line naming the version
   instead of a traceback. **On Windows type `python` wherever these

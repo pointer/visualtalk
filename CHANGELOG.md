@@ -7,6 +7,23 @@ Pro; unmarked items ship in every edition.
 
 ## [Unreleased]
 
+### Added
+
+- **A first-run screen.** A new install now says what the app is for: meetings
+  run on a server you choose. Three doors — *I have an invitation* (opens the
+  Join dialog), *Set up my own server* (Settings), *Skip*. Shown once; the flag
+  lives in the app's own data, not in user settings.
+- **Paste from clipboard** in the *Add a server* dialog: the block that
+  `livekit-local.py creds --copy` puts on the clipboard fills the URL, API key
+  and API secret in one click (the paste handler still works as before).
+- **`livekit-local.py connect`** writes the local server into the app's
+  `livekit.json` server book (Settings → Servers) without the dialog — for
+  scripts and AI agents. Idempotent, keeps other servers and keys, refuses while
+  the app is running, never prints the API secret.
+- **`onprem-install.py app`** installs or updates only the desktop app (no VPN,
+  no Docker), and the on-prem wizard prints the guest's WireGuard profile as a
+  terminal QR when `qrencode` is available.
+
 ### Changed
 
 - **The Community Edition is licensed AGPL-3.0** (GNU Affero General Public
@@ -21,6 +38,12 @@ Pro; unmarked items ship in every edition.
 - **Contributions now require the CLA in `CLA.md`** — it is what keeps the
   dual licensing (AGPL for the Community Edition, commercial for Pro) possible.
   See `CONTRIBUTING.md`.
+- **Android release builds accept `ws://` to a private server** (ADR 0021's
+  Android follow-up) — the same blanket permit the iOS build makes, so a phone
+  on the LAN or on a VPN tunnel can join the way a desktop client does.
+- The server bundle now ships `visualtalk-agent.md` (the unattended runbook for
+  an AI agent) next to its README, and the bundle README links the Docker and
+  Python prerequisites.
 
 ## [3.6.1] - 2027-01-01
 
